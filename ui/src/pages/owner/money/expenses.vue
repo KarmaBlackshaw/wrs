@@ -2,19 +2,20 @@
 import type { TExpense } from "@wrs/contract/expense";
 
 import { IconWallet } from "@/components";
+import { FILTER_FIELDS_CLASS } from "@/constants/layout";
 import { deleteExpense, listExpenses } from "@/services/expense";
 import { listConsumables } from "@/services/consumable";
-import { OWNER_TABS, type TRowAction } from "@/types";
+import { OWNER_TABS, type TRowAction, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Expenses" } });
 
 const PAGE_SIZE = 20;
 
-const columns = [
+const columns: TTableColumn[] = [
   { key: "category", label: "Category" },
   { key: "date", label: "Date" },
   { key: "paidBy", label: "Paid by" },
-  { key: "amount", label: "Amount", align: "right" as const },
+  { key: "amount", label: "Amount", align: "right", card: "aside" },
 ];
 
 const expenseCategoryStore = useExpenseCategoryStore();
@@ -124,9 +125,13 @@ function rowActions(row: TExpense): TRowAction[] {
       @retry="reload"
     >
       <template #actions>
-        <UiField v-model="month" label="Month" type="month" />
-        <UiSelect v-model="categoryId" label="Category" :options="categoryFilterOptions" />
-        <UiButton @click="openAdd">Add expense</UiButton>
+        <UiButton data-qa="owner-expenses-add" @click="openAdd">Add expense</UiButton>
+      </template>
+      <template #filters>
+        <div :class="FILTER_FIELDS_CLASS">
+          <UiField v-model="month" data-qa="owner-expenses-filter-month" label="Month" type="month" />
+          <UiSelect v-model="categoryId" data-qa="owner-expenses-filter-category" label="Category" :options="categoryFilterOptions" />
+        </div>
       </template>
       <template #cell-category="{ row }">{{ row.categoryName }}</template>
       <template #cell-date="{ row }">{{ formatDate(row.date) }}</template>

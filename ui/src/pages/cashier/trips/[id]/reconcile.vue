@@ -2,7 +2,7 @@
 import sumBy from "lodash/sumBy";
 import type { TDelivery, TTripDetail } from "@wrs/contract/trip";
 import { getTrip, reconcileTrip } from "@/services/trip";
-import { ROUTES, type TRowAction } from "@/types";
+import { ROUTES, type TRowAction, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Reconcile trip", roles: ["cashier", "owner"] } });
 
@@ -33,13 +33,13 @@ const canRecordShortage = computed(
 const shortageTrip = ref<TTripDetail>();
 const voidTarget = ref<{ refType: "delivery"; refId: string; summary: string }>();
 
-const productColumns: { key: string; label: string; align?: "left" | "right" }[] = [
+const productColumns: TTableColumn[] = [
   { key: "productName", label: "Product" },
   { key: "full", label: "Full" },
   { key: "empty", label: "Empty" },
 ];
 
-const deliveryColumns: { key: string; label: string; align?: "left" | "right" }[] = [
+const deliveryColumns: TTableColumn[] = [
   { key: "customerName", label: "Customer" },
   { key: "products", label: "Products" },
   { key: "payment", label: "Payment" },
@@ -70,7 +70,7 @@ async function reconcile() {
 }
 
 function deliveryActions(delivery: TDelivery): TRowAction[] {
-  return delivery.voidedAt == null ? [{ label: "Request void", variant: "ghost", onSelect: () => openVoid(delivery) }] : [];
+  return delivery.voidedAt == null ? [{ label: "Request void", onSelect: () => openVoid(delivery) }] : [];
 }
 </script>
 

@@ -1,17 +1,14 @@
 <script setup lang="ts">
+import kebabCase from "lodash/kebabCase";
+
 import type { TRowAction } from "@/types";
 
-const { actions, collapsed, label } = defineProps<{
+const { actions, label } = defineProps<{
   actions: TRowAction[];
-  collapsed?: boolean;
   label?: string;
 }>();
 
 const triggerLabel = computed(() => (label ? `Actions for ${label}` : "Actions"));
-
-function actionLabel(action: TRowAction) {
-  return label ? `${action.label} ${label}` : undefined;
-}
 
 const router = useRouter();
 
@@ -55,22 +52,10 @@ function select(action: TRowAction) {
 
 <template>
   <div class="flex justify-end gap-2">
-    <template v-if="!collapsed">
-      <UiButton
-        v-for="action in actions"
-        :key="action.label"
-        size="sm"
-        :variant="action.variant ?? 'secondary'"
-        :to="action.to"
-        :aria-label="actionLabel(action)"
-        @click="action.onSelect?.()"
-      >
-        {{ action.label }}
-      </UiButton>
-    </template>
-    <template v-else-if="actions.length">
+    <template v-if="actions.length">
       <button
         ref="trigger"
+        data-qa="row-actions-trigger"
         type="button"
         :aria-label="triggerLabel"
         aria-haspopup="menu"
@@ -104,6 +89,7 @@ function select(action: TRowAction) {
           :key="action.label"
           type="button"
           role="menuitem"
+          :data-qa="`row-actions-item-${kebabCase(action.label)}`"
           tabindex="-1"
           class="flex min-h-11 items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm focus-visible:outline-none"
           :class="

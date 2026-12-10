@@ -2,7 +2,7 @@
 import { IconPackage } from "@/components";
 import { listLabTests } from "@/services/labTest";
 import { listWaterReadings } from "@/services/waterReading";
-import { LAB_TEST_DUE_LABEL, LAB_TEST_DUE_TONE, OWNER_TABS } from "@/types";
+import { LAB_TEST_DUE_LABEL, LAB_TEST_DUE_TONE, OWNER_TABS, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Water quality" } });
 
@@ -35,19 +35,19 @@ const readingItems = computed(() => readings.value?.items ?? []);
 const chartReadings = computed(() => [...readingItems.value].reverse());
 const maxTds = computed(() => Math.max(...chartReadings.value.map(({ tds }) => tds), 1));
 
-const readingColumns = [
+const readingColumns: TTableColumn[] = [
   { key: "at", label: "Date" },
   { key: "by", label: "By" },
-  { key: "tds", label: "TDS", align: "right" as const },
-  { key: "ph", label: "pH", align: "right" as const },
+  { key: "tds", label: "TDS", align: "right", card: "aside" },
+  { key: "ph", label: "pH", align: "right" },
 ];
 
-const testColumns = [
+const testColumns: TTableColumn[] = [
   { key: "type", label: "Type" },
   { key: "date", label: "Date" },
   { key: "result", label: "Result" },
   { key: "nextDue", label: "Next due" },
-  { key: "file", label: "" },
+  { key: "file", label: "", card: "aside" },
 ];
 
 const isAddOpen = ref(false);
@@ -79,10 +79,10 @@ function barHeight(tds: number) {
           </template>
         </UiEmptyState>
         <div v-else-if="readings != null" class="px-5 pb-4">
-          <div class="flex h-32 items-end gap-2">
-            <div v-for="reading in chartReadings" :key="reading.id" class="flex h-full flex-1 flex-col items-center justify-end gap-1">
+          <p v-if="readingItems[0] != null" data-qa="water-quality-summary" class="mb-2 text-sm text-zinc-500">Latest {{ readingItems[0].tds }} ppm</p>
+          <div class="flex h-32 items-end gap-0.5 sm:gap-1">
+            <div v-for="reading in chartReadings" :key="reading.id" class="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
               <div class="w-full rounded-t" :class="reading.isOutOfRange ? 'bg-red-500' : 'bg-brand-500'" :style="{ height: barHeight(reading.tds) }"></div>
-              <span class="text-xs text-zinc-500">{{ reading.tds }}</span>
             </div>
           </div>
           <p class="mt-2 text-sm text-zinc-500">{{ chartCaption }}</p>

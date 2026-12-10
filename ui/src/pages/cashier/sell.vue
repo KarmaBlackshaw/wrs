@@ -175,7 +175,7 @@ async function confirmSale() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div class="mx-auto flex w-full max-w-xl flex-col gap-4">
     <UiPageHeader title="Walk-in sale" />
 
     <UiEmptyState v-if="drawerError != null" title="Couldn't load" :description="drawerError.message">

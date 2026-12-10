@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import type { TExpense } from "@wrs/contract/expense";
+import { ACTION_GRID_CLASS } from "@/constants/layout";
 import { getCurrentDrawer } from "@/services/drawer";
-import { ROUTES, type TReportColumn } from "@/types";
+import { ROUTES, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Drawer" } });
 
-const expenseColumns: TReportColumn[] = [
+const expenseColumns: TTableColumn[] = [
   { key: "categoryName", label: "Category" },
   { key: "note", label: "Note" },
-  { key: "amount", label: "Amount", align: "right" },
+  { key: "amount", label: "Amount", align: "right", card: "aside" },
 ];
 
 const { data: drawer, isLoading, error, reload } = useResource(getCurrentDrawer);
@@ -52,12 +53,12 @@ function expenseKey(expense: TExpense) {
       <template #actions>
         <template v-if="isDrawerReady">
           <UiStatusPill :tone="isOpen ? 'ok' : 'neutral'">{{ isOpen ? "Open" : "Closed" }}</UiStatusPill>
-          <template v-if="isOpen">
-            <UiButton variant="secondary" :to="ROUTES.CASHIER.COLLECT">Collect payment</UiButton>
-            <UiButton variant="secondary" :to="ROUTES.CASHIER.RETURN_CONTAINER">Return container</UiButton>
-            <UiButton variant="secondary" @click="expenseSheetOpen = true">Record expense</UiButton>
-            <UiButton @click="closeSheetOpen = true">Close with count</UiButton>
-          </template>
+          <div v-if="isOpen" :class="ACTION_GRID_CLASS">
+            <UiButton variant="secondary" :to="ROUTES.CASHIER.COLLECT" data-qa="cashier-drawer-collect">Collect payment</UiButton>
+            <UiButton variant="secondary" :to="ROUTES.CASHIER.RETURN_CONTAINER" data-qa="cashier-drawer-return-container">Return container</UiButton>
+            <UiButton variant="secondary" data-qa="cashier-drawer-record-expense" @click="expenseSheetOpen = true">Record expense</UiButton>
+            <UiButton data-qa="cashier-drawer-close" @click="closeSheetOpen = true">Close with count</UiButton>
+          </div>
         </template>
       </template>
     </UiPageHeader>
@@ -69,7 +70,7 @@ function expenseKey(expense: TExpense) {
     </UiEmptyState>
 
     <template v-else-if="drawer != null">
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-5">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5" data-qa="cashier-drawer-stats">
         <UiStatCard v-for="stat in stats" :key="stat.label" :label="stat.label" :tone="stat.tone">
           <UiMoneyText :centavos="stat.centavos" size="lg" :tone="stat.tone" />
         </UiStatCard>

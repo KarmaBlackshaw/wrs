@@ -73,7 +73,7 @@ const reportTiles = computed(() =>
     <UiEmptyState v-else-if="!isDashboardLoading" title="No sales recorded yet today" />
 
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-      <UiSection title="Reports" class="lg:col-span-2">
+      <UiSection title="Reports" class="@container lg:col-span-2">
         <template #actions>
           <UiButton :to="ROUTES.OWNER.DIGEST" variant="ghost" size="sm">
             Daily digest
@@ -83,7 +83,7 @@ const reportTiles = computed(() =>
         <UiEmptyState v-if="summariesError != null" title="Couldn't load" :description="summariesError.message">
           <template #action><UiButton variant="secondary" @click="reloadSummaries">Retry</UiButton></template>
         </UiEmptyState>
-        <div v-else class="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 sm:grid-cols-3">
+        <div v-else data-qa="owner-dashboard-reports-grid" class="grid grid-cols-1 gap-4 @lg:grid-cols-2 @2xl:grid-cols-3">
           <RouterLink
             v-for="report in reportTiles"
             :key="report.slug"

@@ -2,8 +2,9 @@
 import type { TPayLine, TPayLineDeduction } from "@wrs/contract/payroll";
 
 import { dismissPayRunShortage, excludePayRunShortage, finalizePayRun, getPayRun, recomputePayRun } from "@/services/payRun";
+import { ACTION_GRID_CLASS } from "@/constants/layout";
 import type { ApiError } from "@/lib/apiError";
-import { ROUTES, type TRowAction } from "@/types";
+import { ROUTES, type TRowAction, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Payroll run" } });
 
@@ -21,18 +22,13 @@ const isDraft = computed(() => data.value?.status === "draft");
 const title = computed(() => (data.value == null ? "Payroll run" : formatPeriod(data.value.periodStart, data.value.periodEnd)));
 const subtitle = computed(() => (data.value == null ? undefined : PAY_FREQUENCY_LABEL[data.value.frequency]));
 
-const wideColumns = [
+const columns: TTableColumn[] = [
   { key: "employee", label: "Employee" },
   { key: "days", label: "Days" },
-  { key: "gross", label: "Gross", align: "right" as const },
-  { key: "deductions", label: "Deductions", align: "right" as const },
-  { key: "net", label: "Net", align: "right" as const },
+  { key: "gross", label: "Gross", align: "right" },
+  { key: "deductions", label: "Deductions", align: "right" },
+  { key: "net", label: "Net", align: "right", card: "aside" },
 ];
-
-const narrowColumns = [{ key: "employee", label: "Pay line" }];
-
-const isWide = useMediaQuery("(min-width: 640px)");
-const columns = computed(() => (isWide.value ? wideColumns : narrowColumns));
 
 const SHORTAGE_SHEET = {
   exclude: { title: "Exclude shortage from this run", confirmLabel: "Exclude", toast: "Shortage excluded" },
@@ -147,16 +143,12 @@ function lineActions(line: TPayLine): TRowAction[] {
     const detail = [note, formatMoney(amount)].filter((part) => part != null).join(" · ");
 
     return [
-      { label: `Exclude shortage ${detail}`, variant: "ghost", onSelect: () => (shortageTarget.value = { mode: "exclude", shortageId: refId }) },
-      { label: `Dismiss shortage ${detail}`, variant: "ghost", onSelect: () => (shortageTarget.value = { mode: "dismiss", shortageId: refId }) },
+      { label: `Exclude shortage ${detail}`, onSelect: () => (shortageTarget.value = { mode: "exclude", shortageId: refId }) },
+      { label: `Dismiss shortage ${detail}`, onSelect: () => (shortageTarget.value = { mode: "dismiss", shortageId: refId }) },
     ];
   });
 
-  return [
-    { label: "Edit days", onSelect: () => (daysLine.value = line) },
-    { label: "Adjust", variant: "ghost", onSelect: () => (adjustLine.value = line) },
-    ...shortageActions,
-  ];
+  return [{ label: "Edit days", onSelect: () => (daysLine.value = line) }, { label: "Adjust", onSelect: () => (adjustLine.value = line) }, ...shortageActions];
 }
 
 function deductionLabel({ kind, note }: TPayLineDeduction) {
@@ -182,10 +174,10 @@ function leaveText({ paidLeaveDays, unpaidLeaveDays, delivered }: TPayLine) {
   <div class="flex flex-col gap-4">
     <UiPageHeader :title :subtitle :back="ROUTES.OWNER.PEOPLE.PAYROLL.INDEX">
       <template v-if="data != null" #actions>
-        <template v-if="isDraft">
-          <UiButton variant="secondary" :loading="isRecomputing" @click="recompute">Recompute</UiButton>
-          <UiButton variant="danger" :loading="isFinalizing" @click="finalize">Finalize run</UiButton>
-        </template>
+        <div v-if="isDraft" :class="ACTION_GRID_CLASS">
+          <UiButton variant="secondary" :loading="isRecomputing" data-qa="payroll-run-recompute" @click="recompute">Recompute</UiButton>
+          <UiButton variant="danger" :loading="isFinalizing" data-qa="payroll-run-finalize" @click="finalize">Finalize run</UiButton>
+        </div>
         <UiStatusPill v-else :tone="PAY_RUN_STATUS_TONE[data.status]">{{ PAY_RUN_STATUS_LABEL[data.status] }}</UiStatusPill>
       </template>
     </UiPageHeader>
@@ -209,7 +201,6 @@ function leaveText({ paidLeaveDays, unpaidLeaveDays, delivered }: TPayLine) {
     >
       <template #cell-employee="{ row }">
         <span class="block">{{ row.employeeName }}</span>
-        <span v-if="!isWide" class="flex items-center gap-2 text-sm text-zinc-500"> Days {{ daysText(row) }} · Net <UiMoneyText :centavos="row.net" /> </span>
         <details class="mt-1 text-sm text-zinc-500">
           <summary class="cursor-pointer text-brand-700">Breakdown</summary>
           <dl class="mt-1 grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5">
@@ -219,13 +210,13 @@ function leaveText({ paidLeaveDays, unpaidLeaveDays, delivered }: TPayLine) {
             <dt>Incentive</dt>
             <dd class="text-right"><UiMoneyText :centavos="row.incentive" size="sm" /></dd>
             <template v-for="adjustment in row.adjustments" :key="adjustment.id">
-              <dt class="max-w-48 whitespace-normal">Adjustment · {{ adjustment.reason }}</dt>
+              <dt class="whitespace-normal">Adjustment · {{ adjustment.reason }}</dt>
               <dd class="text-right"><UiMoneyText :centavos="adjustment.amount" size="sm" /></dd>
             </template>
             <dt>Gross</dt>
             <dd class="text-right"><UiMoneyText :centavos="row.gross" size="sm" /></dd>
             <template v-for="(deduction, index) in row.deductions" :key="index">
-              <dt class="max-w-48 whitespace-normal">{{ deductionLabel(deduction) }}</dt>
+              <dt class="whitespace-normal">{{ deductionLabel(deduction) }}</dt>
               <dd class="text-right"><UiMoneyText :centavos="deduction.amount" size="sm" tone="danger" /></dd>
             </template>
             <template v-if="row.carriedOver > 0">

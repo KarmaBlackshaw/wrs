@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { listPayments } from "@/services/payment";
+import type { TTableColumn } from "@/types";
 
 const { customerId } = defineProps<{ customerId: string }>();
 
@@ -8,10 +9,10 @@ const { page, clampTo, data, rows, isLoading, error, reload } = useCustomerHisto
   { customerId: () => customerId, pageKey: "paymentsPage" }
 );
 
-const columns = [
+const columns: TTableColumn[] = [
   { key: "date", label: "Date" },
-  { key: "amount", label: "Amount" },
-  { key: "method", label: "Method" },
+  { key: "amount", label: "Amount", card: "aside" },
+  { key: "method", label: "Method", card: "title" },
   { key: "by", label: "Collected by" },
   { key: "status", label: "Status" },
 ];

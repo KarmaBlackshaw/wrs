@@ -3,7 +3,7 @@ import type { TPayRun } from "@wrs/contract/payroll";
 
 import { IconIdentificationBadge } from "@/components";
 import { listPayRuns } from "@/services/payRun";
-import { ROUTES, OWNER_TABS } from "@/types";
+import { ROUTES, OWNER_TABS, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Payroll" } });
 
@@ -11,19 +11,14 @@ const router = useRouter();
 
 const { data, isLoading, error, reload } = useResource((signal) => listPayRuns(signal));
 
-const wideColumns = [
+const columns: TTableColumn[] = [
   { key: "period", label: "Period" },
   { key: "frequency", label: "Frequency" },
   { key: "status", label: "Status" },
-  { key: "grossTotal", label: "Gross", align: "right" as const },
-  { key: "deductionsTotal", label: "Deductions", align: "right" as const },
-  { key: "netTotal", label: "Net", align: "right" as const },
+  { key: "grossTotal", label: "Gross", align: "right" },
+  { key: "deductionsTotal", label: "Deductions", align: "right" },
+  { key: "netTotal", label: "Net", align: "right", card: "aside" },
 ];
-
-const narrowColumns = [{ key: "period", label: "Run" }];
-
-const isWide = useMediaQuery("(min-width: 640px)");
-const columns = computed(() => (isWide.value ? wideColumns : narrowColumns));
 
 const isAddOpen = ref(false);
 
@@ -57,11 +52,6 @@ function runLabel({ periodStart, periodEnd }: TPayRun) {
       </template>
       <template #cell-period="{ row }">
         <span class="block">{{ formatPeriod(row.periodStart, row.periodEnd) }}</span>
-        <span v-if="!isWide" class="flex items-center gap-2">
-          <UiMoneyText :centavos="row.netTotal" />
-          <UiStatusPill :tone="PAY_RUN_STATUS_TONE[row.status]">{{ PAY_RUN_STATUS_LABEL[row.status] }}</UiStatusPill>
-        </span>
-        <span v-if="!isWide" class="block text-sm text-zinc-500">{{ PAY_FREQUENCY_LABEL[row.frequency] }}</span>
       </template>
       <template #cell-frequency="{ row }">{{ PAY_FREQUENCY_LABEL[row.frequency] }}</template>
       <template #cell-status="{ row }">

@@ -3,7 +3,7 @@ import type { TCustomer } from "@wrs/contract/customer";
 import { dueStatus } from "@wrs/contract/rules/dueStatus";
 
 import { IconUsers } from "@/components";
-import { ROUTES } from "@/types";
+import { ROUTES, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Today's trip" } });
 
@@ -19,10 +19,10 @@ const left = computed(() => trip.value?.lines.reduce((sum, { expectedFull }) => 
 
 const deliveredIds = computed(() => new Set(trip.value?.deliveries.filter(({ voidedAt }) => voidedAt == null).map(({ customerId }) => customerId)));
 
-const columns = [
+const columns: TTableColumn[] = [
   { key: "name", label: "Name" },
   { key: "address", label: "Address" },
-  { key: "status", label: "Status", align: "right" as const },
+  { key: "status", label: "Status", align: "right", card: "aside" },
 ];
 
 function dueOf(customer: TCustomer) {

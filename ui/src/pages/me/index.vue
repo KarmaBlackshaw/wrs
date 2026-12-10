@@ -2,7 +2,7 @@
 import type { TLoan } from "@wrs/contract/loan";
 
 import { getMeSummary } from "@/services/me";
-import { ROUTES } from "@/types";
+import { ROUTES, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Me" } });
 
@@ -14,15 +14,15 @@ const { data, isLoading, error, reload } = useResource((signal) => getMeSummary(
 const payslips = computed(() => data.value?.payslips ?? []);
 const loans = computed(() => data.value?.loans ?? []);
 
-const payslipColumns = [
+const payslipColumns: TTableColumn[] = [
   { key: "period", label: "Period" },
-  { key: "net", label: "Net pay", align: "right" as const },
+  { key: "net", label: "Net pay", align: "right", card: "aside" },
 ];
 
-const loanColumns = [
+const loanColumns: TTableColumn[] = [
   { key: "type", label: "Type" },
-  { key: "principal", label: "Principal", align: "right" as const },
-  { key: "balance", label: "Balance", align: "right" as const },
+  { key: "principal", label: "Principal", align: "right" },
+  { key: "balance", label: "Balance", align: "right", card: "aside" },
   { key: "nextInstallment", label: "Next installment" },
   { key: "status", label: "Status" },
 ];

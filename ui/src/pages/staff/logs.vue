@@ -2,22 +2,23 @@
 import { IconClipboardText, IconDropFill } from "@/components";
 import { listMeterReadings } from "@/services/meterReading";
 import { listWaterReadings } from "@/services/waterReading";
+import type { TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Readings" } });
 
 const PAGE_SIZE = 20;
 
-const waterColumns = [
+const waterColumns: TTableColumn[] = [
   { key: "at", label: "Time" },
-  { key: "tds", label: "TDS" },
+  { key: "tds", label: "TDS", card: "aside" },
   { key: "ph", label: "pH" },
   { key: "loggedByName", label: "Logged by" },
   { key: "status", label: "Status" },
 ];
 
-const meterColumns = [
+const meterColumns: TTableColumn[] = [
   { key: "at", label: "Time" },
-  { key: "liters", label: "Liters", align: "right" as const },
+  { key: "liters", label: "Liters", align: "right", card: "aside" },
   { key: "loggedByName", label: "Logged by" },
 ];
 
