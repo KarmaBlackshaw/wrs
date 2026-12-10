@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "headers": {
+    "x-supabase-api-version": "2024-01-01"
+  },
+  "body": {
+    "code": "invalid_credentials",
+    "message": "Invalid login credentials"
+  }
+}

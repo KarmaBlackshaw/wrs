@@ -52,7 +52,7 @@ function expenseKey(expense: TExpense) {
     <UiPageHeader title="Drawer session" :subtitle="subtitle">
       <template #actions>
         <template v-if="isDrawerReady">
-          <UiStatusPill :tone="isOpen ? 'ok' : 'neutral'">{{ isOpen ? "Open" : "Closed" }}</UiStatusPill>
+          <UiStatusPill data-qa="drawer-status" :tone="isOpen ? 'ok' : 'neutral'">{{ isOpen ? "Open" : "Closed" }}</UiStatusPill>
           <div v-if="isOpen" :class="ACTION_GRID_CLASS">
             <UiButton variant="secondary" :to="ROUTES.CASHIER.COLLECT" data-qa="cashier-drawer-collect">Collect payment</UiButton>
             <UiButton variant="secondary" :to="ROUTES.CASHIER.RETURN_CONTAINER" data-qa="cashier-drawer-return-container">Return container</UiButton>

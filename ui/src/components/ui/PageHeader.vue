@@ -20,8 +20,8 @@ defineProps<{
     </RouterLink>
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 class="text-2xl font-semibold tracking-tight text-zinc-900">{{ title }}</h1>
-        <p v-if="subtitle" class="mt-0.5 text-sm text-zinc-500">{{ subtitle }}</p>
+        <h1 data-qa="page-header-title" class="text-2xl font-semibold tracking-tight text-zinc-900">{{ title }}</h1>
+        <p v-if="subtitle" data-qa="page-header-subtitle" class="mt-0.5 text-sm text-zinc-500">{{ subtitle }}</p>
       </div>
       <div v-if="$slots.actions" class="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
         <slot name="actions"></slot>

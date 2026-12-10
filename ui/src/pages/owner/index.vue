@@ -54,19 +54,19 @@ const reportTiles = computed(() =>
       <template #action><UiButton variant="secondary" @click="reloadDashboard">Retry</UiButton></template>
     </UiEmptyState>
     <div v-else-if="today" class="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-5">
-      <UiStatCard label="Cash sales">
+      <UiStatCard label="Cash sales" data-qa="dashboard-cash-sales">
         <UiMoneyText :centavos="today.salesCash" size="lg" />
       </UiStatCard>
-      <UiStatCard label="Credit sales">
+      <UiStatCard label="Credit sales" data-qa="dashboard-credit-sales">
         <UiMoneyText :centavos="today.salesCredit" size="lg" />
       </UiStatCard>
-      <UiStatCard label="Collections">
+      <UiStatCard label="Collections" data-qa="dashboard-collections">
         <UiMoneyText :centavos="today.collections" size="lg" />
       </UiStatCard>
-      <UiStatCard label="Expenses">
+      <UiStatCard label="Expenses" data-qa="dashboard-expenses">
         <UiMoneyText :centavos="today.expenses" size="lg" />
       </UiStatCard>
-      <UiStatCard label="Variances" :tone="hasVariance ? 'warn' : 'default'">
+      <UiStatCard label="Variances" data-qa="dashboard-variances" :tone="hasVariance ? 'warn' : 'default'">
         <UiMoneyText :centavos="today.variances" size="lg" :tone="hasVariance ? 'warn' : 'default'" />
       </UiStatCard>
     </div>

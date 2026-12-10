@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "body": {
+    "id": "00000000-0000-4000-8000-000100000002",
+    "phone": "09182345678",
+    "roles": ["cashier"],
+    "lastName": "Santos",
+    "username": "cashier",
+    "firstName": "Ligaya"
+  },
+  "capturedAt": "2026-12-10T22:20:50.814Z"
+}

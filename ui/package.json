@@ -13,7 +13,10 @@
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
     "lint": "eslint . --max-warnings=0 --fix",
-    "format": "prettier --write src/"
+    "format": "prettier --write src/",
+    "e2e": "playwright test",
+    "e2e:capture": "E2E_CAPTURE=1 playwright test",
+    "e2e:capture-writes": "node src/tests/e2e/support/capture-writes.ts"
   },
   "lint-staged": {
     "**/*.{js,ts,vue}": [
@@ -42,6 +45,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.1",
     "@tsconfig/node24": "^24.0.5",
     "@types/lodash": "^4.17.25",
     "@types/node": "^24.19.0",

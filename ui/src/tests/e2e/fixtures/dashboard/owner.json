@@ -1,0 +1,47 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "today": {
+      "date": "2026-12-11",
+      "expenses": 0,
+      "salesCash": 155500,
+      "variances": 0,
+      "collections": 41100,
+      "salesCredit": 35000,
+      "lowStockCount": 0,
+      "testsDueCount": 1,
+      "maintenanceDueCount": 2
+    },
+    "alerts": [
+      {
+        "kind": "low_stock",
+        "count": 0
+      },
+      {
+        "kind": "maintenance_due",
+        "count": 2
+      },
+      {
+        "kind": "tests_due",
+        "count": 1
+      },
+      {
+        "kind": "open_shortages",
+        "count": 0
+      },
+      {
+        "kind": "pending_approvals",
+        "count": 6
+      },
+      {
+        "kind": "overdue_customers",
+        "count": 0
+      },
+      {
+        "kind": "tds_out_of_range",
+        "count": 1
+      }
+    ]
+  }
+}
