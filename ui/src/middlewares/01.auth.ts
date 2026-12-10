@@ -12,12 +12,14 @@ const auth: Middleware = async (to) => {
   if (!hasRehydrated) {
     hasRehydrated = true;
 
-    if (authStore.token != null && navigator.onLine) {
-      try {
+    try {
+      await authStore.start();
+
+      if (authStore.isAuthenticated && navigator.onLine) {
         await authStore.fetchMe();
-      } catch (error) {
-        console.error(error);
       }
+    } catch (error) {
+      console.error(error);
     }
   }
 

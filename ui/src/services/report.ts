@@ -1,19 +1,19 @@
-import type { TDigestDay, TReportQuery, TReportSlug, TReportSummary, TReportTable } from "@wrs/contract/report";
+import type { TReportQuery, TReportSlug } from "@wrs/contract/report";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listReportSummaries(query: TReportQuery, signal?: AbortSignal) {
-  return http.get<TReportSummary[]>("/reports/summaries", { params: query, signal });
+  return unwrap(supabase.rpc("list_report_summaries", { query }), signal);
 }
 
 export function getReport({ slug, range }: { slug: TReportSlug; range: TReportQuery }, signal?: AbortSignal) {
-  return http.get<TReportTable>(`/reports/${slug}`, { params: range, signal });
+  return unwrap(supabase.rpc("get_report", { slug, query: range }), signal);
 }
 
 export function getReportCsv(slug: TReportSlug, range: { from?: string; to?: string }) {
-  return http.get<Blob>(`/reports/${slug}/csv`, { params: range, responseType: "blob" });
+  return unwrap(supabase.rpc("report_csv", { slug, query: range }));
 }
 
 export function listDigestDays(query: TReportQuery, signal?: AbortSignal) {
-  return http.get<TDigestDay[]>("/reports/digest", { params: query, signal });
+  return unwrap(supabase.rpc("list_digest_days", { query }), signal);
 }

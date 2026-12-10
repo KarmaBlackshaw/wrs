@@ -1,33 +1,23 @@
-import type { TPage } from "@wrs/contract/common";
-import type {
-  TContainerCount,
-  TContainerCountBody,
-  TContainerCountListQuery,
-  TContainerMovement,
-  THolding,
-  THoldingListQuery,
-  TMovementCreate,
-  TMovementListQuery,
-} from "@wrs/contract/container";
+import type { TContainerCountBody, TContainerCountListQuery, THoldingListQuery, TMovementCreate, TMovementListQuery } from "@wrs/contract/container";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listHoldings(query: THoldingListQuery, signal?: AbortSignal) {
-  return http.get<TPage<THolding>>("/containers/holdings", { params: query, signal });
+  return unwrap(supabase.rpc("list_holdings", { query }), signal);
 }
 
 export function listMovements(query: TMovementListQuery, signal?: AbortSignal) {
-  return http.get<TPage<TContainerMovement>>("/container-movements", { params: query, signal });
+  return unwrap(supabase.rpc("list_movements", { query }), signal);
 }
 
 export function createMovement(body: TMovementCreate) {
-  return http.post<TContainerMovement>("/container-movements", body);
+  return unwrap(supabase.rpc("create_movement", { body }));
 }
 
 export function listCounts(query: TContainerCountListQuery, signal?: AbortSignal) {
-  return http.get<TPage<TContainerCount>>("/container-counts", { params: query, signal });
+  return unwrap(supabase.rpc("list_counts", { query }), signal);
 }
 
 export function createCounts(body: TContainerCountBody) {
-  return http.post<TContainerCount[]>("/container-counts", body);
+  return unwrap(supabase.rpc("create_counts", { body }));
 }

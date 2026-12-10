@@ -1,11 +1,11 @@
-import type { TMaintenanceItem, TMaintenanceLogBody } from "@wrs/contract/maintenance";
+import type { TMaintenanceLogBody } from "@wrs/contract/maintenance";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listMaintenance(signal?: AbortSignal) {
-  return http.get<TMaintenanceItem[]>("/maintenance", { signal });
+  return unwrap(supabase.rpc("list_maintenance"), signal);
 }
 
 export function createMaintenanceLog(body: TMaintenanceLogBody) {
-  return http.post<TMaintenanceItem>("/maintenance-logs", body);
+  return unwrap(supabase.rpc("create_maintenance_log", { body }));
 }

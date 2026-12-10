@@ -1,25 +1,24 @@
 import type { TRejectBody } from "@wrs/contract/approval";
-import type { TPage } from "@wrs/contract/common";
-import type { TInstallment, TLoan, TLoanListQuery, TLoanReleaseBody, TLoanRequest } from "@wrs/contract/loan";
+import type { TLoanListQuery, TLoanReleaseBody, TLoanRequest } from "@wrs/contract/loan";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function requestLoan(body: TLoanRequest) {
-  return http.post<TLoan>("/loans", body);
+  return unwrap(supabase.rpc("request_loan", { body }));
 }
 
 export function listLoans(query: TLoanListQuery, signal?: AbortSignal) {
-  return http.get<TPage<TLoan>>("/loans", { params: query, signal });
+  return unwrap(supabase.rpc("list_loans", { query }), signal);
 }
 
 export function getLoanSchedule(id: string, signal?: AbortSignal) {
-  return http.get<TInstallment[]>(`/loans/${id}/schedule`, { signal });
+  return unwrap(supabase.rpc("get_loan_schedule", { id }), signal);
 }
 
 export function releaseLoan({ id, body }: { id: string; body: TLoanReleaseBody }) {
-  return http.post<TLoan>(`/loans/${id}/release`, body);
+  return unwrap(supabase.rpc("release_loan", { id, body }));
 }
 
 export function rejectLoan({ id, body }: { id: string; body: TRejectBody }) {
-  return http.post<TLoan>(`/loans/${id}/reject`, body);
+  return unwrap(supabase.rpc("reject_loan", { id, body }));
 }

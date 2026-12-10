@@ -1,8 +1,7 @@
-import type { TPage } from "@wrs/contract/common";
-import type { TDelivery, TDeliveryListQuery } from "@wrs/contract/trip";
+import type { TDeliveryListQuery } from "@wrs/contract/trip";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listDeliveries(query: TDeliveryListQuery, signal?: AbortSignal) {
-  return http.get<TPage<TDelivery>>("/deliveries", { params: query, signal });
+  return unwrap(supabase.rpc("list_deliveries", { query }), signal);
 }

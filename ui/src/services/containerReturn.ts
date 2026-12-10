@@ -1,11 +1,11 @@
-import type { TContainerReturnBody, TContainerReturnQuote } from "@wrs/contract/container";
+import type { TContainerReturnBody } from "@wrs/contract/container";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function quoteContainerReturn(body: TContainerReturnBody) {
-  return http.post<TContainerReturnQuote>("/container-returns/quote", body);
+  return unwrap(supabase.rpc("quote_container_return", { body }));
 }
 
 export function commitContainerReturn(body: TContainerReturnBody) {
-  return http.post<TContainerReturnQuote>("/container-returns", body);
+  return unwrap(supabase.rpc("commit_container_return", { body }));
 }

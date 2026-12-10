@@ -16,13 +16,13 @@
     "build": "npm run build -w ui",
     "prepare": "husky",
     "setup": "node scripts/setup.ts",
-    "dev": "run-p serve \"dev -w ui\"",
-    "serve": "npm run serve -w api",
-    "migrate": "npm run migrate -w api",
-    "seed": "npm run seed -w api",
-    "db:reset": "npm run db:reset -w api",
+    "dev": "npm run dev -w ui",
+    "db:types": "node scripts/db-types.ts",
+    "db:push:dry": "supabase db push --linked --dry-run",
+    "db:push": "supabase db push --linked",
     "db:verify": "node scripts/db-verify.ts",
-    "db:smoke": "node --env-file-if-exists=.env scripts/db-smoke.ts"
+    "db:smoke": "node --env-file-if-exists=.env scripts/db-smoke.ts",
+    "db:test": "node scripts/db-verify.ts --seed \"supabase/seed/00_framework.sql\" \"supabase/seed/history/*.sql\" --test \"supabase/tests/database/*.test.sql\""
   },
   "devDependencies": {
     "husky": "^9.1.7",

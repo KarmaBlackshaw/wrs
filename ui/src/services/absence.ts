@@ -1,11 +1,11 @@
-import type { TAbsence, TAbsenceCreate, TAbsencePreviewBody, TCoverageProposal } from "@wrs/contract/employee";
+import type { TAbsenceCreate, TAbsencePreviewBody } from "@wrs/contract/employee";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function previewAbsence(body: TAbsencePreviewBody) {
-  return http.post<TCoverageProposal>("/absences/preview", body);
+  return unwrap(supabase.rpc("preview_absence", { body }));
 }
 
 export function createAbsence(body: TAbsenceCreate) {
-  return http.post<TAbsence>("/absences", body);
+  return unwrap(supabase.rpc("create_absence", { body }));
 }

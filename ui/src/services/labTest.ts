@@ -1,12 +1,11 @@
-import type { TPage } from "@wrs/contract/common";
-import type { TLabTest, TLabTestBody, TLabTestListQuery } from "@wrs/contract/water";
+import type { TLabTestBody, TLabTestListQuery } from "@wrs/contract/water";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listLabTests(query: TLabTestListQuery, signal?: AbortSignal) {
-  return http.get<TPage<TLabTest>>("/lab-tests", { params: query, signal });
+  return unwrap(supabase.rpc("list_lab_tests", { query }), signal);
 }
 
 export function createLabTest(body: TLabTestBody) {
-  return http.post<TLabTest>("/lab-tests", body);
+  return unwrap(supabase.rpc("create_lab_test", { body }));
 }

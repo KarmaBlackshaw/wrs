@@ -1,19 +1,19 @@
-import type { TExpense, TExpenseCreate, TExpenseListQuery, TExpensePage, TExpenseUpdate } from "@wrs/contract/expense";
+import type { TExpenseCreate, TExpenseListQuery, TExpenseUpdate } from "@wrs/contract/expense";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listExpenses(query: TExpenseListQuery, signal?: AbortSignal) {
-  return http.get<TExpensePage>("/expenses", { params: query, signal });
+  return unwrap(supabase.rpc("list_expenses", { query }), signal);
 }
 
 export function createExpense(body: TExpenseCreate) {
-  return http.post<TExpense>("/expenses", body);
+  return unwrap(supabase.rpc("create_expense", { body }));
 }
 
 export function updateExpense({ id, body }: { id: string; body: TExpenseUpdate }) {
-  return http.patch<TExpense>(`/expenses/${id}`, body);
+  return unwrap(supabase.rpc("update_expense", { id, body }));
 }
 
 export function deleteExpense(id: string) {
-  return http.delete<TExpense>(`/expenses/${id}`);
+  return unwrap(supabase.rpc("delete_expense", { id }));
 }

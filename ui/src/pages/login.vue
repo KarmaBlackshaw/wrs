@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TErrorCode } from "@wrs/contract/common";
 
-import { ApiError } from "@/lib/http";
+import { ApiError } from "@/lib/apiError";
 import { ROLE_HOME, ROLE_LABEL, type TRole } from "@/types";
 
 definePage({ meta: { layout: "Auth", title: "Log in" } });
@@ -69,8 +69,8 @@ function pickRole(role: TRole) {
   goHome(role);
 }
 
-function back() {
-  authStore.logout({ isForced: true });
+async function back() {
+  await authStore.logout({ isForced: true });
   password.value = "";
 }
 </script>

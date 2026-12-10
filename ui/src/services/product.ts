@@ -1,23 +1,23 @@
-import type { TPrice, TPriceCreate, TProduct, TProductCreate, TProductListQuery, TProductUpdate } from "@wrs/contract/product";
+import type { TPriceCreate, TProductCreate, TProductListQuery, TProductUpdate } from "@wrs/contract/product";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listProducts(query: TProductListQuery, signal?: AbortSignal) {
-  return http.get<TProduct[]>("/products", { params: query, signal });
+  return unwrap(supabase.rpc("list_products", { query }), signal);
 }
 
 export function listProductPrices(productId: string, signal?: AbortSignal) {
-  return http.get<TPrice[]>(`/products/${productId}/prices`, { signal });
+  return unwrap(supabase.rpc("list_product_prices", { product_id: productId }), signal);
 }
 
 export function createProduct(body: TProductCreate) {
-  return http.post<TProduct>("/products", body);
+  return unwrap(supabase.rpc("create_product", { body }));
 }
 
 export function updateProduct({ id, body }: { id: string; body: TProductUpdate }) {
-  return http.patch<TProduct>(`/products/${id}`, body);
+  return unwrap(supabase.rpc("update_product", { id, body }));
 }
 
 export function createPrice({ productId, body }: { productId: string; body: TPriceCreate }) {
-  return http.post<TPrice>(`/products/${productId}/prices`, body);
+  return unwrap(supabase.rpc("create_price", { product_id: productId, body }));
 }

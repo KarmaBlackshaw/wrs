@@ -1,12 +1,9 @@
-import type { TMeSummary } from "@wrs/contract/me";
-import type { TPayslip } from "@wrs/contract/payroll";
-
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function getMeSummary(signal?: AbortSignal) {
-  return http.get<TMeSummary>("/me/summary", { signal });
+  return unwrap(supabase.rpc("get_me_summary"), signal);
 }
 
 export function getMyPayslip(runId: string, signal?: AbortSignal) {
-  return http.get<TPayslip>(`/me/payslips/${runId}`, { signal });
+  return unwrap(supabase.rpc("get_my_payslip", { run_id: runId }), signal);
 }

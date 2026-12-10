@@ -1,12 +1,11 @@
-import type { TPage } from "@wrs/contract/common";
-import type { TWaterReading, TWaterReadingBody, TWaterReadingListQuery } from "@wrs/contract/water";
+import type { TWaterReadingBody, TWaterReadingListQuery } from "@wrs/contract/water";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listWaterReadings(query: TWaterReadingListQuery, signal?: AbortSignal) {
-  return http.get<TPage<TWaterReading>>("/water-readings", { params: query, signal });
+  return unwrap(supabase.rpc("list_water_readings", { query }), signal);
 }
 
 export function createWaterReading(body: TWaterReadingBody) {
-  return http.post<TWaterReading>("/water-readings", body);
+  return unwrap(supabase.rpc("create_water_reading", { body }));
 }

@@ -1,7 +1,7 @@
 import cloneDeep from "lodash/cloneDeep";
 import type { TSyncOp } from "@wrs/contract/sync";
 
-import { ApiError } from "@/lib/http";
+import { ApiError } from "@/lib/apiError";
 import { openOfflineDb, type TConflictRecord, type TOutboxRecord, type TOutboxState } from "@/lib/offlineDb";
 import { pullSnapshot, pushOps } from "@/services/sync";
 

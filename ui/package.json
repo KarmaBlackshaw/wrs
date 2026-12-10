@@ -24,11 +24,11 @@
   },
   "dependencies": {
     "@floating-ui/vue": "^2.0.1",
+    "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vueuse/core": "^15.0.0",
     "@vueuse/router": "^15.0.0",
     "@wrs/contract": "*",
-    "axios": "^1.20.0",
     "dayjs": "^1.11.23",
     "idb": "^8.0.4",
     "lodash": "^4.18.1",

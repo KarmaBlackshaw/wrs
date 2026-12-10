@@ -2,7 +2,7 @@
 import type { TPayLine, TPayLineDeduction } from "@wrs/contract/payroll";
 
 import { dismissPayRunShortage, excludePayRunShortage, finalizePayRun, getPayRun, recomputePayRun } from "@/services/payRun";
-import type { ApiError } from "@/lib/http";
+import type { ApiError } from "@/lib/apiError";
 import { ROUTES, type TRowAction } from "@/types";
 
 definePage({ meta: { title: "Payroll run" } });

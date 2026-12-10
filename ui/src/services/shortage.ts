@@ -1,7 +1,7 @@
-import type { TShortage, TShortageBody } from "@wrs/contract/shortage";
+import type { TShortageBody } from "@wrs/contract/shortage";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function createShortage(body: TShortageBody) {
-  return http.post<TShortage>("/shortages", body);
+  return unwrap(supabase.rpc("create_shortage", { body }));
 }

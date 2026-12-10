@@ -1,43 +1,38 @@
 import type {
-  TEmployee,
   TEmployeeCreate,
-  TEmployeeDetail,
   TEmployeeListQuery,
-  TEmployeeOption,
   TEmployeeOptionsQuery,
   TEmployeePasswordBody,
   TEmployeeUpdate,
-  TPayPlan,
   TPayPlanCreate,
 } from "@wrs/contract/employee";
-import type { TPage } from "@wrs/contract/common";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listEmployees(query: TEmployeeListQuery, signal?: AbortSignal) {
-  return http.get<TPage<TEmployee>>("/employees", { params: query, signal });
+  return unwrap(supabase.rpc("list_employees", { query }), signal);
 }
 
 export function listEmployeeOptions(query: TEmployeeOptionsQuery, signal?: AbortSignal) {
-  return http.get<TEmployeeOption[]>("/employees/options", { params: query, signal });
+  return unwrap(supabase.rpc("list_employee_options", { query }), signal);
 }
 
 export function getEmployee(id: string, signal?: AbortSignal) {
-  return http.get<TEmployeeDetail>(`/employees/${id}`, { signal });
+  return unwrap(supabase.rpc("get_employee", { id }), signal);
 }
 
 export function createEmployee(body: TEmployeeCreate) {
-  return http.post<TEmployee>("/employees", body);
+  return unwrap(supabase.rpc("create_employee", { body }));
 }
 
 export function updateEmployee({ id, body }: { id: string; body: TEmployeeUpdate }) {
-  return http.patch<TEmployee>(`/employees/${id}`, body);
+  return unwrap(supabase.rpc("update_employee", { id, body }));
 }
 
 export function setEmployeePassword({ id, body }: { id: string; body: TEmployeePasswordBody }) {
-  return http.post<void>(`/employees/${id}/password`, body);
+  return unwrap(supabase.rpc("set_employee_password", { id, body }));
 }
 
 export function createPayPlan({ employeeId, body }: { employeeId: string; body: TPayPlanCreate }) {
-  return http.post<TPayPlan>(`/employees/${employeeId}/pay-plans`, body);
+  return unwrap(supabase.rpc("create_pay_plan", { employee_id: employeeId, body }));
 }
