@@ -1,4 +1,4 @@
-import type { TPriceCreate, TProductCreate, TProductListQuery, TProductUpdate } from "@wrs/contract/product";
+import type { TPriceCreate, TProductCreate, TProductListQuery, TProductUpdate, TProductVariationCreate } from "@wrs/contract/product";
 
 import { supabase, unwrap } from "@/lib/supabase";
 
@@ -20,4 +20,8 @@ export function updateProduct({ id, body }: { id: string; body: TProductUpdate }
 
 export function createPrice({ productId, body }: { productId: string; body: TPriceCreate }) {
   return unwrap(supabase.rpc("create_price", { product_id: productId, body }));
+}
+
+export function createVariation({ productId, body }: { productId: string; body: TProductVariationCreate }) {
+  return unwrap(supabase.rpc("create_variation", { product_id: productId, body }));
 }
