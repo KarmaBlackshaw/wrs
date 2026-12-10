@@ -111,7 +111,7 @@ function toQuery(writes: TWriteCapture[]) {
 }
 
 async function loadWrites() {
-  const files = globSync("src/tests/e2e/*/writes.ts", { exclude: ["src/tests/e2e/support/**"] }).sort();
+  const files = globSync("src/tests/e2e/**/writes.ts", { exclude: ["src/tests/e2e/support/**"] }).sort();
   const modules: { WRITES: TWriteCapture[] }[] = await Promise.all(files.map((file) => import(pathToFileURL(resolve(file)).href)));
 
   return modules.flatMap(({ WRITES }) => WRITES);

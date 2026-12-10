@@ -65,7 +65,7 @@ npm run e2e -- src/tests/e2e/auth       # one folder or file (paths are relative
 | --- | --- |
 | `npm run e2e` | run the specs against the fixtures |
 | `npm run e2e:capture -- <files>` | run those specs against the hosted project (dev server on :5192) and rewrite the read fixtures they use |
-| `npm run e2e:capture-writes [-- --only <fixture,...>]` | capture the write fixtures listed in `ui/src/tests/e2e/<domain>/writes.ts` |
+| `npm run e2e:capture-writes [-- --only <fixture,...>]` | capture the write fixtures listed in every `ui/src/tests/e2e/**/writes.ts` |
 
 ### Add a spec
 
@@ -88,6 +88,8 @@ test.describe("Cashier drawer", () => {
 
 - Options: `user` (`owner`, `cashier`, `rider1`, `rider2`, `washer`, `helper`, `multi`; default `owner`), `role` (the active role, for a user with several), `isSignedIn: false` for the login screen.
 - `supa.rpc(fn, response)` mocks `POST /rest/v1/rpc/<fn>`. `response` is a fixture name, `{ fixture, transform, when }` (an edited copy, or only for calls whose arguments match `when`), or `{ status, body }` for a body the app ignores. The last matching mock wins. `supa.auth("token" | "logout" | "user", response)` does the same for Supabase Auth.
+- `transform(body, args)` also gets the arguments the app sent, for a response that must echo them (the rider sync results echo each `opId`).
+- `supa.file(objectId, { contentType, body })` serves a Storage download (`/storage/v1/object/files/<id>`).
 - `supa.calls(fn)` returns the arguments the app sent, for asserting a write. `supa.fixture(fn, name)` returns a fixture body.
 - Empty, error and boundary states are edits of a captured fixture (`transform`), or a captured error from a `writes.ts`, never a hand-written payload.
 - Select elements by `data-qa` (`page.getByTestId(...)`). Add the attribute where the spec needs it, kebab-case `<component>-<part>`; an element rendered by a shared component gets it once, in that component.

@@ -20,7 +20,7 @@ type TMockInit<TBody, TArgs> =
       fixture?: string;
       status?: number;
       body?: unknown;
-      transform?: (body: TBody) => unknown;
+      transform?: (body: TBody, args: TArgs) => unknown;
       when?: (args: TArgs) => boolean;
     };
 
@@ -28,14 +28,14 @@ export type TRpcResponse<TFn extends TRpc> = TMockInit<TApiReturns[TFn], TRpcArg
 
 export type TAuthEndpoint = "token" | "logout" | "user";
 
-type TServed = { status: number; body: unknown; headers?: Record<string, string> };
+type TServed = { status: number; body: unknown; headers?: Record<string, string> } | { status: number; raw: string | Buffer; headers: Record<string, string> };
 
 type TMock = {
   path: string;
   isLive: boolean;
   fixture?: string;
   matches: (request: Request) => boolean;
-  respond: () => TServed | undefined;
+  respond: (request: Request) => TServed | undefined;
 };
 
 type TSignedIn = { session: Session; me: TMe };
@@ -45,6 +45,8 @@ const SUPABASE_PATH = /\/(auth|rest|storage)\/v1\//;
 const RPC_PATH = "/rest/v1/rpc/";
 
 const AUTH_PATH = "/auth/v1/";
+
+const STORAGE_PATH = "/storage/v1/object/files/";
 
 const SESSION_TTL_SECONDS = 24 * 60 * 60;
 
@@ -199,7 +201,7 @@ function createSupabaseMock() {
       isLive,
       fixture,
       matches: (request) => when == null || when(parseBody(request)),
-      respond: () => {
+      respond: (request) => {
         if (fixture == null) {
           return { status: status ?? 200, body: body ?? null };
         }
@@ -212,7 +214,11 @@ function createSupabaseMock() {
 
         const served = refresh != null ? refresh(data.body) : data.body;
 
-        return { status: status ?? data.status, headers: data.headers, body: transform != null ? transform(structuredClone(served)) : served };
+        return {
+          status: status ?? data.status,
+          headers: data.headers,
+          body: transform != null ? transform(structuredClone(served), parseBody(request)) : served,
+        };
       },
     });
   }
@@ -290,7 +296,7 @@ function createSupabaseMock() {
       }
     }
 
-    const served = mock.respond();
+    const served = mock.respond(request);
 
     if (served == null) {
       const hint = mock.isLive ? "run npm run e2e:capture" : "add it to <domain>/writes.ts and run npm run e2e:capture-writes";
@@ -301,6 +307,10 @@ function createSupabaseMock() {
     }
 
     const headers = { ...served.headers, "access-control-expose-headers": Object.keys(served.headers ?? {}).join(", ") };
+
+    if ("raw" in served) {
+      return route.fulfill({ status: served.status, headers, body: served.raw });
+    }
 
     return route.fulfill({ status: served.status, headers, contentType: "application/json", body: JSON.stringify(served.body) });
   }
@@ -320,6 +330,14 @@ function createSupabaseMock() {
     },
     auth(endpoint: TAuthEndpoint, response: TMockInit<unknown, unknown>) {
       add({ path: `${AUTH_PATH}${endpoint}`, isLive: endpoint !== "logout", init: response, refresh: endpoint === "token" ? freshTokenBody : undefined });
+    },
+    file(objectId: string, { contentType, body }: { contentType: string; body: string | Buffer }) {
+      mocks.push({
+        path: `${STORAGE_PATH}${objectId}`,
+        isLive: false,
+        matches: () => true,
+        respond: () => ({ status: 200, headers: { "content-type": contentType }, raw: body }),
+      });
     },
     async session(user: TE2EUser) {
       if (IS_CAPTURE) {
