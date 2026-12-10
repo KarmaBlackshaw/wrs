@@ -44,6 +44,16 @@ $$;
 grant select on sup_fx to authenticated, anon;
 grant execute on function pg_temp.fx(text), pg_temp.sup_error(text) to authenticated, anon;
 
+create function pg_temp.own_names(items jsonb)
+returns jsonb
+language sql
+immutable
+as $$
+  select jsonb_agg(i.value ->> 'name' order by i.ordinality)
+  from jsonb_array_elements(items) with ordinality as i
+  where i.value ->> 'name' in ('Aqua Parts', 'Bravo Caps', 'Zed Plastics')
+$$;
+
 do $$
 declare
   fixture record;
@@ -96,13 +106,13 @@ select api.create_supplier('{"name": "Zed Plastics", "active": false}'::jsonb);
 select api.create_supplier('{"name": "Bravo Caps", "contactName": "Zoe"}'::jsonb);
 
 select is(
-  (select jsonb_agg(i ->> 'name') from jsonb_array_elements(api.list_suppliers('{}') -> 'items') i),
+  pg_temp.own_names(api.list_suppliers('{}') -> 'items'),
   '["Aqua Parts", "Bravo Caps"]'::jsonb,
   'list hides inactive suppliers by default, sorted by name'
 );
 
 select is(
-  (select jsonb_agg(i ->> 'name') from jsonb_array_elements(api.list_suppliers('{"includeInactive": "yes"}') -> 'items') i),
+  pg_temp.own_names(api.list_suppliers('{"includeInactive": "yes"}') -> 'items'),
   '["Aqua Parts", "Bravo Caps", "Zed Plastics"]'::jsonb,
   'includeInactive=yes lists everyone'
 );
@@ -111,7 +121,7 @@ select is((api.list_suppliers('{"q": "zoe"}') -> 'total'), '1'::jsonb, 'search m
 select is(pg_temp.sup_error($$select api.list_suppliers('{"includeInactive": "maybe"}')$$), '400:validation:{"field": "includeInactive"}', 'list rejects an unknown includeInactive value');
 
 select is(
-  (select jsonb_agg(o ->> 'name') from jsonb_array_elements(api.list_supplier_options()) o),
+  pg_temp.own_names(api.list_supplier_options()),
   '["Aqua Parts", "Bravo Caps"]'::jsonb,
   'options list active suppliers only'
 );

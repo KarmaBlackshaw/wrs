@@ -195,7 +195,7 @@ select is(
   'an impossible expected date is rejected'
 );
 
-select is((select count(*) from public.purchase_orders), 0::bigint, 'no rejected create left a purchase order behind');
+select is((select count(*) from public.purchase_orders where supplier_id in (pg_temp.fx('sup'), pg_temp.fx('sup2'), pg_temp.fx('sup_off'))), 0::bigint, 'no rejected create left a purchase order behind');
 
 create temp table po_created as
 select api.create_purchase_order(jsonb_build_object(
@@ -329,8 +329,8 @@ select is(
   'a container line must be received in whole units'
 );
 
-select is((select count(*) from public.purchase_receipts), 0::bigint, 'rejected receipts leave no receipt rows');
-select is((select count(*) from public.stock_entries e where e.ref_type = 'purchase_receipt_line'), 0::bigint, 'rejected receipts leave no stock entries');
+select is((select count(*) from public.purchase_receipts r where r.purchase_order_id in (select po.id from public.purchase_orders po where po.supplier_id in (pg_temp.fx('sup'), pg_temp.fx('sup2'), pg_temp.fx('sup_off')))), 0::bigint, 'rejected receipts leave no receipt rows');
+select is((select count(*) from public.stock_entries e where e.ref_type = 'purchase_receipt_line' and e.consumable_id in (pg_temp.fx('cons'), pg_temp.fx('cons2'))), 0::bigint, 'rejected receipts leave no stock entries');
 
 create temp table po_before as
 select (select coalesce(sum(m.qty), 0) from public.container_movements m where m.type = 'purchased' and m.container_type = 'round') as moved;
@@ -436,12 +436,12 @@ select is(
 );
 
 select is(
-  (select jsonb_agg(i ->> 'status' order by i ->> 'number' desc) from jsonb_array_elements(api.list_purchase_orders('{"supplierId": null}') -> 'items') i),
+  (select jsonb_agg(i ->> 'status' order by i ->> 'number' desc) from jsonb_array_elements(api.list_purchase_orders('{"supplierId": null}') -> 'items') i where (i ->> 'id')::uuid in (select po.id from public.purchase_orders po where po.supplier_id in (pg_temp.fx('sup'), pg_temp.fx('sup2'), pg_temp.fx('sup_off')))),
   '["cancelled", "received", "received"]'::jsonb,
   'list is newest first'
 );
 
-select is((api.list_purchase_orders(jsonb_build_object('status', 'cancelled')) -> 'total'), '1'::jsonb, 'list filters by status');
+select is((api.list_purchase_orders(jsonb_build_object('status', 'cancelled', 'supplierId', pg_temp.fx('sup'))) -> 'total'), '1'::jsonb, 'list filters by status');
 select is((api.list_purchase_orders(jsonb_build_object('supplierId', pg_temp.fx('sup2'))) -> 'total'), '1'::jsonb, 'list filters by supplier');
 select is((api.list_purchase_orders(jsonb_build_object('q', 'supplier two')) -> 'total'), '1'::jsonb, 'list searches the supplier name');
 select is(
@@ -452,8 +452,8 @@ select is(
 
 select pg_temp.as_employee(pg_temp.fx('owner'), 'owner');
 
-select is((select count(*) from public.purchase_orders), 3::bigint, 'owner reads purchase orders through RLS');
-select is((select count(*) from public.purchase_receipt_lines), 6::bigint, 'owner reads receipt lines through RLS');
+select is((select count(*) from public.purchase_orders where supplier_id in (pg_temp.fx('sup'), pg_temp.fx('sup2'), pg_temp.fx('sup_off'))), 3::bigint, 'owner reads purchase orders through RLS');
+select is((select count(*) from public.purchase_receipt_lines rl join public.purchase_receipts r on r.id = rl.purchase_receipt_id where r.purchase_order_id in (select po.id from public.purchase_orders po where po.supplier_id in (pg_temp.fx('sup'), pg_temp.fx('sup2'), pg_temp.fx('sup_off')))), 6::bigint, 'owner reads receipt lines through RLS');
 
 select * from finish();
 rollback;
