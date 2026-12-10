@@ -2,7 +2,7 @@
 import type { TDepositSubBody } from "@wrs/contract/deposit";
 import { creditBlock } from "@wrs/contract/rules/creditBlock";
 import { depositDue } from "@wrs/contract/rules/depositDue";
-import { priceAt } from "@wrs/contract/rules/priceAt";
+import { priceFor } from "@wrs/contract/rules/priceFor";
 import type { TPaymentType } from "@wrs/contract/sale";
 
 import { ROUTES } from "@/types";
@@ -15,7 +15,7 @@ const toast = useToast();
 const confirmDialog = useConfirm();
 const riderStore = useRiderStore();
 const syncStore = useSyncStore();
-const { isHydrated, trip, products, containerTypes, allCustomers } = storeToRefs(riderStore);
+const { isHydrated, trip, products, containerTypes, allCustomers, pricing } = storeToRefs(riderStore);
 
 const tripId = computed(() => String(route.params.id));
 
@@ -65,7 +65,7 @@ watch(
   { immediate: true }
 );
 
-function unitPriceOf(productId: string, fallback: number) {
+function unitPriceOf(productId: string, qty: number, fallback: number) {
   const product = products.value.find(({ id }) => id === productId);
 
   if (product == null) {
@@ -74,7 +74,16 @@ function unitPriceOf(productId: string, fallback: number) {
 
   const points = product.currentPrice != null ? [{ amount: product.currentPrice, effectiveFrom: "" }, ...product.upcomingPrices] : product.upcomingPrices;
 
-  return priceAt(points, new Date().toISOString()) ?? fallback;
+  return (
+    priceFor({
+      prices: points,
+      tiers: pricing.value.tiers.filter((tier) => tier.productId === productId),
+      specials: pricing.value.customerPrices.filter((special) => special.customerId === customerId.value && special.productId === productId),
+      customerType: customerId.value != null ? pricing.value.customerTypes[customerId.value] : undefined,
+      qty,
+      at: new Date().toISOString(),
+    }) ?? fallback
+  );
 }
 
 const rows = computed(() =>
@@ -87,7 +96,7 @@ const rows = computed(() =>
 
     const containerType = products.value.find(({ id }) => id === draft.productId)?.containerType ?? null;
 
-    return [{ draft, line, containerType, unitPrice: unitPriceOf(draft.productId, line.unitPrice) }];
+    return [{ draft, line, containerType, unitPrice: unitPriceOf(draft.productId, draft.qty, line.unitPrice) }];
   })
 );
 
