@@ -15,6 +15,7 @@ export * from "./labels/payment";
 export * from "./labels/payroll";
 export * from "./labels/pricing";
 export * from "./labels/product";
+export * from "./labels/purchaseOrder";
 export * from "./labels/sale";
 export * from "./labels/setting";
 export * from "./labels/sync";
