@@ -177,6 +177,10 @@ async function toggleWaive() {
 
     <CustomerPricingCard :customer-id="customer.id" />
 
+    <UiCard title="Attachments">
+      <AttachmentPanel record-type="customer" :record-id="customer.id" />
+    </UiCard>
+
     <CustomerHistoryDeliveries :customer-id="customer.id" />
     <CustomerHistoryPayments :customer-id="customer.id" />
     <CustomerHistoryDeposits :customer-id="customer.id" />

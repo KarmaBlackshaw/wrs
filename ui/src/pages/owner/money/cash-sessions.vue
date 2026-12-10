@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import type { TDrawerSession } from "@wrs/contract/drawer";
+
 import { IconWallet } from "@/components";
 import { FILTER_FIELDS_CLASS } from "@/constants/layout";
 import { listDrawerSessions } from "@/services/drawer";
 import { listEmployeeOptions } from "@/services/employee";
-import { OWNER_TABS, type TTableColumn } from "@/types";
+import { OWNER_TABS, type TAttachmentSheetTarget, type TRowAction, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Cash sessions" } });
 
@@ -42,6 +44,17 @@ const { data, isLoading, error, reload } = useResource(
 
 const rows = computed(() => data.value?.items ?? []);
 
+const attachmentTarget = ref<TAttachmentSheetTarget>();
+
+function sessionActions(row: TDrawerSession): TRowAction[] {
+  return [
+    {
+      label: "Attachments",
+      onSelect: () => (attachmentTarget.value = { recordType: "drawer_session", recordId: row.id, title: `${row.cashierName} cash session attachments` }),
+    },
+  ];
+}
+
 const cashiers = useResource((signal) => listEmployeeOptions({ role: "cashier" }, signal));
 
 const cashierFilterOptions = computed(() => [
@@ -62,6 +75,7 @@ const cashierFilterOptions = computed(() => [
       :is-loading="isLoading"
       :error="error?.message"
       :row-key="(row) => row.id"
+      :row-actions="sessionActions"
       @retry="reload"
     >
       <template #filters>
@@ -90,5 +104,7 @@ const cashierFilterOptions = computed(() => [
         <UiPagination v-if="data != null" v-model:page="page" :total="data.total" :page-size="PAGE_SIZE" @clamp="clampTo" />
       </template>
     </UiDataTable>
+
+    <AttachmentSheet v-model:target="attachmentTarget" />
   </div>
 </template>

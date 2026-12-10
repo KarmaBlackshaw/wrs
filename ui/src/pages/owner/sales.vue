@@ -3,7 +3,7 @@ import type { TPaymentType, TSaleRow, TSaleSource } from "@wrs/contract/sale";
 
 import { IconReceipt } from "@/components";
 import { listSales } from "@/services/sale";
-import type { TOption, TRowAction, TTableColumn } from "@/types";
+import type { TAttachmentSheetTarget, TOption, TRowAction, TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Sales" } });
 
@@ -62,6 +62,7 @@ function itemsText({ lines }: TSaleRow) {
 }
 
 const voidTarget = ref<{ refType: "delivery" | "walk_in_sale"; refId: string; summary: string }>();
+const attachmentTarget = ref<TAttachmentSheetTarget>();
 
 function openVoid(row: TSaleRow) {
   voidTarget.value = {
@@ -75,8 +76,22 @@ function saleLabel({ source, customerName }: TSaleRow) {
   return `${SALE_SOURCE_LABEL[source]} sale, ${customerName ?? "Walk-in"}`;
 }
 
+function openAttachments(row: TSaleRow) {
+  attachmentTarget.value = {
+    recordType: row.source === "walk_in" ? "walk_in_sale" : "delivery",
+    recordId: row.id,
+    title: `${saleLabel(row)} attachments`,
+  };
+}
+
 function saleActions(row: TSaleRow): TRowAction[] {
-  return row.voidStatus === "none" ? [{ label: "Void", onSelect: () => openVoid(row) }] : [];
+  const actions: TRowAction[] = [{ label: "Attachments", onSelect: () => openAttachments(row) }];
+
+  if (row.voidStatus === "none") {
+    actions.push({ label: "Void", onSelect: () => openVoid(row) });
+  }
+
+  return actions;
 }
 </script>
 
@@ -136,5 +151,7 @@ function saleActions(row: TSaleRow): TRowAction[] {
     </UiDataTable>
 
     <VoidRequestSheet v-model:target="voidTarget" @submit="reload" />
+
+    <AttachmentSheet v-model:target="attachmentTarget" />
   </div>
 </template>

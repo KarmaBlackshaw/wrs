@@ -1,3 +1,4 @@
+import type { TAttachment, TAttachmentList } from "@wrs/contract/attachment";
 import type { TApproval } from "@wrs/contract/approval";
 import type { TMe } from "@wrs/contract/auth";
 import type { TPage } from "@wrs/contract/common";
@@ -43,6 +44,7 @@ export type TApiReturns = {
   commit_container_return: TContainerReturnQuote;
   commit_distribution: null;
   create_absence: TAbsence;
+  create_attachment: TAttachment;
   create_consumable: TConsumable;
   create_counts: TContainerCount[];
   create_customer: TCustomer;
@@ -68,6 +70,7 @@ export type TApiReturns = {
   create_waiver_request: TWaiverRequest;
   create_walk_in_sale: TWalkInSale;
   create_water_reading: TWaterReading;
+  delete_attachment: TAttachment;
   delete_expense: TExpense;
   dismiss_pay_run_shortage: TPayRunDetail;
   exclude_pay_run_shortage: TPayRunDetail;
@@ -87,6 +90,7 @@ export type TApiReturns = {
   get_report: TReportTable;
   get_trip: TTripDetail;
   list_approvals: TPage<TApproval>;
+  list_attachments: TAttachmentList;
   list_consumables: TConsumable[];
   list_container_types: TContainerType[];
   list_counts: TPage<TContainerCount>;
