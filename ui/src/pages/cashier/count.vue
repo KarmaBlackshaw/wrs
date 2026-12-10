@@ -69,39 +69,41 @@ async function submit() {
   <div class="mx-auto flex w-full max-w-xl flex-col gap-4">
     <UiPageHeader title="Daily count" subtitle="Count round and slim containers against expected station holdings.">
       <template #actions>
-        <UiButton :loading="isRunning" :disabled="holdings == null" @click="submit">Submit count</UiButton>
+        <UiButton data-qa="count-submit" :loading="isRunning" :disabled="holdings == null" @click="submit">Submit count</UiButton>
       </template>
     </UiPageHeader>
 
-    <UiEmptyState v-if="error != null" title="Couldn't load" :description="error.message">
+    <UiEmptyState v-if="error != null" data-qa="count-error" title="Couldn't load" :description="error.message">
       <template #action>
-        <UiButton variant="secondary" @click="reload">Retry</UiButton>
+        <UiButton data-qa="count-retry" variant="secondary" @click="reload">Retry</UiButton>
       </template>
     </UiEmptyState>
 
     <template v-else-if="holdings != null">
-      <UiCard v-for="type in types" :key="type.code" :title="CONTAINER_TYPE_LABEL[type.code]">
-        <p class="text-sm text-zinc-500">Expected {{ expectedOf(type.code, "full") }} full, {{ expectedOf(type.code, "empty") }} empty</p>
+      <UiCard v-for="type in types" :key="type.code" :data-qa="`count-card-${type.code}`" :title="CONTAINER_TYPE_LABEL[type.code]">
+        <p :data-qa="`count-expected-${type.code}`" class="text-sm text-zinc-500">Expected {{ expectedOf(type.code, "full") }} full, {{ expectedOf(type.code, "empty") }} empty</p>
         <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <UiStepper
+              :data-qa="`count-full-${type.code}`"
               label="Full counted"
               :model-value="countOf(type.code).full"
               :min="0"
               :max="999"
               @update:model-value="(value) => setCount(type.code, 'full', value)"
             />
-            <UiVariancePill class="mt-2" :value="variance(type.code, 'full')" />
+            <UiVariancePill :data-qa="`count-full-variance-${type.code}`" class="mt-2" :value="variance(type.code, 'full')" />
           </div>
           <div>
             <UiStepper
+              :data-qa="`count-empty-${type.code}`"
               label="Empty counted"
               :model-value="countOf(type.code).empty"
               :min="0"
               :max="999"
               @update:model-value="(value) => setCount(type.code, 'empty', value)"
             />
-            <UiVariancePill class="mt-2" :value="variance(type.code, 'empty')" />
+            <UiVariancePill :data-qa="`count-empty-variance-${type.code}`" class="mt-2" :value="variance(type.code, 'empty')" />
           </div>
         </div>
       </UiCard>

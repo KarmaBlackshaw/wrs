@@ -1,0 +1,102 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "rows": [
+      {
+        "cash": 0,
+        "date": "2026-12-11",
+        "source": "Trip",
+        "status": "Deducted",
+        "employee": "Corazon Villanueva",
+        "containers": 1
+      },
+      {
+        "cash": 2000,
+        "date": "2026-11-27",
+        "source": "Trip",
+        "status": "Deducted",
+        "employee": "Mario Cruz",
+        "containers": 0
+      },
+      {
+        "cash": 3500,
+        "date": "2026-11-26",
+        "source": "Trip",
+        "status": "Deducted",
+        "employee": "Corazon Villanueva",
+        "containers": 1
+      },
+      {
+        "cash": 4000,
+        "date": "2026-11-23",
+        "source": "Drawer",
+        "status": "Deducted",
+        "employee": "Ligaya Santos",
+        "containers": 0
+      },
+      {
+        "cash": 8000,
+        "date": "2026-11-20",
+        "source": "Drawer",
+        "status": "Deducted",
+        "employee": "Ligaya Santos",
+        "containers": 0
+      },
+      {
+        "cash": 8000,
+        "date": "2026-11-15",
+        "source": "Drawer",
+        "status": "Deducted",
+        "employee": "Ligaya Santos",
+        "containers": 0
+      },
+      {
+        "cash": 3000,
+        "date": "2026-11-12",
+        "source": "Drawer",
+        "status": "Deducted",
+        "employee": "Ligaya Santos",
+        "containers": 0
+      }
+    ],
+    "columns": [
+      {
+        "key": "date",
+        "align": "left",
+        "label": "Date",
+        "format": "date"
+      },
+      {
+        "key": "employee",
+        "align": "left",
+        "label": "Employee",
+        "format": "text"
+      },
+      {
+        "key": "source",
+        "align": "left",
+        "label": "Source",
+        "format": "text"
+      },
+      {
+        "key": "cash",
+        "align": "right",
+        "label": "Cash",
+        "format": "money"
+      },
+      {
+        "key": "containers",
+        "align": "right",
+        "label": "Containers",
+        "format": "number"
+      },
+      {
+        "key": "status",
+        "align": "left",
+        "label": "Status",
+        "format": "text"
+      }
+    ]
+  }
+}

@@ -24,7 +24,7 @@ type TMockInit<TBody, TArgs> =
       when?: (args: TArgs) => boolean;
     };
 
-export type TRpcResponse<TFn extends TRpc> = TMockInit<TApiReturns[TFn], TRpcArgs<TFn>>;
+export type TRpcResponse<TFn extends TRpc, TArgs = TRpcArgs<TFn>> = TMockInit<TApiReturns[TFn], TArgs>;
 
 export type TAuthEndpoint = "token" | "logout" | "user";
 
@@ -325,7 +325,7 @@ function createSupabaseMock() {
     async settle() {
       await Promise.allSettled([...pending]);
     },
-    rpc<TFn extends TRpc>(fn: TFn, response: TRpcResponse<TFn>) {
+    rpc<TFn extends TRpc, TArgs = TRpcArgs<TFn>>(fn: TFn, response: TRpcResponse<TFn, TArgs>) {
       add({ path: `${RPC_PATH}${fn}`, isLive: READ_RPC.test(fn), init: response });
     },
     auth(endpoint: TAuthEndpoint, response: TMockInit<unknown, unknown>) {
@@ -346,7 +346,7 @@ function createSupabaseMock() {
 
       add({ path: `${RPC_PATH}get_me`, isLive: false, init: `session/${user}` });
     },
-    calls<TFn extends TRpc>(fn: TFn): TRpcArgs<TFn>[] {
+    calls<TFn extends TRpc, TArgs = TRpcArgs<TFn>>(fn: TFn): TArgs[] {
       return argsOf(`${RPC_PATH}${fn}`);
     },
     authCalls(endpoint: TAuthEndpoint) {

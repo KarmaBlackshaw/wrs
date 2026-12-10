@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": [
+    {
+      "code": "round",
+      "deliverable": true,
+      "depositAmount": 20000
+    },
+    {
+      "code": "slim",
+      "deliverable": false,
+      "depositAmount": 15000
+    }
+  ]
+}

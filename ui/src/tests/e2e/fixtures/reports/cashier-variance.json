@@ -1,0 +1,286 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "rows": [
+      {
+        "opened": "2026-12-10T21:27:07.695Z",
+        "cashier": "Ligaya Santos",
+        "counted": null,
+        "opening": 200000,
+        "expected": 335600,
+        "variance": null
+      },
+      {
+        "opened": "2026-12-09T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 260900,
+        "opening": 200000,
+        "expected": 260900,
+        "variance": 0
+      },
+      {
+        "opened": "2026-12-08T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 362800,
+        "opening": 200000,
+        "expected": 362800,
+        "variance": 0
+      },
+      {
+        "opened": "2026-12-07T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 263000,
+        "opening": 200000,
+        "expected": 263000,
+        "variance": 0
+      },
+      {
+        "opened": "2026-12-06T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 287000,
+        "opening": 200000,
+        "expected": 287000,
+        "variance": 0
+      },
+      {
+        "opened": "2026-12-05T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 276000,
+        "opening": 200000,
+        "expected": 276000,
+        "variance": 0
+      },
+      {
+        "opened": "2026-12-04T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 333000,
+        "opening": 200000,
+        "expected": 333000,
+        "variance": 0
+      },
+      {
+        "opened": "2026-12-03T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 337000,
+        "opening": 200000,
+        "expected": 337000,
+        "variance": 0
+      },
+      {
+        "opened": "2026-12-02T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 294000,
+        "opening": 200000,
+        "expected": 294000,
+        "variance": 0
+      },
+      {
+        "opened": "2026-12-01T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 264700,
+        "opening": 200000,
+        "expected": 264700,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-30T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 244200,
+        "opening": 200000,
+        "expected": 244200,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-29T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 289000,
+        "opening": 200000,
+        "expected": 289000,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-28T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 255000,
+        "opening": 200000,
+        "expected": 255000,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-27T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 270000,
+        "opening": 200000,
+        "expected": 270000,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-26T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 285500,
+        "opening": 200000,
+        "expected": 285500,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-25T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 296100,
+        "opening": 200000,
+        "expected": 296100,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-24T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 266500,
+        "opening": 200000,
+        "expected": 266500,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-23T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 317600,
+        "opening": 200000,
+        "expected": 317600,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-22T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 270000,
+        "opening": 200000,
+        "expected": 274000,
+        "variance": -4000
+      },
+      {
+        "opened": "2026-11-21T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 258000,
+        "opening": 200000,
+        "expected": 258000,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-20T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 257000,
+        "opening": 200000,
+        "expected": 257000,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-19T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 296300,
+        "opening": 200000,
+        "expected": 304300,
+        "variance": -8000
+      },
+      {
+        "opened": "2026-11-18T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 294000,
+        "opening": 200000,
+        "expected": 294000,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-17T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 270000,
+        "opening": 200000,
+        "expected": 270000,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-16T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 272500,
+        "opening": 200000,
+        "expected": 272500,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-15T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 246500,
+        "opening": 200000,
+        "expected": 246500,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-14T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 231700,
+        "opening": 200000,
+        "expected": 239700,
+        "variance": -8000
+      },
+      {
+        "opened": "2026-11-13T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 317500,
+        "opening": 200000,
+        "expected": 317500,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-12T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 241000,
+        "opening": 200000,
+        "expected": 241000,
+        "variance": 0
+      },
+      {
+        "opened": "2026-11-11T23:00:00.000Z",
+        "cashier": "Ligaya Santos",
+        "counted": 292500,
+        "opening": 200000,
+        "expected": 295500,
+        "variance": -3000
+      }
+    ],
+    "columns": [
+      {
+        "key": "opened",
+        "align": "left",
+        "label": "Opened",
+        "format": "datetime"
+      },
+      {
+        "key": "cashier",
+        "align": "left",
+        "label": "Cashier",
+        "format": "text"
+      },
+      {
+        "key": "opening",
+        "align": "right",
+        "label": "Opening",
+        "format": "money"
+      },
+      {
+        "key": "expected",
+        "align": "right",
+        "label": "Expected",
+        "format": "money"
+      },
+      {
+        "key": "counted",
+        "align": "right",
+        "label": "Counted",
+        "format": "money"
+      },
+      {
+        "key": "variance",
+        "align": "right",
+        "label": "Variance",
+        "format": "money"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "status": 200,
+  "body": {
+    "containerType": "round",
+    "createdAt": "2026-12-10T22:35:53.607Z",
+    "createdBy": "00000000-0000-4000-8000-000100000001",
+    "createdByName": "Demo Owner",
+    "customerId": null,
+    "fromLabel": "Station",
+    "fromLocation": "station",
+    "full": false,
+    "id": "dbd00d4f-7cfe-40fc-b659-e08c51bdc203",
+    "qty": 1,
+    "reason": "Cracked handle",
+    "refId": "ce36bf0e-f6e4-436b-a343-efa52cb5d3e9",
+    "refType": "manual",
+    "riderId": null,
+    "toLabel": "External",
+    "toLocation": "external",
+    "type": "damaged",
+    "updatedAt": "2026-12-10T22:35:53.607Z"
+  }
+}

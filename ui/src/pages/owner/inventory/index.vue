@@ -61,7 +61,7 @@ function productActions(product: TProduct): TRowAction[] {
       @retry="reload"
     >
       <template #actions>
-        <UiButton @click="isAddOpen = true">Add product</UiButton>
+        <UiButton data-qa="products-add" @click="isAddOpen = true">Add product</UiButton>
       </template>
       <template #cell-name="{ row }">
         <div class="flex items-center gap-2" :data-qa="`inventory-product-${row.id}`">

@@ -1,0 +1,9 @@
+{
+  "status": 409,
+  "body": {
+    "code": "drawer.open_exists",
+    "details": "{\"drawerSessionId\": \"7e16f6df-f92c-4f3f-96b8-1db4e5a63aa5\"}",
+    "hint": null,
+    "message": "You already have an open drawer."
+  }
+}

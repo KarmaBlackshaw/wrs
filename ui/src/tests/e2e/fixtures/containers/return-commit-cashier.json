@@ -1,0 +1,15 @@
+{
+  "status": 200,
+  "body": {
+    "depositOnFile": 60000,
+    "isWaived": false,
+    "lines": [
+      {
+        "containerType": "round",
+        "qty": 1,
+        "refund": 20000
+      }
+    ],
+    "refund": 20000
+  }
+}

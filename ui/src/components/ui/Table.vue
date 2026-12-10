@@ -75,6 +75,7 @@ function cellClass(key: string, row: T) {
         <tr
           v-for="row in rows"
           :key="rowKey(row)"
+          :data-qa="`row-${rowKey(row)}`"
           class="group relative"
           :data-qa="`data-table-row-${rowKey(row)}`"
           :class="[clickable ? 'transition-colors hover:bg-zinc-50' : '', isActive(row) ? 'bg-brand-50 hover:bg-brand-50' : '']"
@@ -83,12 +84,14 @@ function cellClass(key: string, row: T) {
           <td
             v-for="column in columns"
             :key="column.key"
+            :data-qa="`cell-${rowKey(row)}-${column.key}`"
             class="px-4 py-3.5 text-zinc-600 first:pl-5 last:pr-5"
             :class="[column.align === 'right' ? 'text-right tabular-nums' : 'text-left', cellClass(column.key, row)]"
           >
             <button
               v-if="clickable && column.key === columns[0]?.key"
               type="button"
+              :data-qa="`row-open-${rowKey(row)}`"
               class="cursor-pointer text-left after:absolute after:inset-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600"
               @click="emit('row-click', row)"
             >

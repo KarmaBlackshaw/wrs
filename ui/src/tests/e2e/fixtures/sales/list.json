@@ -1,0 +1,370 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "e3a08ae1-a26b-4692-bc0d-66b61822f9a7",
+        "lines": [
+          {
+            "qty": 5,
+            "productId": "00000000-0000-4000-8000-000400000005",
+            "productName": "Bottled Water 500mL"
+          }
+        ],
+        "amount": 7500,
+        "byName": "Ligaya Santos",
+        "source": "walk_in",
+        "createdAt": "2026-12-10T21:27:07.695Z",
+        "voidStatus": "none",
+        "paymentType": "cash",
+        "customerName": null
+      },
+      {
+        "id": "d8a7e790-0b01-4622-92b8-587a2d148c3a",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000006",
+            "productName": "Ice, per bag"
+          }
+        ],
+        "amount": 5000,
+        "byName": "Ligaya Santos",
+        "source": "walk_in",
+        "createdAt": "2026-12-10T21:27:07.695Z",
+        "voidStatus": "none",
+        "paymentType": "cash",
+        "customerName": null
+      },
+      {
+        "id": "d54f3020-f422-41dd-a738-43ed3d1aeefd",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "productName": "Round Container Refill"
+          }
+        ],
+        "amount": 3500,
+        "byName": "Ligaya Santos",
+        "source": "walk_in",
+        "createdAt": "2026-12-10T21:27:07.695Z",
+        "voidStatus": "none",
+        "paymentType": "cash",
+        "customerName": "Josefina Ramos"
+      },
+      {
+        "id": "d1fd9add-2694-44a2-9807-3eb71231fcfe",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000005",
+            "productName": "Bottled Water 500mL"
+          },
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000002",
+            "productName": "Slim Container Refill"
+          }
+        ],
+        "amount": 9000,
+        "byName": "Ligaya Santos",
+        "source": "walk_in",
+        "createdAt": "2026-12-10T21:27:07.695Z",
+        "voidStatus": "none",
+        "paymentType": "cash",
+        "customerName": null
+      },
+      {
+        "id": "a1677fa6-0361-479f-b709-efde23435838",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000006",
+            "productName": "Ice, per bag"
+          },
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "productName": "Round Container Refill"
+          }
+        ],
+        "amount": 17000,
+        "byName": "Ligaya Santos",
+        "source": "walk_in",
+        "createdAt": "2026-12-10T21:27:07.695Z",
+        "voidStatus": "none",
+        "paymentType": "cash",
+        "customerName": null
+      },
+      {
+        "id": "6dadad29-1074-4768-8a43-352f0536c9b1",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000005",
+            "productName": "Bottled Water 500mL"
+          }
+        ],
+        "amount": 3000,
+        "byName": "Ligaya Santos",
+        "source": "walk_in",
+        "createdAt": "2026-12-10T21:27:07.695Z",
+        "voidStatus": "none",
+        "paymentType": "e_wallet",
+        "customerName": null
+      },
+      {
+        "id": "4f8c964e-aa5e-458f-8356-363574701146",
+        "lines": [
+          {
+            "qty": 40,
+            "productId": "00000000-0000-4000-8000-000400000005",
+            "productName": "Bottled Water 500mL"
+          }
+        ],
+        "amount": 60000,
+        "byName": "Ligaya Santos",
+        "source": "walk_in",
+        "createdAt": "2026-12-10T21:27:07.695Z",
+        "voidStatus": "pending",
+        "paymentType": "cash",
+        "customerName": null
+      },
+      {
+        "id": "2d735db8-9922-4f51-8d20-79da9fa61ad8",
+        "lines": [
+          {
+            "qty": 4,
+            "productId": "00000000-0000-4000-8000-000400000005",
+            "productName": "Bottled Water 500mL"
+          },
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000002",
+            "productName": "Slim Container Refill"
+          }
+        ],
+        "amount": 12000,
+        "byName": "Ligaya Santos",
+        "source": "walk_in",
+        "createdAt": "2026-12-10T21:27:07.695Z",
+        "voidStatus": "none",
+        "paymentType": "cash",
+        "customerName": null
+      },
+      {
+        "id": "1b0ffc81-86ea-4440-ac23-e151a998315c",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "productName": "Round Container Refill"
+          }
+        ],
+        "amount": 7000,
+        "byName": "Ligaya Santos",
+        "source": "walk_in",
+        "createdAt": "2026-12-10T21:27:07.695Z",
+        "voidStatus": "none",
+        "paymentType": "credit",
+        "customerName": "Renato Gonzales"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000313",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "productName": "Round Container Refill"
+          }
+        ],
+        "amount": 7000,
+        "byName": "Mario Cruz",
+        "source": "delivery",
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "voidStatus": "none",
+        "paymentType": "credit",
+        "customerName": "Estrella Manalo"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000312",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "productName": "Round Container Refill"
+          }
+        ],
+        "amount": 3500,
+        "byName": "Corazon Villanueva",
+        "source": "delivery",
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "voidStatus": "none",
+        "paymentType": "cash",
+        "customerName": "Josefina Ramos"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000311",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "productName": "Round Container Refill"
+          }
+        ],
+        "amount": 3500,
+        "byName": "Corazon Villanueva",
+        "source": "delivery",
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "voidStatus": "none",
+        "paymentType": "cash",
+        "customerName": "Corazon Ferrer"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000310",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "productName": "Round Container Refill"
+          }
+        ],
+        "amount": 3500,
+        "byName": "Corazon Villanueva",
+        "source": "delivery",
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "voidStatus": "none",
+        "paymentType": "cash",
+        "customerName": "Nenita Ocampo"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000309",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "productName": "Round Container Refill"
+          }
+        ],
+        "amount": 10500,
+        "byName": "Ramil Bautista",
+        "source": "delivery",
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "voidStatus": "none",
+        "paymentType": "credit",
+        "customerName": "Rogelio Pascual"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000308",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "productName": "Round Container Refill"
+          }
+        ],
+        "amount": 3500,
+        "byName": "Ramil Bautista",
+        "source": "delivery",
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "voidStatus": "none",
+        "paymentType": "e_wallet",
+        "customerName": "Marilou Espino"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000307",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "productName": "Round Container Refill"
+          }
+        ],
+        "amount": 3500,
+        "byName": "Ramil Bautista",
+        "source": "delivery",
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "voidStatus": "none",
+        "paymentType": "cash",
+        "customerName": "Eduardo Mercado"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000306",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "productName": "Round Container Refill"
+          }
+        ],
+        "amount": 10500,
+        "byName": "Ramil Bautista",
+        "source": "delivery",
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "voidStatus": "none",
+        "paymentType": "cash",
+        "customerName": "Armando Salvador"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000305",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "productName": "Round Container Refill"
+          }
+        ],
+        "amount": 10500,
+        "byName": "Ramil Bautista",
+        "source": "delivery",
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "voidStatus": "none",
+        "paymentType": "credit",
+        "customerName": "Bienvenido Torres"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000304",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "productName": "Round Container Refill"
+          }
+        ],
+        "amount": 7000,
+        "byName": "Mario Cruz",
+        "source": "delivery",
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "voidStatus": "none",
+        "paymentType": "cash",
+        "customerName": "Perlita Magsino"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000303",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "productName": "Round Container Refill"
+          }
+        ],
+        "amount": 3500,
+        "byName": "Mario Cruz",
+        "source": "delivery",
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "voidStatus": "none",
+        "paymentType": "cash",
+        "customerName": "Aling Rosa Hernandez"
+      }
+    ],
+    "total": 756,
+    "totals": {
+      "count": 747,
+      "amount": 5258500
+    },
+    "pageSize": 20
+  }
+}

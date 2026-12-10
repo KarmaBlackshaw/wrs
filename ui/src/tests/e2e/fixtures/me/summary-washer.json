@@ -1,0 +1,27 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "pto": {
+      "used": 0,
+      "year": 2026,
+      "allowance": 5,
+      "remaining": 5
+    },
+    "loans": [],
+    "payslips": [
+      {
+        "net": 40000,
+        "runId": "b5e30c05-4c51-4fb1-b5a3-991ea2eb2929",
+        "periodEnd": "2026-11-25",
+        "periodStart": "2026-11-11"
+      },
+      {
+        "net": 40000,
+        "runId": "1834d82f-c391-4627-86aa-1c838ed5d169",
+        "periodEnd": "2026-11-10",
+        "periodStart": "2026-10-27"
+      }
+    ]
+  }
+}

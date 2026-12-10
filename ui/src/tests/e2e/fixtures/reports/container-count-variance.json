@@ -1,0 +1,638 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "rows": [
+      {
+        "date": "2026-12-10",
+        "type": "Round",
+        "countedFull": 1,
+        "countedEmpty": 153,
+        "expectedFull": 1,
+        "varianceFull": 0,
+        "expectedEmpty": 153,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-10",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-09",
+        "type": "Round",
+        "countedFull": 1,
+        "countedEmpty": 153,
+        "expectedFull": 1,
+        "varianceFull": 0,
+        "expectedEmpty": 153,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-09",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-08",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 153,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 154,
+        "varianceEmpty": -1
+      },
+      {
+        "date": "2026-12-08",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-07",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 154,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 154,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-07",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-06",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 154,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 154,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-06",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-05",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 154,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 154,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-05",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-04",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 155,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 155,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-04",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-03",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 155,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 155,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-03",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-02",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 155,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 155,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-02",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-01",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 155,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 155,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-12-01",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-30",
+        "type": "Round",
+        "countedFull": 1,
+        "countedEmpty": 154,
+        "expectedFull": 1,
+        "varianceFull": 0,
+        "expectedEmpty": 154,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-30",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-29",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 155,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 155,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-29",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-28",
+        "type": "Round",
+        "countedFull": 3,
+        "countedEmpty": 152,
+        "expectedFull": 3,
+        "varianceFull": 0,
+        "expectedEmpty": 152,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-28",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-27",
+        "type": "Round",
+        "countedFull": 3,
+        "countedEmpty": 151,
+        "expectedFull": 3,
+        "varianceFull": 0,
+        "expectedEmpty": 151,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-27",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-26",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 154,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 154,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-26",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-25",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 154,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 154,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-25",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-24",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 154,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 154,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-24",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-23",
+        "type": "Round",
+        "countedFull": 10,
+        "countedEmpty": 145,
+        "expectedFull": 10,
+        "varianceFull": 0,
+        "expectedEmpty": 145,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-23",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 79,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": -1
+      },
+      {
+        "date": "2026-11-22",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 155,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 155,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-22",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-21",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 155,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 155,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-21",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-20",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 155,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 155,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-20",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-19",
+        "type": "Round",
+        "countedFull": 2,
+        "countedEmpty": 154,
+        "expectedFull": 2,
+        "varianceFull": 0,
+        "expectedEmpty": 154,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-19",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-18",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 156,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 156,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-18",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-17",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 155,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 155,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-17",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-16",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 155,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 155,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-16",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-15",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 156,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 156,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-15",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-14",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 156,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 156,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-14",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-13",
+        "type": "Round",
+        "countedFull": 0,
+        "countedEmpty": 157,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 157,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-13",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-12",
+        "type": "Round",
+        "countedFull": 5,
+        "countedEmpty": 151,
+        "expectedFull": 5,
+        "varianceFull": 0,
+        "expectedEmpty": 151,
+        "varianceEmpty": 0
+      },
+      {
+        "date": "2026-11-12",
+        "type": "Slim",
+        "countedFull": 0,
+        "countedEmpty": 80,
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      }
+    ],
+    "columns": [
+      {
+        "key": "date",
+        "align": "left",
+        "label": "Date",
+        "format": "date"
+      },
+      {
+        "key": "type",
+        "align": "left",
+        "label": "Type",
+        "format": "text"
+      },
+      {
+        "key": "countedFull",
+        "align": "right",
+        "label": "Counted full",
+        "format": "number"
+      },
+      {
+        "key": "expectedFull",
+        "align": "right",
+        "label": "Expected full",
+        "format": "number"
+      },
+      {
+        "key": "varianceFull",
+        "align": "right",
+        "label": "Variance full",
+        "format": "number"
+      },
+      {
+        "key": "countedEmpty",
+        "align": "right",
+        "label": "Counted empty",
+        "format": "number"
+      },
+      {
+        "key": "expectedEmpty",
+        "align": "right",
+        "label": "Expected empty",
+        "format": "number"
+      },
+      {
+        "key": "varianceEmpty",
+        "align": "right",
+        "label": "Variance empty",
+        "format": "number"
+      }
+    ]
+  }
+}

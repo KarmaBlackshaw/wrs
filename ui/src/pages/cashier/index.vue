@@ -63,20 +63,27 @@ function expenseKey(expense: TExpense) {
       </template>
     </UiPageHeader>
 
-    <UiEmptyState v-if="error != null" title="Couldn't load" :description="error.message">
+    <UiEmptyState v-if="error != null" data-qa="drawer-error" title="Couldn't load" :description="error.message">
       <template #action>
-        <UiButton variant="secondary" @click="reload">Retry</UiButton>
+        <UiButton data-qa="drawer-retry" variant="secondary" @click="reload">Retry</UiButton>
       </template>
     </UiEmptyState>
 
     <template v-else-if="drawer != null">
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5" data-qa="cashier-drawer-stats">
-        <UiStatCard v-for="stat in stats" :key="stat.label" :label="stat.label" :tone="stat.tone">
+        <UiStatCard v-for="stat in stats" :key="stat.label" :data-qa="`drawer-stat-${stat.label}`" :label="stat.label" :tone="stat.tone">
           <UiMoneyText :centavos="stat.centavos" size="lg" :tone="stat.tone" />
         </UiStatCard>
       </div>
 
-      <UiDataTable title="Drawer expenses this session" :columns="expenseColumns" :rows="drawer.expenses" :row-key="expenseKey" :is-loading="isLoading">
+      <UiDataTable
+        data-qa="drawer-expenses"
+        title="Drawer expenses this session"
+        :columns="expenseColumns"
+        :rows="drawer.expenses"
+        :row-key="expenseKey"
+        :is-loading="isLoading"
+      >
         <template #cell-amount="{ row }">
           <UiMoneyText :centavos="row.amount" />
         </template>
@@ -86,9 +93,14 @@ function expenseKey(expense: TExpense) {
       </UiDataTable>
     </template>
 
-    <UiEmptyState v-else-if="drawer === null" title="Drawer is closed" description="Open the drawer with a starting cash count to begin the day.">
+    <UiEmptyState
+      v-else-if="drawer === null"
+      data-qa="drawer-closed"
+      title="Drawer is closed"
+      description="Open the drawer with a starting cash count to begin the day."
+    >
       <template #action>
-        <UiButton @click="openSheetOpen = true">Open drawer</UiButton>
+        <UiButton data-qa="drawer-open" @click="openSheetOpen = true">Open drawer</UiButton>
       </template>
     </UiEmptyState>
 

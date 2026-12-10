@@ -90,7 +90,7 @@ test.describe("Cashier drawer", () => {
 - `supa.rpc(fn, response)` mocks `POST /rest/v1/rpc/<fn>`. `response` is a fixture name, `{ fixture, transform, when }` (an edited copy, or only for calls whose arguments match `when`), or `{ status, body }` for a body the app ignores. The last matching mock wins. `supa.auth("token" | "logout" | "user", response)` does the same for Supabase Auth.
 - `transform(body, args)` also gets the arguments the app sent, for a response that must echo them (the rider sync results echo each `opId`).
 - `supa.file(objectId, { contentType, body })` serves a Storage download (`/storage/v1/object/files/<id>`).
-- `supa.calls(fn)` returns the arguments the app sent, for asserting a write. `supa.fixture(fn, name)` returns a fixture body.
+- `supa.calls(fn)` returns the arguments the app sent, for asserting a write. The generated types give arguments as `Json`; name the contract shape instead with `supa.calls<"create_walk_in_sale", { body: TWalkInSaleBody }>("create_walk_in_sale")`, or annotate the `when` / `transform` parameter (`when: ({ query }: { query: TSaleListQuery }) => ...`). `supa.fixture(fn, name)` returns a fixture body.
 - Empty, error and boundary states are edits of a captured fixture (`transform`), or a captured error from a `writes.ts`, never a hand-written payload.
 - Select elements by `data-qa` (`page.getByTestId(...)`). Add the attribute where the spec needs it, kebab-case `<component>-<part>`; an element rendered by a shared component gets it once, in that component.
 - A test fails on any console error, failed request or HTTP status of 400 and above. Declare the ones a test expects with `qaGuard.expect({ kind: "http", status: 409, url: /\/rpc\/open_drawer/ })`.

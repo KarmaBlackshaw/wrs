@@ -141,17 +141,17 @@ async function toggleWaive() {
 
     <UiCard v-if="customer.status === 'pending'" title="Pending approval">
       <template #actions>
-        <UiButton size="md" :loading="approveAction.isRunning.value" @click="approve">Approve</UiButton>
+        <UiButton data-qa="customer-approve" size="md" :loading="approveAction.isRunning.value" @click="approve">Approve</UiButton>
       </template>
       <p class="text-base text-zinc-700">Review the details, edit if needed, then approve.</p>
     </UiCard>
 
     <div data-qa="owner-customer-stats" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <UiStatCard label="Containers held">{{ customer.containersHeld }}</UiStatCard>
-      <UiStatCard label="Deposit on file">
+      <UiStatCard data-qa="customer-containers-held" label="Containers held">{{ customer.containersHeld }}</UiStatCard>
+      <UiStatCard data-qa="customer-deposit-on-file" label="Deposit on file">
         <UiMoneyText :centavos="customer.depositOnFile" size="lg" />
       </UiStatCard>
-      <UiStatCard label="Credit balance" :tone="creditTone">
+      <UiStatCard data-qa="customer-credit-balance" label="Credit balance" :tone="creditTone">
         <UiMoneyText :centavos="customer.creditBalance" size="lg" />
         <template v-if="customer.creditEnabled && customer.agingBucket != null">
           <span class="ml-2 text-sm font-normal"
@@ -159,17 +159,21 @@ async function toggleWaive() {
           >
         </template>
       </UiStatCard>
-      <UiStatCard label="Next due" :tone="dueTone">{{ customer.nextDueOn != null ? formatDate(customer.nextDueOn) : "Not set" }}</UiStatCard>
+      <UiStatCard data-qa="customer-next-due" label="Next due" :tone="dueTone">{{
+        customer.nextDueOn != null ? formatDate(customer.nextDueOn) : "Not set"
+      }}</UiStatCard>
     </div>
 
     <UiCard title="Credit and deposit">
       <div class="flex flex-col gap-1 text-base text-zinc-700">
-        <p>Credit: {{ creditText }}</p>
-        <p>Deposit: {{ customer.depositWaived ? "Waived" : "Charged per borrowed container" }}</p>
+        <p data-qa="customer-credit-text">Credit: {{ creditText }}</p>
+        <p data-qa="customer-deposit-text">Deposit: {{ customer.depositWaived ? "Waived" : "Charged per borrowed container" }}</p>
       </div>
       <div class="mt-3 flex flex-wrap gap-2">
-        <UiButton variant="secondary" size="md" @click="openCredit">{{ customer.creditEnabled ? "Change credit limit" : "Enable credit" }}</UiButton>
-        <UiButton variant="secondary" size="md" :loading="waiverAction.isRunning.value" @click="toggleWaive">{{
+        <UiButton data-qa="customer-credit-open" variant="secondary" size="md" @click="openCredit">{{
+          customer.creditEnabled ? "Change credit limit" : "Enable credit"
+        }}</UiButton>
+        <UiButton data-qa="customer-waive-toggle" variant="secondary" size="md" :loading="waiverAction.isRunning.value" @click="toggleWaive">{{
           customer.depositWaived ? "Un-waive deposit" : "Waive deposit"
         }}</UiButton>
       </div>

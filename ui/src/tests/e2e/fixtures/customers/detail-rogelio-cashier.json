@@ -1,0 +1,38 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "id": "00000000-0000-4000-8000-000300000014",
+    "phone": "09170000014",
+    "status": "active",
+    "address": "40 Anahaw St., Brgy. San Juan, Taytay, Rizal",
+    "riderId": "00000000-0000-4000-8000-000100000004",
+    "coverage": {
+      "from": "2026-12-11",
+      "until": "2026-12-12",
+      "coveringRiderId": "00000000-0000-4000-8000-000100000007",
+      "coveringRiderName": "Corazon Villanueva"
+    },
+    "lastName": "Pascual",
+    "createdAt": "2026-10-24T16:00:00.000Z",
+    "dueStatus": "due",
+    "firstName": "Rogelio",
+    "nextDueOn": null,
+    "riderName": "Ramil Bautista",
+    "updatedAt": "2026-12-10T21:27:07.695Z",
+    "heldByType": {
+      "slim": 0,
+      "round": 3
+    },
+    "agingBucket": "current",
+    "creditLimit": 200000,
+    "creditBalance": 42000,
+    "creditEnabled": true,
+    "depositOnFile": 60000,
+    "depositWaived": false,
+    "containersHeld": 3,
+    "lastDeliveredAt": "2026-12-10T21:27:07.694Z",
+    "creditLimitOverride": 200000,
+    "deliveryIntervalDays": null
+  }
+}

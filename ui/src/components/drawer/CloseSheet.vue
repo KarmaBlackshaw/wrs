@@ -40,18 +40,18 @@ async function submit() {
 </script>
 
 <template>
-  <UiBottomSheet v-model:open="open" title="Close with count">
+  <UiBottomSheet v-model:open="open" data-qa="drawer-close-sheet" title="Close with count">
     <div class="flex flex-col gap-4">
-      <UiStatCard label="Expected cash"><UiMoneyText :centavos="expected" size="lg" /></UiStatCard>
-      <UiMoneyPad v-model="countedCash" :suggestion="expected" />
-      <p class="text-center text-lg font-semibold" :class="varianceClass">{{ varianceText }}</p>
+      <UiStatCard label="Expected cash"><UiMoneyText data-qa="drawer-close-expected" :centavos="expected" size="lg" /></UiStatCard>
+      <UiMoneyPad v-model="countedCash" data-qa="drawer-close-pad" :suggestion="expected" />
+      <p data-qa="drawer-close-variance" class="text-center text-lg font-semibold" :class="varianceClass">{{ varianceText }}</p>
     </div>
 
     <template #footer>
       <div class="flex flex-col gap-2">
-        <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
+        <p v-if="error != null" data-qa="drawer-close-error" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
-          <UiButton :loading="isRunning" @click="submit">Close drawer</UiButton>
+          <UiButton data-qa="drawer-close-submit" :loading="isRunning" @click="submit">Close drawer</UiButton>
         </div>
       </div>
     </template>

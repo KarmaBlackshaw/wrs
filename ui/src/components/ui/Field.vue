@@ -60,7 +60,7 @@ const describedBy = computed(() => {
         @input="onInput"
       />
     </div>
-    <p v-if="error" :id="errorId" class="text-sm text-red-700">{{ error }}</p>
+    <p v-if="error" data-qa="field-error" :id="errorId" class="text-sm text-red-700">{{ error }}</p>
     <p v-else-if="hint" :id="hintId" class="text-sm text-zinc-500">{{ hint }}</p>
   </div>
 </template>

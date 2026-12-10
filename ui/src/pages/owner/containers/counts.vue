@@ -54,10 +54,10 @@ function variance(row: TContainerCount) {
   >
     <template #filters>
       <UiFilterChip label="From" :value="from && formatDate(from)" @clear="from = ''">
-        <UiField v-model="from" label="From" type="date" />
+        <UiField v-model="from" data-qa="counts-from" label="From" type="date" />
       </UiFilterChip>
       <UiFilterChip label="To" :value="to && formatDate(to)" @clear="to = ''">
-        <UiField v-model="to" label="To" type="date" />
+        <UiField v-model="to" data-qa="counts-to" label="To" type="date" />
       </UiFilterChip>
     </template>
     <template #cell-date="{ row }">{{ formatDate(row.date) }}</template>

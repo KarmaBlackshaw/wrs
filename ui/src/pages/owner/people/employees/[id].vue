@@ -57,7 +57,7 @@ const absenceOpen = ref(false);
   <div v-else-if="employee != null" class="flex flex-col gap-4">
     <UiPageHeader :title="fullName(employee)" :subtitle="employee.phone ?? undefined" :back="backTo">
       <template #actions>
-        <UiButton size="md" variant="secondary" @click="absenceOpen = true">Mark absent</UiButton>
+        <UiButton data-qa="employee-mark-absent" size="md" variant="secondary" @click="absenceOpen = true">Mark absent</UiButton>
         <UiStatusPill :tone="employee.active ? 'ok' : 'neutral'">{{ employee.active ? "Active" : "Inactive" }}</UiStatusPill>
       </template>
     </UiPageHeader>
@@ -74,10 +74,10 @@ const absenceOpen = ref(false);
 
     <UiCard title="Current pay plan">
       <template #actions>
-        <UiButton size="md" variant="secondary" @click="editOpen = true">Edit pay plan</UiButton>
+        <UiButton data-qa="employee-edit-pay-plan" size="md" variant="secondary" @click="editOpen = true">Edit pay plan</UiButton>
       </template>
 
-      <div v-if="employee.currentPlan != null" class="flex flex-col gap-1 text-base text-zinc-700">
+      <div v-if="employee.currentPlan != null" data-qa="employee-current-plan" class="flex flex-col gap-1 text-base text-zinc-700">
         <p>{{ PAY_FREQUENCY_LABEL[employee.currentPlan.frequency] }} · {{ RATE_BASIS_LABEL[employee.currentPlan.rateBasis] }}</p>
         <p>Base rate: <UiMoneyText :centavos="employee.currentPlan.baseRate" /></p>
         <p v-if="employee.currentPlan.quota != null">Quota: {{ employee.currentPlan.quota }} containers/day</p>
@@ -90,7 +90,7 @@ const absenceOpen = ref(false);
       <UiEmptyState v-else title="No pay plan set" />
     </UiCard>
 
-    <UiCard :title="`PTO ${employee.pto.year}`">
+    <UiCard data-qa="employee-pto" :title="`PTO ${employee.pto.year}`">
       <div class="flex flex-col gap-1 text-base text-zinc-700">
         <p>{{ employee.pto.remaining }} of {{ employee.pto.allowance }} days remaining</p>
         <p class="text-sm text-zinc-500">{{ employee.pto.used }} used</p>

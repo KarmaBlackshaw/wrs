@@ -115,8 +115,8 @@ function rowActions(customer: TCustomer): TRowAction[] {
     @row-click="openCustomer"
   >
     <template #actions>
-      <UiSearchInput v-model="search" label="Search customers by name, phone, address, or rider" />
-      <UiButton @click="isAddOpen = true">Add customer</UiButton>
+      <UiSearchInput v-model="search" data-qa="rider-customer-search" label="Search customers by name, phone, address, or rider" />
+      <UiButton data-qa="rider-customer-add" @click="isAddOpen = true">Add customer</UiButton>
     </template>
     <template #cell-name="{ row }">
       <span class="block">{{ fullName(row) }}</span>
@@ -133,7 +133,7 @@ function rowActions(customer: TCustomer): TRowAction[] {
     </template>
     <template #cell-rider="{ row }">{{ row.riderName ?? "Open" }}</template>
     <template #empty>
-      <UiEmptyState title="No customers found" :description="EMPTY_DESCRIPTION[scope]" />
+      <UiEmptyState data-qa="customers-empty" title="No customers found" :description="EMPTY_DESCRIPTION[scope]" />
     </template>
   </UiDataTable>
 

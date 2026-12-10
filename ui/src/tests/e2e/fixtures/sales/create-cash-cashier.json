@@ -1,0 +1,25 @@
+{
+  "status": 200,
+  "body": {
+    "amount": 7000,
+    "byName": "Ligaya Santos",
+    "createdAt": "2026-12-10T22:39:58.732Z",
+    "customerId": null,
+    "customerName": null,
+    "drawerSessionId": "7e16f6df-f92c-4f3f-96b8-1db4e5a63aa5",
+    "id": "b84413a5-6dae-4d5f-8055-341a39936066",
+    "lines": [
+      {
+        "borrowed": 0,
+        "productId": "00000000-0000-4000-8000-000400000001",
+        "productName": "Round Container Refill",
+        "qty": 2,
+        "returned": 0,
+        "unitPrice": 3500
+      }
+    ],
+    "paymentType": "cash",
+    "updatedAt": "2026-12-10T22:39:58.732Z",
+    "voidedAt": null
+  }
+}

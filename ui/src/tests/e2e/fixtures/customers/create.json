@@ -1,0 +1,32 @@
+{
+  "status": 200,
+  "body": {
+    "address": "1 Test St., Taytay, Rizal",
+    "agingBucket": null,
+    "containersHeld": 0,
+    "coverage": null,
+    "createdAt": "2026-12-10T22:35:53.607Z",
+    "creditBalance": 0,
+    "creditEnabled": false,
+    "creditLimit": 50000,
+    "creditLimitOverride": null,
+    "deliveryIntervalDays": null,
+    "depositOnFile": 0,
+    "depositWaived": false,
+    "dueStatus": "due",
+    "firstName": "Test",
+    "heldByType": {
+      "round": 0,
+      "slim": 0
+    },
+    "id": "86585767-33c4-4a35-baf1-84a865347164",
+    "lastDeliveredAt": null,
+    "lastName": "Customer",
+    "nextDueOn": null,
+    "phone": "09175550101",
+    "riderId": null,
+    "riderName": null,
+    "status": "active",
+    "updatedAt": "2026-12-10T22:35:53.607Z"
+  }
+}

@@ -77,7 +77,7 @@ const isMovementSheetOpen = ref(false);
       @retry="reload"
     >
       <template #actions>
-        <UiButton @click="isMovementSheetOpen = true">Record movement</UiButton>
+        <UiButton data-qa="movements-record" @click="isMovementSheetOpen = true">Record movement</UiButton>
       </template>
       <template #filters>
         <UiFilterChip label="Movement" :value="typeChipValue" @clear="type = 'all'">

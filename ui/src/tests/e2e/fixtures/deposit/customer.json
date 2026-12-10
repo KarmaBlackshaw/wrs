@@ -1,0 +1,47 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "f1c0c515-1749-47ac-8f49-b654ffc7b500",
+        "qty": 1,
+        "kind": "collected",
+        "refId": "00000000-0000-4000-8000-001300000088",
+        "amount": 20000,
+        "byName": "Mario Cruz",
+        "method": "cash",
+        "tripId": "37843183-dfe1-481b-90c2-0787c8be4808",
+        "refType": "delivery",
+        "createdAt": "2026-11-09T03:00:00.000Z",
+        "createdBy": "00000000-0000-4000-8000-000100000003",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "customerName": "Teresita Navarro",
+        "containerType": "round",
+        "drawerSessionId": null
+      },
+      {
+        "id": "01ef941a-31b1-487b-b0c8-4c30808cec47",
+        "qty": 2,
+        "kind": "collected",
+        "refId": "2831ea85-10a4-42d7-acca-33dfd933ca75",
+        "amount": 40000,
+        "byName": "Ligaya Santos",
+        "method": "cash",
+        "tripId": null,
+        "refType": "walk_in_sale",
+        "createdAt": "2026-11-03T07:35:00.000Z",
+        "createdBy": "00000000-0000-4000-8000-000100000002",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "customerName": "Teresita Navarro",
+        "containerType": "round",
+        "drawerSessionId": "9f92e6b3-2897-48d4-824a-2f82d4a57244"
+      }
+    ],
+    "total": 2,
+    "pageSize": 25
+  }
+}

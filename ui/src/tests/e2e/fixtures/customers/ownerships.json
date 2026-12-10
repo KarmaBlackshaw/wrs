@@ -1,0 +1,31 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "371f9b33-1fd9-479c-88be-e7be02a7bc76",
+        "byId": "00000000-0000-4000-8000-000100000003",
+        "event": "claimed_by_delivery",
+        "byName": "Mario Cruz",
+        "riderId": "00000000-0000-4000-8000-000100000003",
+        "createdAt": "2026-11-09T03:00:00.000Z",
+        "riderName": "Mario Cruz",
+        "customerId": "00000000-0000-4000-8000-000300000015"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001400000015",
+        "byId": "00000000-0000-4000-8000-000100000001",
+        "event": "created",
+        "byName": "Demo Owner",
+        "riderId": null,
+        "createdAt": "2026-10-24T16:00:00.000Z",
+        "riderName": null,
+        "customerId": "00000000-0000-4000-8000-000300000015"
+      }
+    ],
+    "total": 2,
+    "pageSize": 25
+  }
+}

@@ -59,15 +59,15 @@ async function submit() {
     <div class="flex flex-col gap-4">
       <UiSegmentedControl v-model="movementType" :options="manualTypeOptions" />
       <UiSelect v-model="containerType" label="Container type" :options="CONTAINER_TYPE_OPTIONS" />
-      <UiStepper v-model="qty" label="Quantity" :min="1" />
+      <UiStepper v-model="qty" data-qa="movement-qty" label="Quantity" :min="1" />
       <UiCheckbox v-model="isFull" label="Containers were full" />
-      <UiField v-model="reason" label="Reason" hint="Required" />
+      <UiField v-model="reason" data-qa="movement-reason" label="Reason" hint="Required" />
     </div>
 
     <template #footer>
       <div class="flex items-center justify-end gap-2">
         <p v-if="error != null" role="alert" class="mr-auto text-sm text-red-700">{{ error.message }}</p>
-        <UiButton :disabled="!canSubmit" :loading="isRunning" @click="submit">Save movement</UiButton>
+        <UiButton data-qa="movement-submit" :disabled="!canSubmit" :loading="isRunning" @click="submit">Save movement</UiButton>
       </div>
     </template>
   </UiBottomSheet>

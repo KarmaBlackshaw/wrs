@@ -35,12 +35,12 @@ function submit() {
 
 <template>
   <UiBottomSheet v-model:open="open" :title>
-    <UiTextarea v-model="draft" :label :hint="reason ? undefined : 'A reason is required'" />
+    <UiTextarea v-model="draft" data-qa="reason-sheet-reason" :label :hint="reason ? undefined : 'A reason is required'" />
 
     <template #footer>
       <div class="flex justify-end gap-2">
         <UiButton variant="ghost" @click="open = false">Cancel</UiButton>
-        <UiButton :disabled="!reason" :loading="isSubmitting" @click="submit">{{ confirmLabel }}</UiButton>
+        <UiButton data-qa="reason-sheet-submit" :disabled="!reason" :loading="isSubmitting" @click="submit">{{ confirmLabel }}</UiButton>
       </div>
     </template>
   </UiBottomSheet>

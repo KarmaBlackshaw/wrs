@@ -12,6 +12,7 @@ defineProps<{
   <div class="flex flex-col gap-1">
     <RouterLink
       v-if="back"
+      data-qa="page-header-back"
       :to="back"
       class="-ml-1 inline-flex w-fit items-center gap-1 rounded-md px-1 py-0.5 text-sm font-medium text-zinc-500 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-brand-600"
     >

@@ -1,0 +1,173 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "rows": [
+      {
+        "full": null,
+        "type": "Round",
+        "empty": null,
+        "total": 3,
+        "location": "Aling Rosa Hernandez"
+      },
+      {
+        "full": null,
+        "type": "Round",
+        "empty": null,
+        "total": 3,
+        "location": "Armando Salvador"
+      },
+      {
+        "full": null,
+        "type": "Round",
+        "empty": null,
+        "total": 3,
+        "location": "Bienvenido Torres"
+      },
+      {
+        "full": null,
+        "type": "Round",
+        "empty": null,
+        "total": 3,
+        "location": "Corazon Ferrer"
+      },
+      {
+        "full": null,
+        "type": "Round",
+        "empty": null,
+        "total": 2,
+        "location": "Danilo Aquino"
+      },
+      {
+        "full": null,
+        "type": "Round",
+        "empty": null,
+        "total": 3,
+        "location": "Eduardo Mercado"
+      },
+      {
+        "full": null,
+        "type": "Round",
+        "empty": null,
+        "total": 3,
+        "location": "Estrella Manalo"
+      },
+      {
+        "full": null,
+        "type": "Round",
+        "empty": null,
+        "total": 2,
+        "location": "Josefina Ramos"
+      },
+      {
+        "full": null,
+        "type": "Round",
+        "empty": null,
+        "total": 2,
+        "location": "Mang Tomas Villaruel"
+      },
+      {
+        "full": null,
+        "type": "Round",
+        "empty": null,
+        "total": 3,
+        "location": "Marilou Espino"
+      },
+      {
+        "full": null,
+        "type": "Round",
+        "empty": null,
+        "total": 3,
+        "location": "Nenita Ocampo"
+      },
+      {
+        "full": null,
+        "type": "Round",
+        "empty": null,
+        "total": 3,
+        "location": "Perlita Magsino"
+      },
+      {
+        "full": null,
+        "type": "Round",
+        "empty": null,
+        "total": 2,
+        "location": "Renato Gonzales"
+      },
+      {
+        "full": null,
+        "type": "Round",
+        "empty": null,
+        "total": 3,
+        "location": "Rogelio Pascual"
+      },
+      {
+        "full": null,
+        "type": "Round",
+        "empty": null,
+        "total": 3,
+        "location": "Teresita Navarro"
+      },
+      {
+        "full": 3,
+        "type": "Round",
+        "empty": 5,
+        "total": 8,
+        "location": "Mario Cruz"
+      },
+      {
+        "full": 6,
+        "type": "Round",
+        "empty": 11,
+        "total": 17,
+        "location": "Ramil Bautista"
+      },
+      {
+        "full": 4,
+        "type": "Round",
+        "empty": 126,
+        "total": 130,
+        "location": "Station"
+      },
+      {
+        "full": 0,
+        "type": "Slim",
+        "empty": 80,
+        "total": 80,
+        "location": "Station"
+      }
+    ],
+    "columns": [
+      {
+        "key": "location",
+        "align": "left",
+        "label": "Location",
+        "format": "text"
+      },
+      {
+        "key": "type",
+        "align": "left",
+        "label": "Type",
+        "format": "text"
+      },
+      {
+        "key": "full",
+        "align": "right",
+        "label": "Full",
+        "format": "number"
+      },
+      {
+        "key": "empty",
+        "align": "right",
+        "label": "Empty",
+        "format": "number"
+      },
+      {
+        "key": "total",
+        "align": "right",
+        "label": "Total",
+        "format": "number"
+      }
+    ]
+  }
+}

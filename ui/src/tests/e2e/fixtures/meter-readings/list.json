@@ -1,0 +1,236 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "at": "2026-12-10T21:27:07.694Z",
+        "id": "50e14fb7-2a1b-48c0-967a-8748b26d8edd",
+        "liters": 146000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-12-10T10:00:00.000Z",
+        "id": "9baf040c-32aa-43c4-a540-aa94af84e58e",
+        "liters": 145000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-12-10T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-12-09T10:00:00.000Z",
+        "id": "f63cb3d9-0678-4aa1-83dd-9bb78cdb3fe2",
+        "liters": 144000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-12-09T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-12-08T10:00:00.000Z",
+        "id": "35e60982-ea48-492a-8f53-c6d59578f27c",
+        "liters": 143000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-12-08T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-12-07T10:00:00.000Z",
+        "id": "443fb460-8de6-42aa-b02a-b611b546e8a3",
+        "liters": 142000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-12-07T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-12-06T10:00:00.000Z",
+        "id": "ed3577e4-f338-4d8a-ad9f-b6902814b12b",
+        "liters": 141000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-12-06T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-12-05T10:00:00.000Z",
+        "id": "50886fd4-ad87-4450-ac75-342464232c99",
+        "liters": 140000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-12-05T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-12-04T10:00:00.000Z",
+        "id": "cdc48b59-b1fd-4ffa-af81-48304c132b4b",
+        "liters": 139000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-12-04T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-12-03T10:00:00.000Z",
+        "id": "3b31e323-d87b-4212-955f-368ecca3e861",
+        "liters": 138000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-12-03T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-12-02T10:00:00.000Z",
+        "id": "d47340f4-32e3-431d-8d9f-6acf92bd6e50",
+        "liters": 137000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-12-02T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-12-01T10:00:00.000Z",
+        "id": "df2cefc3-2f25-4f40-bbbf-0403a4a1e7c2",
+        "liters": 136000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-12-01T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-11-30T10:00:00.000Z",
+        "id": "f1f45e8c-5ee6-4881-863c-b3be34f08050",
+        "liters": 135000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-11-30T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-11-29T10:00:00.000Z",
+        "id": "56436de2-504b-435e-a0d3-1525fcfc886b",
+        "liters": 134000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-11-29T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-11-28T10:00:00.000Z",
+        "id": "00013737-d809-42ca-a463-37ad3647e402",
+        "liters": 133000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-11-28T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-11-27T10:00:00.000Z",
+        "id": "46af01ae-daff-4eb2-81dd-4bb917bc738c",
+        "liters": 132000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-11-27T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-11-26T10:00:00.000Z",
+        "id": "9f4abb48-739a-4325-992a-15496685bdc9",
+        "liters": 131000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-11-26T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-11-25T10:00:00.000Z",
+        "id": "cd10c529-af5f-4ce2-b8d6-cca032ca1897",
+        "liters": 130000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-11-25T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-11-24T10:00:00.000Z",
+        "id": "d4ad276d-9157-4207-bcf4-ce6f189bc9a4",
+        "liters": 129000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-11-24T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-11-23T10:00:00.000Z",
+        "id": "7aec4e85-2133-45d5-b3f4-0b9a38b86a5a",
+        "liters": 128000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-11-23T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-11-22T10:00:00.000Z",
+        "id": "418267ec-28bc-4a1e-afd5-ed0c47a26ea1",
+        "liters": 127000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-11-22T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-11-21T10:00:00.000Z",
+        "id": "f1eea81d-b82b-4d25-ae19-0e5812456c16",
+        "liters": 126000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-11-21T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-11-20T10:00:00.000Z",
+        "id": "ebb46517-54dd-4dca-ab2b-067a6344ebd4",
+        "liters": 125000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-11-20T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-11-19T10:00:00.000Z",
+        "id": "cc0f2393-0542-4ee3-b78b-63dad68eadf0",
+        "liters": 124000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-11-19T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-11-18T10:00:00.000Z",
+        "id": "7b94016f-e5e8-4c11-82a4-2d364484bf19",
+        "liters": 123000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-11-18T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-11-17T10:00:00.000Z",
+        "id": "49e883d4-7f75-4925-8836-353ada63198f",
+        "liters": 122000,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-11-17T10:00:00.000Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "loggedByName": "Ligaya Santos"
+      }
+    ],
+    "total": 46,
+    "pageSize": 25
+  }
+}

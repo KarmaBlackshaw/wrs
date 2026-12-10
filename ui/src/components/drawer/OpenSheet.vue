@@ -30,16 +30,16 @@ async function submit() {
 </script>
 
 <template>
-  <UiBottomSheet v-model:open="open" title="Open drawer">
+  <UiBottomSheet v-model:open="open" data-qa="drawer-open-sheet" title="Open drawer">
     <div class="flex flex-col gap-4">
-      <UiMoneyPad v-model="openingCash" />
+      <UiMoneyPad v-model="openingCash" data-qa="drawer-open-pad" />
     </div>
 
     <template #footer>
       <div class="flex flex-col gap-2">
-        <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
+        <p v-if="error != null" data-qa="drawer-open-error" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
-          <UiButton :loading="isRunning" @click="submit">Confirm opening cash</UiButton>
+          <UiButton data-qa="drawer-open-submit" :loading="isRunning" @click="submit">Confirm opening cash</UiButton>
         </div>
       </div>
     </template>

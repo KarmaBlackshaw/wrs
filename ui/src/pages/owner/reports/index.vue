@@ -43,6 +43,7 @@ const tiles = computed(() =>
         v-for="report in tiles"
         :key="report.slug"
         :to="ROUTES.OWNER.REPORT(report.slug)"
+        :data-qa="`report-tile-${report.slug}`"
         class="rounded-xl transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
       >
         <UiStatCard :label="report.title" :hint="report.hint" :tone="report.tone" class="h-full">{{ report.value ?? "…" }}</UiStatCard>

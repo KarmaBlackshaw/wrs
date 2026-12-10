@@ -1,0 +1,174 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "rows": [
+      {
+        "date": "2026-12-10",
+        "note": "Source water delivery",
+        "amount": 91200,
+        "paidBy": "Demo Owner",
+        "source": "Owner",
+        "category": "Water supply"
+      },
+      {
+        "date": "2026-12-10",
+        "note": "Ice bags",
+        "amount": 35200,
+        "paidBy": "Ligaya Santos",
+        "source": "Drawer",
+        "category": "Other"
+      },
+      {
+        "date": "2026-12-04",
+        "note": "Advance — Ligaya Santos",
+        "amount": 100000,
+        "paidBy": "Demo Owner",
+        "source": "Owner",
+        "category": "Loans and advances"
+      },
+      {
+        "date": "2026-12-03",
+        "note": "Meralco bill",
+        "amount": 604300,
+        "paidBy": "Demo Owner",
+        "source": "Owner",
+        "category": "Electricity"
+      },
+      {
+        "date": "2026-12-01",
+        "note": "Delivery fuel",
+        "amount": 38100,
+        "paidBy": "Ligaya Santos",
+        "source": "Drawer",
+        "category": "Fuel"
+      },
+      {
+        "date": "2026-11-30",
+        "note": "Source water delivery",
+        "amount": 131700,
+        "paidBy": "Demo Owner",
+        "source": "Owner",
+        "category": "Water supply"
+      },
+      {
+        "date": "2026-11-27",
+        "note": "Monthly rent",
+        "amount": 1500000,
+        "paidBy": "Demo Owner",
+        "source": "Owner",
+        "category": "Rent"
+      },
+      {
+        "date": "2026-11-26",
+        "note": "Caps restock",
+        "amount": 180000,
+        "paidBy": "Demo Owner",
+        "source": "Owner",
+        "category": "Consumables"
+      },
+      {
+        "date": "2026-11-25",
+        "note": "Pump repair",
+        "amount": 91900,
+        "paidBy": "Demo Owner",
+        "source": "Owner",
+        "category": "Repairs"
+      },
+      {
+        "date": "2026-11-22",
+        "note": "Loan — Ramil Bautista",
+        "amount": 300000,
+        "paidBy": "Demo Owner",
+        "source": "Owner",
+        "category": "Loans and advances"
+      },
+      {
+        "date": "2026-11-20",
+        "note": "Source water delivery",
+        "amount": 125900,
+        "paidBy": "Demo Owner",
+        "source": "Owner",
+        "category": "Water supply"
+      },
+      {
+        "date": "2026-11-20",
+        "note": "Cleaning supplies",
+        "amount": 27700,
+        "paidBy": "Ligaya Santos",
+        "source": "Drawer",
+        "category": "Other"
+      },
+      {
+        "date": "2026-11-18",
+        "note": "Meralco bill",
+        "amount": 613000,
+        "paidBy": "Demo Owner",
+        "source": "Owner",
+        "category": "Electricity"
+      },
+      {
+        "date": "2026-11-16",
+        "note": "Sanitizer",
+        "amount": 48000,
+        "paidBy": "Ligaya Santos",
+        "source": "Drawer",
+        "category": "Consumables"
+      },
+      {
+        "date": "2026-11-15",
+        "note": "Ice bags",
+        "amount": 16300,
+        "paidBy": "Ligaya Santos",
+        "source": "Drawer",
+        "category": "Other"
+      },
+      {
+        "date": "2026-11-12",
+        "note": "Monthly rent",
+        "amount": 1500000,
+        "paidBy": "Demo Owner",
+        "source": "Owner",
+        "category": "Rent"
+      }
+    ],
+    "columns": [
+      {
+        "key": "date",
+        "align": "left",
+        "label": "Date",
+        "format": "date"
+      },
+      {
+        "key": "category",
+        "align": "left",
+        "label": "Category",
+        "format": "text"
+      },
+      {
+        "key": "amount",
+        "align": "right",
+        "label": "Amount",
+        "format": "money"
+      },
+      {
+        "key": "paidBy",
+        "align": "left",
+        "label": "Paid by",
+        "format": "text"
+      },
+      {
+        "key": "source",
+        "align": "left",
+        "label": "Source",
+        "format": "text"
+      },
+      {
+        "key": "note",
+        "align": "left",
+        "label": "Note",
+        "format": "text"
+      }
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "rows": [
+      {
+        "rider": "Ramil Bautista",
+        "bucket": "Current",
+        "balance": 42000,
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "rider": "Demo Owner",
+        "bucket": "Current",
+        "balance": 14000,
+        "customer": "Renato Gonzales"
+      },
+      {
+        "rider": "Mario Cruz",
+        "bucket": "Current",
+        "balance": 7000,
+        "customer": "Estrella Manalo"
+      },
+      {
+        "rider": "Ramil Bautista",
+        "bucket": "Current",
+        "balance": 6500,
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "rider": "Ramil Bautista",
+        "bucket": "7 days",
+        "balance": 28000,
+        "customer": "Mang Tomas Villaruel"
+      }
+    ],
+    "columns": [
+      {
+        "key": "customer",
+        "align": "left",
+        "label": "Customer",
+        "format": "text"
+      },
+      {
+        "key": "rider",
+        "align": "left",
+        "label": "Rider",
+        "format": "text"
+      },
+      {
+        "key": "bucket",
+        "align": "left",
+        "label": "Bucket",
+        "format": "text"
+      },
+      {
+        "key": "balance",
+        "align": "right",
+        "label": "Balance",
+        "format": "money"
+      }
+    ]
+  }
+}

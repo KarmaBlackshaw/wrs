@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "lines": [
+      {
+        "qty": 1,
+        "refund": 20000,
+        "containerType": "round"
+      }
+    ],
+    "refund": 20000,
+    "isWaived": false,
+    "depositOnFile": 60000
+  }
+}
