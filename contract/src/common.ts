@@ -22,12 +22,4 @@ export type TPage<T> = { items: T[]; total: number; page: number; pageSize: numb
 
 export const errorCodeSchema = z.enum(ERROR_CODES);
 
-export const apiErrorSchema = z.object({
-  statusCode: z.number().int(),
-  code: errorCodeSchema,
-  message: z.string(),
-  details: z.record(z.string(), z.unknown()).optional(),
-});
-
 export type TErrorCode = z.infer<typeof errorCodeSchema>;
-export type TApiError = z.infer<typeof apiErrorSchema>;

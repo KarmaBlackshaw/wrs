@@ -5,7 +5,6 @@ Water refilling station app. npm-workspaces monorepo on a hosted Supabase projec
 - `contract/` — `@wrs/contract`, shared zod schemas and types (`.ts` source, no build step)
 - `supabase/` — migrations, seeds and pgTAP tests for the hosted project
 - `ui/` — Vue 3 + Vite, talks to Supabase through `@supabase/supabase-js`
-- `api/` — the old Fastify + MySQL backend; nothing calls it any more and it is being removed
 
 ## Requirements
 

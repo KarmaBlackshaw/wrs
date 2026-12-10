@@ -7,7 +7,6 @@
   },
   "workspaces": [
     "contract",
-    "api",
     "ui"
   ],
   "scripts": {
