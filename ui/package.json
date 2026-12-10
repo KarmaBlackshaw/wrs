@@ -31,6 +31,8 @@
     "@wrs/contract": "*",
     "dayjs": "^1.11.23",
     "idb": "^8.0.4",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lodash": "^4.18.1",
     "pinia": "^4.0.3",
     "pinia-plugin-persistedstate": "^4.7.1",
