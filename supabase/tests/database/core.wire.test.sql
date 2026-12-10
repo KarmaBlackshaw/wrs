@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(65);
+select plan(66);
 
 create function pg_temp.wire_error(statement text)
 returns jsonb
@@ -86,12 +86,12 @@ select throws_ok(
 );
 select is(
   pg_temp.wire_error($$select app.raise_error(409, 'trip.open_exists', 'A trip is already open.', '{"tripId": "t1"}')$$),
-  '{"sqlstate": "PGRST", "body": {"code": "trip.open_exists", "message": "A trip is already open.", "details": "{\"tripId\": \"t1\"}", "hint": null}, "detail": {"status": 409}}'::jsonb,
-  'raise_error: message = {code, message, details as JSON string {"tripId": "t1"}, hint null}, detail = {status 409}'
+  '{"sqlstate": "PGRST", "body": {"code": "trip.open_exists", "message": "A trip is already open.", "details": "{\"tripId\": \"t1\"}", "hint": null}, "detail": {"status": 409, "headers": {}}}'::jsonb,
+  'raise_error: message = {code, message, details as JSON string {"tripId": "t1"}, hint null}, detail = {status 409, headers {}}'
 );
 select is(
   pg_temp.wire_error($$select app.raise_error(400, 'validation', 'Some fields are invalid.')$$),
-  '{"sqlstate": "PGRST", "body": {"code": "validation", "message": "Some fields are invalid.", "details": null, "hint": null}, "detail": {"status": 400}}'::jsonb,
+  '{"sqlstate": "PGRST", "body": {"code": "validation", "message": "Some fields are invalid.", "details": null, "hint": null}, "detail": {"status": 400, "headers": {}}}'::jsonb,
   'raise_error: omitted details -> details null, status 400'
 );
 
@@ -134,10 +134,11 @@ insert into violation_map (code, status) values
 select is((select count(*) from violation_map), 32::bigint, 'violation_status: fixture holds all 32 VIOLATION_STATUS entries (17 x 409, 15 x 422)');
 select is((select count(*) from violation_map where app.violation_status(code) is distinct from status), 0::bigint, 'violation_status: every VIOLATION_STATUS code maps to its TS status');
 select is(app.violation_status('auth.role_forbidden'), 500, 'violation_status: unknown code -> 500 (TS statusCode undefined -> reply.code throws FST_ERR_BAD_STATUS_CODE -> 500)');
+select is((select provolatile from pg_proc where oid = 'app.raise_error(integer, text, text, jsonb)'::regprocedure), 's', 'app.raise_error is STABLE');
 
 select is(
   pg_temp.wire_error($$select app.violation('trip.open_exists', 'A trip is already open.')$$),
-  '{"sqlstate": "PGRST", "body": {"code": "trip.open_exists", "message": "A trip is already open.", "details": null, "hint": null}, "detail": {"status": 409}}'::jsonb,
+  '{"sqlstate": "PGRST", "body": {"code": "trip.open_exists", "message": "A trip is already open.", "details": null, "hint": null}, "detail": {"status": 409, "headers": {}}}'::jsonb,
   'violation: wrs.mode unset -> strict, raises 409 trip.open_exists'
 );
 
@@ -145,7 +146,7 @@ set local wrs.mode = 'strict';
 
 select is(
   pg_temp.wire_error($$select app.violation('credit.over_limit', 'Over the credit limit.', '{"limit": 500}')$$),
-  '{"sqlstate": "PGRST", "body": {"code": "credit.over_limit", "message": "Over the credit limit.", "details": "{\"limit\": 500}", "hint": null}, "detail": {"status": 422}}'::jsonb,
+  '{"sqlstate": "PGRST", "body": {"code": "credit.over_limit", "message": "Over the credit limit.", "details": "{\"limit\": 500}", "hint": null}, "detail": {"status": 422, "headers": {}}}'::jsonb,
   'violation: wrs.mode strict -> raises 422 credit.over_limit with details {"limit": 500}'
 );
 
@@ -170,7 +171,7 @@ select is((select to_jsonb(bounds) from app.page_bounds('{"page": null, "pageSiz
 select is((select to_jsonb(bounds) from app.page_bounds('{"page": "2", "pageSize": 10}') as bounds), '{"page": 2, "page_size": 10, "skip": 10}'::jsonb, 'page_bounds: page "2" (string), pageSize 10 -> skip (2-1)*10 = 10');
 select is((select to_jsonb(bounds) from app.page_bounds('{"page": 3, "pageSize": "100"}') as bounds), '{"page": 3, "page_size": 100, "skip": 200}'::jsonb, 'page_bounds: page 3, pageSize "100" (max) -> skip (3-1)*100 = 200');
 select is(pg_temp.wire_error($$select app.page_bounds('{"page": 0}')$$) -> 'body', '{"code": "validation", "message": "Some fields are invalid.", "details": "{\"field\": \"page\"}", "hint": null}'::jsonb, 'page_bounds: page 0 < min(1) -> 400 validation, field page');
-select is(pg_temp.wire_error($$select app.page_bounds('{"page": 0}')$$) -> 'detail', '{"status": 400}'::jsonb, 'page_bounds: page 0 -> status 400');
+select is(pg_temp.wire_error($$select app.page_bounds('{"page": 0}')$$) -> 'detail', '{"status": 400, "headers": {}}'::jsonb, 'page_bounds: page 0 -> status 400');
 select is(pg_temp.wire_error($$select app.page_bounds('{"pageSize": 101}')$$) -> 'body' ->> 'details', '{"field": "pageSize"}', 'page_bounds: pageSize 101 > max(100) -> 400, field pageSize');
 select is(pg_temp.wire_error($$select app.page_bounds('{"pageSize": "0"}')$$) -> 'body' ->> 'details', '{"field": "pageSize"}', 'page_bounds: pageSize "0" < min(1) -> 400, field pageSize');
 select is(pg_temp.wire_error($$select app.page_bounds('{"page": 1.5}')$$) -> 'body' ->> 'details', '{"field": "page"}', 'page_bounds: page 1.5 fails int() -> 400, field page');
