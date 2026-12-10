@@ -84,7 +84,11 @@ function readSessions(): Partial<Record<TE2EUser, TSignedIn>> {
     return {};
   }
 
-  return JSON.parse(readFileSync(SESSIONS_FILE, "utf8"));
+  try {
+    return JSON.parse(readFileSync(SESSIONS_FILE, "utf8"));
+  } catch {
+    return {};
+  }
 }
 
 function isFresh({ session }: TSignedIn) {
@@ -289,7 +293,7 @@ function createSupabaseMock() {
     const served = mock.respond();
 
     if (served == null) {
-      const hint = mock.isLive ? "run npm run e2e:capture" : "add it to writes.ts and run npm run e2e:capture-writes";
+      const hint = mock.isLive ? "run npm run e2e:capture" : "add it to <domain>/writes.ts and run npm run e2e:capture-writes";
 
       problems.push(`missing fixture ${mock.fixture}.json for ${request.method()} ${pathname}: ${hint}`);
 

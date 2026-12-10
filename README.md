@@ -51,6 +51,62 @@ Open it in Chrome, log in as `rider1`, then use the browser's install action. Th
 | `npm run db:smoke` | smoke-test the linked project against the hosted Supabase API |
 | `npm run db:test` | run every pgTAP file in `supabase/tests/database` through `db:verify` |
 
+## End-to-end tests
+
+Playwright specs live in `ui/src/tests/e2e/`, one file per flow (`<domain>/<flow>.e2e.ts`). Every Supabase call a spec makes is served from a JSON fixture in `ui/src/tests/e2e/fixtures/`, captured from the hosted project and scrubbed, so a normal run never reaches a backend. The replay dev server points the app at a host that does not exist (`https://e2e.supabase.test`), and any call a spec did not mock fails the test.
+
+```sh
+npx -w ui playwright install chromium   # once per machine
+npm run e2e                             # every spec, replayed from fixtures (dev server on :5191)
+npm run e2e -- src/tests/e2e/auth       # one folder or file (paths are relative to ui/)
+```
+
+| Script | What it does |
+| --- | --- |
+| `npm run e2e` | run the specs against the fixtures |
+| `npm run e2e:capture -- <files>` | run those specs against the hosted project (dev server on :5192) and rewrite the read fixtures they use |
+| `npm run e2e:capture-writes [-- --only <fixture,...>]` | capture the write fixtures listed in `ui/src/tests/e2e/<domain>/writes.ts` |
+
+### Add a spec
+
+```ts
+import { expect, test } from "../support/test.ts";
+
+test.describe("Cashier drawer", () => {
+  test.use({ user: "cashier" }); // signed in before the page loads; role defaults to the user's own
+
+  test("shows the open drawer", async ({ page, supa }) => {
+    supa.rpc("get_current_drawer", "drawer/current-cashier");
+    supa.rpc("list_consumables", "consumables/list");
+
+    await page.goto("/cashier");
+
+    await expect(page.getByTestId("drawer-status")).toHaveText("Open");
+  });
+});
+```
+
+- Options: `user` (`owner`, `cashier`, `rider1`, `rider2`, `washer`, `helper`, `multi`; default `owner`), `role` (the active role, for a user with several), `isSignedIn: false` for the login screen.
+- `supa.rpc(fn, response)` mocks `POST /rest/v1/rpc/<fn>`. `response` is a fixture name, `{ fixture, transform, when }` (an edited copy, or only for calls whose arguments match `when`), or `{ status, body }` for a body the app ignores. The last matching mock wins. `supa.auth("token" | "logout" | "user", response)` does the same for Supabase Auth.
+- `supa.calls(fn)` returns the arguments the app sent, for asserting a write. `supa.fixture(fn, name)` returns a fixture body.
+- Empty, error and boundary states are edits of a captured fixture (`transform`), or a captured error from a `writes.ts`, never a hand-written payload.
+- Select elements by `data-qa` (`page.getByTestId(...)`). Add the attribute where the spec needs it, kebab-case `<component>-<part>`; an element rendered by a shared component gets it once, in that component.
+- A test fails on any console error, failed request or HTTP status of 400 and above. Declare the ones a test expects with `qaGuard.expect({ kind: "http", status: 409, url: /\/rpc\/open_drawer/ })`.
+- A screen that depends on today's date (Manila day, today's trip) fixes the clock to the capture time: `await page.clock.setFixedTime(capturedAt)` (the `capturedAt` fixture).
+
+### Capture fixtures
+
+Reads (`get_*`, `list_*`, `quote_*`, `preview_*`, `pull_snapshot`, `report_csv`) and Auth are captured by running the spec against the hosted project:
+
+1. Put the project URL and publishable key in `ui/.env.local` (`npm run setup`) and the shared dev password in the root `.env` as `E2E_PASSWORD=`.
+2. `npm run e2e:capture -- src/tests/e2e/<domain>/<flow>.e2e.ts`. The spec signs in as its user, every read it mocks by fixture name is fetched live and written to that fixture, and writes are still served from their fixtures. Sessions are cached in `.jeash/e2e-sessions.json` for an hour.
+3. Run `npm run e2e` on the same files: they must pass from the files alone.
+4. Read the fixture diff before committing. Emails are replaced and tokens redacted automatically; replace anything else personal by hand.
+
+Writes are never sent from a spec. Add the call to the domain's `ui/src/tests/e2e/<domain>/writes.ts` (`export const WRITES: TWriteCapture[] = [{ fixture, user, fn, args }]`, type from `support/writes.ts`) with the arguments the spec sends, then run `npm run e2e:capture-writes` (needs `npx supabase link`). Each call runs as its user and role inside a subtransaction that is always rolled back, inside a transaction that is rolled back too, so nothing is ever written to the shared database. A domain error is captured with the status and body PostgREST would send (`409 drawer.open_exists`), which makes error states real captures too.
+
+A capture that gets `500 57014` (statement timeout) means the hosted database was busy: the fixture is left as it was and the test fails, so run it again.
+
 ## Logins
 
 Every seeded account uses the shared dev password `wrs12345`.

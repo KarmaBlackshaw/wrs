@@ -1,19 +1,20 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { globSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { argv, exit, stderr, stdout } from "node:process";
+import { pathToFileURL } from "node:url";
 
-import { WRITES, type TWriteCapture } from "../writes.ts";
 import { E2E_USERS } from "./users.ts";
 import { writeFixture } from "./qa-support.mjs";
 import { scrubRpc } from "./rpc.ts";
+import type { TWriteCapture } from "./writes.ts";
 
 const FIXTURES_DIR = "src/tests/e2e/fixtures";
 
 const USAGE = `Usage: npm run e2e:capture-writes [-- --only <fixture,...>]
 
-Captures the response of every write RPC listed in src/tests/e2e/writes.ts from the hosted project.
+Captures the response of every write RPC listed in src/tests/e2e/**/writes.ts from the hosted project.
 Each call runs as its user and role inside a subtransaction that is always rolled back, inside a
 transaction that is rolled back too, so nothing is ever written. Needs the linked Supabase CLI.
 `;
@@ -109,7 +110,14 @@ function toQuery(writes: TWriteCapture[]) {
   return `${PRELUDE}select jsonb_build_object(${calls.join(",\n  ")}) as fixtures;\nrollback;\n`;
 }
 
-function readOnly() {
+async function loadWrites() {
+  const files = globSync("src/tests/e2e/*/writes.ts", { exclude: ["src/tests/e2e/support/**"] }).sort();
+  const modules: { WRITES: TWriteCapture[] }[] = await Promise.all(files.map((file) => import(pathToFileURL(resolve(file)).href)));
+
+  return modules.flatMap(({ WRITES }) => WRITES);
+}
+
+function pickWrites(writes: TWriteCapture[]) {
   const index = argv.indexOf("--only");
 
   if (argv.includes("--help")) {
@@ -118,12 +126,12 @@ function readOnly() {
   }
 
   if (index === -1) {
-    return WRITES;
+    return writes;
   }
 
   const names = new Set((argv[index + 1] ?? "").split(","));
 
-  return WRITES.filter(({ fixture }) => names.has(fixture));
+  return writes.filter(({ fixture }) => names.has(fixture));
 }
 
 function readFixtures(output: string): Record<string, { status: number; body: unknown }> {
@@ -134,8 +142,8 @@ function readFixtures(output: string): Record<string, { status: number; body: un
   return typeof fixtures === "string" ? JSON.parse(fixtures) : fixtures;
 }
 
-function main() {
-  const writes = readOnly();
+async function main() {
+  const writes = pickWrites(await loadWrites());
 
   if (writes.length === 0) {
     stderr.write("capture-writes: nothing to capture\n");
@@ -169,4 +177,4 @@ function main() {
   }
 }
 
-main();
+await main();
