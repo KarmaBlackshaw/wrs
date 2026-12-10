@@ -21,7 +21,8 @@
     "migrate": "npm run migrate -w api",
     "seed": "npm run seed -w api",
     "db:reset": "npm run db:reset -w api",
-    "db:verify": "node scripts/db-verify.ts"
+    "db:verify": "node scripts/db-verify.ts",
+    "db:smoke": "node --env-file-if-exists=.env scripts/db-smoke.ts"
   },
   "devDependencies": {
     "husky": "^9.1.7",

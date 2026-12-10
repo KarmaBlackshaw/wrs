@@ -981,10 +981,10 @@ select is(
       )
   ),
   '{
-    "distribution_id_list": [false, "v", ["search_path=\"\""]],
+    "distribution_id_list": [false, "s", ["search_path=\"\""]],
     "distribution_targets": [true, "s", ["search_path=\"\""]],
     "distribution_customers": [true, "v", ["search_path=\"\""]],
-    "raise_same_rider": [false, "v", ["search_path=\"\""]],
+    "raise_same_rider": [false, "s", ["search_path=\"\""]],
     "release_customer": [true, "v", ["search_path=\"\""]],
     "list_customer_ownerships": [true, "s", ["search_path=\"\""]],
     "preview_distribution": [true, "s", ["search_path=\"\""]],

@@ -266,7 +266,12 @@ declare
   is_today boolean;
   session_id uuid;
   hook record;
+  prior_days text := current_setting('wrs.seed_days', true);
 begin
+  if p_days is not null then
+    perform set_config('wrs.seed_days', p_days::text, true);
+  end if;
+
   perform seed.reset_prng();
 
   foreach run_day in array dates loop
@@ -295,6 +300,8 @@ begin
   loop
     execute format('select %s($1, $2)', hook.after_fn::regprocedure::oid::regproc) using dates, today;
   end loop;
+
+  perform set_config('wrs.seed_days', coalesce(prior_days, ''), true);
 end;
 $$;
 
