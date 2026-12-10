@@ -71,3 +71,30 @@ Every seeded account uses the shared dev password `wrs12345`.
 | `washer` | Boyet Reyes | washer |
 | `helper` | Fernando Dela Cruz | helper |
 | `multi` | Corazon Villanueva | cashier, rider |
+
+## Supabase (hosted) — migration in progress
+
+The app is moving to a hosted Supabase project. The CLI is pinned as a root devDependency (`supabase` 2.101.0), so always run it through `npx`. The project ref, keys and URLs are never committed. The ref is in Dashboard → Project Settings, and keys go in the gitignored `.env` (see `.env.example`).
+
+```sh
+npx supabase login
+npx supabase link --project-ref <ref from Dashboard → Project Settings>
+```
+
+`link` writes `supabase/.temp/`, which is gitignored.
+
+| Command | Who | What |
+| --- | --- | --- |
+| `npx supabase db push --linked --dry-run` | lead only | list the migrations that would be applied |
+| `npx supabase db push --linked` | lead only | apply them |
+| `npx supabase db push --linked --include-seed` | lead only | apply them and run the seed files in `supabase/config.toml` `[db.seed]` |
+| `npm run db:verify -- [--apply <files>] [--seed <files>] [--test <files>] [--name <label>]` | anyone | run migrations, seeds and pgTAP tests in one transaction that always rolls back; needs Docker running (`npm run db:verify -- --help`) |
+
+Never run `supabase db reset`, `supabase config push` or `supabase migration repair` against the hosted project.
+
+The lead sets these hosted settings in the Dashboard (or through the Management API), not through `config.toml`:
+
+- Exposed schemas: `api` only
+- Email signups: disabled
+- Minimum password length: 8
+- JWT expiry (`jwt_exp`): 604800 seconds
