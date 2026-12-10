@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(59);
+select plan(78);
 
 create temp table rm_token (value text not null);
 
@@ -274,6 +274,64 @@ select p.product_id, (x.price ->> 'amount')::integer, (x.price ->> 'effectiveFro
 from rm_price p
 cross join lateral jsonb_array_elements(p.prices) as x (price);
 
+create temp table rm_pricefor (
+  n integer primary key,
+  product_id uuid not null default gen_random_uuid(),
+  customer_id uuid not null default gen_random_uuid(),
+  name text not null,
+  prices jsonb not null,
+  tiers jsonb not null,
+  specials jsonb not null,
+  customer_type text,
+  qty integer not null,
+  expected integer
+);
+
+insert into rm_pricefor (n, name, prices, tiers, specials, customer_type, qty, expected)
+values
+  (1, 'no tiers or specials -> base', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[]', '[]', 'retail', 1, 3500),
+  (2, 'no base price and no special -> none', '[]', '[{"customerType":null,"minQty":2,"amount":3000,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[]', 'retail', 5, null),
+  (3, 'quantity below the tier minimum -> base', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[{"customerType":null,"minQty":10,"amount":3200,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[]', 'retail', 9, 3500),
+  (4, 'quantity at the tier minimum -> tier', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[{"customerType":null,"minQty":10,"amount":3200,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[]', 'retail', 10, 3200),
+  (5, 'wholesale tier for a wholesale customer', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[{"customerType":"wholesale","minQty":1,"amount":3000,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[]', 'wholesale', 1, 3000),
+  (6, 'wholesale tier ignored for a retail customer', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[{"customerType":"wholesale","minQty":1,"amount":3000,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[]', 'retail', 1, 3500),
+  (7, 'wholesale tier ignored without a customer', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[{"customerType":"wholesale","minQty":1,"amount":3000,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[]', null, 1, 3500),
+  (8, 'generic tier applies without a customer', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[{"customerType":null,"minQty":10,"amount":3200,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[]', null, 10, 3200),
+  (9, 'a tier above the base price never raises it', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[{"customerType":null,"minQty":2,"amount":4000,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[]', 'retail', 5, 3500),
+  (10, 'several tiers apply -> lowest', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[{"customerType":null,"minQty":10,"amount":3200,"effectiveFrom":"2030-01-01T00:00:00.000Z"},{"customerType":"wholesale","minQty":1,"amount":3000,"effectiveFrom":"2030-01-01T00:00:00.000Z"},{"customerType":"wholesale","minQty":20,"amount":2900,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[]', 'wholesale', 12, 3000),
+  (11, 'tier not yet effective is ignored', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[{"customerType":null,"minQty":2,"amount":3000,"effectiveFrom":"2030-09-01T00:00:00.000Z"}]', '[]', 'retail', 5, 3500),
+  (12, 'newer tier version replaces the older one', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[{"customerType":null,"minQty":2,"amount":3000,"effectiveFrom":"2030-01-01T00:00:00.000Z"},{"customerType":null,"minQty":2,"amount":3400,"effectiveFrom":"2030-03-01T00:00:00.000Z"}]', '[]', 'retail', 5, 3400),
+  (13, 'withdrawn tier no longer applies', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[{"customerType":null,"minQty":2,"amount":3000,"effectiveFrom":"2030-01-01T00:00:00.000Z"},{"customerType":null,"minQty":2,"amount":null,"effectiveFrom":"2030-03-01T00:00:00.000Z"}]', '[]', 'retail', 5, 3500),
+  (14, 'special price beats a lower wholesale tier', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[{"customerType":"wholesale","minQty":1,"amount":3000,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[{"amount":3300,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', 'wholesale', 1, 3300),
+  (15, 'special price may exceed the base price', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[]', '[{"amount":4000,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', 'retail', 1, 4000),
+  (16, 'special price of 0 is a price, not absent', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[]', '[{"amount":0,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', 'retail', 1, 0),
+  (17, 'special price not yet effective is ignored', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[]', '[{"amount":3300,"effectiveFrom":"2030-09-01T00:00:00.000Z"}]', 'retail', 1, 3500),
+  (18, 'withdrawn special price falls back to the tier price', '[{"amount":3500,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[{"customerType":null,"minQty":2,"amount":3200,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', '[{"amount":3300,"effectiveFrom":"2030-01-01T00:00:00.000Z"},{"amount":null,"effectiveFrom":"2030-03-01T00:00:00.000Z"}]', 'retail', 5, 3200),
+  (19, 'special price needs no base price', '[]', '[]', '[{"amount":3300,"effectiveFrom":"2030-01-01T00:00:00.000Z"}]', 'retail', 1, 3300);
+
+insert into public.products (id, name, kind)
+select f.product_id, 'Rm pricefor ' || f.n || ' ' || pg_temp.rm_tok(), 'other'
+from rm_pricefor f;
+
+insert into public.prices (product_id, amount, effective_from)
+select f.product_id, (x.price ->> 'amount')::integer, (x.price ->> 'effectiveFrom')::timestamptz
+from rm_pricefor f
+cross join lateral jsonb_array_elements(f.prices) as x (price);
+
+insert into public.customers (id, first_name, last_name, phone, address, status, delivery_interval_days, credit_enabled, credit_limit, deposit_waived, customer_type)
+select f.customer_id, 'Pf', pg_temp.rm_tok(), pg_temp.rm_tok() || '-pf' || f.n, 'Purok price', 'active', 7, false, null, false, coalesce(f.customer_type, 'retail')::public.price_audience
+from rm_pricefor f;
+
+insert into public.price_tiers (product_id, customer_type, min_qty, amount, effective_from)
+select f.product_id, (x.tier ->> 'customerType')::public.price_audience, (x.tier ->> 'minQty')::integer, (x.tier ->> 'amount')::integer, (x.tier ->> 'effectiveFrom')::timestamptz
+from rm_pricefor f
+cross join lateral jsonb_array_elements(f.tiers) as x (tier);
+
+insert into public.customer_prices (customer_id, product_id, amount, effective_from)
+select f.customer_id, f.product_id, (x.special ->> 'amount')::integer, (x.special ->> 'effectiveFrom')::timestamptz
+from rm_pricefor f
+cross join lateral jsonb_array_elements(f.specials) as x (special);
+
 create temp table rm_interval (
   n integer primary key,
   name text not null,
@@ -343,6 +401,14 @@ order by d.n;
 select is(app.price_at(p.product_id, p.at::timestamptz), p.expected, 'priceAt: ' || p.name)
 from rm_price p
 order by p.n;
+
+select is(
+  app.price_for(f.product_id, case when f.customer_type is null then null else f.customer_id end, f.qty, '2030-06-15T00:00:00.000Z'::timestamptz),
+  f.expected,
+  'priceFor: ' || f.name
+)
+from rm_pricefor f
+order by f.n;
 
 select is(
   pg_temp.rm_try(

@@ -857,8 +857,8 @@ select is(
 
 select is(
   array(select jsonb_object_keys(pg_temp.res('full')) order by 1),
-  array['containerTypes', 'cursor', 'customers', 'products', 'trip'],
-  'snapshot shape is TSyncSnapshot: cursor, trip, customers, products, containerTypes'
+  array['containerTypes', 'cursor', 'customers', 'pricing', 'products', 'trip'],
+  'snapshot shape is TSyncSnapshot: cursor, trip, customers, products, containerTypes, pricing'
 );
 
 select is(
