@@ -48,4 +48,7 @@ export const ERROR_CODES = [
   "file.type_not_allowed",
   "file.too_large",
   "reference.not_found",
+  "supplier.duplicate_name",
+  "purchase_order.invalid_status",
+  "purchase_order.over_receipt",
 ] as const;
