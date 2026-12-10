@@ -345,8 +345,8 @@ select is(
 
 select is(
   (select count(*) from information_schema.tables where table_schema = 'public'),
-  43::bigint,
-  'core 12 + ops 16 + expense_payroll 15 = 43 tables in public'
+  45::bigint,
+  'core 12 + ops 16 + expense_payroll 15 + pricing 2 = 45 tables in public'
 );
 
 create temp table ep_ids as

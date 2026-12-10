@@ -14,6 +14,8 @@ export { default as CustomerHistoryDeposits } from "./customer/History/Deposits.
 export { default as CustomerHistoryMovements } from "./customer/History/Movements.vue";
 export { default as CustomerHistoryOwnership } from "./customer/History/Ownership.vue";
 export { default as CustomerHistoryPayments } from "./customer/History/Payments.vue";
+export { default as CustomerPriceSheet } from "./customer/PriceSheet.vue";
+export { default as CustomerPricingCard } from "./customer/PricingCard.vue";
 export { default as CustomerReleaseSheet } from "./customer/ReleaseSheet.vue";
 export { default as CustomerSelectedCard } from "./customer/SelectedCard.vue";
 export { default as DeliveryDepositSheet } from "./delivery/DepositSheet.vue";
@@ -93,6 +95,8 @@ export { default as ProductAddSheet } from "./product/AddSheet.vue";
 export { default as ProductEditSheet } from "./product/EditSheet.vue";
 export { default as ProductHistorySheet } from "./product/HistorySheet.vue";
 export { default as ProductPriceSheet } from "./product/PriceSheet.vue";
+export { default as ProductTierSheet } from "./product/TierSheet.vue";
+export { default as ProductVariationSheet } from "./product/VariationSheet.vue";
 export { default as RiderCustomerList } from "./rider/CustomerList.vue";
 export { default as SettingEditSheet } from "./setting/EditSheet.vue";
 export { default as SettingHistorySheet } from "./setting/HistorySheet.vue";

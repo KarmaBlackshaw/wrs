@@ -22,17 +22,26 @@ const isAddOpen = ref(false);
 const editProduct = ref<TProduct>();
 const priceSheetProduct = ref<TProduct>();
 const historyProduct = ref<TProduct>();
+const variationParent = ref<TProduct>();
+const tierProduct = ref<TProduct>();
 
 async function refresh() {
   await Promise.all([reload(), productStore.refresh()]);
 }
 
 function productActions(product: TProduct): TRowAction[] {
-  return [
+  const actions: TRowAction[] = [
     { label: "Edit", onSelect: () => (editProduct.value = product) },
     { label: "History", onSelect: () => (historyProduct.value = product) },
     { label: "Change price", onSelect: () => (priceSheetProduct.value = product) },
+    { label: "Wholesale prices", onSelect: () => (tierProduct.value = product) },
   ];
+
+  if (product.parentId == null) {
+    actions.push({ label: "Add variation", onSelect: () => (variationParent.value = product) });
+  }
+
+  return actions;
 }
 </script>
 
@@ -53,6 +62,12 @@ function productActions(product: TProduct): TRowAction[] {
     >
       <template #actions>
         <UiButton @click="isAddOpen = true">Add product</UiButton>
+      </template>
+      <template #cell-name="{ row }">
+        <div class="flex items-center gap-2" :data-qa="`inventory-product-${row.id}`">
+          <span :class="row.parentId != null ? 'pl-4 text-zinc-700' : ''">{{ row.name }}</span>
+          <UiStatusPill v-if="row.parentId != null" tone="info">Variation</UiStatusPill>
+        </div>
       </template>
       <template #cell-kind="{ row }">
         <div class="flex items-center gap-2">
@@ -82,5 +97,7 @@ function productActions(product: TProduct): TRowAction[] {
     <ProductEditSheet v-model:product="editProduct" @submit="refresh" />
     <ProductPriceSheet v-model:product="priceSheetProduct" @submit="refresh" />
     <ProductHistorySheet v-model:product="historyProduct" />
+    <ProductVariationSheet v-model:product="variationParent" @submit="refresh" />
+    <ProductTierSheet v-model:product="tierProduct" />
   </div>
 </template>

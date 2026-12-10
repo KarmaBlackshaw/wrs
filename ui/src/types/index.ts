@@ -13,6 +13,7 @@ export * from "./labels/loan";
 export * from "./labels/maintenance";
 export * from "./labels/payment";
 export * from "./labels/payroll";
+export * from "./labels/pricing";
 export * from "./labels/product";
 export * from "./labels/sale";
 export * from "./labels/setting";
