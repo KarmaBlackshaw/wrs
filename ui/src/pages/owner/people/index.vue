@@ -2,6 +2,7 @@
 import type { TEmployee } from "@wrs/contract/employee";
 
 import { IconIdentificationBadge } from "@/components";
+import { FILTER_FIELDS_CLASS } from "@/constants/layout";
 import { listEmployees } from "@/services/employee";
 import { ROLE_LABEL, ROLE_OPTIONS, ROUTES, OWNER_TABS, type TOption, type TRole, type TRowAction } from "@/types";
 
@@ -91,10 +92,14 @@ function openEmployee(employee: TEmployee) {
       @retry="reload"
     >
       <template #actions>
-        <UiSearchInput v-model="q" class="w-full sm:w-auto" label="Search employees" />
-        <UiSelect v-model="role" label="Role" :options="roleOptions" />
-        <UiSegmentedControl v-model="active" :options="activeOptions" />
-        <UiButton @click="addOpen = true">Add employee</UiButton>
+        <UiSearchInput v-model="q" label="Search employees" />
+        <UiButton data-qa="owner-people-add" @click="addOpen = true">Add employee</UiButton>
+      </template>
+      <template #filters>
+        <div :class="FILTER_FIELDS_CLASS">
+          <UiSelect v-model="role" data-qa="owner-people-filter-role" label="Role" :options="roleOptions" />
+          <UiSegmentedControl v-model="active" class="col-span-2 sm:w-auto" :options="activeOptions" />
+        </div>
       </template>
       <template #cell-name="{ row }">{{ fullName(row) }}</template>
       <template #cell-phone="{ row }">{{ row.phone ?? "—" }}</template>

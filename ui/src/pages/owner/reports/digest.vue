@@ -37,38 +37,10 @@ function selectDay(day: { date: string }) {
 <template>
   <div class="flex flex-col gap-4">
     <div class="grid gap-4 lg:grid-cols-[auto_1fr] lg:items-start">
-      <UiDataTable
-        clickable
-        title="Daily digest"
-        :icon="IconClipboardText"
-        :columns="columns"
-        :rows="pastDays"
-        :is-loading="isLoading"
-        :error="error?.message"
-        :row-key="(row) => row.date"
-        :active-key="selectedDate"
-        @row-click="selectDay"
-        @retry="reload"
-      >
-        <template #cell-date="{ row }">{{ formatDate(row.date) }}</template>
-        <template #cell-salesCash="{ row }">
-          <UiMoneyText :centavos="row.salesCash" size="sm" />
-        </template>
-        <template #cell-salesCredit="{ row }">
-          <UiMoneyText :centavos="row.salesCredit" size="sm" />
-        </template>
-        <template #cell-variances="{ row }">
-          <UiStatusPill v-if="row.variances !== 0" tone="warn">Variance</UiStatusPill>
-        </template>
-        <template #empty>
-          <UiEmptyState title="No digest days yet" />
-        </template>
-      </UiDataTable>
-
-      <div class="flex min-w-0 flex-col gap-3">
-        <UiField v-model="selectedDate" class="sm:w-48" label="Day" type="date" :max="today" />
+      <div class="@container flex min-w-0 flex-col gap-3">
+        <UiField v-model="selectedDate" data-qa="digest-day-field" class="sm:w-48" label="Day" type="date" :max="today" />
         <UiCard v-if="selectedDay" :title="formatDate(selectedDay.date)">
-          <div class="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 2xl:grid-cols-4">
+          <div data-qa="digest-stats-grid" class="grid grid-cols-1 gap-3 @md:grid-cols-2 @4xl:grid-cols-4">
             <UiStatCard label="Cash sales">
               <UiMoneyText :centavos="selectedDay.salesCash" size="lg" />
             </UiStatCard>
@@ -94,6 +66,34 @@ function selectDay(day: { date: string }) {
         </UiEmptyState>
         <UiEmptyState v-else-if="dayRows" title="No digest for that day" description="Pick another day from the list." />
       </div>
+      <UiDataTable
+        clickable
+        class="lg:order-first"
+        title="Daily digest"
+        :icon="IconClipboardText"
+        :columns="columns"
+        :rows="pastDays"
+        :is-loading="isLoading"
+        :error="error?.message"
+        :row-key="(row) => row.date"
+        :active-key="selectedDate"
+        @row-click="selectDay"
+        @retry="reload"
+      >
+        <template #cell-date="{ row }">{{ formatDate(row.date) }}</template>
+        <template #cell-salesCash="{ row }">
+          <UiMoneyText :centavos="row.salesCash" size="sm" />
+        </template>
+        <template #cell-salesCredit="{ row }">
+          <UiMoneyText :centavos="row.salesCredit" size="sm" />
+        </template>
+        <template #cell-variances="{ row }">
+          <UiStatusPill v-if="row.variances !== 0" tone="warn">Variance</UiStatusPill>
+        </template>
+        <template #empty>
+          <UiEmptyState title="No digest days yet" />
+        </template>
+      </UiDataTable>
     </div>
   </div>
 </template>

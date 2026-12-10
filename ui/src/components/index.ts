@@ -107,6 +107,7 @@ export { default as UiCheckbox } from "./ui/Checkbox.vue";
 export { default as UiCheckboxGroup } from "./ui/CheckboxGroup.vue";
 export { default as UiConfirmDialog } from "./ui/ConfirmDialog.vue";
 export { default as UiDataTable } from "./ui/DataTable/index.vue";
+export { default as UiDataTableCardList } from "./ui/DataTable/CardList.vue";
 export { default as UiDataTableRowActions } from "./ui/DataTable/RowActions.vue";
 export { default as UiDialog } from "./ui/Dialog.vue";
 export { default as UiEmptyState } from "./ui/EmptyState.vue";

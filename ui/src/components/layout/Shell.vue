@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import kebabCase from "lodash/kebabCase";
 import type { TTab } from "@/types";
 
 const { items, home } = defineProps<{
@@ -6,14 +7,19 @@ const { items, home } = defineProps<{
   home: string;
 }>();
 
-const route = useRoute();
-const drawerOpen = ref(false);
+const MAX_TABS = 6;
+const TABS_BEFORE_MORE = 4;
 
-const hasTabBar = computed(() => items.length <= 5);
+const route = useRoute();
+const isDrawerOpen = ref(false);
+
+const hasMore = computed(() => items.length > MAX_TABS);
+const tabItems = computed(() => (hasMore.value ? items.slice(0, TABS_BEFORE_MORE) : items));
+const isMoreActive = computed(() => isDrawerOpen.value || !tabItems.value.some(({ to }) => isActive(to)));
 
 watch(
   () => route.path,
-  () => (drawerOpen.value = false)
+  () => (isDrawerOpen.value = false)
 );
 
 function isActive(to: string) {
@@ -22,10 +28,10 @@ function isActive(to: string) {
 </script>
 
 <template>
-  <div class="min-h-dvh bg-zinc-50 text-zinc-900" :class="hasTabBar ? '[--tabbar-h:calc(4rem+1px+env(safe-area-inset-bottom))] lg:[--tabbar-h:0px]' : ''">
+  <div class="min-h-dvh bg-zinc-50 text-zinc-900 [--tabbar-h:calc(4rem+1px+env(safe-area-inset-bottom))] lg:[--tabbar-h:0px]">
     <aside
       class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-zinc-200 bg-white transition-transform duration-200 motion-reduce:transition-none lg:translate-x-0"
-      :class="[drawerOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full', hasTabBar ? 'max-lg:hidden' : '']"
+      :class="[isDrawerOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full', hasMore ? '' : 'max-lg:hidden']"
     >
       <RouterLink
         :to="home"
@@ -66,20 +72,12 @@ function isActive(to: string) {
       </nav>
     </aside>
 
-    <div v-if="drawerOpen" class="fixed inset-0 z-30 bg-zinc-950/40 lg:hidden" aria-hidden="true" @click="drawerOpen = false"></div>
+    <div v-if="isDrawerOpen" class="fixed inset-0 z-30 bg-zinc-950/40 lg:hidden" aria-hidden="true" @click="isDrawerOpen = false"></div>
 
     <div class="flex min-h-dvh min-w-0 flex-col lg:pl-64">
-      <header class="sticky top-0 z-20 flex h-14 min-w-0 items-center gap-3 border-b border-zinc-200 bg-white/90 px-4 backdrop-blur lg:px-6">
-        <button
-          v-if="!hasTabBar"
-          type="button"
-          class="-ml-2 grid size-11 place-items-center rounded-lg text-zinc-700 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-brand-600 lg:hidden"
-          aria-label="Open navigation"
-          :aria-expanded="drawerOpen"
-          @click="drawerOpen = true"
-        >
-          <IconList class="size-6" />
-        </button>
+      <header
+        class="sticky top-0 z-20 flex h-14 min-w-0 items-center gap-3 border-b border-zinc-200 bg-white/90 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] backdrop-blur lg:px-6"
+      >
         <RouterLink :to="home" class="flex shrink-0 items-center gap-2 lg:hidden">
           <span class="grid size-8 place-items-center rounded-lg bg-brand-700 text-white">
             <IconDropFill class="size-4" />
@@ -91,26 +89,39 @@ function isActive(to: string) {
         </LayoutHeaderActions>
       </header>
 
-      <main class="min-w-0 flex-1 px-4 pt-5 pb-[calc(var(--tabbar-h,0px)+1.5rem)] lg:px-6">
+      <main
+        class="min-w-0 flex-1 pt-5 pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(var(--tabbar-h,0px)+1.5rem)] pl-[max(1rem,env(safe-area-inset-left))] lg:px-6"
+      >
         <RouterView />
       </main>
     </div>
 
     <nav
-      v-if="hasTabBar"
-      class="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t border-zinc-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+      class="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t border-zinc-200 bg-white pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] lg:hidden"
       aria-label="Main"
     >
       <RouterLink
-        v-for="item in items"
+        v-for="item in tabItems"
         :key="item.to"
         :to="item.to"
+        :data-qa="`shell-tab-${kebabCase(item.label)}`"
         :aria-current="isActive(item.to) ? 'page' : undefined"
         class="flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-zinc-500 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600 aria-[current=page]:text-brand-700"
       >
         <component :is="isActive(item.to) ? item.activeIcon : item.icon" class="size-6" />
         {{ item.label }}
       </RouterLink>
+      <button
+        v-if="hasMore"
+        type="button"
+        data-qa="shell-tab-more"
+        class="flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600"
+        :class="isMoreActive ? 'text-brand-700' : 'text-zinc-500'"
+        @click="isDrawerOpen = !isDrawerOpen"
+      >
+        <IconList class="size-6" />
+        More
+      </button>
     </nav>
   </div>
 </template>

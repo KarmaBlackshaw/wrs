@@ -313,7 +313,7 @@ async function confirmDelivery() {
               <p class="text-base font-semibold text-zinc-900">{{ row.line.productName }}</p>
               <p class="text-sm text-zinc-500">{{ row.line.remaining }} left · {{ formatMoney(row.unitPrice) }} each</p>
             </div>
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <UiStepper v-model="row.draft.qty" label="Delivered (full)" :min="0" :max="row.line.remaining" />
               <UiStepper v-if="row.containerType != null" v-model="row.draft.emptiesCollected" label="Empties collected" :min="0" />
             </div>

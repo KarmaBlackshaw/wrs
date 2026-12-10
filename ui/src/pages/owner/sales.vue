@@ -3,7 +3,7 @@ import type { TPaymentType, TSaleRow, TSaleSource } from "@wrs/contract/sale";
 
 import { IconReceipt } from "@/components";
 import { listSales } from "@/services/sale";
-import type { TOption, TRowAction } from "@/types";
+import type { TOption, TRowAction, TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Sales" } });
 
@@ -12,20 +12,15 @@ type TSourceFilter = "all" | TSaleSource;
 
 const PAGE_SIZE = 20;
 
-const wideColumns = [
+const columns: TTableColumn[] = [
   { key: "createdAt", label: "Date" },
   { key: "source", label: "Source" },
-  { key: "customerName", label: "Customer" },
+  { key: "customerName", label: "Customer", card: "title" },
   { key: "items", label: "Items" },
-  { key: "amount", label: "Amount", align: "right" as const },
+  { key: "amount", label: "Amount", align: "right", card: "aside" },
   { key: "paymentType", label: "Payment" },
   { key: "status", label: "Status" },
 ];
-
-const narrowColumns = [{ key: "createdAt", label: "Sale" }];
-
-const isWide = useMediaQuery("(min-width: 640px)");
-const columns = computed(() => (isWide.value ? wideColumns : narrowColumns));
 
 const from = useRouteQuery("from", "", { mode: "push" });
 const to = useRouteQuery("to", "", { mode: "push" });
@@ -114,18 +109,7 @@ function saleActions(row: TSaleRow): TRowAction[] {
           <UiSegmentedControl v-model="source" :options="sourceOptions" />
         </UiFilterChip>
       </template>
-      <template #cell-createdAt="{ row }">
-        <span class="block">{{ formatDateTime(row.createdAt) }}</span>
-        <span v-if="!isWide" class="flex items-center gap-2">
-          <UiMoneyText :centavos="row.amount" />
-          <UiStatusPill v-if="row.voidStatus === 'voided'" tone="danger">Voided</UiStatusPill>
-          <UiStatusPill v-else-if="row.voidStatus === 'pending'" tone="warn">Void pending</UiStatusPill>
-        </span>
-        <span v-if="!isWide" class="block max-w-48 text-sm whitespace-normal text-zinc-500">
-          {{ SALE_SOURCE_LABEL[row.source] }} · {{ row.customerName ?? "Walk-in" }} · {{ PAYMENT_LABEL[row.paymentType] }}
-        </span>
-        <span v-if="!isWide" class="block max-w-48 text-sm whitespace-normal text-zinc-500">{{ itemsText(row) }}</span>
-      </template>
+      <template #cell-createdAt="{ row }">{{ formatDateTime(row.createdAt) }}</template>
       <template #cell-source="{ row }">{{ SALE_SOURCE_LABEL[row.source] }}</template>
       <template #cell-customerName="{ row }">{{ row.customerName ?? "Walk-in" }}</template>
       <template #cell-items="{ row }">{{ itemsText(row) }}</template>

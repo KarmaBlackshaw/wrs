@@ -108,7 +108,7 @@ async function confirm() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div class="mx-auto flex w-full max-w-xl flex-col gap-4">
     <UiPageHeader title="New load-out" :back="ROUTES.CASHIER.TRIPS.INDEX">
       <template #actions>
         <UiButton :disabled="!canConfirm" :loading="isRunning" @click="confirm">Confirm load-out</UiButton>

@@ -3,19 +3,19 @@ import type { TContainerCount } from "@wrs/contract/container";
 
 import { IconCube } from "@/components";
 import { listCounts } from "@/services/container";
-import { OWNER_TABS } from "@/types";
+import { OWNER_TABS, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Count variances" } });
 
 const PAGE_SIZE = 20;
 
-const columns = [
+const columns: TTableColumn[] = [
   { key: "date", label: "Date" },
-  { key: "containerType", label: "Type" },
-  { key: "full", label: "Full", align: "right" as const },
-  { key: "empty", label: "Empty", align: "right" as const },
-  { key: "expected", label: "Expected", align: "right" as const },
-  { key: "variance", label: "Variance", align: "right" as const },
+  { key: "containerType", label: "Type", card: "title" },
+  { key: "full", label: "Full", align: "right" },
+  { key: "empty", label: "Empty", align: "right" },
+  { key: "expected", label: "Expected", align: "right" },
+  { key: "variance", label: "Variance", align: "right", card: "aside" },
   { key: "countedByName", label: "Counted by" },
 ];
 

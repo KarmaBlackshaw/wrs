@@ -3,7 +3,7 @@ import type { TCustomer, TCustomerListQuery } from "@wrs/contract/customer";
 
 import { IconUsers } from "@/components";
 import { listCustomers } from "@/services/customer";
-import { ROUTES, type TOption } from "@/types";
+import { ROUTES, type TOption, type TTableColumn } from "@/types";
 
 type TShow = NonNullable<TCustomerListQuery["show"]>;
 
@@ -44,13 +44,13 @@ const { data, isLoading, error, reload } = useResource((signal) => listCustomers
 
 const rows = computed(() => data.value?.items ?? []);
 
-const columns = [
+const columns: TTableColumn[] = [
   { key: "name", label: "Name" },
-  { key: "status", label: "Status" },
+  { key: "status", label: "Status", card: "aside" },
   { key: "rider", label: "Rider" },
-  { key: "containersHeld", label: "Containers", align: "right" as const },
-  { key: "depositOnFile", label: "Deposit", align: "right" as const },
-  { key: "creditBalance", label: "Credit balance", align: "right" as const },
+  { key: "containersHeld", label: "Containers", align: "right" },
+  { key: "depositOnFile", label: "Deposit", align: "right" },
+  { key: "creditBalance", label: "Credit balance", align: "right" },
   { key: "agingBucket", label: "Aging" },
 ];
 
@@ -146,7 +146,7 @@ function openCustomer({ id }: TCustomer) {
       </template>
       <template #cell-name="{ row }">
         <span class="block">{{ fullName(row) }}</span>
-        <span class="block max-w-72 text-sm whitespace-normal text-zinc-500">{{ row.phone }} · {{ row.address }}</span>
+        <span class="block text-sm whitespace-normal text-zinc-500">{{ row.phone }} · {{ row.address }}</span>
       </template>
       <template #cell-status="{ row }">
         <UiStatusPill v-if="row.status === 'pending'" tone="warn">Pending</UiStatusPill>

@@ -18,7 +18,7 @@ export type TRowAction = {
   label: string;
   onSelect?: () => void;
   to?: RouteLocationRaw;
-  variant?: TButtonVariant;
+  variant?: "danger";
   icon?: Component;
 };
 
@@ -31,4 +31,13 @@ export type TTab = {
   label: string;
   to: string;
   count?: number;
+};
+
+export type TTableCardRole = "title" | "aside" | "detail" | "hidden";
+
+export type TTableColumn = {
+  key: string;
+  label: string;
+  align?: "left" | "right";
+  card?: TTableCardRole;
 };

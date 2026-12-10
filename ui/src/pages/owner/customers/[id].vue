@@ -2,6 +2,7 @@
 import type { TCustomer } from "@wrs/contract/customer";
 
 import { approveCustomer, getCustomer, setCustomerDepositWaiver } from "@/services/customer";
+import { ACTION_GRID_CLASS } from "@/constants/layout";
 import { ROUTES } from "@/types";
 
 definePage({ meta: { title: "Customer" } });
@@ -131,8 +132,10 @@ async function toggleWaive() {
   <div v-else-if="customer != null" class="flex flex-col gap-4">
     <UiPageHeader :title="customerName" :subtitle="headerSubtitle" :back="backTo">
       <template #actions>
-        <UiButton variant="secondary" @click="openRelease">Release or reassign</UiButton>
-        <UiButton variant="secondary" @click="openEdit">Edit</UiButton>
+        <div :class="ACTION_GRID_CLASS">
+          <UiButton variant="secondary" data-qa="owner-customer-release" @click="openRelease">Release or reassign</UiButton>
+          <UiButton variant="secondary" data-qa="owner-customer-edit" @click="openEdit">Edit</UiButton>
+        </div>
       </template>
     </UiPageHeader>
 
@@ -143,7 +146,7 @@ async function toggleWaive() {
       <p class="text-base text-zinc-700">Review the details, edit if needed, then approve.</p>
     </UiCard>
 
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div data-qa="owner-customer-stats" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <UiStatCard label="Containers held">{{ customer.containersHeld }}</UiStatCard>
       <UiStatCard label="Deposit on file">
         <UiMoneyText :centavos="customer.depositOnFile" size="lg" />

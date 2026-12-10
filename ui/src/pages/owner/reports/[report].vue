@@ -2,6 +2,7 @@
 import type { TReportSlug, TReportTable } from "@wrs/contract/report";
 
 import { IconClipboardText } from "@/components";
+import { FILTER_FIELDS_CLASS } from "@/constants/layout";
 import { REPORTS } from "@/constants/reports";
 import { getReport, getReportCsv } from "@/services/report";
 import { ROUTES } from "@/types";
@@ -90,11 +91,13 @@ async function exportCsv() {
       @retry="reload"
     >
       <template #actions>
-        <UiField v-if="isMonthly" v-model="month" label="Month" type="month" />
-        <UiButton variant="secondary" :loading="isExporting" @click="exportCsv">Export CSV</UiButton>
+        <UiButton data-qa="report-export-csv" variant="secondary" :loading="isExporting" @click="exportCsv">Export CSV</UiButton>
       </template>
-      <template v-if="!isMonthly" #filters>
-        <UiFilterChip label="Date" :value="dateLabel" @clear="clearDates">
+      <template #filters>
+        <div v-if="isMonthly" :class="FILTER_FIELDS_CLASS">
+          <UiField v-model="month" data-qa="report-filter-month" label="Month" type="month" />
+        </div>
+        <UiFilterChip v-else label="Date" :value="dateLabel" @clear="clearDates">
           <div class="grid grid-cols-2 gap-3">
             <UiField v-model="from" label="From" type="date" :max="to || undefined" />
             <UiField v-model="to" label="To" type="date" :min="from || undefined" />
