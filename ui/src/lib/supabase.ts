@@ -1,4 +1,4 @@
-import { createClient, isAuthRetryableFetchError, type AuthError, type PostgrestSingleResponse } from "@supabase/supabase-js";
+import { createClient, FunctionsHttpError, isAuthRetryableFetchError, type AuthError, type PostgrestSingleResponse } from "@supabase/supabase-js";
 import { START_LOCATION } from "vue-router";
 
 import { ROUTES, type TDatabase } from "@/types";
@@ -11,6 +11,8 @@ const REQUEST_TIMEOUT_MS = 15_000;
 const RPC_PATH = "/rest/v1/rpc/";
 
 const REST_PATH = "/rest/v1/";
+
+const FUNCTIONS_PATH = "/functions/v1/";
 
 type TRequest<T> = PromiseLike<PostgrestSingleResponse<T>> & { abortSignal(signal: AbortSignal): PromiseLike<PostgrestSingleResponse<T>> };
 
@@ -26,16 +28,21 @@ function readUrl(input: RequestInfo | URL) {
 
 function fetchWithActiveRole(input: RequestInfo | URL, init: RequestInit = {}) {
   const url = readUrl(input);
+  const isFunction = url.includes(FUNCTIONS_PATH);
 
-  if (!url.includes(REST_PATH)) {
+  if (!url.includes(REST_PATH) && !isFunction) {
     return fetch(input, init);
   }
 
   const headers = new Headers(init.headers);
   const { activeRole } = useAuthStore();
 
-  if (url.includes(RPC_PATH) && activeRole != null) {
+  if ((url.includes(RPC_PATH) || isFunction) && activeRole != null) {
     headers.set("x-active-role", activeRole);
+  }
+
+  if (isFunction) {
+    return fetch(input, { ...init, headers });
   }
 
   const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
@@ -110,4 +117,20 @@ export async function unwrapAuth<T>(request: PromiseLike<{ data: T; error: null 
   }
 
   return data;
+}
+
+export async function unwrapFunction<T>(request: PromiseLike<{ data: T; error: null } | { data: null; error: Error }>) {
+  const { data, error } = await request;
+
+  if (error == null && data != null) {
+    return data;
+  }
+
+  if (error instanceof FunctionsHttpError) {
+    const body: unknown = await error.context.json().catch(() => ({}));
+
+    return raise({ error: body, status: error.context.status });
+  }
+
+  return raise({ error, status: 0 });
 }
