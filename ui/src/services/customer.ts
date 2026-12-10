@@ -1,66 +1,61 @@
-import type { TPage } from "@wrs/contract/common";
 import type {
-  TCreditAging,
-  TCustomer,
   TCustomerCreate,
   TCustomerCreditBody,
   TCustomerListQuery,
-  TCustomerOwnership,
   TCustomerOwnershipListQuery,
   TCustomerReleaseBody,
   TCustomerUpdate,
   TCustomerWaiverBody,
   TDistributeCommit,
   TDistributePreviewBody,
-  TDistributeProposal,
 } from "@wrs/contract/customer";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listCustomers(query: TCustomerListQuery, signal?: AbortSignal) {
-  return http.get<TPage<TCustomer>>("/customers", { params: query, signal });
+  return unwrap(supabase.rpc("list_customers", { query }), signal);
 }
 
 export function getCustomer(id: string, signal?: AbortSignal) {
-  return http.get<TCustomer>(`/customers/${id}`, { signal });
+  return unwrap(supabase.rpc("get_customer", { id }), signal);
 }
 
 export function createCustomer(body: TCustomerCreate) {
-  return http.post<TCustomer>("/customers", body);
+  return unwrap(supabase.rpc("create_customer", { body }));
 }
 
 export function updateCustomer({ id, body }: { id: string; body: TCustomerUpdate }) {
-  return http.patch<TCustomer>(`/customers/${id}`, body);
+  return unwrap(supabase.rpc("update_customer", { id, body }));
 }
 
 export function approveCustomer(id: string) {
-  return http.post<TCustomer>(`/customers/${id}/approve`);
+  return unwrap(supabase.rpc("approve_customer", { id }));
 }
 
 export function setCustomerCredit({ id, body }: { id: string; body: TCustomerCreditBody }) {
-  return http.put<TCustomer>(`/customers/${id}/credit`, body);
+  return unwrap(supabase.rpc("set_customer_credit", { id, body }));
 }
 
 export function setCustomerDepositWaiver({ id, body }: { id: string; body: TCustomerWaiverBody }) {
-  return http.put<TCustomer>(`/customers/${id}/deposit-waiver`, body);
+  return unwrap(supabase.rpc("set_customer_deposit_waiver", { id, body }));
 }
 
 export function releaseCustomer({ id, body }: { id: string; body: TCustomerReleaseBody }) {
-  return http.post<TCustomer>(`/customers/${id}/release`, body);
+  return unwrap(supabase.rpc("release_customer", { id, body }));
 }
 
 export function listCustomerOwnerships({ id, query, signal }: { id: string; query: TCustomerOwnershipListQuery; signal?: AbortSignal }) {
-  return http.get<TPage<TCustomerOwnership>>(`/customers/${id}/ownerships`, { params: query, signal });
+  return unwrap(supabase.rpc("list_customer_ownerships", { id, query }), signal);
 }
 
 export function previewDistribution(body: TDistributePreviewBody) {
-  return http.post<TDistributeProposal>("/customers/distribute/preview", body);
+  return unwrap(supabase.rpc("preview_distribution", { body }));
 }
 
 export function commitDistribution(body: TDistributeCommit) {
-  return http.post<void>("/customers/distribute", body);
+  return unwrap(supabase.rpc("commit_distribution", { body }));
 }
 
 export function getCreditAging(signal?: AbortSignal) {
-  return http.get<TCreditAging>("/customers/aging", { signal });
+  return unwrap(supabase.rpc("get_credit_aging"), signal);
 }

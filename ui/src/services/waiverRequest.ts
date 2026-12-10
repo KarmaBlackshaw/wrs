@@ -1,15 +1,15 @@
-import type { TWaiverRequest, TWaiverRequestCreate, TWaiverRequestRejectBody } from "@wrs/contract/customer";
+import type { TWaiverRequestCreate, TWaiverRequestRejectBody } from "@wrs/contract/customer";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function createWaiverRequest(body: TWaiverRequestCreate) {
-  return http.post<TWaiverRequest>("/waiver-requests", body);
+  return unwrap(supabase.rpc("create_waiver_request", { body }));
 }
 
 export function approveWaiverRequest(id: string) {
-  return http.post<TWaiverRequest>(`/waiver-requests/${id}/approve`);
+  return unwrap(supabase.rpc("approve_waiver_request", { id }));
 }
 
 export function rejectWaiverRequest({ id, body }: { id: string; body: TWaiverRequestRejectBody }) {
-  return http.post<TWaiverRequest>(`/waiver-requests/${id}/reject`, body);
+  return unwrap(supabase.rpc("reject_waiver_request", { id, body }));
 }

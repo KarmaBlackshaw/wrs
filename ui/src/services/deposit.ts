@@ -1,8 +1,7 @@
-import type { TPage } from "@wrs/contract/common";
-import type { TDepositEntry, TDepositListQuery } from "@wrs/contract/deposit";
+import type { TDepositListQuery } from "@wrs/contract/deposit";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listDeposits(query: TDepositListQuery, signal?: AbortSignal) {
-  return http.get<TPage<TDepositEntry>>("/deposits", { params: query, signal });
+  return unwrap(supabase.rpc("list_deposits", { query }), signal);
 }

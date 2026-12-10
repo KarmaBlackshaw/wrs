@@ -1,8 +1,7 @@
-import type { TApproval, TApprovalListQuery } from "@wrs/contract/approval";
-import type { TPage } from "@wrs/contract/common";
+import type { TApprovalListQuery } from "@wrs/contract/approval";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listApprovals(query: TApprovalListQuery, signal?: AbortSignal) {
-  return http.get<TPage<TApproval>>("/approvals", { params: query, signal });
+  return unwrap(supabase.rpc("list_approvals", { query }), signal);
 }

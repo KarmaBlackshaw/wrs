@@ -1,12 +1,11 @@
 import type { TRejectBody } from "@wrs/contract/approval";
-import type { TSyncConflict } from "@wrs/contract/sync";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function acceptSyncConflict(id: string) {
-  return http.post<TSyncConflict>(`/sync-conflicts/${id}/accept`);
+  return unwrap(supabase.rpc("accept_sync_conflict", { id }));
 }
 
 export function voidSyncConflict({ id, body }: { id: string; body: TRejectBody }) {
-  return http.post<TSyncConflict>(`/sync-conflicts/${id}/void`, body);
+  return unwrap(supabase.rpc("void_sync_conflict", { id, body }));
 }

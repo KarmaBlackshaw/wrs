@@ -1,6 +1,6 @@
 import type { TErrorCode } from "@wrs/contract/common";
 
-import { ApiError } from "@/lib/http";
+import { ApiError } from "@/lib/apiError";
 
 export function useAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>, options: { inline?: TErrorCode[] } = {}) {
   const toast = useToast();

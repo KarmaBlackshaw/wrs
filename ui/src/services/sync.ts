@@ -1,11 +1,11 @@
-import type { TSyncPushBody, TSyncPushResult, TSyncSnapshot } from "@wrs/contract/sync";
+import type { TSyncPushBody } from "@wrs/contract/sync";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function pushOps(body: TSyncPushBody) {
-  return http.post<TSyncPushResult>("/sync/ops", body);
+  return unwrap(supabase.rpc("push_ops", { body }));
 }
 
 export function pullSnapshot(cursor?: string, signal?: AbortSignal) {
-  return http.get<TSyncSnapshot>("/sync/snapshot", { params: { cursor }, signal });
+  return unwrap(supabase.rpc("pull_snapshot", { query: { cursor } }), signal);
 }

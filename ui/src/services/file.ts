@@ -1,15 +1,14 @@
-import type { TFile } from "@wrs/contract/file";
+import { supabase, unwrap, unwrapStorage } from "@/lib/supabase";
 
-import { http } from "@/lib/http";
+export async function uploadFile(file: File) {
+  const id = crypto.randomUUID();
+  const upload = supabase.storage.from("files").upload(id, file, { contentType: file.type, upsert: false });
 
-export function uploadFile(file: File) {
-  const body = new FormData();
+  await unwrapStorage(upload);
 
-  body.append("file", file);
-
-  return http.post<TFile>("/files", body, { timeout: 120_000 });
+  return unwrap(supabase.rpc("create_file", { body: { id, originalName: file.name } }));
 }
 
-export function getFileBlob(id: string, signal?: AbortSignal) {
-  return http.get<Blob>(`/files/${id}`, { responseType: "blob", signal });
+export function getFileBlob(id: string) {
+  return unwrapStorage(supabase.storage.from("files").download(id));
 }

@@ -1,11 +1,11 @@
-import type { TSettingEntry, TSettingWrite } from "@wrs/contract/setting";
+import type { TSettingWrite } from "@wrs/contract/setting";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listSettings(signal?: AbortSignal) {
-  return http.get<TSettingEntry[]>("/settings", { signal });
+  return unwrap(supabase.rpc("list_settings"), signal);
 }
 
 export function createSetting(body: TSettingWrite) {
-  return http.post<TSettingEntry>("/settings", body);
+  return unwrap(supabase.rpc("create_setting", { body }));
 }

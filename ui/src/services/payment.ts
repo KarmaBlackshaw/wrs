@@ -1,12 +1,11 @@
-import type { TPage } from "@wrs/contract/common";
-import type { TPayment, TPaymentCreate, TPaymentListQuery } from "@wrs/contract/payment";
+import type { TPaymentCreate, TPaymentListQuery } from "@wrs/contract/payment";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function createPayment(body: TPaymentCreate) {
-  return http.post<TPayment>("/payments", body);
+  return unwrap(supabase.rpc("create_payment", { body }));
 }
 
 export function listPayments(query: TPaymentListQuery, signal?: AbortSignal) {
-  return http.get<TPage<TPayment>>("/payments", { params: query, signal });
+  return unwrap(supabase.rpc("list_payments", { query }), signal);
 }
