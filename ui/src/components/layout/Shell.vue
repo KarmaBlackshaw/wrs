@@ -30,7 +30,7 @@ function isActive(to: string) {
 <template>
   <div class="min-h-dvh bg-zinc-50 text-zinc-900 [--tabbar-h:calc(4rem+1px+env(safe-area-inset-bottom))] lg:[--tabbar-h:0px]">
     <aside
-      class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-zinc-200 bg-white transition-transform duration-200 motion-reduce:transition-none lg:translate-x-0"
+      class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-zinc-200 bg-white transition-transform duration-200 motion-reduce:transition-none lg:translate-x-0"
       :class="[isDrawerOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full', hasMore ? '' : 'max-lg:hidden']"
     >
       <RouterLink
@@ -72,7 +72,7 @@ function isActive(to: string) {
       </nav>
     </aside>
 
-    <div v-if="isDrawerOpen" class="fixed inset-0 z-30 bg-zinc-950/40 lg:hidden" aria-hidden="true" @click="isDrawerOpen = false"></div>
+    <div v-if="isDrawerOpen" class="fixed inset-0 z-40 bg-zinc-950/40 lg:hidden" aria-hidden="true" @click="isDrawerOpen = false"></div>
 
     <div class="flex min-h-dvh min-w-0 flex-col lg:pl-64">
       <header
