@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "codes": ["supplier.duplicate_name"],
+        "conflictId": "b0f03bc6-c1ff-43aa-bb36-52b3f3d1100c",
+        "message": "A supplier with this name already exists.",
+        "opId": "00000000-0000-4000-8000-00e2e0000102",
+        "status": "conflict"
+      }
+    ]
+  }
+}
