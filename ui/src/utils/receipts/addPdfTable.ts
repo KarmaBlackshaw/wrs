@@ -17,7 +17,9 @@ export async function addPdfTable(
     margin: { left: RECEIPT_PDF_MARGIN_MM, right: RECEIPT_PDF_MARGIN_MM, bottom: RECEIPT_PDF_MARGIN_MM },
     styles: { fontSize: 9, cellPadding: 1.8 },
     headStyles: { fillColor: [39, 39, 42] },
-    columnStyles: Object.fromEntries(rightColumns.map((index) => [index, { halign: "right" }])),
+    didParseCell: ({ cell, column }) => {
+      cell.styles.halign = rightColumns.includes(column.index) ? "right" : "left";
+    },
     didDrawPage: ({ cursor }) => {
       endY = cursor?.y ?? endY;
     },
