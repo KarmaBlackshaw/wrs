@@ -45,7 +45,9 @@ export async function buildReportPdf({ title, subtitle, orientation, sections }:
       },
       headStyles: { fillColor: HEAD_FILL },
       footStyles: { fillColor: [244, 244, 245], textColor: [24, 24, 27] },
-      columnStyles: Object.fromEntries(section.columns.flatMap(({ align }, index) => (align === "right" ? [[index, { halign: "right" as const }]] : []))),
+      didParseCell: ({ cell, column }) => {
+        cell.styles.halign = section.columns[column.index]?.align ?? "left";
+      },
     });
 
     cursor = tableEnd + SECTION_GAP;
