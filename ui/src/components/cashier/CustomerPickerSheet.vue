@@ -162,18 +162,18 @@ watch(open, (isOpen) => {
           </p>
         </template>
       </div>
-      <UiButton v-if="allowQuickAdd" variant="secondary" @click="isAdding = true">Quick-add new customer</UiButton>
+      <UiButton v-if="allowQuickAdd" data-qa="customer-picker-quick-add" variant="secondary" @click="isAdding = true">Quick-add new customer</UiButton>
     </div>
     <div v-else class="flex flex-col gap-3">
-      <UiField v-model="firstName" label="First name" />
-      <UiField v-model="lastName" label="Last name" />
-      <UiField v-model="phone" label="Phone" type="tel" />
-      <UiField v-model="address" label="Address" />
+      <UiField v-model="firstName" data-qa="customer-picker-first-name" label="First name" />
+      <UiField v-model="lastName" data-qa="customer-picker-last-name" label="Last name" />
+      <UiField v-model="phone" data-qa="customer-picker-phone" label="Phone" type="tel" />
+      <UiField v-model="address" data-qa="customer-picker-address" label="Address" />
       <p v-if="addError != null" role="alert" class="text-sm text-red-600">{{ addError.message }}</p>
       <div class="flex flex-wrap justify-end gap-2">
         <UiButton v-if="existingId != null" variant="secondary" :loading="isFetchingExisting" @click="useExisting">Use existing customer</UiButton>
         <UiButton variant="ghost" @click="isAdding = false">Back to search</UiButton>
-        <UiButton :disabled="!canAdd" :loading="isAddingRunning" @click="addCustomer">Add and select</UiButton>
+        <UiButton data-qa="customer-picker-add-submit" :disabled="!canAdd" :loading="isAddingRunning" @click="addCustomer">Add and select</UiButton>
       </div>
     </div>
   </UiBottomSheet>

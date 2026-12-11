@@ -85,7 +85,7 @@ async function submit() {
       <div class="flex flex-col gap-2">
         <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
-          <UiButton :disabled="!releaseFile" :loading="isRunning" @click="submit">Release loan</UiButton>
+          <UiButton data-qa="loan-release-submit" :disabled="!releaseFile" :loading="isRunning" @click="submit">Release loan</UiButton>
         </div>
       </div>
     </template>

@@ -55,14 +55,14 @@ async function submit() {
   <UiBottomSheet v-model:open="isOpen" title="Request void">
     <div class="flex flex-col gap-4">
       <p class="text-base whitespace-pre-line text-zinc-700">{{ target?.summary }}</p>
-      <UiTextarea v-model="draft" label="Reason" :hint="reason ? undefined : 'A reason is required'" />
+      <UiTextarea v-model="draft" data-qa="void-request-reason" label="Reason" :hint="reason ? undefined : 'A reason is required'" />
     </div>
 
     <template #footer>
       <div class="flex flex-col gap-2">
         <p v-if="hasSubmitted && error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
-          <UiButton :disabled="!reason" :loading="isRunning" @click="submit">Submit void request</UiButton>
+          <UiButton data-qa="void-request-submit" :disabled="!reason" :loading="isRunning" @click="submit">Submit void request</UiButton>
         </div>
       </div>
     </template>

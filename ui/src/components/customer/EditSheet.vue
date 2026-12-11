@@ -126,6 +126,7 @@ async function submit() {
         <p v-if="blockReason != null" :id="reasonId" class="text-sm text-zinc-600">{{ blockReason }}</p>
         <div class="flex justify-end gap-2">
           <UiButton
+            data-qa="customer-edit-submit"
             size="lg"
             :disabled="blockReason != null"
             :aria-describedby="blockReason != null ? reasonId : undefined"

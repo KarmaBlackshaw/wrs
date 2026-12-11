@@ -97,10 +97,10 @@ async function submit() {
 <template>
   <UiBottomSheet v-model:open="open" :title="isEdit ? 'Edit consumable' : 'Add consumable'">
     <div class="flex flex-col gap-4">
-      <UiField v-model="name" label="Name" />
-      <UiField v-model="unit" label="Unit" hint="e.g. pcs, kg, L" />
+      <UiField v-model="name" data-qa="consumable-add-name" label="Name" />
+      <UiField v-model="unit" data-qa="consumable-add-unit" label="Unit" hint="e.g. pcs, kg, L" />
       <UiSelect v-model="kind" label="Kind" :options="CONSUMABLE_KIND_OPTIONS" />
-      <UiNumberField v-model="reorderLevel" label="Reorder level" :min="0" :is-integer="false" />
+      <UiNumberField v-model="reorderLevel" data-qa="consumable-add-reorder-level" label="Reorder level" :min="0" :is-integer="false" />
       <template v-if="isMaintenance">
         <UiNumberField v-model="intervalLiters" label="Interval (liters)" :min="1" />
         <UiNumberField v-model="intervalDays" label="Interval (days)" :min="1" />
@@ -113,6 +113,7 @@ async function submit() {
         <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
           <UiButton
+            data-qa="consumable-add-save"
             size="lg"
             :disabled="blockReason != null"
             :loading="isRunning"

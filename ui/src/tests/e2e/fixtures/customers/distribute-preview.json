@@ -1,0 +1,34 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": [
+    {
+      "toRiderId": "00000000-0000-4000-8000-000100000004",
+      "customerId": "00000000-0000-4000-8000-000300000015",
+      "toRiderName": "Ramil Bautista",
+      "customerName": "Teresita Navarro",
+      "fromRiderName": "Mario Cruz"
+    },
+    {
+      "toRiderId": "00000000-0000-4000-8000-000100000004",
+      "customerId": "00000000-0000-4000-8000-000300000009",
+      "toRiderName": "Ramil Bautista",
+      "customerName": "Perlita Magsino",
+      "fromRiderName": "Mario Cruz"
+    },
+    {
+      "toRiderId": "00000000-0000-4000-8000-000100000004",
+      "customerId": "00000000-0000-4000-8000-000300000005",
+      "toRiderName": "Ramil Bautista",
+      "customerName": "Estrella Manalo",
+      "fromRiderName": "Mario Cruz"
+    },
+    {
+      "toRiderId": "00000000-0000-4000-8000-000100000004",
+      "customerId": "00000000-0000-4000-8000-000300000001",
+      "toRiderName": "Ramil Bautista",
+      "customerName": "Aling Rosa Hernandez",
+      "fromRiderName": "Mario Cruz"
+    }
+  ]
+}

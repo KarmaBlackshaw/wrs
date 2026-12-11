@@ -87,10 +87,10 @@ async function submit() {
 <template>
   <UiBottomSheet v-model:open="open" title="Add lab test">
     <div class="flex flex-col gap-4">
-      <UiField v-model="type" label="Test type" />
+      <UiField v-model="type" data-qa="water-lab-test-type" label="Test type" />
       <UiField v-model="date" label="Date" type="date" />
-      <UiField v-model="result" label="Result" />
-      <UiField v-model="nextDue" label="Next due" type="date" />
+      <UiField v-model="result" data-qa="water-lab-test-result" label="Result" />
+      <UiField v-model="nextDue" data-qa="water-lab-test-next-due" label="Next due" type="date" />
       <UiFileInput v-model="file" label="Attachment" accept="image/*,.pdf" />
     </div>
 
@@ -100,6 +100,7 @@ async function submit() {
         <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
           <UiButton
+            data-qa="water-lab-test-save"
             size="lg"
             :disabled="blockReason != null"
             :loading="isRunning"

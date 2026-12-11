@@ -64,10 +64,10 @@ async function submit() {
 <template>
   <UiBottomSheet v-model:open="open" title="Add product">
     <div class="flex flex-col gap-4">
-      <UiField v-model="name" label="Product name" />
+      <UiField v-model="name" data-qa="product-add-name" label="Product name" />
       <UiSelect v-model="kind" label="Kind" :options="PRODUCT_KIND_OPTIONS" />
       <UiSelect v-if="needsContainerType" v-model="containerType" label="Container type" :options="CONTAINER_TYPE_OPTIONS" />
-      <UiMoneyField v-model="price" label="Price (₱)" />
+      <UiMoneyField v-model="price" data-qa="product-add-price" label="Price (₱)" />
     </div>
 
     <template #footer>
@@ -76,6 +76,7 @@ async function submit() {
         <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
           <UiButton
+            data-qa="product-add-save"
             size="lg"
             :disabled="blockReason != null"
             :loading="isRunning"

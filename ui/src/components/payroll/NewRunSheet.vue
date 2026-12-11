@@ -101,7 +101,7 @@ async function submit() {
       <div class="flex flex-col gap-2">
         <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
-          <UiButton :disabled="!canCreateRun" :loading="isRunning" @click="submit">Create run</UiButton>
+          <UiButton data-qa="payroll-new-run-submit" :disabled="!canCreateRun" :loading="isRunning" @click="submit">Create run</UiButton>
         </div>
       </div>
     </template>

@@ -105,7 +105,7 @@ async function submit() {
       <div class="flex flex-col gap-2">
         <p v-if="formError" role="alert" class="text-sm text-red-700">{{ formError }}</p>
         <div class="flex justify-end gap-2">
-          <UiButton size="lg" :loading="isRunning" @click="submit">Save changes</UiButton>
+          <UiButton data-qa="employee-edit-submit" size="lg" :loading="isRunning" @click="submit">Save changes</UiButton>
         </div>
       </div>
     </template>
