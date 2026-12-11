@@ -6,7 +6,7 @@ import { getDashboard } from "@/services/dashboard";
 import { listReportSummaries } from "@/services/report";
 import { ROUTES, type TAlert, type TAlertTone } from "@/types";
 
-definePage({ meta: { title: "Dashboard" } });
+definePage({ meta: { title: "Dashboard", permissions: ["reports.view"] } });
 
 const toneLabel: Record<TAlertTone, string> = {
   warn: "Attention",

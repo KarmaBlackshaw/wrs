@@ -3,7 +3,7 @@ import { IconCamera } from "@/components";
 import { createReceiptCategory, deleteReceiptCategory, updateReceiptCategory } from "@/services/receiptCategory";
 import { OWNER_TABS, type TRowAction, type TTableColumn } from "@/types";
 
-definePage({ meta: { title: "Receipt categories" } });
+definePage({ meta: { title: "Receipt categories", permissions: ["receipts.view"] } });
 
 type TCategoryRow = { id: string; name: string; receiptCount: number; parentId: string | null };
 
@@ -12,6 +12,9 @@ const columns: TTableColumn[] = [
   { key: "receiptCount", label: "Receipts", align: "right", card: "aside" },
 ];
 
+const authStore = useAuthStore();
+const tabs = usePermittedTabs(OWNER_TABS.RECEIPTS);
+const canManageReceipts = computed(() => authStore.hasPermission("receipts.manage"));
 const optionStore = useReceiptOptionStore();
 const { options } = storeToRefs(optionStore);
 
@@ -43,6 +46,10 @@ const rows = computed<TCategoryRow[]>(() =>
 );
 
 function rowActions(row: TCategoryRow): TRowAction[] {
+  if (!canManageReceipts.value) {
+    return [];
+  }
+
   const actions: TRowAction[] = [
     { label: "Rename", onSelect: () => openEdit(row) },
     { label: "Delete", variant: "danger", onSelect: () => removeRow(row) },
@@ -61,7 +68,7 @@ function rowActions(row: TCategoryRow): TRowAction[] {
     <UiDataTable
       title="Receipts"
       :icon="IconCamera"
-      :tabs="OWNER_TABS.RECEIPTS"
+      :tabs
       :columns="columns"
       :rows="rows"
       :is-loading="isLoading"
@@ -71,7 +78,7 @@ function rowActions(row: TCategoryRow): TRowAction[] {
       :row-actions="rowActions"
       @retry="reload"
     >
-      <template #actions>
+      <template v-if="canManageReceipts" #actions>
         <UiButton data-qa="owner-receipt-categories-add" @click="openAdd()">Add category</UiButton>
       </template>
       <template #cell-name="{ row }">
@@ -84,6 +91,7 @@ function rowActions(row: TCategoryRow): TRowAction[] {
     </UiDataTable>
 
     <ReceiptNameSheet
+      v-if="canManageReceipts"
       v-model:open="isSheetOpen"
       :title="sheetTitle"
       label="Category name"

@@ -5,9 +5,12 @@ import { IconIdentificationBadge } from "@/components";
 import { listPayRuns } from "@/services/payRun";
 import { ROUTES, OWNER_TABS, type TTableColumn } from "@/types";
 
-definePage({ meta: { title: "Payroll" } });
+definePage({ meta: { title: "Payroll", permissions: ["payroll.view"] } });
 
+const authStore = useAuthStore();
 const router = useRouter();
+const tabs = usePermittedTabs(OWNER_TABS.PEOPLE);
+const canManagePayroll = computed(() => authStore.hasPermission("payroll.manage"));
 
 const { data, isLoading, error, reload } = useResource((signal) => listPayRuns(signal));
 
@@ -36,7 +39,7 @@ function runLabel({ periodStart, periodEnd }: TPayRun) {
     <UiDataTable
       title="People"
       :icon="IconIdentificationBadge"
-      :tabs="OWNER_TABS.PEOPLE"
+      :tabs
       clickable
       :columns
       :rows="data ?? []"
@@ -47,7 +50,7 @@ function runLabel({ periodStart, periodEnd }: TPayRun) {
       @row-click="openRun"
       @retry="reload"
     >
-      <template #actions>
+      <template v-if="canManagePayroll" #actions>
         <UiButton data-qa="payroll-new-run" @click="isAddOpen = true">New run</UiButton>
       </template>
       <template #cell-period="{ row }">
@@ -71,6 +74,6 @@ function runLabel({ periodStart, periodEnd }: TPayRun) {
       </template>
     </UiDataTable>
 
-    <PayrollNewRunSheet v-model:open="isAddOpen" @submit="openRun" />
+    <PayrollNewRunSheet v-if="canManagePayroll" v-model:open="isAddOpen" @submit="openRun" />
   </div>
 </template>

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { ROLE_LABEL } from "@/types";
-
 const authStore = useAuthStore();
 const route = useRoute();
 
@@ -40,7 +38,7 @@ watch(
         }}</span>
         <span class="hidden min-w-0 flex-col text-left leading-tight sm:flex">
           <span data-qa="account-menu-name" class="truncate text-sm font-medium text-zinc-900">{{ authStore.meName }}</span>
-          <span v-if="authStore.activeRole" data-qa="account-menu-role" class="text-xs text-zinc-500">{{ ROLE_LABEL[authStore.activeRole] }}</span>
+          <span v-if="authStore.me" data-qa="account-menu-role" class="text-xs text-zinc-500">{{ authStore.me.role.name }}</span>
         </span>
         <IconCaretDown class="size-4 shrink-0 text-zinc-500" />
         <span class="sr-only">Account menu</span>

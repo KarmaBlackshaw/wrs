@@ -2,7 +2,7 @@
 import { IconClipboardText } from "@/components";
 import { listDigestDays } from "@/services/report";
 
-definePage({ meta: { title: "Daily digest" } });
+definePage({ meta: { title: "Daily digest", permissions: ["reports.view"] } });
 
 const today = todayIso();
 const selectedDate = useRouteQuery("day", today, { mode: "push" });

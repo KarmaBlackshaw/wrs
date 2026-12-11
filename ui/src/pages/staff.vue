@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePage({ meta: { roles: ["washer", "helper", "cashier"] } });
+definePage({ meta: { workspaces: ["staff", "cashier"], permissions: ["inventory.logs"] } });
 </script>
 
 <template>

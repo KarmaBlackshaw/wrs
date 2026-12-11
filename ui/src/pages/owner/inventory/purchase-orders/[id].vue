@@ -5,11 +5,14 @@ import { ACTION_GRID_CLASS } from "@/constants/layout";
 import { cancelPurchaseOrder, closePurchaseOrder, getPurchaseOrder, sendPurchaseOrder } from "@/services/purchaseOrder";
 import { ROUTES, type TTableColumn } from "@/types";
 
-definePage({ meta: { title: "Purchase order" } });
+definePage({ meta: { title: "Purchase order", permissions: ["inventory.view"] } });
 
+const authStore = useAuthStore();
 const route = useRoute("/owner/inventory/purchase-orders/[id]");
 const toast = useToast();
 const confirmDialog = useConfirm();
+
+const canManageInventory = computed(() => authStore.hasPermission("inventory.manage"));
 
 const purchaseOrderId = computed(() => route.params.id);
 
@@ -111,7 +114,7 @@ function openReceive() {
         <UiStatusPill :tone="PURCHASE_ORDER_STATUS_TONE[data.status]" data-qa="purchase-order-status">{{
           PURCHASE_ORDER_STATUS_LABEL[data.status]
         }}</UiStatusPill>
-        <div :class="ACTION_GRID_CLASS">
+        <div v-if="canManageInventory" :class="ACTION_GRID_CLASS">
           <UiButton v-if="isDraft" variant="secondary" data-qa="purchase-order-edit" @click="isEditOpen = true">Edit</UiButton>
           <UiButton v-if="isDraft" :loading="isSending" data-qa="purchase-order-send" @click="send">Send</UiButton>
           <UiButton v-if="canReceive" data-qa="purchase-order-receive" @click="openReceive">Receive</UiButton>
@@ -197,7 +200,7 @@ function openReceive() {
       <AttachmentPanel record-type="purchase_order" :record-id="data.id" />
     </UiSection>
 
-    <PurchaseOrderFormSheet v-model:open="isEditOpen" :purchase-order="data" @submit="reload" />
-    <PurchaseOrderReceiveSheet v-model:purchase-order="receiving" @submit="reload" />
+    <PurchaseOrderFormSheet v-if="canManageInventory" v-model:open="isEditOpen" :purchase-order="data" @submit="reload" />
+    <PurchaseOrderReceiveSheet v-if="canManageInventory" v-model:purchase-order="receiving" @submit="reload" />
   </div>
 </template>

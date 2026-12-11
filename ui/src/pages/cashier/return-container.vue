@@ -6,7 +6,7 @@ import { ROUTES } from "@/types";
 import { getCurrentDrawer } from "@/services/drawer";
 import { commitContainerReturn, quoteContainerReturn } from "@/services/containerReturn";
 
-definePage({ meta: { title: "Return container" } });
+definePage({ meta: { title: "Return container", permissions: ["sales.counter"] } });
 
 const toast = useToast();
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePage({ meta: { roles: ["owner"] } });
+definePage({ meta: { workspaces: ["owner"] } });
 </script>
 
 <template>

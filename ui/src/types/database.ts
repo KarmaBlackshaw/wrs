@@ -8,7 +8,7 @@ import type { TCreditAging, TCustomer, TCustomerOwnership, TDistributeProposal, 
 import type { TDailyClosingReport, TDailySalesReport } from "@wrs/contract/dailyReport";
 import type { TDepositEntry } from "@wrs/contract/deposit";
 import type { TDrawerCurrent, TDrawerSession } from "@wrs/contract/drawer";
-import type { TAbsence, TCoverageProposal, TEmployee, TEmployeeDetail, TEmployeeOption, TPayPlan } from "@wrs/contract/employee";
+import type { TAbsence, TCoverageProposal, TEmployee, TEmployeeAccess, TEmployeeDetail, TEmployeeOption, TPayPlan } from "@wrs/contract/employee";
 import type { TExpense, TExpenseCategory, TExpensePage } from "@wrs/contract/expense";
 import type { TFile } from "@wrs/contract/file";
 import type { TInstallment, TLoan } from "@wrs/contract/loan";
@@ -22,6 +22,7 @@ import type { TPurchaseOrder, TPurchaseOrderDetail } from "@wrs/contract/purchas
 import type { TReceipt, TReceiptBusiness, TReceiptOptions, TReceiptPage, TReceiptReport, TReceiptSubcategory, TReceiptTag } from "@wrs/contract/receipt";
 import type { TCreditAdjustment, TLedgerPage, TReceivablePage, TStatement } from "@wrs/contract/receivable";
 import type { TDashboard, TDigestDay, TReportSummary, TReportTable } from "@wrs/contract/report";
+import type { TRoleDetail, TRoleRef, TRoleSummary } from "@wrs/contract/role";
 import type { TSalesPage, TWalkInSale, TWalkInSaleQuote } from "@wrs/contract/sale";
 import type { TSettingEntry } from "@wrs/contract/setting";
 import type { TShortage } from "@wrs/contract/shortage";
@@ -70,6 +71,7 @@ export type TApiReturns = {
   create_receipt_business: TReceiptBusiness;
   create_receipt_category: TReceiptSubcategory;
   create_receipt_tag: TReceiptTag;
+  create_role: TRoleDetail;
   create_setting: TSettingEntry;
   create_variation: TProduct;
   create_shortage: TShortage;
@@ -85,6 +87,7 @@ export type TApiReturns = {
   delete_receipt_business: null;
   delete_receipt_category: null;
   delete_receipt_tag: null;
+  delete_role: null;
   dismiss_pay_run_shortage: TPayRunDetail;
   exclude_pay_run_shortage: TPayRunDetail;
   finalize_pay_run: TPayRunDetail;
@@ -98,6 +101,7 @@ export type TApiReturns = {
   get_daily_sales_report: TDailySalesReport;
   get_dashboard: TDashboard;
   get_employee: TEmployeeDetail;
+  get_employee_access: TEmployeeAccess;
   get_loan_schedule: TInstallment[];
   get_me: TMe;
   get_me_summary: TMeSummary;
@@ -108,6 +112,7 @@ export type TApiReturns = {
   get_receipt: TReceipt;
   get_receipt_report: TReceiptReport;
   get_report: TReportTable;
+  get_role: TRoleDetail;
   get_trip: TTripDetail;
   list_approvals: TPage<TApproval>;
   list_attachments: TAttachmentList;
@@ -140,6 +145,8 @@ export type TApiReturns = {
   list_receipts: TReceiptPage;
   list_receivables: TReceivablePage;
   list_report_summaries: TReportSummary[];
+  list_role_options: TRoleRef[];
+  list_roles: TPage<TRoleSummary>;
   list_sales: TSalesPage;
   list_settings: TSettingEntry[];
   list_stock_entries: TPage<TStockEntry>;
@@ -175,6 +182,7 @@ export type TApiReturns = {
   set_customer_deposit_waiver: TCustomer;
   set_customer_price: TCustomerPrice;
   set_customer_type: TCustomerTypeResult;
+  set_employee_access: TEmployeeAccess;
   set_employee_password: null;
   set_price_tier: TPriceTier;
   update_consumable: TConsumable;
@@ -189,6 +197,7 @@ export type TApiReturns = {
   update_receipt_business: TReceiptBusiness;
   update_receipt_category: TReceiptSubcategory;
   update_receipt_tag: TReceiptTag;
+  update_role: TRoleDetail;
   update_supplier: TSupplier;
   void_sync_conflict: TSyncConflict;
 };

@@ -5,13 +5,16 @@ import { IconCamera } from "@/components";
 import { createReceiptBusiness, deleteReceiptBusiness, updateReceiptBusiness } from "@/services/receiptBusiness";
 import { OWNER_TABS, type TRowAction, type TTableColumn } from "@/types";
 
-definePage({ meta: { title: "Receipt businesses" } });
+definePage({ meta: { title: "Receipt businesses", permissions: ["receipts.view"] } });
 
 const columns: TTableColumn[] = [
   { key: "name", label: "Business", card: "title" },
   { key: "receiptCount", label: "Receipts", align: "right", card: "aside" },
 ];
 
+const authStore = useAuthStore();
+const tabs = usePermittedTabs(OWNER_TABS.RECEIPTS);
+const canManageReceipts = computed(() => authStore.hasPermission("receipts.manage"));
 const optionStore = useReceiptOptionStore();
 const { options } = storeToRefs(optionStore);
 
@@ -36,6 +39,10 @@ const {
 const { isLoading, error, reload } = useResource(() => optionStore.reload());
 
 function rowActions(row: TReceiptBusiness): TRowAction[] {
+  if (!canManageReceipts.value) {
+    return [];
+  }
+
   return [
     { label: "Rename", onSelect: () => openEdit(row) },
     { label: "Delete", variant: "danger", onSelect: () => removeRow(row) },
@@ -48,7 +55,7 @@ function rowActions(row: TReceiptBusiness): TRowAction[] {
     <UiDataTable
       title="Receipts"
       :icon="IconCamera"
-      :tabs="OWNER_TABS.RECEIPTS"
+      :tabs
       :columns="columns"
       :rows="options.businesses"
       :is-loading="isLoading"
@@ -58,7 +65,7 @@ function rowActions(row: TReceiptBusiness): TRowAction[] {
       :row-actions="rowActions"
       @retry="reload"
     >
-      <template #actions>
+      <template v-if="canManageReceipts" #actions>
         <UiButton data-qa="owner-receipt-businesses-add" @click="openAdd()">Add business</UiButton>
       </template>
       <template #cell-name="{ row }">{{ row.name }}</template>
@@ -69,6 +76,7 @@ function rowActions(row: TReceiptBusiness): TRowAction[] {
     </UiDataTable>
 
     <ReceiptNameSheet
+      v-if="canManageReceipts"
       v-model:open="isSheetOpen"
       :title="sheetTitle"
       label="Business name"

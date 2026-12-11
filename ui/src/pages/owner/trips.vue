@@ -5,10 +5,13 @@ import { IconTruck } from "@/components";
 import { FILTER_FIELDS_CLASS } from "@/constants/layout";
 import { ROUTES, type TAttachmentSheetTarget, type TRowAction, type TTableColumn } from "@/types";
 
-definePage({ meta: { title: "Trips" } });
+definePage({ meta: { title: "Trips", permissions: ["trips.view"] } });
 
+const authStore = useAuthStore();
 const router = useRouter();
 const { status, riderId, from, to, page, clampTo, data, isLoading, error, reload, riderFilterOptions, pageSize } = useTripList();
+
+const canReconcile = computed(() => authStore.hasPermission("trips.manage", "trips.dispatch"));
 
 const columns: TTableColumn[] = [
   { key: "rider", label: "Rider" },
@@ -18,6 +21,10 @@ const columns: TTableColumn[] = [
 ];
 
 function openTrip({ id }: TTrip) {
+  if (!canReconcile.value) {
+    return;
+  }
+
   router.push(ROUTES.CASHIER.TRIPS.RECONCILE(id));
 }
 
@@ -36,7 +43,7 @@ function tripActions(row: TTrip): TRowAction[] {
 <template>
   <div class="flex flex-col gap-4">
     <UiDataTable
-      clickable
+      :clickable="canReconcile"
       title="Trips"
       :icon="IconTruck"
       :columns="columns"

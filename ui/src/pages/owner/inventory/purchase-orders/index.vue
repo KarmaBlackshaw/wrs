@@ -8,9 +8,12 @@ import { OWNER_TABS, ROUTES, type TOption, type TTableColumn } from "@/types";
 
 type TStatusFilter = "all" | TPurchaseOrderStatus;
 
-definePage({ meta: { title: "Purchase orders" } });
+definePage({ meta: { title: "Purchase orders", permissions: ["inventory.view"] } });
 
+const authStore = useAuthStore();
 const router = useRouter();
+const tabs = usePermittedTabs(OWNER_TABS.INVENTORY);
+const canManageInventory = computed(() => authStore.hasPermission("inventory.manage"));
 
 const q = useRouteQuery<string>("q", "", { mode: "push" });
 const status = useRouteQuery<TStatusFilter>("status", "all", { mode: "push" });
@@ -89,7 +92,7 @@ function onCreated({ id }: TPurchaseOrderDetail) {
       clickable
       title="Inventory"
       :icon="IconPackage"
-      :tabs="OWNER_TABS.INVENTORY"
+      :tabs
       :columns
       :rows
       :row-key="(row) => row.id"
@@ -102,7 +105,7 @@ function onCreated({ id }: TPurchaseOrderDetail) {
     >
       <template #actions>
         <UiSearchInput v-model="search" label="Search purchase orders" data-qa="purchase-orders-search" />
-        <UiButton data-qa="purchase-orders-new" @click="isAddOpen = true">New purchase order</UiButton>
+        <UiButton v-if="canManageInventory" data-qa="purchase-orders-new" @click="isAddOpen = true">New purchase order</UiButton>
       </template>
       <template #filters>
         <UiFilterChip label="Status" :value="statusLabel" @clear="status = 'all'">
@@ -127,6 +130,6 @@ function onCreated({ id }: TPurchaseOrderDetail) {
       </template>
     </UiDataTable>
 
-    <PurchaseOrderFormSheet v-model:open="isAddOpen" @submit="onCreated" />
+    <PurchaseOrderFormSheet v-if="canManageInventory" v-model:open="isAddOpen" @submit="onCreated" />
   </div>
 </template>

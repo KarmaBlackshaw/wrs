@@ -7,7 +7,11 @@ import { OWNER_TABS, type TAttachmentSheetTarget, type TOption, type TRowAction,
 
 type TShow = "active" | "all";
 
-definePage({ meta: { title: "Suppliers" } });
+definePage({ meta: { title: "Suppliers", permissions: ["inventory.view"] } });
+
+const authStore = useAuthStore();
+const tabs = usePermittedTabs(OWNER_TABS.INVENTORY);
+const canManageInventory = computed(() => authStore.hasPermission("inventory.manage"));
 
 const q = useRouteQuery<string>("q", "", { mode: "push" });
 const show = useRouteQuery<TShow>("show", "active", { mode: "push" });
@@ -66,13 +70,18 @@ const isFormOpen = computed({
 });
 
 function supplierActions(supplier: TSupplier): TRowAction[] {
-  return [
-    { label: "Edit", onSelect: () => (editing.value = supplier) },
-    {
-      label: "Attachments",
-      onSelect: () => (attachmentTarget.value = { recordType: "supplier", recordId: supplier.id, title: `${supplier.name} attachments` }),
-    },
-  ];
+  const actions: TRowAction[] = [];
+
+  if (canManageInventory.value) {
+    actions.push({ label: "Edit", onSelect: () => (editing.value = supplier) });
+  }
+
+  actions.push({
+    label: "Attachments",
+    onSelect: () => (attachmentTarget.value = { recordType: "supplier", recordId: supplier.id, title: `${supplier.name} attachments` }),
+  });
+
+  return actions;
 }
 
 function contactText({ contactName, phone, email }: TSupplier) {
@@ -86,7 +95,7 @@ function contactText({ contactName, phone, email }: TSupplier) {
       :row-actions="supplierActions"
       title="Inventory"
       :icon="IconPackage"
-      :tabs="OWNER_TABS.INVENTORY"
+      :tabs
       :columns
       :rows
       :row-key="(row) => row.id"
@@ -98,7 +107,7 @@ function contactText({ contactName, phone, email }: TSupplier) {
     >
       <template #actions>
         <UiSearchInput v-model="search" label="Search suppliers" data-qa="suppliers-search" />
-        <UiButton data-qa="suppliers-add" @click="isAddOpen = true">Add supplier</UiButton>
+        <UiButton v-if="canManageInventory" data-qa="suppliers-add" @click="isAddOpen = true">Add supplier</UiButton>
       </template>
       <template #filters>
         <UiFilterChip label="Show" :value="showLabel" @clear="show = 'active'">
@@ -118,7 +127,7 @@ function contactText({ contactName, phone, email }: TSupplier) {
       </template>
     </UiDataTable>
 
-    <SupplierFormSheet v-model:open="isFormOpen" :supplier="editing" @submit="reload" />
+    <SupplierFormSheet v-if="canManageInventory" v-model:open="isFormOpen" :supplier="editing" @submit="reload" />
 
     <AttachmentSheet v-model:target="attachmentTarget" />
   </div>

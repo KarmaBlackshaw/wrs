@@ -7,8 +7,11 @@ import { type TAttachmentSheetTarget, type TOption, type TRowAction, type TTable
 
 type TStatusFilter = "all" | TLoanStatus;
 
-definePage({ meta: { title: "Loans" } });
+definePage({ meta: { title: "Loans", permissions: ["payroll.view"] } });
 
+const authStore = useAuthStore();
+const tabs = usePermittedTabs(OWNER_TABS.PEOPLE);
+const canManagePayroll = computed(() => authStore.hasPermission("payroll.manage"));
 const toast = useToast();
 const fileDownload = useFileDownload();
 
@@ -87,11 +90,11 @@ function hasBalance({ status }: TLoan) {
 function loanActions(loan: TLoan) {
   const actions: TRowAction[] = [];
 
-  if (loan.status === "requested") {
+  if (canManagePayroll.value && loan.status === "requested") {
     actions.push({ label: "Release", onSelect: () => (releaseLoan.value = loan) });
   }
 
-  if (loan.status === "requested") {
+  if (canManagePayroll.value && loan.status === "requested") {
     actions.push({ label: "Reject", onSelect: () => (rejectTarget.value = loan) });
   }
 
@@ -120,7 +123,7 @@ function loanActions(loan: TLoan) {
       :row-actions="loanActions"
       title="People"
       :icon="IconIdentificationBadge"
-      :tabs="OWNER_TABS.PEOPLE"
+      :tabs
       :columns
       :rows
       :row-key="(row) => row.id"
@@ -158,8 +161,15 @@ function loanActions(loan: TLoan) {
 
     <AttachmentSheet v-model:target="attachmentTarget" />
 
-    <LoanReleaseSheet v-model:loan="releaseLoan" @submit="reload" />
+    <LoanReleaseSheet v-if="canManagePayroll" v-model:loan="releaseLoan" @submit="reload" />
 
-    <UiReasonSheet v-model:open="isRejectOpen" title="Reject loan" confirm-label="Reject" :is-submitting="isRejecting" @submit="reject" />
+    <UiReasonSheet
+      v-if="canManagePayroll"
+      v-model:open="isRejectOpen"
+      title="Reject loan"
+      confirm-label="Reject"
+      :is-submitting="isRejecting"
+      @submit="reject"
+    />
   </div>
 </template>

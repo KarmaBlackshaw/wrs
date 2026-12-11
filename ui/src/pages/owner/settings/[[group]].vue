@@ -8,7 +8,7 @@ import type { TSettingTarget } from "@/types/labels/setting";
 
 type TSettingRow = { key: string; label: string; display?: string; scheduled?: string; target?: TSettingTarget };
 
-definePage({ meta: { title: "Settings" } });
+definePage({ meta: { title: "Settings", permissions: ["staff.settings"] } });
 
 const route = useRoute("/owner/settings/[[group]]");
 const containerTypeStore = useContainerTypeStore();

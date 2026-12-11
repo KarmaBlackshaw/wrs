@@ -15,7 +15,7 @@ const FIXTURES_DIR = "src/tests/e2e/fixtures";
 const USAGE = `Usage: npm run e2e:capture-writes [-- --only <fixture,...>]
 
 Captures the response of every write RPC listed in src/tests/e2e/**/writes.ts from the hosted project.
-Each call runs as its user and role inside a subtransaction that is always rolled back, inside a
+Each call runs as its user and workspace inside a subtransaction that is always rolled back, inside a
 transaction that is rolled back too, so nothing is ever written. Needs the linked Supabase CLI.
 `;
 
@@ -43,7 +43,7 @@ set local role postgres;
 set local search_path = "$user", public, extensions;
 set local lock_timeout = '10s';
 set local statement_timeout = '60s';
-create function pg_temp.e2e_call(p_user text, p_role text, p_sql text, p_status jsonb)
+create function pg_temp.e2e_call(p_user text, p_workspace text, p_sql text, p_status jsonb)
 returns jsonb
 language plpgsql
 as $fn$
@@ -54,7 +54,7 @@ declare
   v_state text;
 begin
   perform set_config('request.jwt.claims', jsonb_build_object('sub', (select id from public.employees where username = p_user), 'role', 'authenticated')::text, true);
-  perform set_config('request.headers', jsonb_build_object('x-active-role', p_role)::text, true);
+  perform set_config('request.headers', jsonb_build_object('x-workspace', p_workspace)::text, true);
   set local role authenticated;
   execute p_sql into v_text;
   raise exception using errcode = 'E2E00', message = coalesce(v_text, '');
@@ -104,7 +104,7 @@ function toQuery(writes: TWriteCapture[]) {
 
   const calls = writes.map(
     (write) =>
-      `${quote(write.fixture)}, pg_temp.e2e_call(${quote(write.user)}, ${quote(write.role ?? E2E_USERS[write.user])}, ${quote(toCall(write))}, ${status}::jsonb)`
+      `${quote(write.fixture)}, pg_temp.e2e_call(${quote(write.user)}, ${quote(write.workspace ?? E2E_USERS[write.user])}, ${quote(toCall(write))}, ${status}::jsonb)`
   );
 
   return `${PRELUDE}select jsonb_build_object(${calls.join(",\n  ")}) as fixtures;\nrollback;\n`;

@@ -5,12 +5,14 @@ import { IconCube } from "@/components";
 import { listHoldings } from "@/services/container";
 import { OWNER_TABS, type TOption } from "@/types";
 
-definePage({ meta: { title: "Holdings" } });
+definePage({ meta: { title: "Holdings", permissions: ["inventory.view"] } });
 
 type TKindFilter = "all" | TLocationKind;
 type TTypeFilter = "all" | TContainerTypeCode;
 
 const PAGE_SIZE = 20;
+
+const tabs = usePermittedTabs(OWNER_TABS.CONTAINERS);
 
 const columns = [
   { key: "label", label: "Location" },
@@ -57,7 +59,7 @@ const typeChipValue = computed(() => (containerType.value === "all" ? undefined 
   <UiDataTable
     title="Containers"
     :icon="IconCube"
-    :tabs="OWNER_TABS.CONTAINERS"
+    :tabs
     :columns="columns"
     :rows="data?.items ?? []"
     :total="data?.total"

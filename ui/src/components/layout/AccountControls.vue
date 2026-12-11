@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { ROLE_HOME, ROLE_LABEL, ROUTES, type TRole } from "@/types";
+import { ROUTES, WORKSPACE_LABEL, type TWorkspace } from "@/types";
 
 const authStore = useAuthStore();
 const router = useRouter();
 
-const activeRole = computed({
-  get: () => authStore.activeRole,
-  set: (role: TRole | null) => {
-    if (!role) {
+const activeWorkspace = computed({
+  get: () => authStore.activeWorkspace,
+  set: (workspace: TWorkspace | null | undefined) => {
+    if (workspace == null) {
       return;
     }
 
-    authStore.switchRole(role);
-    router.push(ROLE_HOME[role]);
+    authStore.switchWorkspace(workspace);
+    router.push(authStore.homeRoute);
   },
 });
 
@@ -24,17 +24,17 @@ async function logout() {
   }
 }
 
-const roleOptions = computed(() => authStore.me?.roles.map((role) => ({ value: role, label: ROLE_LABEL[role] })) ?? []);
+const workspaceOptions = computed(() => authStore.me?.workspaces.map((workspace) => ({ value: workspace, label: WORKSPACE_LABEL[workspace] })) ?? []);
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
     <UiSelect
-      v-if="authStore.me && authStore.me.roles.length > 1"
-      v-model="activeRole"
-      data-qa="account-switch-role"
-      label="Switch role"
-      :options="roleOptions"
+      v-if="authStore.me && authStore.me.workspaces.length > 1"
+      v-model="activeWorkspace"
+      data-qa="account-switch-workspace"
+      label="Switch workspace"
+      :options="workspaceOptions"
     />
     <UiButton data-qa="account-logout" variant="ghost" block @click="logout">
       <IconSignOut class="size-5" />

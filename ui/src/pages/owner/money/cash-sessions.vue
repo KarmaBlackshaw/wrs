@@ -7,9 +7,11 @@ import { listDrawerSessions } from "@/services/drawer";
 import { listEmployeeOptions } from "@/services/employee";
 import { OWNER_TABS, type TAttachmentSheetTarget, type TRowAction, type TTableColumn } from "@/types";
 
-definePage({ meta: { title: "Cash sessions" } });
+definePage({ meta: { title: "Cash sessions", permissions: ["sales.view"] } });
 
 const PAGE_SIZE = 20;
+
+const tabs = usePermittedTabs(OWNER_TABS.MONEY);
 
 const columns: TTableColumn[] = [
   { key: "cashier", label: "Cashier" },
@@ -55,7 +57,7 @@ function sessionActions(row: TDrawerSession): TRowAction[] {
   ];
 }
 
-const cashiers = useResource((signal) => listEmployeeOptions({ role: "cashier" }, signal));
+const cashiers = useResource((signal) => listEmployeeOptions({ permission: "sales.counter" }, signal));
 
 const cashierFilterOptions = computed(() => [
   { value: "", label: "All cashiers" },
@@ -68,7 +70,7 @@ const cashierFilterOptions = computed(() => [
     <UiDataTable
       title="Money"
       :icon="IconWallet"
-      :tabs="OWNER_TABS.MONEY"
+      :tabs
       :columns="columns"
       :rows="rows"
       :total="data?.total"

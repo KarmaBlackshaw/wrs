@@ -8,8 +8,11 @@ const { customerId } = defineProps<{
   customerId: string;
 }>();
 
+const authStore = useAuthStore();
 const toast = useToast();
 const confirmDialog = useConfirm();
+
+const canManageCustomers = computed(() => authStore.hasPermission("sales.customers_manage"));
 
 const { data: pricing, error, reload } = useResource((signal) => getCustomerPricing(customerId, signal), { watch: () => customerId });
 const typeAction = useAction(setCustomerType);
@@ -53,6 +56,10 @@ const columns: TTableColumn[] = [
 ];
 
 function priceActions(price: TCustomerPrice): TRowAction[] {
+  if (!canManageCustomers.value) {
+    return [];
+  }
+
   return [
     { label: "Change", onSelect: () => openChange(price) },
     { label: "Remove", variant: "danger", onSelect: () => remove(price) },
@@ -97,18 +104,20 @@ async function remove(price: TCustomerPrice) {
       <div class="flex flex-col gap-2">
         <p class="text-sm text-zinc-500">Wholesale customers get wholesale prices. A special price below always wins.</p>
         <UiSegmentedControl
+          v-if="canManageCustomers"
           v-model="customerType"
           label="Customer type"
           :options="CUSTOMER_TYPE_OPTIONS"
           data-qa="customer-type"
           @update:model-value="changeType"
         />
+        <p v-else class="text-sm font-medium text-zinc-900" data-qa="customer-type">{{ CUSTOMER_TYPE_LABEL[customerType] }}</p>
       </div>
 
       <div class="flex flex-col gap-2">
         <div class="flex items-center justify-between gap-2">
           <h4 class="text-sm font-semibold text-zinc-900">Special prices</h4>
-          <UiButton size="md" variant="secondary" data-qa="customer-price-add" @click="openAdd">Add special price</UiButton>
+          <UiButton v-if="canManageCustomers" size="md" variant="secondary" data-qa="customer-price-add" @click="openAdd">Add special price</UiButton>
         </div>
         <UiDataTable
           bare
@@ -135,6 +144,6 @@ async function remove(price: TCustomerPrice) {
       </div>
     </div>
 
-    <CustomerPriceSheet v-model:open="isSheetOpen" :customer-id="customerId" :price="editing" @submit="reload" />
+    <CustomerPriceSheet v-if="canManageCustomers" v-model:open="isSheetOpen" :customer-id="customerId" :price="editing" @submit="reload" />
   </UiCard>
 </template>

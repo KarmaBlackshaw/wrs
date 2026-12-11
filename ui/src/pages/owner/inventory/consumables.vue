@@ -5,7 +5,12 @@ import { IconPackage } from "@/components";
 import { listConsumables } from "@/services/consumable";
 import { OWNER_TABS, type TRowAction } from "@/types";
 
-definePage({ meta: { title: "Consumables" } });
+definePage({ meta: { title: "Consumables", permissions: ["inventory.view"] } });
+
+const authStore = useAuthStore();
+const tabs = usePermittedTabs(OWNER_TABS.INVENTORY);
+const canManageInventory = computed(() => authStore.hasPermission("inventory.manage"));
+const canStockInventory = computed(() => authStore.hasPermission("inventory.manage", "inventory.stock"));
 
 const columns = [
   { key: "name", label: "Consumable" },
@@ -34,13 +39,27 @@ const isFormOpen = computed({
 });
 
 function consumableActions(consumable: TConsumable): TRowAction[] {
-  return [
-    { label: "Edit", onSelect: () => (editing.value = consumable) },
-    { label: "Restock", onSelect: () => (restocking.value = consumable) },
-    { label: "Usage", onSelect: () => (usageSheetConsumable.value = consumable) },
-    { label: "Stock-take", onSelect: () => (stockTakeConsumable.value = consumable) },
-    { label: "History", onSelect: () => (historyConsumable.value = consumable) },
-  ];
+  const actions: TRowAction[] = [];
+
+  if (canManageInventory.value) {
+    actions.push({ label: "Edit", onSelect: () => (editing.value = consumable) });
+  }
+
+  if (canStockInventory.value) {
+    actions.push({ label: "Restock", onSelect: () => (restocking.value = consumable) });
+  }
+
+  if (canManageInventory.value) {
+    actions.push({ label: "Usage", onSelect: () => (usageSheetConsumable.value = consumable) });
+  }
+
+  if (canStockInventory.value) {
+    actions.push({ label: "Stock-take", onSelect: () => (stockTakeConsumable.value = consumable) });
+  }
+
+  actions.push({ label: "History", onSelect: () => (historyConsumable.value = consumable) });
+
+  return actions;
 }
 </script>
 
@@ -50,7 +69,7 @@ function consumableActions(consumable: TConsumable): TRowAction[] {
       :row-actions="consumableActions"
       title="Inventory"
       :icon="IconPackage"
-      :tabs="OWNER_TABS.INVENTORY"
+      :tabs
       :columns="columns"
       :rows="data ?? []"
       :is-loading="isLoading"
@@ -58,7 +77,7 @@ function consumableActions(consumable: TConsumable): TRowAction[] {
       :row-key="(row) => row.id"
       @retry="reload"
     >
-      <template #actions>
+      <template v-if="canManageInventory" #actions>
         <UiButton data-qa="consumables-add" @click="isAddOpen = true">Add consumable</UiButton>
       </template>
       <template #cell-name="{ row }">{{ row.name }}</template>
@@ -72,10 +91,10 @@ function consumableActions(consumable: TConsumable): TRowAction[] {
       </template>
     </UiDataTable>
 
-    <ConsumableAddSheet v-model:open="isFormOpen" :consumable="editing" @submit="reload" />
+    <ConsumableAddSheet v-if="canManageInventory" v-model:open="isFormOpen" :consumable="editing" @submit="reload" />
     <ConsumableEntryHistorySheet v-model:consumable="historyConsumable" />
-    <StockRestockSheet v-model:consumable="restocking" @submit="reload" />
-    <ConsumableUsageSheet v-model:consumable="usageSheetConsumable" @submit="reload" />
-    <ConsumableStockTakeSheet v-model:consumable="stockTakeConsumable" @submit="reload" />
+    <StockRestockSheet v-if="canStockInventory" v-model:consumable="restocking" @submit="reload" />
+    <ConsumableUsageSheet v-if="canManageInventory" v-model:consumable="usageSheetConsumable" @submit="reload" />
+    <ConsumableStockTakeSheet v-if="canStockInventory" v-model:consumable="stockTakeConsumable" @submit="reload" />
   </div>
 </template>

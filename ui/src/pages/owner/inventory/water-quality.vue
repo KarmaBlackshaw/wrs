@@ -4,11 +4,14 @@ import { listLabTests } from "@/services/labTest";
 import { listWaterReadings } from "@/services/waterReading";
 import { LAB_TEST_DUE_LABEL, LAB_TEST_DUE_TONE, OWNER_TABS, type TTableColumn } from "@/types";
 
-definePage({ meta: { title: "Water quality" } });
+definePage({ meta: { title: "Water quality", permissions: ["inventory.view"] } });
 
 const PAGE_SIZE = 20;
 const CHART_SIZE = 100;
 
+const authStore = useAuthStore();
+const tabs = usePermittedTabs(OWNER_TABS.INVENTORY);
+const canManageInventory = computed(() => authStore.hasPermission("inventory.manage"));
 const fileDownload = useFileDownload();
 
 const from = useRouteQuery("from", toManila(Date.now()).subtract(29, "day").format("YYYY-MM-DD"), { mode: "push" });
@@ -67,7 +70,7 @@ function barHeight(tds: number) {
 
 <template>
   <div class="flex flex-col gap-4">
-    <UiPanel title="Inventory" :icon="IconPackage" :tabs="OWNER_TABS.INVENTORY">
+    <UiPanel title="Inventory" :icon="IconPackage" :tabs>
       <UiPanelSection title="TDS trend">
         <div class="flex flex-wrap gap-3 px-5 pb-3">
           <UiField v-model="from" label="From" type="date" />
@@ -112,7 +115,7 @@ function barHeight(tds: number) {
       </UiPanelSection>
 
       <UiPanelSection title="Lab tests">
-        <template #actions>
+        <template v-if="canManageInventory" #actions>
           <UiButton data-qa="water-lab-test-add" @click="isAddOpen = true">Add lab test</UiButton>
         </template>
         <UiDataTable
@@ -143,6 +146,6 @@ function barHeight(tds: number) {
       </UiPanelSection>
     </UiPanel>
 
-    <WaterLabTestSheet v-model:open="isAddOpen" @submit="reloadTests" />
+    <WaterLabTestSheet v-if="canManageInventory" v-model:open="isAddOpen" @submit="reloadTests" />
   </div>
 </template>

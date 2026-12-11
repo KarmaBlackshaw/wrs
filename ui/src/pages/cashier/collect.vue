@@ -7,7 +7,7 @@ import { getCustomer } from "@/services/customer";
 import { getCurrentDrawer } from "@/services/drawer";
 import { createPayment } from "@/services/payment";
 
-definePage({ meta: { title: "Collect payment" } });
+definePage({ meta: { title: "Collect payment", permissions: ["receivables.collect"] } });
 
 const toast = useToast();
 

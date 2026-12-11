@@ -8,7 +8,7 @@ import { getCurrentDrawer } from "@/services/drawer";
 import { createWaiverRequest } from "@/services/waiverRequest";
 import { createWalkInSale, quoteWalkInSale } from "@/services/walkInSale";
 
-definePage({ meta: { title: "Walk-in sale" } });
+definePage({ meta: { title: "Walk-in sale", permissions: ["sales.counter"] } });
 
 type TCartLine = { qty: number; borrowed: number; returned: number };
 

@@ -5,9 +5,12 @@ import { IconWallet } from "@/components";
 import { getCreditAging } from "@/services/customer";
 import { OWNER_TABS, ROUTES, type TTableColumn } from "@/types";
 
-definePage({ meta: { title: "Credit aging" } });
+definePage({ meta: { title: "Credit aging", permissions: ["receivables.view"] } });
 
+const authStore = useAuthStore();
 const router = useRouter();
+const tabs = usePermittedTabs(OWNER_TABS.MONEY);
+const canViewCustomers = computed(() => authStore.hasPermission("sales.customers_view"));
 const { data, error, reload } = useResource((signal) => getCreditAging(signal));
 
 const columns: TTableColumn[] = [
@@ -18,12 +21,16 @@ const columns: TTableColumn[] = [
 const totalTone = computed(() => ((data.value?.grandTotal ?? 0) > 0 ? "danger" : "muted"));
 
 function openCustomer({ id }: TCustomer) {
+  if (!canViewCustomers.value) {
+    return;
+  }
+
   router.push(ROUTES.OWNER.CUSTOMERS.DETAIL(id));
 }
 </script>
 
 <template>
-  <UiPanel title="Money" :icon="IconWallet" :tabs="OWNER_TABS.MONEY">
+  <UiPanel title="Money" :icon="IconWallet" :tabs>
     <template #actions>
       <span class="text-sm text-zinc-500">Total outstanding credit</span>
       <UiMoneyText v-if="data != null" data-qa="credit-aging-total" :centavos="data.grandTotal" size="lg" :tone="totalTone" />
@@ -40,7 +47,7 @@ function openCustomer({ id }: TCustomer) {
         <template #actions>
           <UiMoneyText :centavos="total" tone="muted" />
         </template>
-        <UiDataTable bare clickable :columns :rows="customers" :row-key="(row) => row.id" @row-click="openCustomer">
+        <UiDataTable bare :clickable="canViewCustomers" :columns :rows="customers" :row-key="(row) => row.id" @row-click="openCustomer">
           <template #cell-name="{ row }">{{ fullName(row) }}</template>
           <template #cell-creditBalance="{ row }"><UiMoneyText :centavos="row.creditBalance" /></template>
           <template #empty>

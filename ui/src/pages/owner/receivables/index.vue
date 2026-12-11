@@ -10,7 +10,7 @@ type TAgingFilter = TAgingBucket | "all";
 
 const BUCKETS = ["current", "7", "15", "30+"] as const;
 
-definePage({ meta: { title: "Receivables" } });
+definePage({ meta: { title: "Receivables", permissions: ["receivables.view"] } });
 
 const router = useRouter();
 

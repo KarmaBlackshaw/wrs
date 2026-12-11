@@ -4,7 +4,11 @@ import { ACTION_GRID_CLASS } from "@/constants/layout";
 import { getCurrentDrawer } from "@/services/drawer";
 import { ROUTES, type TTableColumn } from "@/types";
 
-definePage({ meta: { title: "Drawer" } });
+definePage({ meta: { title: "Drawer", permissions: ["sales.counter"] } });
+
+const authStore = useAuthStore();
+const canCollect = computed(() => authStore.hasPermission("receivables.collect"));
+const canRecordExpense = computed(() => authStore.hasPermission("expenses.manage", "expenses.record"));
 
 const expenseColumns: TTableColumn[] = [
   { key: "categoryName", label: "Category" },
@@ -54,9 +58,11 @@ function expenseKey(expense: TExpense) {
         <template v-if="isDrawerReady">
           <UiStatusPill data-qa="drawer-status" :tone="isOpen ? 'ok' : 'neutral'">{{ isOpen ? "Open" : "Closed" }}</UiStatusPill>
           <div v-if="isOpen" :class="ACTION_GRID_CLASS">
-            <UiButton variant="secondary" :to="ROUTES.CASHIER.COLLECT" data-qa="cashier-drawer-collect">Collect payment</UiButton>
+            <UiButton v-if="canCollect" variant="secondary" :to="ROUTES.CASHIER.COLLECT" data-qa="cashier-drawer-collect">Collect payment</UiButton>
             <UiButton variant="secondary" :to="ROUTES.CASHIER.RETURN_CONTAINER" data-qa="cashier-drawer-return-container">Return container</UiButton>
-            <UiButton variant="secondary" data-qa="cashier-drawer-record-expense" @click="expenseSheetOpen = true">Record expense</UiButton>
+            <UiButton v-if="canRecordExpense" variant="secondary" data-qa="cashier-drawer-record-expense" @click="expenseSheetOpen = true"
+              >Record expense</UiButton
+            >
             <UiButton data-qa="cashier-drawer-close" @click="closeSheetOpen = true">Close with count</UiButton>
           </div>
         </template>
@@ -105,7 +111,7 @@ function expenseKey(expense: TExpense) {
     </UiEmptyState>
 
     <DrawerOpenSheet v-model:open="openSheetOpen" @submit="reload" />
-    <DrawerExpenseSheet v-model:open="expenseSheetOpen" @submit="reload" />
+    <DrawerExpenseSheet v-if="canRecordExpense" v-model:open="expenseSheetOpen" @submit="reload" />
     <DrawerCloseSheet v-model:open="closeSheetOpen" :expected="drawer?.breakdown.expected ?? 0" @submit="reload" />
   </div>
 </template>

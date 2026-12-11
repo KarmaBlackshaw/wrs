@@ -5,7 +5,7 @@ import { IconPackage } from "@/components";
 import { listConsumables } from "@/services/consumable";
 import type { TRowAction } from "@/types";
 
-definePage({ meta: { title: "Stock" } });
+definePage({ meta: { title: "Stock", permissions: ["inventory.stock"] } });
 
 const { data: consumables, isLoading, error, reload } = useResource(listConsumables);
 

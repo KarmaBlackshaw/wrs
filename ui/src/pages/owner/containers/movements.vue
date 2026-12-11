@@ -5,12 +5,16 @@ import { IconCube } from "@/components";
 import { listMovements } from "@/services/container";
 import { OWNER_TABS, type TOption, type TTableColumn } from "@/types";
 
-definePage({ meta: { title: "Movement log" } });
+definePage({ meta: { title: "Movement log", permissions: ["inventory.view"] } });
 
 type TTypeFilter = "all" | TMovementType;
 type TLocationFilter = "all" | TLocationKind;
 
 const PAGE_SIZE = 20;
+
+const authStore = useAuthStore();
+const tabs = usePermittedTabs(OWNER_TABS.CONTAINERS);
+const canManageInventory = computed(() => authStore.hasPermission("inventory.manage"));
 
 const columns: TTableColumn[] = [
   { key: "createdAt", label: "Date" },
@@ -67,7 +71,7 @@ const isMovementSheetOpen = ref(false);
     <UiDataTable
       title="Containers"
       :icon="IconCube"
-      :tabs="OWNER_TABS.CONTAINERS"
+      :tabs
       :columns="columns"
       :rows="data?.items ?? []"
       :total="data?.total"
@@ -76,7 +80,7 @@ const isMovementSheetOpen = ref(false);
       :row-key="(row) => row.id"
       @retry="reload"
     >
-      <template #actions>
+      <template v-if="canManageInventory" #actions>
         <UiButton data-qa="movements-record" @click="isMovementSheetOpen = true">Record movement</UiButton>
       </template>
       <template #filters>
@@ -106,6 +110,6 @@ const isMovementSheetOpen = ref(false);
       </template>
     </UiDataTable>
 
-    <ContainerMovementSheet v-model:open="isMovementSheetOpen" @submit="reload" />
+    <ContainerMovementSheet v-if="canManageInventory" v-model:open="isMovementSheetOpen" @submit="reload" />
   </div>
 </template>

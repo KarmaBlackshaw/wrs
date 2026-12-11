@@ -7,7 +7,7 @@ import { deleteExpense, listExpenses } from "@/services/expense";
 import { listConsumables } from "@/services/consumable";
 import { OWNER_TABS, type TAttachmentSheetTarget, type TRowAction, type TTableColumn } from "@/types";
 
-definePage({ meta: { title: "Expenses" } });
+definePage({ meta: { title: "Expenses", permissions: ["expenses.view"] } });
 
 const PAGE_SIZE = 20;
 
@@ -18,6 +18,9 @@ const columns: TTableColumn[] = [
   { key: "amount", label: "Amount", align: "right", card: "aside" },
 ];
 
+const authStore = useAuthStore();
+const tabs = usePermittedTabs(OWNER_TABS.MONEY);
+const canManageExpenses = computed(() => authStore.hasPermission("expenses.manage"));
 const expenseCategoryStore = useExpenseCategoryStore();
 const { confirm } = useConfirm();
 const fileDownload = useFileDownload();
@@ -95,16 +98,25 @@ async function remove(row: TExpense) {
 }
 
 function rowActions(row: TExpense): TRowAction[] {
-  const actions: TRowAction[] = [
-    { label: "Edit", onSelect: () => openEdit(row) },
-    { label: "Attachments", onSelect: () => (attachmentTarget.value = { recordType: "expense", recordId: row.id, title: `${row.categoryName} attachments` }) },
-    { label: "Delete", variant: "danger", onSelect: () => remove(row) },
-  ];
+  const actions: TRowAction[] = [];
 
   if (row.receiptFileId != null) {
     const { receiptFileId } = row;
 
-    actions.unshift({ label: "Receipt", onSelect: () => fileDownload.open(receiptFileId) });
+    actions.push({ label: "Receipt", onSelect: () => fileDownload.open(receiptFileId) });
+  }
+
+  if (canManageExpenses.value) {
+    actions.push({ label: "Edit", onSelect: () => openEdit(row) });
+  }
+
+  actions.push({
+    label: "Attachments",
+    onSelect: () => (attachmentTarget.value = { recordType: "expense", recordId: row.id, title: `${row.categoryName} attachments` }),
+  });
+
+  if (canManageExpenses.value) {
+    actions.push({ label: "Delete", variant: "danger", onSelect: () => remove(row) });
   }
 
   return actions;
@@ -116,7 +128,7 @@ function rowActions(row: TExpense): TRowAction[] {
     <UiDataTable
       title="Money"
       :icon="IconWallet"
-      :tabs="OWNER_TABS.MONEY"
+      :tabs
       :columns="columns"
       :rows="rows"
       :total="data?.total"
@@ -126,7 +138,7 @@ function rowActions(row: TExpense): TRowAction[] {
       :row-actions="rowActions"
       @retry="reload"
     >
-      <template #actions>
+      <template v-if="canManageExpenses" #actions>
         <UiButton data-qa="owner-expenses-add" @click="openAdd">Add expense</UiButton>
       </template>
       <template #filters>
@@ -154,7 +166,7 @@ function rowActions(row: TExpense): TRowAction[] {
       </template>
     </UiDataTable>
 
-    <ExpenseAddSheet v-model:open="isSheetOpen" v-model:expense="editing" @submit="reload" />
+    <ExpenseAddSheet v-if="canManageExpenses" v-model:open="isSheetOpen" v-model:expense="editing" @submit="reload" />
 
     <AttachmentSheet v-model:target="attachmentTarget" />
   </div>

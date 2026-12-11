@@ -7,7 +7,7 @@ export const useEmployeeStore = defineStore("employee", () => {
   const isLoaded = ref(false);
 
   async function refresh() {
-    const options = await listEmployeeOptions({ role: "rider" });
+    const options = await listEmployeeOptions({ permission: "trips.drive" });
 
     riderOptions.value = options.map(({ id, name }) => ({ value: id, label: name }));
     isLoaded.value = true;

@@ -1,7 +1,10 @@
 import { isAuthRetryableFetchError, type Session } from "@supabase/supabase-js";
 import { START_LOCATION } from "vue-router";
-import type { TLoginBody, TMe, TRole } from "@wrs/contract/auth";
+import type { TLoginBody, TMe, TWorkspace } from "@wrs/contract/auth";
+import type { TPermission } from "@wrs/contract/permission";
 
+import { AUTH_STATE_KEY } from "@/constants/auth";
+import { WORKSPACE_NAV } from "@/constants/workspace";
 import { ROUTES } from "@/types";
 import { router } from "@/lib/router";
 import { ApiError } from "@/lib/apiError";
@@ -12,7 +15,7 @@ export const useAuthStore = defineStore(
   () => {
     const session = shallowRef<Session>();
     const isSessionPending = ref(false);
-    const activeRole = ref<TRole>();
+    const activeWorkspace = ref<TWorkspace>();
     const me = ref<TMe>();
 
     const toast = useToast();
@@ -22,10 +25,58 @@ export const useAuthStore = defineStore(
     const isAuthenticated = computed(() => session.value != null || isSessionPending.value);
     const meName = computed(() => (me.value != null ? fullName(me.value) : undefined));
 
+    function hasPermission(...codes: TPermission[]) {
+      if (me.value == null) {
+        return false;
+      }
+
+      return codes.some((code) => me.value?.permissions.includes(code));
+    }
+
+    function canOpen(to: string) {
+      if (activeWorkspace.value == null) {
+        return false;
+      }
+
+      const { meta } = router.resolve(to);
+
+      if (meta.workspaces != null && !meta.workspaces.includes(activeWorkspace.value)) {
+        return false;
+      }
+
+      if (meta.permissions != null && meta.permissions.length > 0 && !hasPermission(...meta.permissions)) {
+        return false;
+      }
+
+      return true;
+    }
+
+    const homeRoute = computed(() => {
+      if (activeWorkspace.value == null) {
+        return ROUTES.LOGIN;
+      }
+
+      const firstLink = WORKSPACE_NAV[activeWorkspace.value].flatMap((item) => item.links).find((link) => canOpen(link.to));
+
+      return firstLink?.to ?? ROUTES.ME.INDEX;
+    });
+
+    function resolveWorkspace(workspaces: readonly TWorkspace[]) {
+      if (workspaces.length === 1) {
+        return workspaces[0];
+      }
+
+      if (activeWorkspace.value != null && workspaces.includes(activeWorkspace.value)) {
+        return activeWorkspace.value;
+      }
+
+      return undefined;
+    }
+
     function clearState() {
       session.value = undefined;
       isSessionPending.value = false;
-      activeRole.value = undefined;
+      activeWorkspace.value = undefined;
       me.value = undefined;
     }
 
@@ -61,13 +112,13 @@ export const useAuthStore = defineStore(
       const profile = await loadMe();
 
       me.value = profile;
-      activeRole.value = profile.roles.length === 1 ? profile.roles[0] : undefined;
+      activeWorkspace.value = resolveWorkspace(profile.workspaces);
 
       await persistStorage();
     }
 
     async function persistStorage() {
-      if (activeRole.value === "rider") {
+      if (activeWorkspace.value === "rider") {
         await navigator.storage?.persist?.();
       }
     }
@@ -76,18 +127,15 @@ export const useAuthStore = defineStore(
       const profile = await loadMe();
 
       me.value = profile;
-
-      if (activeRole.value != null && !profile.roles.includes(activeRole.value)) {
-        activeRole.value = undefined;
-      }
+      activeWorkspace.value = resolveWorkspace(profile.workspaces);
     }
 
-    function switchRole(role: TRole) {
-      if (!me.value?.roles.includes(role)) {
-        throw new Error("Employee does not hold that role.");
+    function switchWorkspace(workspace: TWorkspace) {
+      if (!me.value?.workspaces.includes(workspace)) {
+        throw new Error("Employee does not have that workspace.");
       }
 
-      activeRole.value = role;
+      activeWorkspace.value = workspace;
       persistStorage();
     }
 
@@ -125,6 +173,7 @@ export const useAuthStore = defineStore(
       }
 
       hasStarted = true;
+      localStorage.removeItem("auth");
 
       onAuthStateChange((event, next) => {
         if (event === "SIGNED_OUT") {
@@ -150,14 +199,28 @@ export const useAuthStore = defineStore(
       session.value = data.session ?? undefined;
 
       if (session.value == null || session.value.user.id !== me.value?.id) {
-        activeRole.value = undefined;
+        activeWorkspace.value = undefined;
         me.value = undefined;
-      } else if (activeRole.value != null && !me.value.roles.includes(activeRole.value)) {
-        activeRole.value = undefined;
+      } else {
+        activeWorkspace.value = resolveWorkspace(me.value.workspaces);
       }
     }
 
-    return { session, activeRole, me, isAuthenticated, meName, login, fetchMe, switchRole, logout, start };
+    return {
+      session,
+      activeWorkspace,
+      me,
+      isAuthenticated,
+      meName,
+      homeRoute,
+      login,
+      fetchMe,
+      switchWorkspace,
+      hasPermission,
+      canOpen,
+      logout,
+      start,
+    };
   },
-  { persist: { pick: ["activeRole", "me"] } }
+  { persist: { key: AUTH_STATE_KEY, pick: ["activeWorkspace", "me"] } }
 );

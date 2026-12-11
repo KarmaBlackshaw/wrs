@@ -1,4 +1,4 @@
-import type { TRole } from "@wrs/contract/auth";
+import type { TWorkspace } from "@wrs/contract/auth";
 import type { TSyncOp } from "@wrs/contract/sync";
 
 import { openOfflineDb } from "@/lib/offlineDb";
@@ -90,11 +90,11 @@ async function sendRead({ key, send }: { key: string; send: () => Promise<Respon
   }
 }
 
-async function sendWrite({ fn, args, role, send }: { fn: string; args: TRpcArgs; role?: TRole; send: () => Promise<Response> }) {
+async function sendWrite({ fn, args, workspace, send }: { fn: string; args: TRpcArgs; workspace?: TWorkspace; send: () => Promise<Response> }) {
   const sync = useSyncStore();
 
   if (!sync.isOnline || sync.hasQueuedChanges) {
-    await sync.enqueue({ kind: "rpc.call", payload: { fn, args, role } });
+    await sync.enqueue({ kind: "rpc.call", payload: { fn, args, workspace } });
 
     return queuedResponse();
   }
@@ -111,13 +111,23 @@ async function sendWrite({ fn, args, role, send }: { fn: string; args: TRpcArgs;
     }
 
     sync.markReachable(false);
-    await sync.enqueue({ kind: "rpc.call", payload: { fn, args, role } });
+    await sync.enqueue({ kind: "rpc.call", payload: { fn, args, workspace } });
 
     return queuedResponse();
   }
 }
 
-export function sendRpc({ fn, body, role, send }: { fn: string; body: BodyInit | null | undefined; role?: TRole; send: () => Promise<Response> }) {
+export function sendRpc({
+  fn,
+  body,
+  workspace,
+  send,
+}: {
+  fn: string;
+  body: BodyInit | null | undefined;
+  workspace?: TWorkspace;
+  send: () => Promise<Response>;
+}) {
   const auth = useAuthStore();
 
   if (auth.me == null) {
@@ -128,11 +138,11 @@ export function sendRpc({ fn, body, role, send }: { fn: string; body: BodyInit |
   const kind = sync.kindOf(fn);
 
   if (kind === "read") {
-    return sendRead({ key: [role ?? "", fn, typeof body === "string" ? body : ""].join("|"), send });
+    return sendRead({ key: [workspace ?? "", fn, typeof body === "string" ? body : ""].join("|"), send });
   }
 
   if (kind === "write") {
-    return sendWrite({ fn, args: parseArgs(body), role, send });
+    return sendWrite({ fn, args: parseArgs(body), workspace, send });
   }
 
   return send();

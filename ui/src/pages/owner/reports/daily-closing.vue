@@ -3,7 +3,7 @@ import { IconCashRegister, IconPackage } from "@/components";
 import { getDailyClosingReport } from "@/services/dailyReport";
 import { ROUTES, type TReportPdfSpec } from "@/types";
 
-definePage({ meta: { title: "Daily closing report" } });
+definePage({ meta: { title: "Daily closing report", permissions: ["reports.view"] } });
 
 const today = todayIso();
 const selectedDate = useRouteQuery("day", today, { mode: "push" });

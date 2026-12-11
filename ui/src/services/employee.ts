@@ -1,4 +1,5 @@
 import type {
+  TEmployeeAccessBody,
   TEmployeeCreate,
   TEmployeeListQuery,
   TEmployeeOptionsQuery,
@@ -35,4 +36,12 @@ export function setEmployeePassword({ id, body }: { id: string; body: TEmployeeP
 
 export function createPayPlan({ employeeId, body }: { employeeId: string; body: TPayPlanCreate }) {
   return unwrap(supabase.rpc("create_pay_plan", { employee_id: employeeId, body }));
+}
+
+export function getEmployeeAccess(id: string, signal?: AbortSignal) {
+  return unwrap(supabase.rpc("get_employee_access", { id }), signal);
+}
+
+export function setEmployeeAccess(id: string, body: TEmployeeAccessBody) {
+  return unwrap(supabase.rpc("set_employee_access", { id, body }));
 }
