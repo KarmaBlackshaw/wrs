@@ -29,7 +29,7 @@ as $$
   select r.body from cr_results r where r.label = res.label
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -44,7 +44,7 @@ begin
   elsif persona = 'postgres' then
     perform pg_temp.as_postgres();
   else
-    perform pg_temp.as_employee(pg_temp.did(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.did(persona), workspace);
   end if;
 
   begin
@@ -69,11 +69,11 @@ begin
 end;
 $$;
 
-create function pg_temp.call(fn text, body jsonb, persona text default 'alpha', active_role text default 'cashier')
+create function pg_temp.call(fn text, body jsonb, persona text default 'alpha', workspace text default 'cashier')
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(call.persona, call.active_role, format('select api.%s(%L)', call.fn, call.body))
+  select pg_temp.rpc(call.persona, call.workspace, format('select api.%s(%L)', call.fn, call.body))
 $$;
 
 create function pg_temp.body(customer text, lines jsonb)
@@ -174,12 +174,8 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester'
-from cr_people p;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.did(p.label), p.role
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester', pg_temp.builtin_role_id(p.role)
 from cr_people p;
 
 insert into public.container_types (code, deliverable, deposit_amount)
@@ -241,13 +237,13 @@ select is(
 select is(
   pg_temp.call('quote_container_return', pg_temp.body('a', '[{"containerType":"round","qty":1}]'), 'alpha', 'owner'),
   pg_temp.err(403, 'auth.role_not_held', 'You don''t hold that role.'),
-  'quote: a cashier sending x-active-role owner gets 403 auth.role_not_held'
+  'quote: a cashier sending x-workspace owner gets 403 auth.role_not_held'
 );
 
 select is(
   pg_temp.call('commit_container_return', pg_temp.body('a', '[{"containerType":"round","qty":1}]'), 'alpha', 'owner'),
   pg_temp.err(403, 'auth.role_not_held', 'You don''t hold that role.'),
-  'confirm: a cashier sending x-active-role owner gets 403 auth.role_not_held'
+  'confirm: a cashier sending x-workspace owner gets 403 auth.role_not_held'
 );
 
 select is(
@@ -531,7 +527,7 @@ select ok(
 
 select pg_temp.as_postgres();
 select set_config('request.jwt.claims', jsonb_build_object('sub', pg_temp.did('alpha'), 'role', 'authenticated')::text, true);
-select set_config('request.headers', '{"x-active-role":"cashier"}', true);
+select set_config('request.headers', '{"x-workspace":"cashier"}', true);
 
 select is(
   app.return_containers(pg_temp.body('f', '[{"containerType":"slim","qty":1}]')),

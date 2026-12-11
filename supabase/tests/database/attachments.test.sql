@@ -60,7 +60,7 @@ $$;
 
 grant execute on function pg_temp.try(text) to anon, authenticated;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -70,7 +70,7 @@ begin
   if persona = 'anon' then
     perform pg_temp.as_anon();
   else
-    perform pg_temp.as_employee(pg_temp.aid(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.aid(persona), workspace);
   end if;
 
   result := pg_temp.try(statement);
@@ -81,57 +81,57 @@ begin
 end;
 $$;
 
-create function pg_temp.add(persona text, active_role text, record_type text, record_id uuid, file_id uuid)
+create function pg_temp.add(persona text, workspace text, record_type text, record_id uuid, file_id uuid)
 returns jsonb
 language sql
 as $$
   select pg_temp.rpc(
     add.persona,
-    add.active_role,
+    add.workspace,
     format('select api.create_attachment(%L::jsonb)', jsonb_build_object('recordType', add.record_type, 'recordId', add.record_id, 'fileId', add.file_id))
   )
 $$;
 
-create function pg_temp.list(persona text, active_role text, record_type text, record_id uuid)
+create function pg_temp.list(persona text, workspace text, record_type text, record_id uuid)
 returns jsonb
 language sql
 as $$
   select pg_temp.rpc(
     list.persona,
-    list.active_role,
+    list.workspace,
     format('select api.list_attachments(%L::jsonb)', jsonb_build_object('recordType', list.record_type, 'recordId', list.record_id))
   )
 $$;
 
-create function pg_temp.remove(persona text, active_role text, attachment_id uuid)
+create function pg_temp.remove(persona text, workspace text, attachment_id uuid)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(remove.persona, remove.active_role, format('select api.delete_attachment(%L::uuid)', remove.attachment_id))
+  select pg_temp.rpc(remove.persona, remove.workspace, format('select api.delete_attachment(%L::uuid)', remove.attachment_id))
 $$;
 
-create function pg_temp.access(persona text, active_role text, record_type text, record_id uuid)
+create function pg_temp.access(persona text, workspace text, record_type text, record_id uuid)
 returns text
 language plpgsql
 as $$
 declare
   result text;
 begin
-  perform pg_temp.as_employee(pg_temp.aid(access.persona), access.active_role);
+  perform pg_temp.as_employee(pg_temp.aid(access.persona), access.workspace);
   result := app.attachment_record_access(access.record_type, access.record_id);
   perform pg_temp.as_postgres();
   return result;
 end;
 $$;
 
-create function pg_temp.visible(persona text, active_role text, statement text)
+create function pg_temp.visible(persona text, workspace text, statement text)
 returns bigint
 language plpgsql
 as $$
 declare
   result bigint;
 begin
-  perform pg_temp.as_employee(pg_temp.aid(visible.persona), visible.active_role);
+  perform pg_temp.as_employee(pg_temp.aid(visible.persona), visible.workspace);
   execute visible.statement into result;
   perform pg_temp.as_postgres();
   return result;
@@ -151,13 +151,10 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name, active)
-select i.id, 'att_' || i.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', initcap(i.label), 'Tester', i.label <> 'inactive'
-from att_ids i;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.aid(held.label), held.role::public.role
-from (values ('owner', 'owner'), ('cashier', 'cashier'), ('cashier2', 'cashier'), ('rider', 'rider'), ('rider2', 'rider'), ('inactive', 'owner')) as held (label, role);
+insert into public.employees (id, username, hire_date, first_name, last_name, active, role_id)
+select i.id, 'att_' || i.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', initcap(i.label), 'Tester', i.label <> 'inactive', pg_temp.builtin_role_id(held.role::public.role)
+from att_ids i
+join (values ('owner', 'owner'), ('cashier', 'cashier'), ('cashier2', 'cashier'), ('rider', 'rider'), ('rider2', 'rider'), ('inactive', 'owner')) as held (label, role) on held.label = i.label;
 
 insert into public.customers (id, first_name, last_name, phone, address)
 values (pg_temp.aid('customer'), 'Att', 'Customer', 'att' || substr(md5(random()::text), 1, 10), 'Somewhere');

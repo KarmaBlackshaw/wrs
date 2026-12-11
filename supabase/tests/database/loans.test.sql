@@ -44,7 +44,7 @@ as $$
   returning ln_results.body;
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -57,7 +57,7 @@ begin
   if persona = 'anon' then
     perform pg_temp.as_anon();
   else
-    perform pg_temp.as_employee(pg_temp.did(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.did(persona), workspace);
   end if;
 
   begin
@@ -152,14 +152,13 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name, active)
-select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester', p.is_active
+insert into public.employees (id, username, hire_date, first_name, last_name, active, role_id)
+select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester', p.is_active, pg_temp.role_id_for(variadic p.roles)
 from ln_people p;
 
-insert into public.employee_roles (employee_id, role)
-select pg_temp.did(p.label), r.role
+select pg_temp.give_roles(pg_temp.did(p.label), variadic p.roles)
 from ln_people p
-cross join lateral unnest(p.roles) as r (role);
+where cardinality(p.roles) > 1;
 
 insert into public.pay_plans (id, employee_id, frequency, rate_basis, base_rate, effective_from, max_loan_amount_override)
 values (pg_temp.did('capped_plan'), pg_temp.did('capped'), 'semi_monthly', 'per_period', 45000, date '2031-01-01', 50000);
@@ -218,20 +217,20 @@ select is(
 select is(
   pg_temp.rpc('cashier', 'owner', $$select api.list_loans('{}')$$),
   pg_temp.err(403, 'auth.role_not_held', 'You don''t hold that role.'),
-  'list_loans: a cashier sending x-active-role owner gets 403 auth.role_not_held'
+  'list_loans: a cashier sending x-workspace owner gets 403 auth.role_not_held'
 );
 
 select is(
-  pg_temp.rpc(c.persona, c.active_role, c.statement),
+  pg_temp.rpc(c.persona, c.workspace, c.statement),
   pg_temp.err(403, 'auth.role_forbidden', 'Your role can''t do this.'),
-  format('gate: %s as %s gets 403 auth.role_forbidden (%s)', c.persona, c.active_role, c.statement)
+  format('gate: %s as %s gets 403 auth.role_forbidden (%s)', c.persona, c.workspace, c.statement)
 )
 from (values
   ('cashier', 'cashier', $$select api.list_loans('{}')$$),
-  ('multi', 'rider', $$select api.list_loans('{}')$$),
+  ('rider', 'rider', $$select api.list_loans('{}')$$),
   ('rider', 'rider', format('select api.release_loan(%L, %L)', gen_random_uuid(), jsonb_build_object('authorizationFileId', gen_random_uuid()))),
   ('rider', 'rider', format('select api.reject_loan(%L, %L)', gen_random_uuid(), '{"reason":"no"}'))
-) as c (persona, active_role, statement);
+) as c (persona, workspace, statement);
 
 select is(
   pg_temp.rpc('gone', 'cashier', $$select api.request_loan('{"type":"advance","principal":100}')$$),
@@ -270,7 +269,7 @@ select is(
 select set_config('wrs.now', '2031-01-31T01:00:00.000Z', true);
 
 select is(
-  pg_temp.rpc(c.persona, c.active_role, format('select api.request_loan(%L)', c.body)),
+  pg_temp.rpc(c.persona, c.workspace, format('select api.request_loan(%L)', c.body)),
   pg_temp.err(422, c.code, c.message, c.details),
   c.description
 )
@@ -295,7 +294,7 @@ from (values
     '{"field":"termMonths","max":6}'::jsonb,
     'request_loan: termMonths 7 > loan.maxTermMonths 6 gets 422 loan.over_max field termMonths'
   )
-) as c (persona, active_role, body, code, message, details, description);
+) as c (persona, workspace, body, code, message, details, description);
 
 select is(
   (select count(*) from public.loans l where l.employee_id in (pg_temp.did('rider'), pg_temp.did('capped'))),
@@ -370,7 +369,7 @@ select is(
     'decisionReason', null,
     'createdAt', '2031-01-31T01:02:00.000Z'
   ),
-  'request_loan advance: a cashier sending an unheld x-active-role is not refused (no role list; activeRole falls back), termMonths 4 is ignored, rate 0, method/term null; preview one part: interest 0, installment 20000'
+  'request_loan advance: a cashier sending an unheld x-workspace is not refused (no role list; activeRole falls back), termMonths 4 is ignored, rate 0, method/term null; preview one part: interest 0, installment 20000'
 );
 
 select is(
@@ -396,7 +395,7 @@ from (values
 select set_config('wrs.now', '2031-01-31T02:00:00.000Z', true);
 
 select is(
-  pg_temp.rpc(c.persona, c.active_role, format('select api.get_loan_schedule(%L)', pg_temp.lid('l_rider'))),
+  pg_temp.rpc(c.persona, c.workspace, format('select api.get_loan_schedule(%L)', pg_temp.lid('l_rider'))),
   jsonb_build_array(
     pg_temp.installment('l_rider', 1, '2031-02-28', 33333, 2500),
     pg_temp.installment('l_rider', 2, '2031-03-31', 33333, 1667),
@@ -407,18 +406,18 @@ select is(
 from (values
   ('rider', 'rider', 'get_loan_schedule ★ own: the borrower sees the dated preview of an unreleased loan; Manila today 2031-01-31 + 1/2/3 months clamps to month end: 02-28, 03-31, 04-30'),
   ('owner', 'owner', 'get_loan_schedule ★ owner: the owner sees another employee''s schedule'),
-  ('multi', 'owner', 'get_loan_schedule ★ owner: a multi-role employee acting as owner sees another employee''s schedule')
-) as c (persona, active_role, description);
+  ('multi', 'owner', 'get_loan_schedule ★ owner: a multi-role employee acting as owner sees another employee''s schedule'),
+  ('multi', 'rider', 'get_loan_schedule ★ permission (DB11): a multi-role owner acting in rider workspace holds payroll.view and sees another employee''s schedule')
+) as c (persona, workspace, description);
 
 select is(
-  pg_temp.rpc(c.persona, c.active_role, format('select api.get_loan_schedule(%L)', pg_temp.lid('l_rider'))),
+  pg_temp.rpc(c.persona, c.workspace, format('select api.get_loan_schedule(%L)', pg_temp.lid('l_rider'))),
   pg_temp.err(403, 'auth.role_forbidden', 'This loan belongs to another employee.'),
   c.description
 )
 from (values
-  ('other', 'rider', 'get_loan_schedule ★ other: a rider reading another employee''s loan gets 403 auth.role_forbidden'),
-  ('multi', 'rider', 'get_loan_schedule ★ other: the active role decides, so a multi-role owner acting as rider gets 403')
-) as c (persona, active_role, description);
+  ('other', 'rider', 'get_loan_schedule ★ other: a rider reading another employee''s loan gets 403 auth.role_forbidden')
+) as c (persona, workspace, description);
 
 select is(
   pg_temp.rpc('rider', 'rider', format('select api.get_loan_schedule(%L)', gen_random_uuid())),

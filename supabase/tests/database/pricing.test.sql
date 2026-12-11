@@ -16,7 +16,7 @@ as $$
   select i.id from pr_ids i where i.label = did.label;
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text, is_internal boolean default false)
+create function pg_temp.rpc(persona text, workspace text, statement text, is_internal boolean default false)
 returns jsonb
 language plpgsql
 as $$
@@ -31,7 +31,7 @@ begin
   elsif persona = 'postgres' then
     perform pg_temp.as_postgres();
   else
-    perform pg_temp.as_employee(pg_temp.did(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.did(persona), workspace);
   end if;
 
   if is_internal then
@@ -60,13 +60,13 @@ begin
 end;
 $$;
 
-create function pg_temp.api(persona text, active_role text, fn text, variadic args text[])
+create function pg_temp.api(persona text, workspace text, fn text, variadic args text[])
 returns jsonb
 language sql
 as $$
   select pg_temp.rpc(
     api.persona,
-    api.active_role,
+    api.workspace,
     format('select api.%s(%s)', api.fn, (select coalesce(string_agg(quote_literal(a), ', ' order by n), '') from unnest(api.args) with ordinality as t (a, n)))
   )
 $$;
@@ -115,12 +115,8 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester'
-from pr_people p;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.did(p.label), p.role
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester', pg_temp.builtin_role_id(p.role)
 from pr_people p;
 
 insert into public.container_types (code, deliverable, deposit_amount)

@@ -24,17 +24,11 @@ begin
   perform app.auth_user_create(pg_temp.did('rider'), 'rp_rider', 'pass-rider');
   perform app.auth_user_create(pg_temp.did('cashier'), 'rp_cashier', 'pass-cashier');
 
-  insert into public.employees (id, username, first_name, last_name, phone, hire_date, active)
+  insert into public.employees (id, username, first_name, last_name, phone, hire_date, active, role_id)
   values
-    (pg_temp.did('owner'), 'rp_owner', 'Olga', 'Owner', '09170003001', '2019-01-01', true),
-    (pg_temp.did('rider'), 'rp_rider', 'Rico', 'Rider', '09170003002', '2019-01-01', true),
-    (pg_temp.did('cashier'), 'rp_cashier', 'Cora', 'Cashier', '09170003003', '2019-01-01', true);
-
-  insert into public.employee_roles (employee_id, role)
-  values
-    (pg_temp.did('owner'), 'owner'),
-    (pg_temp.did('rider'), 'rider'),
-    (pg_temp.did('cashier'), 'cashier');
+    (pg_temp.did('owner'), 'rp_owner', 'Olga', 'Owner', '09170003001', '2019-01-01', true, pg_temp.builtin_role_id('owner')),
+    (pg_temp.did('rider'), 'rp_rider', 'Rico', 'Rider', '09170003002', '2019-01-01', true, pg_temp.builtin_role_id('rider')),
+    (pg_temp.did('cashier'), 'rp_cashier', 'Cora', 'Cashier', '09170003003', '2019-01-01', true, pg_temp.builtin_role_id('cashier'));
 
   insert into public.customers (id, first_name, last_name, phone, address, credit_enabled, credit_limit)
   values

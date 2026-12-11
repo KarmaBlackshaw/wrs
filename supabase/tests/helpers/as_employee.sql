@@ -4,7 +4,14 @@ language plpgsql
 as $$
 begin
   perform set_config('request.jwt.claims', jsonb_build_object('sub', p_id, 'role', 'authenticated')::text, true);
-  perform set_config('request.headers', case when p_role is null then '{}' else jsonb_build_object('x-active-role', p_role)::text end, true);
+  perform set_config(
+    'request.headers',
+    case
+      when p_role is null then '{}'
+      else jsonb_build_object('x-workspace', case when p_role in ('washer', 'helper') then 'staff' else p_role end)::text
+    end,
+    true
+  );
   set local role authenticated;
 end;
 $$;

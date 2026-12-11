@@ -100,12 +100,8 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select p.id, 'Rm_' || p.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', p.first_name, pg_temp.rm_tok()
-from rm_people p;
-
-insert into public.employee_roles (employee_id, role)
-select p.id, p.role
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select p.id, 'Rm_' || p.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', p.first_name, pg_temp.rm_tok(), pg_temp.builtin_role_id(p.role)
 from rm_people p;
 
 insert into public.container_types (code, deliverable, deposit_amount)

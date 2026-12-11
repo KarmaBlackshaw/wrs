@@ -79,7 +79,7 @@ $$;
 
 grant execute on function pg_temp.try(text) to anon, authenticated;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -89,7 +89,7 @@ begin
   if persona = 'anon' then
     perform pg_temp.as_anon();
   else
-    perform pg_temp.as_employee(pg_temp.cid(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.cid(persona), workspace);
   end if;
 
   result := pg_temp.try(statement);
@@ -100,11 +100,11 @@ begin
 end;
 $$;
 
-create function pg_temp.list(persona text, active_role text, query jsonb default '{}')
+create function pg_temp.list(persona text, workspace text, query jsonb default '{}')
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(list.persona, list.active_role, format('select api.list_approvals(%L::jsonb)', list.query))
+  select pg_temp.rpc(list.persona, list.workspace, format('select api.list_approvals(%L::jsonb)', list.query))
 $$;
 
 create function pg_temp.owner_list(query jsonb default '{}')
@@ -194,14 +194,13 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name, active)
-select pg_temp.cid(p.label), 'Ap_' || p.label || '_' || current_setting('ap.sfx'), date '2026-01-05', p.first_name, 'Aptester', p.is_active
+insert into public.employees (id, username, hire_date, first_name, last_name, active, role_id)
+select pg_temp.cid(p.label), 'Ap_' || p.label || '_' || current_setting('ap.sfx'), date '2026-01-05', p.first_name, 'Aptester', p.is_active, pg_temp.role_id_for(variadic p.roles)
 from ap_people p;
 
-insert into public.employee_roles (employee_id, role)
-select pg_temp.cid(p.label), r.role
+select pg_temp.give_roles(pg_temp.cid(p.label), variadic p.roles)
 from ap_people p
-cross join lateral unnest(p.roles) as r (role);
+where cardinality(p.roles) > 1;
 
 select pg_temp.keep('base_all', pg_temp.owner_list('{"pageSize": 1}'));
 select pg_temp.keep('base_pending', pg_temp.owner_list('{"pageSize": 1, "status": "pending"}'));
@@ -276,19 +275,19 @@ select is(
 select is(
   pg_temp.list('cashier', 'owner'),
   jsonb_build_object('error', 'auth.role_not_held', 'status', 403, 'message', 'You don''t hold that role.'),
-  'gate: cashier sending x-active-role owner -> 403 auth.role_not_held'
+  'gate: cashier sending x-workspace owner -> 403 auth.role_not_held'
 );
 
 select is(
   pg_temp.list('owner', null),
   jsonb_build_object('error', 'auth.role_not_held', 'status', 403, 'message', 'You don''t hold that role.'),
-  'gate: an owner sending no x-active-role header holds no active role -> 403 auth.role_not_held'
+  'gate: an owner sending no x-workspace header holds no active role -> 403 auth.role_not_held'
 );
 
 select is(
-  pg_temp.list('multi', 'rider'),
-  pg_temp.forbidden(),
-  'activeRole branch: an owner+rider acting as rider -> 403 auth.role_forbidden'
+  pg_temp.list('multi', 'rider') ->> 'page',
+  '1',
+  'permission gate (DB11): an owner+rider acting in the rider workspace holds owner permissions and reads the feed'
 );
 
 select is(

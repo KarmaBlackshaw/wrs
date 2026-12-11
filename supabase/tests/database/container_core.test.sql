@@ -148,13 +148,10 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select f.id, u.email, date '2026-01-05', initcap(f.label), 'Core'
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select f.id, u.email, date '2026-01-05', initcap(f.label), 'Core', pg_temp.builtin_role_id(f.label::public.role)
 from core_fixtures f
 join auth.users u on u.id = f.id;
-
-insert into public.employee_roles (employee_id, role)
-values (pg_temp.fixture_id('cashier'), 'cashier'), (pg_temp.fixture_id('rider'), 'rider');
 
 insert into public.customers (id, first_name, last_name, phone, address)
 values (pg_temp.fixture_id('customer'), 'Core', 'Customer', 'cc-' || substr(md5(random()::text), 1, 12), 'Core street');

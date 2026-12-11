@@ -35,7 +35,7 @@ as $$
   select r.body from sh_results r where r.label = res.label
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -50,7 +50,7 @@ begin
   elsif persona = 'postgres' then
     perform pg_temp.as_postgres();
   else
-    perform pg_temp.as_employee(pg_temp.did(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.did(persona), workspace);
   end if;
 
   begin
@@ -75,11 +75,11 @@ begin
 end;
 $$;
 
-create function pg_temp.call(body jsonb, persona text default 'cash', active_role text default 'cashier')
+create function pg_temp.call(body jsonb, persona text default 'cash', workspace text default 'cashier')
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(call.persona, call.active_role, format('select api.create_shortage(%L)', call.body))
+  select pg_temp.rpc(call.persona, call.workspace, format('select api.create_shortage(%L)', call.body))
 $$;
 
 create function pg_temp.err(status integer, code text, message text, details jsonb default null)
@@ -154,13 +154,13 @@ select ok(
         and h.deducted_run_id is null
         and h.excluded_run_id is null
         and exists (select 1 from public.trips t where t.id = h.ref_id and t.rider_id = h.employee_id and t.status in ('returned', 'reconciled'))
-        and exists (select 1 from public.employee_roles r where r.employee_id = h.employee_id and r.role = 'rider')
+        and app.employee_has_permission(h.employee_id, 'trips.drive')
       ),
       true
     )
     from sh_history h
   ),
-  'every seeded shortage is on a received trip, belongs to the rider who drove it (who holds the rider role), draws its cash from 0/2000/3500/5000, and takes 1 container when cash is 0, otherwise 0 or 1; none is dismissed, deducted or excluded'
+  'every seeded shortage is on a received trip, belongs to the rider who drove it (who holds trips.drive), draws its cash from 0/2000/3500/5000, and takes 1 container when cash is 0, otherwise 0 or 1; none is dismissed, deducted or excluded'
 );
 
 select is(
@@ -208,23 +208,21 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester'
-from sh_people p;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.did(r.label), r.role::public.role
-from (values
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester', pg_temp.builtin_role_id(r.role::public.role)
+from sh_people p
+join (values
   ('cash', 'cashier'),
   ('boss', 'owner'),
   ('rider', 'rider'),
   ('rider2', 'rider'),
   ('multi', 'cashier'),
-  ('multi', 'rider'),
   ('wash', 'washer'),
   ('deda', 'rider'),
   ('dedb', 'rider')
-) as r (label, role);
+) as r (label, role) on r.label = p.label;
+
+select pg_temp.give_roles(pg_temp.did('multi'), 'cashier', 'rider');
 
 insert into public.trips (id, rider_id, created_by, status, loaded_at)
 values
@@ -460,19 +458,19 @@ select is(
 select is(
   pg_temp.call(pg_temp.body('trip_val', 1000, 0), 'rider', 'cashier'),
   pg_temp.err(403, 'auth.role_not_held', 'You don''t hold that role.'),
-  'gate: a rider claiming the cashier role in x-active-role is refused with auth.role_not_held'
+  'gate: a rider claiming the cashier role in x-workspace is refused with auth.role_not_held'
 );
 
 select is(
   pg_temp.call(pg_temp.body('trip_val', 1000, 0), 'cash', null),
   pg_temp.err(403, 'auth.role_not_held', 'You don''t hold that role.'),
-  'gate: a missing x-active-role header is refused with auth.role_not_held'
+  'gate: a missing x-workspace header is refused with auth.role_not_held'
 );
 
 select is(
-  pg_temp.call(pg_temp.body('trip_val', 1000, 0), 'multi', 'rider'),
-  pg_temp.err(403, 'auth.role_forbidden', 'Your role can''t do this.'),
-  'activeRole: a user holding cashier and rider is refused when acting as rider, although they hold the cashier role'
+  pg_temp.call(pg_temp.body('trip_val', 0, 0), 'multi', 'rider'),
+  pg_temp.err(422, 'validation', 'A shortage needs cash or containers.', '{"field":"cash"}'),
+  'workspace: a user holding cashier and rider permissions passes the gate when acting from the rider workspace and reaches the domain check (DB11)'
 );
 
 select is(
@@ -619,7 +617,7 @@ select is(
 select is(
   pg_temp.call(pg_temp.body('trip_multi', 500, 0), 'multi', 'cashier') ->> 'employeeId',
   pg_temp.did('rider')::text,
-  'activeRole: a user holding cashier and rider succeeds when acting as cashier'
+  'workspace: a user holding cashier and rider permissions succeeds when acting from the cashier workspace'
 );
 
 select is(

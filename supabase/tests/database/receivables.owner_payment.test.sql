@@ -51,11 +51,8 @@ $$;
 
 select app.auth_user_create(pg_temp.did('boss'), 'rp_boss_user', 'pass-boss');
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-values (pg_temp.did('boss'), 'rp_boss_user', date '2026-01-05', 'Boss', 'Tester');
-
-insert into public.employee_roles (employee_id, role)
-values (pg_temp.did('boss'), 'owner');
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+values (pg_temp.did('boss'), 'rp_boss_user', date '2026-01-05', 'Boss', 'Tester', pg_temp.builtin_role_id('owner'));
 
 insert into public.customers (id, first_name, last_name, phone, address, credit_enabled, credit_limit)
 values (pg_temp.did('cus'), 'Owner', 'Paid', '09' || lpad(floor(random() * 1000000000)::bigint::text, 9, '0'), 'Test address', true, 1000000);

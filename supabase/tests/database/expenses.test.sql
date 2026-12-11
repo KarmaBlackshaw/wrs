@@ -44,7 +44,7 @@ as $$
   returning ex_results.body;
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -57,7 +57,7 @@ begin
   if persona = 'anon' then
     perform pg_temp.as_anon();
   else
-    perform pg_temp.as_employee(pg_temp.did(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.did(persona), workspace);
   end if;
 
   begin
@@ -134,14 +134,13 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester'
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester', pg_temp.role_id_for(variadic p.roles)
 from ex_people p;
 
-insert into public.employee_roles (employee_id, role)
-select pg_temp.did(p.label), r.role
+select pg_temp.give_roles(pg_temp.did(p.label), variadic p.roles)
 from ex_people p
-cross join lateral unnest(p.roles) as r (role);
+where cardinality(p.roles) > 1;
 
 insert into public.expense_categories (id, name, created_at, updated_at)
 values
@@ -172,13 +171,13 @@ select is(
 select is(
   pg_temp.rpc('cashier', 'owner', format('select api.create_expense(%L)', jsonb_build_object('categoryId', pg_temp.did('cat_a'), 'amount', 100))),
   pg_temp.err(403, 'auth.role_not_held', 'You don''t hold that role.'),
-  'create_expense: a cashier sending x-active-role owner gets 403 auth.role_not_held'
+  'create_expense: a cashier sending x-workspace owner gets 403 auth.role_not_held'
 );
 
 select is(
-  pg_temp.rpc(c.persona, c.active_role, c.statement),
+  pg_temp.rpc(c.persona, c.workspace, c.statement),
   pg_temp.err(403, 'auth.role_forbidden', 'Your role can''t do this.'),
-  format('gate: %s as %s gets 403 auth.role_forbidden (%s)', c.persona, c.active_role, c.statement)
+  format('gate: %s as %s gets 403 auth.role_forbidden (%s)', c.persona, c.workspace, c.statement)
 )
 from (values
   ('rider', 'rider', format('select api.create_expense(%L)', jsonb_build_object('categoryId', pg_temp.did('cat_a'), 'amount', 100))),
@@ -186,7 +185,7 @@ from (values
   ('cashier', 'cashier', format('select api.update_expense(%L, %L)', gen_random_uuid(), '{}')),
   ('cashier', 'cashier', format('select api.delete_expense(%L)', gen_random_uuid())),
   ('rider', 'rider', $$select api.list_expense_categories()$$)
-) as c (persona, active_role, statement);
+) as c (persona, workspace, statement);
 
 select is(
   pg_temp.rpc('owner', 'owner', format('select api.create_expense(%L)', c.body)),

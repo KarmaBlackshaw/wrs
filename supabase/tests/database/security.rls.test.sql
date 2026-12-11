@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(485);
+select plan(518);
 
 create temp table rls_ids (
   label text primary key,
@@ -63,14 +63,17 @@ create temp table rls_matrix (
 insert into rls_matrix (table_name, rule, owner, cashier, rider, washer, helper, inactive, ghost) values
   ('settings', 'O', 'row', '', '', '', '', '', ''),
   ('employees', 'O, C; self (id)', 'rider,rider_b', 'rider,rider_b', 'rider', '', '', '', ''),
-  ('employee_roles', 'O, C; self (employee_id)', 'rider,rider_b', 'rider,rider_b', 'rider', '', '', '', ''),
+  ('permissions', 'A (any active employee)', 'row', 'row', 'row', 'row', 'row', '', ''),
+  ('roles', 'O (staff.view); self (own_role_id)', 'cashier,helper,owner,rider,washer', 'cashier', 'rider', 'washer', 'helper', 'owner', ''),
+  ('role_permissions', 'O (staff.view); self (own_role_id)', 'cashier,helper,owner,rider,washer', 'cashier', 'rider', 'washer', 'helper', 'owner', ''),
+  ('employee_permission_overrides', 'O (staff.view); self (employee_id)', 'rider,rider_b', '', 'rider', '', '', '', ''),
   ('pay_plans', 'O; self (employee_id)', 'rider,rider_b', '', 'rider', '', '', '', ''),
   ('customers', 'O, C, R', 'row', 'row', 'row', '', '', '', ''),
   ('customer_ownerships', 'O; R where rider_id = self', 'rider,rider_b', '', 'rider', '', '', '', ''),
   ('container_types', 'A (any active employee)', 'row', 'row', 'row', 'row', 'row', '', ''),
   ('products', 'A (any active employee)', 'row', 'row', 'row', 'row', 'row', '', ''),
   ('prices', 'A (any active employee)', 'row', 'row', 'row', 'row', 'row', '', ''),
-  ('drawer_sessions', 'O; C where cashier_id = self (a rider named as cashier_id holds no cashier role)', 'cashier,rider', 'cashier', '', '', '', '', ''),
+  ('drawer_sessions', 'O; C where cashier_id = self (a rider named as cashier_id holds no sales.counter)', 'cashier,rider', 'cashier', '', '', '', '', ''),
   ('trips', 'O, C; R where rider_id = self (A3: a rider cannot read another rider''s trips)', 'rider,rider_b', 'rider,rider_b', 'rider', '', '', '', ''),
   ('trip_lines', 'O, C; R via own trip', 'rider,rider_b', 'rider,rider_b', 'rider', '', '', '', ''),
   ('deliveries', 'O, C; R via own trip', 'rider,rider_b', 'rider,rider_b', 'rider', '', '', '', ''),
@@ -99,7 +102,7 @@ insert into rls_matrix (table_name, rule, owner, cashier, rider, washer, helper,
   ('installments', 'O; self via loan', 'rider,rider_b', '', 'rider', '', '', '', ''),
   ('voids', 'O; self (requested_by)', 'rider,rider_b', '', 'rider', '', '', '', ''),
   ('void_refunds', 'O; self via void', 'rider,rider_b', '', 'rider', '', '', '', ''),
-  ('files', 'O; self (uploaded_by)', 'rider,rider_b', '', 'rider', '', '', '', ''),
+  ('files', 'self (uploaded_by); O via app.can_read_file (lab test and loan authorization files)', 'rider,rider_b', '', 'rider', '', '', '', ''),
   ('approval_requests', 'O; self (requested_by)', 'rider,rider_b', '', 'rider', '', '', '', ''),
   ('absences', 'O; self (employee_id)', 'rider,rider_b', '', 'rider', '', '', '', ''),
   ('coverage_assignments', 'O; R where covering_rider_id = self', 'rider,rider_b', '', 'rider', '', '', '', ''),
@@ -148,15 +151,15 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name, active)
-select pg_temp.rid(p.label), p.username, date '2026-01-05', initcap(replace(p.label, '_', ' ')), 'Matrix', p.is_active
+insert into public.employees (id, username, hire_date, first_name, last_name, active, role_id)
+select pg_temp.rid(p.label), p.username, date '2026-01-05', initcap(replace(p.label, '_', ' ')), 'Matrix', p.is_active, pg_temp.builtin_role_id(p.role)
 from rls_personas p
 where p.has_employee;
 
-insert into public.employee_roles (employee_id, role)
-select pg_temp.rid(p.label), p.role
-from rls_personas p
-where p.has_employee;
+insert into public.employee_permission_overrides (employee_id, permission, effect)
+values
+  (pg_temp.rid('rider'), 'receipts.view', 'grant'),
+  (pg_temp.rid('rider_b'), 'trips.drive', 'remove');
 
 insert into public.settings (key, value, effective_from)
 values ('rls.' || pg_temp.rid('settings.row'), '1'::jsonb, timestamptz '2026-01-05 00:00:00+08');
@@ -271,8 +274,8 @@ insert into public.pay_line_adjustments (id, run_id, employee_id, amount, reason
 select pg_temp.rid('pay_line_adjustments.' || s.label), pg_temp.rid('pay_runs.' || s.label), pg_temp.rid(s.label), 100, 'Matrix bonus', pg_temp.rid('owner')
 from rls_selves s;
 
-insert into public.loans (id, employee_id, type, principal)
-select pg_temp.rid('loans.' || s.label), pg_temp.rid(s.label), 'advance', 1000
+insert into public.loans (id, employee_id, type, principal, authorization_file_id)
+select pg_temp.rid('loans.' || s.label), pg_temp.rid(s.label), 'advance', 1000, case when s.label = 'rider_b' then pg_temp.rid('files.rider_b') end
 from rls_selves s;
 
 insert into public.installments (loan_id, seq, due, principal_part, interest_part)
@@ -332,7 +335,7 @@ insert into rls_rows (table_name, label, row_key)
 select k.table_name, s.label, jsonb_build_object(k.key_column, pg_temp.rid(k.id_prefix || s.label))
 from (values
   ('employees', 'id', ''),
-  ('employee_roles', 'employee_id', ''),
+  ('employee_permission_overrides', 'employee_id', ''),
   ('trip_lines', 'trip_id', 'trips.'),
   ('delivery_lines', 'delivery_id', 'deliveries.'),
   ('pay_lines', 'run_id', 'pay_runs.'),
@@ -346,12 +349,21 @@ insert into rls_rows (table_name, label, row_key) values
   ('container_types', 'row', jsonb_build_object('code', 'rls' || left(pg_temp.rid('container_types.row')::text, 8))),
   ('prices', 'row', jsonb_build_object('product_id', pg_temp.rid('products.row'))),
   ('walk_in_sale_lines', 'row', jsonb_build_object('sale_id', pg_temp.rid('walk_in_sales.row'))),
-  ('product_usages', 'row', jsonb_build_object('consumable_id', pg_temp.rid('consumables.row')));
+  ('product_usages', 'row', jsonb_build_object('consumable_id', pg_temp.rid('consumables.row'))),
+  ('permissions', 'row', jsonb_build_object('code', 'sales.view'));
+
+insert into rls_rows (table_name, label, row_key)
+select 'roles', r.label, jsonb_build_object('id', pg_temp.builtin_role_id(r.label::public.role))
+from (values ('owner'), ('cashier'), ('rider'), ('washer'), ('helper')) as r (label);
+
+insert into rls_rows (table_name, label, row_key)
+select 'role_permissions', r.label, jsonb_build_object('role_id', pg_temp.builtin_role_id(r.label::public.role), 'permission', r.permission)
+from (values ('owner', 'staff.view'), ('cashier', 'sales.counter'), ('rider', 'trips.drive'), ('washer', 'inventory.logs'), ('helper', 'inventory.logs')) as r (label, permission);
 
 select is(
   (select count(*) from pg_class c join rls_matrix m on c.oid = ('public.' || m.table_name)::regclass where c.relrowsecurity and (select count(*) from rls_rows r where r.table_name = m.table_name) > 0),
-  44::bigint,
-  'all 44 matrix tables have row level security enabled and at least one fixture row'
+  47::bigint,
+  'all 47 matrix tables have row level security enabled and at least one fixture row'
 );
 
 select is(

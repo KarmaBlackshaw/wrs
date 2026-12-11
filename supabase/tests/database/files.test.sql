@@ -92,13 +92,10 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name, active)
-select f.id, f.username, date '2026-01-05', initcap(f.label), 'Tester', f.label <> 'inactive'
-from file_fixtures f;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.fid(held.label), held.role::public.role
-from (values ('uploader', 'cashier'), ('boss', 'owner'), ('inactive', 'cashier')) as held (label, role);
+insert into public.employees (id, username, hire_date, first_name, last_name, active, role_id)
+select f.id, f.username, date '2026-01-05', initcap(f.label), 'Tester', f.label <> 'inactive', pg_temp.builtin_role_id(held.role::public.role)
+from file_fixtures f
+join (values ('uploader', 'cashier'), ('boss', 'owner'), ('inactive', 'cashier'), ('stranger', 'rider')) as held (label, role) on held.label = f.label;
 
 insert into storage.buckets (id, name) values ('files_decoy', 'files_decoy');
 

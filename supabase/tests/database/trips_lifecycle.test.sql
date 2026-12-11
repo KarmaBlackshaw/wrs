@@ -36,7 +36,7 @@ as $$
   select t.value from tlc_tokens t where t.label = tok.label
 $$;
 
-create function pg_temp.call(persona text, active_role text, statement text, is_internal boolean default false)
+create function pg_temp.call(persona text, workspace text, statement text, is_internal boolean default false)
 returns jsonb
 language plpgsql
 as $$
@@ -49,7 +49,7 @@ begin
   if persona = 'anon' then
     perform pg_temp.as_anon();
   else
-    perform pg_temp.as_employee(pg_temp.cid(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.cid(persona), workspace);
   end if;
 
   if is_internal then
@@ -91,25 +91,25 @@ as $$
     || case when details is null then '{}'::jsonb else jsonb_build_object('details', details) end
 $$;
 
-create function pg_temp.load(persona text, active_role text, body jsonb)
+create function pg_temp.load(persona text, workspace text, body jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.call(load.persona, load.active_role, format('select api.load_out_trip(%L::jsonb)', load.body))
+  select pg_temp.call(load.persona, load.workspace, format('select api.load_out_trip(%L::jsonb)', load.body))
 $$;
 
-create function pg_temp.receive(persona text, active_role text, trip_id uuid, body jsonb)
+create function pg_temp.receive(persona text, workspace text, trip_id uuid, body jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.call(receive.persona, receive.active_role, format('select api.receive_trip(%L::uuid, %L::jsonb)', receive.trip_id, receive.body))
+  select pg_temp.call(receive.persona, receive.workspace, format('select api.receive_trip(%L::uuid, %L::jsonb)', receive.trip_id, receive.body))
 $$;
 
-create function pg_temp.reconcile(persona text, active_role text, trip_id uuid)
+create function pg_temp.reconcile(persona text, workspace text, trip_id uuid)
 returns jsonb
 language sql
 as $$
-  select pg_temp.call(reconcile.persona, reconcile.active_role, format('select api.reconcile_trip(%L::uuid)', reconcile.trip_id))
+  select pg_temp.call(reconcile.persona, reconcile.workspace, format('select api.reconcile_trip(%L::uuid)', reconcile.trip_id))
 $$;
 
 create function pg_temp.end_trip(persona text, trip_id uuid)
@@ -192,12 +192,8 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name, active)
-select pg_temp.cid(p.label), 'Tlc_' || p.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', p.first_name, 'Tester', p.is_active
-from tlc_people p;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.cid(p.label), p.role
+insert into public.employees (id, username, hire_date, first_name, last_name, active, role_id)
+select pg_temp.cid(p.label), 'Tlc_' || p.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', p.first_name, 'Tester', p.is_active, pg_temp.builtin_role_id(p.role)
 from tlc_people p;
 
 select set_config('wrs.now', '2030-06-15T00:00:00.000Z', true);
@@ -291,7 +287,7 @@ select is(
 select is(
   pg_temp.load('cashier', 'owner', jsonb_build_object('riderId', pg_temp.cid('rider_a'), 'lines', jsonb_build_array(jsonb_build_object('productId', pg_temp.cid('p_a'), 'loaded', 1)))),
   pg_temp.err('auth.role_not_held', 403, 'You don''t hold that role.'),
-  'load_out_trip gate: cashier sending x-active-role owner -> 403 auth.role_not_held'
+  'load_out_trip gate: cashier sending x-workspace owner -> 403 auth.role_not_held'
 );
 
 select is(
@@ -485,7 +481,7 @@ select is(
 select is(
   pg_temp.receive('cashier', 'rider', pg_temp.t1(), jsonb_build_object('lines', jsonb_build_array(jsonb_build_object('productId', pg_temp.cid('p_a'), 'returnedFull', 0, 'returnedEmpty', 0)), 'cashRemitted', 0)),
   pg_temp.err('auth.role_not_held', 403, 'You don''t hold that role.'),
-  'receive_trip gate: cashier sending x-active-role rider -> 403 auth.role_not_held'
+  'receive_trip gate: cashier sending x-workspace rider -> 403 auth.role_not_held'
 );
 
 select is(

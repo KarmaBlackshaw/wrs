@@ -16,7 +16,7 @@ as $$
   select i.id from rc_ids i where i.label = did.label;
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -29,7 +29,7 @@ begin
   if persona = 'anon' then
     perform pg_temp.as_anon();
   else
-    perform pg_temp.as_employee(pg_temp.did(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.did(persona), workspace);
   end if;
 
   begin
@@ -54,25 +54,25 @@ begin
 end;
 $$;
 
-create function pg_temp.attach_access(persona text, active_role text, record_id uuid)
+create function pg_temp.attach_access(persona text, workspace text, record_id uuid)
 returns text
 language plpgsql
 as $$
 declare
   result text;
 begin
-  perform pg_temp.as_employee(pg_temp.did(attach_access.persona), attach_access.active_role);
+  perform pg_temp.as_employee(pg_temp.did(attach_access.persona), attach_access.workspace);
   result := app.attachment_record_access('credit_adjustment', attach_access.record_id);
   perform pg_temp.as_postgres();
   return result;
 end;
 $$;
 
-create function pg_temp.call(fn text, args text, persona text default 'boss', active_role text default 'owner')
+create function pg_temp.call(fn text, args text, persona text default 'boss', workspace text default 'owner')
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(call.persona, call.active_role, format('select api.%s(%s)', call.fn, call.args))
+  select pg_temp.rpc(call.persona, call.workspace, format('select api.%s(%s)', call.fn, call.args))
 $$;
 
 create function pg_temp.err(status integer, code text, message text, details jsonb default null)
@@ -126,12 +126,8 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester'
-from rc_people p;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.did(p.label), p.role
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester', pg_temp.builtin_role_id(p.role)
 from rc_people p;
 
 insert into public.container_types (code, deliverable, deposit_amount)

@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(13);
+select plan(15);
 
 select is(
   seed.id(1, 7),
@@ -104,35 +104,59 @@ select is(
 
 select is(
   (
-    select count(*)::int
-    from public.employee_roles as er
-    where er.employee_id between seed.id(1, 1) and seed.id(1, 7)
+    select jsonb_object_agg(e.username, r.name)
+    from public.employees as e
+    join public.roles as r on r.id = e.role_id
+    where e.id between seed.id(1, 1) and seed.id(1, 7)
   ),
-  12,
-  'employee_roles: 12 rows = 03_employee_roles.ts (owner 5 + multi 2 + 5 single-role employees)'
+  '{
+    "owner": "Owner",
+    "cashier": "Cashier",
+    "rider1": "Rider",
+    "rider2": "Rider",
+    "washer": "Washer",
+    "helper": "Helper",
+    "multi": "Cashier"
+  }'::jsonb,
+  'one role per seeded employee (D1: the first held role in enum order is the primary): owner Owner, multi Cashier, the rest their own role'
 );
 
 select is(
   (
-    select jsonb_object_agg(r.username, r.roles)
+    select count(*)::int
+    from public.employee_permission_overrides as o
+    where o.employee_id between seed.id(1, 1) and seed.id(1, 7)
+  ),
+  8,
+  'employee_permission_overrides: 8 rows = 03_employee_permission_overrides.sql (owner 7 grants + multi 1)'
+);
+
+select is(
+  (
+    select jsonb_object_agg(r.username, r.grants)
     from (
-      select e.username, jsonb_agg(er.role order by er.role) as roles
+      select e.username, jsonb_agg(o.permission order by o.permission collate "C") as grants
       from public.employees as e
-      join public.employee_roles as er on er.employee_id = e.id
-      where e.id between seed.id(1, 1) and seed.id(1, 7)
+      join public.employee_permission_overrides as o on o.employee_id = e.id
+      where e.id between seed.id(1, 1) and seed.id(1, 7) and o.effect = 'grant'
       group by e.username
     ) as r
   ),
   '{
-    "owner": ["owner", "cashier", "rider", "washer", "helper"],
-    "cashier": ["cashier"],
-    "rider1": ["rider"],
-    "rider2": ["rider"],
-    "washer": ["washer"],
-    "helper": ["helper"],
-    "multi": ["cashier", "rider"]
+    "owner": ["expenses.record", "inventory.logs", "inventory.stock", "receivables.collect", "sales.counter", "trips.dispatch", "trips.drive"],
+    "multi": ["trips.drive"]
   }'::jsonb,
-  'role sets equal the README login table, in public.role enum order (owner, cashier, rider, washer, helper)'
+  'D1 grants: owner holds the cashier and rider permissions the Owner role lacks, multi holds trips.drive on top of Cashier; no removals'
+);
+
+select is(
+  (
+    select jsonb_object_agg(e.username, cardinality(app.effective_permissions(e.id)))
+    from public.employees as e
+    where e.id between seed.id(1, 1) and seed.id(1, 7)
+  ),
+  '{"owner": 28, "cashier": 6, "rider1": 1, "rider2": 1, "washer": 1, "helper": 1, "multi": 7}'::jsonb,
+  'effective permissions equal the union of the old roles: owner all 28, multi cashier 6 + trips.drive, single-role employees their built-in set'
 );
 
 select is(

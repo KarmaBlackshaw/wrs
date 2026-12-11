@@ -35,7 +35,7 @@ as $$
   select t.value from ert_tokens t where t.label = tok.label
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -50,7 +50,7 @@ begin
   elsif persona = 'postgres' then
     perform pg_temp.as_postgres();
   else
-    perform pg_temp.as_employee(pg_temp.cid(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.cid(persona), workspace);
   end if;
 
   begin
@@ -82,32 +82,32 @@ as $$
   select pg_temp.rpc('postgres', null, sql.statement)
 $$;
 
-create function pg_temp.list(persona text, active_role text, query jsonb)
+create function pg_temp.list(persona text, workspace text, query jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(list.persona, list.active_role, format('select api.list_employees(%L::jsonb)', list.query))
+  select pg_temp.rpc(list.persona, list.workspace, format('select api.list_employees(%L::jsonb)', list.query))
 $$;
 
-create function pg_temp.list_q(persona text, active_role text, query jsonb)
+create function pg_temp.list_q(persona text, workspace text, query jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.list(list_q.persona, list_q.active_role, jsonb_build_object('q', pg_temp.tok('last')) || list_q.query)
+  select pg_temp.list(list_q.persona, list_q.workspace, jsonb_build_object('q', pg_temp.tok('last')) || list_q.query)
 $$;
 
-create function pg_temp.options(persona text, active_role text, query jsonb)
+create function pg_temp.options(persona text, workspace text, query jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(options.persona, options.active_role, format('select api.list_employee_options(%L::jsonb)', options.query))
+  select pg_temp.rpc(options.persona, options.workspace, format('select api.list_employee_options(%L::jsonb)', options.query))
 $$;
 
-create function pg_temp.get(persona text, active_role text, employee_id uuid)
+create function pg_temp.get(persona text, workspace text, employee_id uuid)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(get.persona, get.active_role, format('select api.get_employee(%L::uuid)', get.employee_id))
+  select pg_temp.rpc(get.persona, get.workspace, format('select api.get_employee(%L::uuid)', get.employee_id))
 $$;
 
 create function pg_temp.ids(body jsonb)
@@ -219,14 +219,13 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, phone, active, hire_date, first_name, last_name, created_at, updated_at)
-select pg_temp.cid(p.label), p.username, p.phone, p.is_active, p.hire_date, p.first_name, p.last_name, '2030-01-02T03:04:05.678Z', '2030-02-03T04:05:06.789Z'
+insert into public.employees (id, username, phone, active, hire_date, first_name, last_name, role_id, created_at, updated_at)
+select pg_temp.cid(p.label), p.username, p.phone, p.is_active, p.hire_date, p.first_name, p.last_name, pg_temp.role_id_for(variadic p.roles), '2030-01-02T03:04:05.678Z', '2030-02-03T04:05:06.789Z'
 from ert_people p;
 
-insert into public.employee_roles (employee_id, role)
-select pg_temp.cid(p.label), r.role
+select pg_temp.give_roles(pg_temp.cid(p.label), variadic p.roles)
 from ert_people p
-cross join lateral unnest(p.roles) as r (role);
+where cardinality(p.roles) > 1;
 
 insert into public.settings (key, value, effective_from)
 values
@@ -367,9 +366,9 @@ select is(
 );
 
 select is(
-  pg_temp.ids(pg_temp.list_q('owner', 'owner', '{"role": "rider"}')),
+  pg_temp.ids(pg_temp.list_q('owner', 'owner', jsonb_build_object('roleId', pg_temp.builtin_role_id('rider')))),
   array[pg_temp.cid('nell'), pg_temp.cid('nora'), pg_temp.cid('pat'), pg_temp.twin_lo(), pg_temp.twin_hi(), pg_temp.cid('uma')],
-  'list_employees role=rider (active=all default): Nell (washer+rider), Ñora, Pat, Twin x2, Uma (inactive kept); Quinn washer, Rae helper, Sam cashier out'
+  'list_employees roleId=rider (active=all default): Nell (rider role, washer grant), Ñora, Pat, Twin x2, Uma (inactive kept); Quinn washer, Rae helper, Sam cashier out'
 );
 
 select is(
@@ -391,9 +390,9 @@ select is(
 );
 
 select is(
-  pg_temp.ids(pg_temp.list_q('owner', 'owner', '{"role": "washer", "active": "active"}')),
-  array[pg_temp.cid('nell'), pg_temp.cid('quinn')],
-  'list_employees role=washer and active=active: Nell (washer+rider) and Quinn'
+  pg_temp.ids(pg_temp.list_q('owner', 'owner', jsonb_build_object('roleId', pg_temp.builtin_role_id('washer'), 'active', 'active'))),
+  array[pg_temp.cid('quinn')],
+  'list_employees roleId=washer and active=active: Quinn only (Nell holds the rider role, washer is only a grant)'
 );
 
 select is(
@@ -430,11 +429,11 @@ select is(
     'phone', pg_temp.tok('last') || '-n',
     'hireDate', '2030-01-10',
     'active', true,
-    'roles', jsonb_build_array('rider', 'washer'),
+    'role', jsonb_build_object('id', pg_temp.builtin_role_id('rider'), 'name', 'Rider'),
     'createdAt', '2030-01-02T03:04:05.678Z',
     'updatedAt', '2030-02-03T04:05:06.789Z'
   ),
-  'list_employees wire row: camelCase keys, hireDate plain date, ms-precision Z timestamps, roles in enum order (rider before washer though inserted washer first)'
+  'list_employees wire row: camelCase keys, hireDate plain date, ms-precision Z timestamps, role {id, name} = the primary role (rider before washer in enum order)'
 );
 
 select is(
@@ -445,7 +444,7 @@ select is(
 
 select is(pg_temp.list_q('owner', 'owner', '{"page": 0}'), pg_temp.invalid('page'), 'list_employees page=0 -> 400 field page');
 select is(pg_temp.list_q('owner', 'owner', '{"pageSize": 101}'), pg_temp.invalid('pageSize'), 'list_employees pageSize=101 -> 400 field pageSize');
-select is(pg_temp.list_q('owner', 'owner', '{"role": "boss"}'), pg_temp.invalid('role'), 'list_employees role=boss -> 400 field role');
+select is(pg_temp.list_q('owner', 'owner', '{"roleId": "boss"}'), pg_temp.invalid('roleId'), 'list_employees roleId=boss -> 400 field roleId');
 select is(pg_temp.list_q('owner', 'owner', '{"active": "maybe"}'), pg_temp.invalid('active'), 'list_employees active=maybe -> 400 field active');
 select is(pg_temp.list('owner', 'owner', jsonb_build_object('q', repeat('x', 101))), pg_temp.invalid('q'), 'list_employees q of 101 chars -> 400 field q');
 
@@ -456,15 +455,15 @@ select is(
 );
 
 select is(
-  pg_temp.mine_ids(pg_temp.options('owner', 'owner', '{"role": "washer"}')),
-  array[pg_temp.cid('nell'), pg_temp.cid('quinn')],
-  'list_employee_options role=washer: Nell and Quinn'
+  pg_temp.mine_ids(pg_temp.options('owner', 'owner', '{"permission": "inventory.logs"}')),
+  array[pg_temp.cid('nell'), pg_temp.cid('quinn'), pg_temp.cid('rae')],
+  'list_employee_options permission=inventory.logs: Nell (washer grant), Quinn (washer), Rae (helper); Sam cashier inactive out'
 );
 
 select is(
-  pg_temp.mine_ids(pg_temp.options('owner', 'owner', '{"role": "rider"}')),
+  pg_temp.mine_ids(pg_temp.options('owner', 'owner', '{"permission": "trips.drive"}')),
   array[pg_temp.cid('nell'), pg_temp.cid('nora'), pg_temp.cid('pat'), pg_temp.twin_lo(), pg_temp.twin_hi()],
-  'list_employee_options role=rider: active riders only (Uma inactive out)'
+  'list_employee_options permission=trips.drive: active riders only (Uma inactive out)'
 );
 
 select is(
@@ -474,9 +473,9 @@ select is(
 );
 
 select is(
-  pg_temp.mine_ids(pg_temp.options('owner', 'owner', '{"scope": "available_for_trip", "role": "washer"}')),
+  pg_temp.mine_ids(pg_temp.options('owner', 'owner', '{"scope": "available_for_trip", "permission": "inventory.logs"}')),
   array[pg_temp.cid('pat'), pg_temp.twin_lo(), pg_temp.twin_hi()],
-  'list_employee_options scope=available_for_trip forces role rider and ignores role=washer'
+  'list_employee_options scope=available_for_trip forces permission trips.drive and ignores permission=inventory.logs'
 );
 
 select is(
@@ -489,7 +488,7 @@ select is(
   'list_employee_options item shape: {id, name = "first last"}'
 );
 
-select is(pg_temp.options('owner', 'owner', '{"role": "boss"}'), pg_temp.invalid('role'), 'list_employee_options role=boss -> 400 field role');
+select is(pg_temp.options('owner', 'owner', '{"permission": "boss"}'), pg_temp.invalid('permission'), 'list_employee_options permission=boss -> 400 field permission');
 select is(pg_temp.options('owner', 'owner', '{"scope": "everyone"}'), pg_temp.invalid('scope'), 'list_employee_options scope=everyone -> 400 field scope');
 
 select is(
@@ -502,7 +501,7 @@ select is(
     'phone', null,
     'hireDate', '2030-03-15',
     'active', true,
-    'roles', jsonb_build_array('rider'),
+    'role', jsonb_build_object('id', pg_temp.builtin_role_id('rider'), 'name', 'Rider'),
     'createdAt', '2030-01-02T03:04:05.678Z',
     'updatedAt', '2030-02-03T04:05:06.789Z'
   ),

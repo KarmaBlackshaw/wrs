@@ -32,7 +32,7 @@ as $$
   select t.value from trt_tokens t where t.label = 'tok'
 $$;
 
-create function pg_temp.call(persona text, active_role text, statement text, is_internal boolean default false)
+create function pg_temp.call(persona text, workspace text, statement text, is_internal boolean default false)
 returns jsonb
 language plpgsql
 as $$
@@ -45,7 +45,7 @@ begin
   if persona = 'anon' then
     perform pg_temp.as_anon();
   else
-    perform pg_temp.as_employee(pg_temp.cid(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.cid(persona), workspace);
   end if;
 
   if is_internal then
@@ -74,25 +74,25 @@ begin
 end;
 $$;
 
-create function pg_temp.trips(persona text, active_role text, query jsonb)
+create function pg_temp.trips(persona text, workspace text, query jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.call(trips.persona, trips.active_role, format('select api.list_trips(%L::jsonb)', trips.query))
+  select pg_temp.call(trips.persona, trips.workspace, format('select api.list_trips(%L::jsonb)', trips.query))
 $$;
 
-create function pg_temp.trip(persona text, active_role text, trip_id uuid)
+create function pg_temp.trip(persona text, workspace text, trip_id uuid)
 returns jsonb
 language sql
 as $$
-  select pg_temp.call(trip.persona, trip.active_role, format('select api.get_trip(%L::uuid)', trip.trip_id))
+  select pg_temp.call(trip.persona, trip.workspace, format('select api.get_trip(%L::uuid)', trip.trip_id))
 $$;
 
-create function pg_temp.deliveries(persona text, active_role text, query jsonb)
+create function pg_temp.deliveries(persona text, workspace text, query jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.call(deliveries.persona, deliveries.active_role, format('select api.list_deliveries(%L::jsonb)', deliveries.query))
+  select pg_temp.call(deliveries.persona, deliveries.workspace, format('select api.list_deliveries(%L::jsonb)', deliveries.query))
 $$;
 
 create function pg_temp.lock(persona text, trip_id uuid)
@@ -191,12 +191,8 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select pg_temp.cid(p.label), 'Trt_' || p.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', p.first_name, p.last_name
-from trt_people p;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.cid(p.label), p.role
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select pg_temp.cid(p.label), 'Trt_' || p.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', p.first_name, p.last_name, pg_temp.builtin_role_id(p.role)
 from trt_people p;
 
 insert into public.products (id, name, kind)

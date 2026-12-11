@@ -127,13 +127,8 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select f.id, 'cm_' || f.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', initcap(f.label), 'Tester'
-from cm_fx f
-where f.label in ('owner', 'cashier', 'washer', 'helper', 'rider');
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.fx(f.label), f.label::public.role
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select f.id, 'cm_' || f.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', initcap(f.label), 'Tester', pg_temp.builtin_role_id(f.label::public.role)
 from cm_fx f
 where f.label in ('owner', 'cashier', 'washer', 'helper', 'rider');
 
@@ -234,7 +229,7 @@ select is(
     pg_temp.outcome($q$select api.create_meter_reading('[]')$q$)
   ],
   array_fill('auth.role_not_held'::text, array[8]),
-  'gate auth.role_not_held on all 8 wrappers: a rider claiming x-active-role owner is refused before body or query validation'
+  'gate auth.role_not_held on all 8 wrappers: a rider claiming x-workspace owner is refused before body or query validation'
 );
 
 select is(pg_temp.err('select api.list_consumables()'), pg_temp.api_error(403, 'auth.role_not_held', 'You don''t hold that role.'), 'role_not_held body: 403 auth.role_not_held "You don''t hold that role."');

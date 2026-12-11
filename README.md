@@ -73,7 +73,7 @@ npm run e2e -- src/tests/e2e/auth       # one folder or file (paths are relative
 import { expect, test } from "../support/test.ts";
 
 test.describe("Cashier drawer", () => {
-  test.use({ user: "cashier" }); // signed in before the page loads; role defaults to the user's own
+  test.use({ user: "cashier" }); // signed in before the page loads; workspace defaults to the user's own
 
   test("shows the open drawer", async ({ page, supa }) => {
     supa.rpc("get_current_drawer", "drawer/current-cashier");
@@ -86,7 +86,7 @@ test.describe("Cashier drawer", () => {
 });
 ```
 
-- Options: `user` (`owner`, `cashier`, `rider1`, `rider2`, `washer`, `helper`, `multi`; default `owner`), `role` (the active role, for a user with several), `isSignedIn: false` for the login screen.
+- Options: `user` (`owner`, `cashier`, `rider1`, `rider2`, `washer`, `helper`, `multi`; default `owner`), `workspace` (the active workspace, for a user with several), `isSignedIn: false` for the login screen.
 - `supa.rpc(fn, response)` mocks `POST /rest/v1/rpc/<fn>`. `response` is a fixture name, `{ fixture, transform, when }` (an edited copy, or only for calls whose arguments match `when`), or `{ status, body }` for a body the app ignores. The last matching mock wins. `supa.auth("token" | "logout" | "user", response)` does the same for Supabase Auth.
 - `transform(body, args)` also gets the arguments the app sent, for a response that must echo them (the rider sync results echo each `opId`).
 - `supa.file(objectId, { contentType, body })` serves a Storage download (`/storage/v1/object/files/<id>`).
@@ -105,7 +105,7 @@ Reads (`get_*`, `list_*`, `quote_*`, `preview_*`, `pull_snapshot`, `report_csv`)
 3. Run `npm run e2e` on the same files: they must pass from the files alone.
 4. Read the fixture diff before committing. Emails are replaced and tokens redacted automatically; replace anything else personal by hand.
 
-Writes are never sent from a spec. Add the call to the domain's `ui/src/tests/e2e/<domain>/writes.ts` (`export const WRITES: TWriteCapture[] = [{ fixture, user, fn, args }]`, type from `support/writes.ts`) with the arguments the spec sends, then run `npm run e2e:capture-writes` (needs `npx supabase link`). Each call runs as its user and role inside a subtransaction that is always rolled back, inside a transaction that is rolled back too, so nothing is ever written to the shared database. A domain error is captured with the status and body PostgREST would send (`409 drawer.open_exists`), which makes error states real captures too.
+Writes are never sent from a spec. Add the call to the domain's `ui/src/tests/e2e/<domain>/writes.ts` (`export const WRITES: TWriteCapture[] = [{ fixture, user, fn, args }]`, type from `support/writes.ts`) with the arguments the spec sends, then run `npm run e2e:capture-writes` (needs `npx supabase link`). Each call runs as its user and workspace inside a subtransaction that is always rolled back, inside a transaction that is rolled back too, so nothing is ever written to the shared database. A domain error is captured with the status and body PostgREST would send (`409 drawer.open_exists`), which makes error states real captures too.
 
 A capture that gets `500 57014` (statement timeout) means the hosted database was busy: the fixture is left as it was and the test fails, so run it again.
 

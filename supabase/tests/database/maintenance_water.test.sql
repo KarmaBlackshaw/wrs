@@ -403,12 +403,8 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select p.id, p.username, date '2026-01-05', initcap(p.label), 'Mw'
-from mw_people p;
-
-insert into public.employee_roles (employee_id, role)
-select p.id, p.label::public.role
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select p.id, p.username, date '2026-01-05', initcap(p.label), 'Mw', pg_temp.builtin_role_id(p.label::public.role)
 from mw_people p;
 
 select set_config('mw.sfx', substr(md5(random()::text), 1, 8), true);

@@ -22,7 +22,7 @@ as $$
   select i.id from pr_ids i where i.label = did.label;
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -37,7 +37,7 @@ begin
   elsif persona = 'postgres' then
     perform pg_temp.as_postgres();
   else
-    perform pg_temp.as_employee(pg_temp.did(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.did(persona), workspace);
   end if;
 
   begin
@@ -80,22 +80,15 @@ begin
   perform app.auth_user_create(pg_temp.did('late_emp'), 'pr_late', 'pass-late');
   perform app.auth_user_create(pg_temp.did('other'), 'pr_other', 'pass-other');
 
-  insert into public.employees (id, username, first_name, last_name, phone, hire_date, active)
+  insert into public.employees (id, username, first_name, last_name, phone, hire_date, active, role_id)
   values
-    (pg_temp.did('owner'), 'pr_owner', 'Olga', 'Owner', '09170005001', '2019-01-01', true),
-    (pg_temp.did('cashier'), 'pr_cashier', 'Cora', 'Cashier', '09170005002', '2019-01-01', true),
-    (pg_temp.did('rider'), 'pr_rider', 'Rico', 'Alvarez', '09170005003', '2019-01-01', true),
-    (pg_temp.did('late_emp'), 'pr_late', 'Lina', 'Bautista', '09170005004', '2019-01-01', true),
-    (pg_temp.did('other'), 'pr_other', 'Otis', 'Other', '09170005005', '2019-01-01', true);
+    (pg_temp.did('owner'), 'pr_owner', 'Olga', 'Owner', '09170005001', '2019-01-01', true, pg_temp.builtin_role_id('owner')),
+    (pg_temp.did('cashier'), 'pr_cashier', 'Cora', 'Cashier', '09170005002', '2019-01-01', true, pg_temp.builtin_role_id('cashier')),
+    (pg_temp.did('rider'), 'pr_rider', 'Rico', 'Alvarez', '09170005003', '2019-01-01', true, pg_temp.builtin_role_id('rider')),
+    (pg_temp.did('late_emp'), 'pr_late', 'Lina', 'Bautista', '09170005004', '2019-01-01', true, pg_temp.builtin_role_id('cashier')),
+    (pg_temp.did('other'), 'pr_other', 'Otis', 'Other', '09170005005', '2019-01-01', true, pg_temp.builtin_role_id('cashier'));
 
-  insert into public.employee_roles (employee_id, role)
-  values
-    (pg_temp.did('owner'), 'owner'),
-    (pg_temp.did('owner'), 'cashier'),
-    (pg_temp.did('cashier'), 'cashier'),
-    (pg_temp.did('rider'), 'rider'),
-    (pg_temp.did('late_emp'), 'cashier'),
-    (pg_temp.did('other'), 'cashier');
+  perform pg_temp.give_roles(pg_temp.did('owner'), 'owner', 'cashier');
 
   insert into public.pay_plans (id, employee_id, frequency, rate_basis, base_rate, rest_weekday, pto_days_override, deduction_cap_pct, effective_from)
   values
@@ -140,9 +133,9 @@ select is(
 );
 
 select is(
-  pg_temp.rpc('owner', 'cashier', 'select api.list_pay_runs()'),
-  pg_temp.err(403, 'auth.role_forbidden', 'Your role can''t do this.'),
-  'api.list_pay_runs enforces activeRole owner'
+  jsonb_typeof(pg_temp.rpc('owner', 'cashier', 'select api.list_pay_runs()')),
+  'array',
+  'api.list_pay_runs keys on held permissions (DB11): owner+cashier acting in cashier workspace reads pay runs'
 );
 
 select is(

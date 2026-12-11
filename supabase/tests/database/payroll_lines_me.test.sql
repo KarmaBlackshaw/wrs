@@ -16,7 +16,7 @@ as $$
   select i.id from pl_ids i where i.label = did.label;
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -31,7 +31,7 @@ begin
   elsif persona = 'postgres' then
     perform pg_temp.as_postgres();
   else
-    perform pg_temp.as_employee(pg_temp.did(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.did(persona), workspace);
   end if;
 
   begin
@@ -75,24 +75,16 @@ begin
   perform app.auth_user_create(pg_temp.did('noplan'), 'pl_noplan', 'pass-noplan');
   perform app.auth_user_create(pg_temp.did('inactive'), 'pl_inactive', 'pass-inactive');
 
-  insert into public.employees (id, username, first_name, last_name, phone, hire_date, active)
+  insert into public.employees (id, username, first_name, last_name, phone, hire_date, active, role_id)
   values
-    (pg_temp.did('owner'), 'pl_owner', 'Olga', 'Owner', '09170001001', '2019-01-01', true),
-    (pg_temp.did('rider'), 'pl_rider', 'Rico', 'Alvarez', '09170001002', '2019-01-01', true),
-    (pg_temp.did('rider_pb'), 'pl_rider_pb', 'Ramon', 'Bautista', '09170001003', '2019-01-01', true),
-    (pg_temp.did('staff'), 'pl_staff', 'Sonia', 'Cruz', '09170001004', '2019-01-01', true),
-    (pg_temp.did('noplan'), 'pl_noplan', 'Nora', 'Noplan', '09170001005', '2019-01-01', true),
-    (pg_temp.did('inactive'), 'pl_inactive', 'Ivan', 'Inactive', '09170001006', '2019-01-01', false);
+    (pg_temp.did('owner'), 'pl_owner', 'Olga', 'Owner', '09170001001', '2019-01-01', true, pg_temp.builtin_role_id('owner')),
+    (pg_temp.did('rider'), 'pl_rider', 'Rico', 'Alvarez', '09170001002', '2019-01-01', true, pg_temp.builtin_role_id('rider')),
+    (pg_temp.did('rider_pb'), 'pl_rider_pb', 'Ramon', 'Bautista', '09170001003', '2019-01-01', true, pg_temp.builtin_role_id('rider')),
+    (pg_temp.did('staff'), 'pl_staff', 'Sonia', 'Cruz', '09170001004', '2019-01-01', true, pg_temp.builtin_role_id('cashier')),
+    (pg_temp.did('noplan'), 'pl_noplan', 'Nora', 'Noplan', '09170001005', '2019-01-01', true, pg_temp.builtin_role_id('cashier')),
+    (pg_temp.did('inactive'), 'pl_inactive', 'Ivan', 'Inactive', '09170001006', '2019-01-01', false, pg_temp.builtin_role_id('cashier'));
 
-  insert into public.employee_roles (employee_id, role)
-  values
-    (pg_temp.did('owner'), 'owner'),
-    (pg_temp.did('owner'), 'cashier'),
-    (pg_temp.did('rider'), 'rider'),
-    (pg_temp.did('rider_pb'), 'rider'),
-    (pg_temp.did('staff'), 'cashier'),
-    (pg_temp.did('noplan'), 'cashier'),
-    (pg_temp.did('inactive'), 'cashier');
+  perform pg_temp.give_roles(pg_temp.did('owner'), 'owner', 'cashier');
 
   insert into public.pay_plans (
     id, employee_id, frequency, rate_basis, base_rate, rest_weekday, pto_days_override,
@@ -370,16 +362,17 @@ select is(
 );
 
 select is(
-  pg_temp.rpc('owner', 'owner', 'select api.get_me()'),
+  pg_temp.rpc('owner', 'owner', 'select api.get_me()') - 'permissions',
   jsonb_build_object(
     'id', pg_temp.did('owner'),
     'username', 'pl_owner',
     'firstName', 'Olga',
     'lastName', 'Owner',
     'phone', '09170001001',
-    'roles', jsonb_build_array('owner', 'cashier')
+    'role', jsonb_build_object('id', pg_temp.builtin_role_id('owner'), 'name', 'Owner'),
+    'workspaces', jsonb_build_array('owner', 'cashier')
   ),
-  'api.get_me returns employee profile with enum-ordered roles'
+  'api.get_me returns employee profile with role and workspaces'
 );
 
 select is(

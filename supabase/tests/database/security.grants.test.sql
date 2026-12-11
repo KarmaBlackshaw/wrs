@@ -1,13 +1,13 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(28);
+select plan(31);
 
 create temp table grants_expected_tables (name text primary key);
 
 insert into grants_expected_tables (name)
 values
-  ('settings'), ('employees'), ('employee_roles'), ('pay_plans'), ('customers'), ('customer_ownerships'),
+  ('settings'), ('employees'), ('permissions'), ('roles'), ('role_permissions'), ('employee_permission_overrides'), ('pay_plans'), ('customers'), ('customer_ownerships'),
   ('container_types'), ('products'), ('prices'), ('drawer_sessions'), ('trips'), ('trip_lines'),
   ('deliveries'), ('delivery_lines'), ('walk_in_sales'), ('walk_in_sale_lines'), ('payments'),
   ('deposit_entries'), ('container_movements'), ('container_counts'), ('shortages'), ('consumables'),
@@ -21,8 +21,9 @@ create temp table grants_expected_functions (schema_name text, function_name tex
 
 insert into grants_expected_functions (schema_name, function_name, is_granted)
 values
-  ('app', 'employee_id', true), ('app', 'actor', true), ('app', 'has_role', true), ('app', 'is_active_employee', true),
-  ('app', 'now', false), ('app', 'touch_updated_at', false), ('app', 'require_role', false), ('app', 'iso', false), ('app', 'camel_keys', false), ('app', 'raise_error', false),
+  ('app', 'employee_id', true), ('app', 'actor', true), ('app', 'has_permission', true), ('app', 'is_active_employee', true), ('app', 'can_read_file', true),
+  ('app', 'now', false), ('app', 'touch_updated_at', false), ('app', 'require_workspace', false), ('app', 'require_permission', false),
+  ('app', 'effective_permissions', false), ('app', 'employee_has_permission', false), ('app', 'iso', false), ('app', 'camel_keys', false), ('app', 'raise_error', false),
   ('app', 'violation_status', false), ('app', 'violation', false), ('app', 'page_bounds', false),
   ('app', 'page_json', false), ('app', 'matches', false), ('app', 'full_name', false), ('app', 'js_round', false),
   ('app', 'manila_date', false), ('app', 'manila_today', false), ('app', 'manila_day_start', false),
@@ -69,9 +70,13 @@ $$;
 
 select is(
   (select count(*) from grants_expected_tables t where to_regclass('public.' || t.name) is not null),
-  44::bigint,
-  'all 44 public tables of the port exist (12 core + 16 ops + 15 expense/payroll + 1 receivables)'
+  47::bigint,
+  'all 47 public tables of the port exist (44 original, minus employee_roles, plus permissions, roles, role_permissions and employee_permission_overrides)'
 );
+
+select hasnt_table('public', 'employee_roles', 'employee_roles is gone: one role per employee lives in employees.role_id');
+select hasnt_function('app', 'has_role', 'app.has_role is gone, policies call app.has_permission');
+select hasnt_function('app', 'require_role', 'app.require_role is gone, gates call app.require_permission');
 
 select is(
   pg_temp.no_rls_table_count(),
@@ -116,7 +121,7 @@ select is(
 
 select ok(not has_schema_privilege('anon', 'app', 'USAGE'), 'anon has no USAGE on schema app');
 select ok(not has_schema_privilege('anon', 'api', 'USAGE'), 'anon has no USAGE on schema api');
-select ok(has_schema_privilege('authenticated', 'app', 'USAGE'), 'authenticated has USAGE on schema app (RLS policies call app.has_role)');
+select ok(has_schema_privilege('authenticated', 'app', 'USAGE'), 'authenticated has USAGE on schema app (RLS policies call app.has_permission)');
 select ok(has_schema_privilege('authenticated', 'api', 'USAGE'), 'authenticated has USAGE on schema api (wrappers live there)');
 select ok(not has_schema_privilege('anon', 'legacy_v0', 'USAGE'), 'anon has no USAGE on schema legacy_v0');
 select ok(not has_schema_privilege('authenticated', 'legacy_v0', 'USAGE'), 'authenticated has no USAGE on schema legacy_v0');
@@ -150,14 +155,14 @@ select is(
   (select count(*) from grants_expected_functions e join pg_proc p on p.proname = e.function_name join pg_namespace n on n.oid = p.pronamespace and n.nspname = e.schema_name
    where e.is_granted and has_function_privilege('authenticated', p.oid, 'EXECUTE')),
   (select count(*) from grants_expected_functions e where e.is_granted),
-  'authenticated can execute the 4 intended app functions: employee_id, actor, has_role, is_active_employee'
+  'authenticated can execute the 5 intended app functions: employee_id, actor, has_permission, is_active_employee, can_read_file'
 );
 
 select is(
   (select count(*) from grants_expected_functions e join pg_proc p on p.proname = e.function_name join pg_namespace n on n.oid = p.pronamespace and n.nspname = e.schema_name
    where not e.is_granted and has_function_privilege('authenticated', p.oid, 'EXECUTE')),
   0::bigint,
-  'authenticated can execute none of the 19 internal app helpers (now, touch_updated_at, require_role, wire helpers, manila_*, username_email, auth_user_*)'
+  'authenticated can execute none of the 22 internal app helpers (now, touch_updated_at, require_workspace, require_permission, effective_permissions, employee_has_permission, wire helpers, manila_*, username_email, auth_user_*)'
 );
 
 select is(

@@ -16,7 +16,7 @@ as $$
   select i.id from dr_ids i where i.label = did.label;
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -29,7 +29,7 @@ begin
   if persona = 'anon' then
     perform pg_temp.as_anon();
   else
-    perform pg_temp.as_employee(pg_temp.did(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.did(persona), workspace);
   end if;
 
   begin
@@ -84,12 +84,8 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select pg_temp.did(p.label), p.username, date '2026-01-05', p.first_name, 'Tester'
-from dr_people p;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.did(p.label), p.role
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select pg_temp.did(p.label), p.username, date '2026-01-05', p.first_name, 'Tester', pg_temp.builtin_role_id(p.role)
 from dr_people p;
 
 insert into public.container_types (code, deliverable, deposit_amount) values ('ZZT', true, 10000);
@@ -207,7 +203,7 @@ select is(
 select is(
   pg_temp.rpc('romeo', 'owner', $$select api.get_daily_closing_report('{}')$$),
   '{"error":"auth.role_not_held","status":403,"message":"You don''t hold that role."}'::jsonb,
-  'closing report: a rider sending x-active-role owner gets role_not_held'
+  'closing report: a rider sending x-workspace owner gets role_not_held'
 );
 
 select is(

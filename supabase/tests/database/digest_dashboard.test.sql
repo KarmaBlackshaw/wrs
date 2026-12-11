@@ -16,7 +16,7 @@ as $$
   select i.id from dd_ids i where i.label = did.label;
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -31,7 +31,7 @@ begin
   elsif persona = 'postgres' then
     perform pg_temp.as_postgres();
   else
-    perform pg_temp.as_employee(pg_temp.did(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.did(persona), workspace);
   end if;
 
   begin
@@ -79,18 +79,13 @@ begin
   perform app.auth_user_create(pg_temp.did('cashier'), 'dd_cashier', 'pass-cashier');
   perform app.auth_user_create(pg_temp.did('rider'), 'dd_rider', 'pass-rider');
 
-  insert into public.employees (id, username, first_name, last_name, phone, hire_date, active)
+  insert into public.employees (id, username, first_name, last_name, phone, hire_date, active, role_id)
   values
-    (pg_temp.did('owner'), 'dd_owner', 'Olga', 'Owner', '09170006001', '2019-01-01', true),
-    (pg_temp.did('cashier'), 'dd_cashier', 'Cora', 'Cashier', '09170006002', '2019-01-01', true),
-    (pg_temp.did('rider'), 'dd_rider', 'Rico', 'Rider', '09170006003', '2019-01-01', true);
+    (pg_temp.did('owner'), 'dd_owner', 'Olga', 'Owner', '09170006001', '2019-01-01', true, pg_temp.builtin_role_id('owner')),
+    (pg_temp.did('cashier'), 'dd_cashier', 'Cora', 'Cashier', '09170006002', '2019-01-01', true, pg_temp.builtin_role_id('cashier')),
+    (pg_temp.did('rider'), 'dd_rider', 'Rico', 'Rider', '09170006003', '2019-01-01', true, pg_temp.builtin_role_id('rider'));
 
-  insert into public.employee_roles (employee_id, role)
-  values
-    (pg_temp.did('owner'), 'owner'),
-    (pg_temp.did('owner'), 'cashier'),
-    (pg_temp.did('cashier'), 'cashier'),
-    (pg_temp.did('rider'), 'rider');
+  perform pg_temp.give_roles(pg_temp.did('owner'), 'owner', 'cashier');
 
   base_dash := pg_temp.rpc('owner', 'owner', 'select api.get_dashboard()');
 
@@ -178,9 +173,9 @@ select is(
 );
 
 select is(
-  pg_temp.rpc('owner', 'cashier', 'select api.get_dashboard()'),
-  pg_temp.err(403, 'auth.role_forbidden', 'Your role can''t do this.'),
-  'api.get_dashboard enforces activeRole owner'
+  pg_temp.rpc('owner', 'cashier', 'select api.get_dashboard()') -> 'today' ->> 'date',
+  '2025-06-16',
+  'api.get_dashboard keys on held permissions (DB11): owner+cashier acting in cashier workspace reads the dashboard'
 );
 
 select is(
