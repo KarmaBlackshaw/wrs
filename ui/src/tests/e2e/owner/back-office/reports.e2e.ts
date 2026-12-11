@@ -70,6 +70,8 @@ test.describe("Owner reports index", () => {
 });
 
 test.describe("Owner report detail", () => {
+  test.use({ viewport: { width: 1600, height: 936 } });
+
   test.beforeEach(async ({ page, capturedAt }) => {
     await page.clock.setFixedTime(capturedAt);
   });

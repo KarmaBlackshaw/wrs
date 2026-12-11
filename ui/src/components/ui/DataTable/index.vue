@@ -28,7 +28,27 @@ const emit = defineEmits<{
 
 const allColumns = computed(() => (rowActions ? [...columns, TABLE_ACTIONS_COLUMN] : columns));
 const count = computed(() => (isLoading || error ? undefined : (total ?? rows.length)));
-const isTableLayout = useBreakpoints(breakpointsTailwind).greaterOrEqual("md");
+const isWideScreen = useBreakpoints(breakpointsTailwind).greaterOrEqual("md");
+const container = useTemplateRef("container");
+const containerWidth = ref(0);
+const overflowWidth = ref<number>();
+const isTableLayout = computed(() => isWideScreen.value && (overflowWidth.value == null || containerWidth.value >= overflowWidth.value));
+
+useResizeObserver(container, ([entry]) => {
+  // Switching layout resizes the observed box; applying the width a frame later keeps that out of this observer pass.
+  requestAnimationFrame(() => (containerWidth.value = entry?.contentRect.width ?? 0));
+});
+
+watch([() => rows, allColumns], () => (overflowWidth.value = undefined));
+watch([isTableLayout, containerWidth, () => rows, allColumns, () => isLoading], recordOverflow, { flush: "post", immediate: true });
+
+function recordOverflow() {
+  const table = container.value?.querySelector("table");
+
+  if (isTableLayout.value && table != null && container.value != null && table.offsetWidth > container.value.clientWidth) {
+    overflowWidth.value = table.offsetWidth;
+  }
+}
 </script>
 
 <template>
@@ -49,7 +69,7 @@ const isTableLayout = useBreakpoints(breakpointsTailwind).greaterOrEqual("md");
         <div v-if="isLoading && rows.length === 0" class="flex flex-col gap-3 px-5 py-4">
           <div v-for="n in 5" :key="n" class="h-4 animate-pulse rounded bg-zinc-100 motion-reduce:animate-none"></div>
         </div>
-        <div v-else :class="{ 'opacity-60': isLoading }">
+        <div v-else ref="container" :class="{ 'opacity-60': isLoading }">
           <UiTable
             v-if="isTableLayout"
             data-qa="data-table-table"
