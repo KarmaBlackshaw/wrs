@@ -128,7 +128,7 @@ insert into public.products (id, name, kind, container_type)
 values (pg_temp.did('refill'), 'Receivable Refill', 'refill', 'rcround');
 
 insert into public.customers (id, first_name, last_name, phone, address, credit_enabled, credit_limit)
-select pg_temp.did(c.label), initcap(c.label), 'Owes', '09' || lpad(floor(random() * 1000000000)::bigint::text, 9, '0'), 'Test address', true, 1000000
+select pg_temp.did(c.label), initcap(c.label), 'Rcvowes', '09' || lpad(floor(random() * 1000000000)::bigint::text, 9, '0'), 'Test address', true, 1000000
 from (values ('ann'), ('bob'), ('clear')) as c (label);
 
 insert into public.trips (id, rider_id, created_by, loaded_at)
@@ -200,10 +200,10 @@ create temp table rc_results (label text primary key, body jsonb);
 
 insert into rc_results (label, body)
 values
-  ('list', pg_temp.call('list_receivables', '''{}''::jsonb')),
-  ('list_30', pg_temp.call('list_receivables', '''{"aging": "30+"}''::jsonb')),
-  ('list_q', pg_temp.call('list_receivables', '''{"q": "bob"}''::jsonb')),
-  ('list_page', pg_temp.call('list_receivables', '''{"page": 2, "pageSize": 1}''::jsonb')),
+  ('list', pg_temp.call('list_receivables', '''{"q": "rcvowes"}''::jsonb')),
+  ('list_30', pg_temp.call('list_receivables', '''{"aging": "30+", "q": "rcvowes"}''::jsonb')),
+  ('list_q', pg_temp.call('list_receivables', '''{"q": "bob rcvowes"}''::jsonb')),
+  ('list_page', pg_temp.call('list_receivables', '''{"page": 2, "pageSize": 1, "q": "rcvowes"}''::jsonb')),
   ('list_bad_aging', pg_temp.call('list_receivables', '''{"aging": "x"}''::jsonb'));
 
 select is(
@@ -213,9 +213,33 @@ select is(
 );
 
 select is(
-  (select r.body -> 'totals' from rc_results r where r.label = 'list'),
+  (
+    select jsonb_build_object(
+      'balance', (t #>> '{balance}')::bigint - o.balance,
+      'customers', (t #>> '{customers}')::bigint - o.customers,
+      'buckets', jsonb_build_object(
+        'current', (t #>> '{buckets,current}')::bigint - o.current_amount,
+        '7', (t #>> '{buckets,7}')::bigint - o.days_7_amount,
+        '15', (t #>> '{buckets,15}')::bigint - o.days_15_amount,
+        '30+', (t #>> '{buckets,30+}')::bigint - o.days_30_amount
+      )
+    )
+    from (select r.body -> 'totals' as t from rc_results r where r.label = 'list') l,
+      (
+        select
+          coalesce(sum(v.credit_balance), 0)::bigint as balance,
+          count(*) as customers,
+          coalesce(sum(v.current_amount), 0)::bigint as current_amount,
+          coalesce(sum(v.days_7_amount), 0)::bigint as days_7_amount,
+          coalesce(sum(v.days_15_amount), 0)::bigint as days_15_amount,
+          coalesce(sum(v.days_30_amount), 0)::bigint as days_30_amount
+        from app.receivable_v v
+        where v.credit_balance > 0
+          and v.customer_id not in (pg_temp.did('ann'), pg_temp.did('bob'), pg_temp.did('clear'))
+      ) o
+  ),
   '{"balance": 2200, "customers": 2, "buckets": {"current": 1200, "7": 0, "15": 500, "30+": 500}}'::jsonb,
-  'list_receivables totals: 2200 owed split by charge age (ann 30+ 500, 15 500, current 500; bob current 700)'
+  'list_receivables totals: the fixtures add 2200 owed split by charge age (ann 30+ 500, 15 500, current 500; bob current 700)'
 );
 
 select is(
@@ -347,7 +371,7 @@ select is(
 
 select is(
   (select jsonb_build_array(r.body ->> 'openingBalance', r.body ->> 'closingBalance', r.body -> 'entries', r.body #>> '{customer,name}') from rc_results r where r.label = 'stmt_empty'),
-  '["0", "0", [], "Clear Owes"]'::jsonb,
+  '["0", "0", [], "Clear Rcvowes"]'::jsonb,
   'get_customer_statement: a customer with no activity gets an empty statement with their name'
 );
 
