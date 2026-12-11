@@ -3,7 +3,7 @@ import type { TSupplier } from "@wrs/contract/supplier";
 
 import { IconPackage } from "@/components";
 import { listSuppliers } from "@/services/supplier";
-import { OWNER_TABS, type TOption, type TRowAction, type TTableColumn } from "@/types";
+import { OWNER_TABS, type TAttachmentSheetTarget, type TOption, type TRowAction, type TTableColumn } from "@/types";
 
 type TShow = "active" | "all";
 
@@ -53,6 +53,7 @@ const showLabel = computed(() => (show.value === "all" ? "All" : undefined));
 
 const isAddOpen = ref(false);
 const editing = ref<TSupplier>();
+const attachmentTarget = ref<TAttachmentSheetTarget>();
 
 const isFormOpen = computed({
   get: () => isAddOpen.value || editing.value != null,
@@ -65,7 +66,13 @@ const isFormOpen = computed({
 });
 
 function supplierActions(supplier: TSupplier): TRowAction[] {
-  return [{ label: "Edit", onSelect: () => (editing.value = supplier) }];
+  return [
+    { label: "Edit", onSelect: () => (editing.value = supplier) },
+    {
+      label: "Attachments",
+      onSelect: () => (attachmentTarget.value = { recordType: "supplier", recordId: supplier.id, title: `${supplier.name} attachments` }),
+    },
+  ];
 }
 
 function contactText({ contactName, phone, email }: TSupplier) {
@@ -112,5 +119,7 @@ function contactText({ contactName, phone, email }: TSupplier) {
     </UiDataTable>
 
     <SupplierFormSheet v-model:open="isFormOpen" :supplier="editing" @submit="reload" />
+
+    <AttachmentSheet v-model:target="attachmentTarget" />
   </div>
 </template>

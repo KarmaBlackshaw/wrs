@@ -50,6 +50,10 @@ const {
       <p v-if="isLocked" class="text-sm text-amber-700">Locked: the drawer session is closed</p>
       <UiField v-model="note" label="Note" hint="Optional" />
       <UiFileInput v-model="receipt" label="Receipt photo" accept="image/*" capture="environment" />
+      <div v-if="expense != null" class="flex flex-col gap-2 border-t border-zinc-200 pt-4">
+        <h3 class="text-sm font-medium text-zinc-700">Attachments</h3>
+        <AttachmentPanel :key="expense.id" record-type="expense" :record-id="expense.id" />
+      </div>
     </div>
 
     <template #footer>

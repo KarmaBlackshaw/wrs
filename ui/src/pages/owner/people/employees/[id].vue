@@ -68,6 +68,10 @@ const absenceOpen = ref(false);
       </div>
     </UiCard>
 
+    <UiCard title="Attachments">
+      <AttachmentPanel record-type="employee" :record-id="employee.id" />
+    </UiCard>
+
     <UiCard title="Current pay plan">
       <template #actions>
         <UiButton size="md" variant="secondary" @click="editOpen = true">Edit pay plan</UiButton>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import type { TPayment } from "@wrs/contract/payment";
+
 import { listPayments } from "@/services/payment";
-import type { TTableColumn } from "@/types";
+import type { TAttachmentSheetTarget, TRowAction, TTableColumn } from "@/types";
 
 const { customerId } = defineProps<{ customerId: string }>();
 
@@ -16,6 +18,16 @@ const columns: TTableColumn[] = [
   { key: "by", label: "Collected by" },
   { key: "status", label: "Status" },
 ];
+const attachmentTarget = ref<TAttachmentSheetTarget>();
+
+function paymentActions(row: TPayment): TRowAction[] {
+  return [
+    {
+      label: "Attachments",
+      onSelect: () => (attachmentTarget.value = { recordType: "payment", recordId: row.id, title: `Payment ${formatDateTime(row.createdAt)} attachments` }),
+    },
+  ];
+}
 </script>
 
 <template>
@@ -24,6 +36,7 @@ const columns: TTableColumn[] = [
     :columns="columns"
     :rows="rows"
     :row-key="(row) => row.id"
+    :row-actions="paymentActions"
     :total="data?.total"
     :is-loading="isLoading"
     :error="error?.message"
@@ -43,4 +56,6 @@ const columns: TTableColumn[] = [
       <UiPagination v-model:page="page" :total="data.total" :page-size="data.pageSize" @clamp="clampTo" />
     </template>
   </UiDataTable>
+
+  <AttachmentSheet v-model:target="attachmentTarget" />
 </template>

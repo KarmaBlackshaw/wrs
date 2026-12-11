@@ -260,9 +260,9 @@ select is(
 );
 
 select is(
-  (select count(*) from pg_constraint where contype = 'f' and confrelid = any (array['public.pay_runs', 'public.files', 'public.expense_categories', 'public.loans', 'public.voids', 'public.absences', 'public.client_ops']::regclass[]) and conrelid <> all (array['public.expenses', 'public.pay_lines', 'public.pay_line_adjustments', 'public.loans', 'public.installments', 'public.void_refunds', 'public.coverage_assignments', 'public.sync_conflicts', 'public.shortages', 'public.lab_tests']::regclass[])),
+  (select count(*) from pg_constraint where contype = 'f' and confrelid = any (array['public.pay_runs', 'public.files', 'public.expense_categories', 'public.loans', 'public.voids', 'public.absences', 'public.client_ops']::regclass[]) and conrelid <> all (array['public.expenses', 'public.pay_lines', 'public.pay_line_adjustments', 'public.loans', 'public.installments', 'public.void_refunds', 'public.coverage_assignments', 'public.sync_conflicts', 'public.shortages', 'public.lab_tests', 'public.attachments']::regclass[])),
   0::bigint,
-  'no FK to a table of this file comes from outside the 10 child tables, so no deferred FK is missing'
+  'no FK to a table of this file comes from outside the 10 child tables and attachments.file_id, so no deferred FK is missing'
 );
 
 select has_index('public', 'files', 'files_updated_at_index', array['updated_at']::name[], 'files index files_updated_at_index');
@@ -345,8 +345,8 @@ select is(
 
 select is(
   (select count(*) from information_schema.tables where table_schema = 'public'),
-  50::bigint,
-  'core 12 + ops 16 + expense_payroll 15 + pricing 2 + purchasing 5 = 50 tables in public'
+  52::bigint,
+  'core 12 + ops 16 + expense_payroll 15 + pricing 2 + purchasing 5 + attachments 2 = 52 tables in public'
 );
 
 create temp table ep_ids as

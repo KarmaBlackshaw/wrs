@@ -121,8 +121,8 @@ select is(
 
 select is(
   (select string_agg(p.cmd, ',' order by p.cmd) from pg_policies p where p.schemaname = 'storage' and p.tablename = 'objects' and coalesce(p.qual, '') || coalesce(p.with_check, '') like '%bucket_id = ''files''%'),
-  'INSERT,SELECT',
-  'bucket files has exactly one SELECT and one INSERT policy, no UPDATE or DELETE policy'
+  'INSERT,SELECT,SELECT',
+  'bucket files has one INSERT policy and two SELECT policies (files_select, files_attached_select), no UPDATE or DELETE policy'
 );
 
 select is(
