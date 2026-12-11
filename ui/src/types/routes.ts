@@ -80,6 +80,8 @@ export const ROUTES = {
     REPORTS: "/owner/reports",
     REPORT: (report: string) => `/owner/reports/${report}`,
     DIGEST: "/owner/reports/digest",
+    DAILY_SALES: "/owner/reports/daily-sales",
+    DAILY_CLOSING: "/owner/reports/daily-closing",
     SETTINGS: {
       INDEX: "/owner/settings",
       LOANS: "/owner/settings/loans",

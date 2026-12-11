@@ -78,6 +78,8 @@ export type Database = {
         Args: { id: string; query: Json };
         Returns: Json;
       };
+      get_daily_closing_report: { Args: { query?: Json }; Returns: Json };
+      get_daily_sales_report: { Args: { query?: Json }; Returns: Json };
       get_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
       get_employee: { Args: { id: string }; Returns: Json };
       get_loan_schedule: { Args: { id: string }; Returns: Json };

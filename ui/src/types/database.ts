@@ -5,6 +5,7 @@ import type { TPage } from "@wrs/contract/common";
 import type { TConsumable, TStockEntry } from "@wrs/contract/consumable";
 import type { TContainerCount, TContainerMovement, TContainerReturnQuote, TContainerType, THolding } from "@wrs/contract/container";
 import type { TCreditAging, TCustomer, TCustomerOwnership, TDistributeProposal, TWaiverRequest } from "@wrs/contract/customer";
+import type { TDailyClosingReport, TDailySalesReport } from "@wrs/contract/dailyReport";
 import type { TDepositEntry } from "@wrs/contract/deposit";
 import type { TDrawerCurrent, TDrawerSession } from "@wrs/contract/drawer";
 import type { TAbsence, TCoverageProposal, TEmployee, TEmployeeDetail, TEmployeeOption, TPayPlan } from "@wrs/contract/employee";
@@ -83,6 +84,8 @@ export type TApiReturns = {
   get_customer_ledger: TLedgerPage;
   get_customer_pricing: TCustomerPricing;
   get_customer_statement: TStatement;
+  get_daily_closing_report: TDailyClosingReport;
+  get_daily_sales_report: TDailySalesReport;
   get_dashboard: TDashboard;
   get_employee: TEmployeeDetail;
   get_loan_schedule: TInstallment[];
