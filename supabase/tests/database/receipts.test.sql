@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(42);
+select plan(46);
 
 create function pg_temp.error_code(statement text)
 returns text
@@ -104,6 +104,12 @@ select is(
 );
 
 select is((select count(*)::int from public.receipts), 0, 'a cashier reads no receipt rows');
+
+select is(
+  pg_temp.error_code(format($q$select api.authorize_receipt_scan(jsonb_build_object('fileId', %L))$q$, pg_temp.fx('photo_a'))),
+  'auth.role_forbidden',
+  'a cashier cannot scan receipts'
+);
 
 select pg_temp.as_anon();
 
@@ -259,6 +265,24 @@ select is(
   pg_temp.error_code(format($q$select api.create_receipt('{"fileId":"%s","merchant":"X","date":"2999-01-01","total":100}'::jsonb)$q$, pg_temp.fx('photo_a'))),
   'validation',
   'future dates are rejected'
+);
+
+select is(
+  api.authorize_receipt_scan(jsonb_build_object('fileId', pg_temp.fx('photo_b'))),
+  jsonb_build_object('fileId', pg_temp.fx('photo_b'), 'mime', 'image/jpeg'),
+  'an owner may scan an image file'
+);
+
+select is(
+  pg_temp.error_code(format($q$select api.authorize_receipt_scan(jsonb_build_object('fileId', %L))$q$, pg_temp.fx('photo_pdf'))),
+  'file.type_not_allowed',
+  'a pdf cannot be scanned'
+);
+
+select is(
+  pg_temp.error_code(format($q$select api.authorize_receipt_scan(jsonb_build_object('fileId', %L))$q$, pg_temp.fx('ghost'))),
+  'not_found',
+  'an unknown file cannot be scanned'
 );
 
 select is(
