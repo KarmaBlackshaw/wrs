@@ -157,12 +157,18 @@ function rowActions(row: TReceipt): TRowAction[] {
           </div>
         </div>
       </template>
-      <template #cell-merchant="{ row }">{{ row.merchant }}</template>
+      <template #cell-merchant="{ row }">
+        <span class="block md:max-w-32">{{ row.merchant }}</span>
+      </template>
       <template #cell-date="{ row }">{{ formatDate(row.date) }}</template>
-      <template #cell-belongsTo="{ row }">{{ row.businessName ?? "Personal" }}</template>
-      <template #cell-category="{ row }">{{ row.categoryLabel ?? "Uncategorized" }}</template>
+      <template #cell-belongsTo="{ row }">
+        <span class="block md:max-w-32">{{ row.businessName ?? "Personal" }}</span>
+      </template>
+      <template #cell-category="{ row }">
+        <span class="block md:max-w-32">{{ row.categoryLabel ?? "Uncategorized" }}</span>
+      </template>
       <template #cell-tags="{ row }">
-        <div class="flex flex-wrap gap-1">
+        <div class="flex flex-wrap gap-1 md:max-w-32">
           <UiStatusPill v-for="tag in row.tags" :key="tag.id" tone="neutral">{{ tag.name }}</UiStatusPill>
         </div>
       </template>
