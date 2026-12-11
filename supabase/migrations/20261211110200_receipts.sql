@@ -428,21 +428,52 @@ end;
 $$;
 
 create function app.delete_receipt(id uuid)
-returns void
+returns jsonb
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  removed_file_id uuid;
 begin
   perform app.require_role('owner');
 
-  delete from public.receipts r where r.id = delete_receipt.id;
+  delete from public.receipts r where r.id = delete_receipt.id returning r.file_id into removed_file_id;
 
   if not found then
     perform app.raise_error(404, 'not_found', 'Receipt not found.');
   end if;
+
+  begin
+    delete from public.files f where f.id = removed_file_id;
+  exception when foreign_key_violation then
+    return jsonb_build_object('fileId', null);
+  end;
+
+  return jsonb_build_object('fileId', removed_file_id);
 end;
 $$;
+
+create function app.is_unregistered_file(object_name text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select not exists (select 1 from public.files f where f.id::text = object_name)
+$$;
+
+revoke execute on function app.is_unregistered_file(text) from public, anon;
+grant execute on function app.is_unregistered_file(text) to authenticated;
+
+create policy files_unregistered_delete on storage.objects
+for delete to authenticated
+using (
+  bucket_id = 'files'
+  and (select app.has_role('owner'))
+  and app.is_unregistered_file(name)
+);
 
 create function api.list_receipts(query jsonb default '{}')
 returns jsonb
@@ -485,7 +516,7 @@ as $$
 $$;
 
 create function api.delete_receipt(id uuid)
-returns void
+returns jsonb
 language sql
 volatile
 security invoker

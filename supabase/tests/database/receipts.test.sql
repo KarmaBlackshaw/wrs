@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(37);
+select plan(42);
 
 create function pg_temp.error_code(statement text)
 returns text
@@ -351,7 +351,34 @@ select is(
 );
 
 select api.delete_receipt_tag((select id from receipt_ids where label = 'tag_a'));
-select api.delete_receipt((select id from receipt_ids where label = 'r3'));
+
+select is(
+  api.delete_receipt((select id from receipt_ids where label = 'r3')),
+  jsonb_build_object('fileId', pg_temp.fx('photo_c')),
+  'deleting a receipt returns its photo file id for storage removal'
+);
+
+select is(
+  (select count(*)::int from public.files f where f.id = pg_temp.fx('photo_c')),
+  0,
+  'deleting a receipt removes its file record'
+);
+
+select ok(
+  app.is_unregistered_file(pg_temp.fx('photo_c')::text),
+  'the deleted photo object is unregistered, so the owner may remove it from storage'
+);
+
+select ok(
+  not app.is_unregistered_file(pg_temp.fx('photo_a')::text),
+  'a photo still on a receipt stays registered and protected'
+);
+
+select is(
+  pg_temp.error_code(format($q$select api.delete_receipt('%s')$q$, (select id from receipt_ids where label = 'r3'))),
+  'not_found',
+  'deleting a missing receipt is a 404'
+);
 
 select is(
   (select count(*)::int from public.receipt_tag_links),

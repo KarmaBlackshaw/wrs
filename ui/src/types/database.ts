@@ -81,7 +81,7 @@ export type TApiReturns = {
   create_water_reading: TWaterReading;
   delete_attachment: TAttachment;
   delete_expense: TExpense;
-  delete_receipt: null;
+  delete_receipt: { fileId: string | null };
   delete_receipt_business: null;
   delete_receipt_category: null;
   delete_receipt_tag: null;

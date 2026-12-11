@@ -4,6 +4,7 @@ import type { TReceipt, TReceiptScope } from "@wrs/contract/receipt";
 import { IconCamera } from "@/components";
 import { FILTER_FIELDS_CLASS } from "@/constants/layout";
 import { RECEIPT_PAGE_SIZE } from "@/constants/receipt";
+import { removeFile } from "@/services/file";
 import { deleteReceipt, listReceipts } from "@/services/receipt";
 import { OWNER_TABS, type TRowAction, type TTableColumn } from "@/types";
 
@@ -54,7 +55,15 @@ const { data, isLoading, error, reload } = useResource(
   { watch: [q, filters, page], debounce: 300 }
 );
 
-const { run: runDelete, error: deleteError } = useAction(deleteReceipt);
+async function deleteReceiptAndPhoto(id: string) {
+  const { fileId } = await deleteReceipt(id);
+
+  if (fileId != null) {
+    await removeFile(fileId);
+  }
+}
+
+const { run: runDelete, error: deleteError } = useAction(deleteReceiptAndPhoto);
 
 optionStore.load();
 
@@ -93,11 +102,10 @@ async function remove(row: TReceipt) {
 
   await runDelete(row.id);
 
-  if (deleteError.value != null) {
-    return;
+  if (deleteError.value == null) {
+    toast.show("Receipt deleted");
   }
 
-  toast.show("Receipt deleted");
   await onSaved();
 }
 
