@@ -56,4 +56,7 @@ export const ERROR_CODES = [
   "receipt.report_too_large",
   "receipt.scan_unavailable",
   "receipt.unreadable",
+  "role.duplicate_name",
+  "role.builtin",
+  "role.in_use",
 ] as const;

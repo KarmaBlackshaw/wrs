@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { roleSchema } from "./auth.ts";
 import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema, pageQuerySchema } from "./common.ts";
+import { permissionSchema } from "./permission.ts";
+import { roleRefSchema } from "./role.ts";
 import { DEDUCTION_CAP_PCT, PASSWORD_MIN_LENGTH } from "./rules/employeeLimits.ts";
 
 export const payFrequencySchema = z.enum(["daily", "weekly", "semi_monthly", "monthly"]);
@@ -14,20 +15,20 @@ export const employeeSchema = z.object({
   phone: z.string().nullable(),
   hireDate: isoDateSchema,
   active: z.boolean(),
-  roles: z.array(roleSchema),
+  role: roleRefSchema,
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
 });
 
 export const employeeListQuerySchema = pageQuerySchema.extend({
-  role: roleSchema.optional(),
+  roleId: idSchema.optional(),
   active: z.enum(["active", "inactive", "all"]).optional(),
 });
 
 export const employeeOptionSchema = z.object({ id: idSchema, name: z.string() });
 
 export const employeeOptionsQuerySchema = z.object({
-  role: roleSchema.optional(),
+  permission: permissionSchema.optional(),
   scope: z.enum(["all", "available_for_trip"]).optional(),
 });
 
@@ -37,7 +38,7 @@ export const employeeCreateSchema = z.object({
   phone: z.string().trim().optional(),
   username: z.string().trim().min(1),
   password: z.string().min(PASSWORD_MIN_LENGTH),
-  roles: z.array(roleSchema).min(1),
+  roleId: idSchema,
   hireDate: isoDateSchema,
 });
 
@@ -45,9 +46,23 @@ export const employeeUpdateSchema = z.object({
   firstName: z.string().trim().min(1).optional(),
   lastName: z.string().trim().min(1).optional(),
   phone: z.string().trim().optional(),
-  roles: z.array(roleSchema).min(1).optional(),
   active: z.boolean().optional(),
   hireDate: isoDateSchema.optional(),
+});
+
+export const employeeAccessSchema = z.object({
+  employeeId: idSchema,
+  employeeName: z.string(),
+  role: roleRefSchema,
+  rolePermissions: z.array(permissionSchema),
+  permissions: z.array(permissionSchema),
+  grants: z.array(permissionSchema),
+  removals: z.array(permissionSchema),
+});
+
+export const employeeAccessBodySchema = z.object({
+  roleId: idSchema,
+  permissions: z.array(permissionSchema),
 });
 
 export const employeePasswordBodySchema = z.object({ password: z.string().min(PASSWORD_MIN_LENGTH) });
@@ -130,6 +145,8 @@ export type TEmployeeOption = z.infer<typeof employeeOptionSchema>;
 export type TEmployeeOptionsQuery = z.infer<typeof employeeOptionsQuerySchema>;
 export type TEmployeeCreate = z.infer<typeof employeeCreateSchema>;
 export type TEmployeeUpdate = z.infer<typeof employeeUpdateSchema>;
+export type TEmployeeAccess = z.infer<typeof employeeAccessSchema>;
+export type TEmployeeAccessBody = z.infer<typeof employeeAccessBodySchema>;
 export type TEmployeePasswordBody = z.infer<typeof employeePasswordBodySchema>;
 export type TPayPlan = z.infer<typeof payPlanSchema>;
 export type TPayPlanCreate = z.infer<typeof payPlanCreateSchema>;
