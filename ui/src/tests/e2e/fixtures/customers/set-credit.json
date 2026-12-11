@@ -1,0 +1,32 @@
+{
+  "status": 200,
+  "body": {
+    "address": "17 Adelfa St., Brgy. Poblacion, Cainta, Rizal",
+    "agingBucket": null,
+    "containersHeld": 3,
+    "coverage": null,
+    "createdAt": "2026-10-24T16:00:00.000Z",
+    "creditBalance": -10000,
+    "creditEnabled": true,
+    "creditLimit": 100000,
+    "creditLimitOverride": 100000,
+    "deliveryIntervalDays": null,
+    "depositOnFile": 60000,
+    "depositWaived": false,
+    "dueStatus": "due",
+    "firstName": "Teresita",
+    "heldByType": {
+      "round": 3,
+      "slim": 0
+    },
+    "id": "00000000-0000-4000-8000-000300000015",
+    "lastDeliveredAt": "2026-12-09T03:00:00.000Z",
+    "lastName": "Navarro",
+    "nextDueOn": null,
+    "phone": "09170000015",
+    "riderId": "00000000-0000-4000-8000-000100000003",
+    "riderName": "Mario Cruz",
+    "status": "active",
+    "updatedAt": "2026-12-10T22:35:53.607Z"
+  }
+}

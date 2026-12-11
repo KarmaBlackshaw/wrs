@@ -111,31 +111,49 @@ async function confirm() {
   <div class="mx-auto flex w-full max-w-xl flex-col gap-4">
     <UiPageHeader title="New load-out" :back="ROUTES.CASHIER.TRIPS.INDEX">
       <template #actions>
-        <UiButton :disabled="!canConfirm" :loading="isRunning" @click="confirm">Confirm load-out</UiButton>
+        <UiButton data-qa="trip-new-submit" :disabled="!canConfirm" :loading="isRunning" @click="confirm">Confirm load-out</UiButton>
       </template>
     </UiPageHeader>
 
-    <UiEmptyState v-if="ridersError != null" title="Couldn't load" :description="ridersError.message">
-      <template #action><UiButton variant="secondary" @click="reloadRiders">Retry</UiButton></template>
+    <UiEmptyState v-if="ridersError != null" data-qa="trip-new-riders-error" title="Couldn't load" :description="ridersError.message">
+      <template #action><UiButton data-qa="trip-new-riders-retry" variant="secondary" @click="reloadRiders">Retry</UiButton></template>
     </UiEmptyState>
-    <UiEmptyState v-else-if="riders != null && riders.length === 0" title="No riders available" description="Every rider already has an open trip." />
-    <UiSelect v-else v-model="riderId" label="Rider" :options="riderOptions" :placeholder="isLoadingRiders ? 'Loading…' : 'Select a rider'" />
+    <UiEmptyState
+      v-else-if="riders != null && riders.length === 0"
+      data-qa="trip-new-no-riders"
+      title="No riders available"
+      description="Every rider already has an open trip."
+    />
+    <UiSelect
+      v-else
+      v-model="riderId"
+      data-qa="trip-new-rider"
+      label="Rider"
+      :options="riderOptions"
+      :placeholder="isLoadingRiders ? 'Loading…' : 'Select a rider'"
+    />
 
     <p class="text-sm text-zinc-500">Only containers riders can deliver are listed.</p>
 
-    <UiEmptyState v-if="holdingsError != null" title="Couldn't load" :description="holdingsError.message">
-      <template #action><UiButton variant="secondary" @click="reloadHoldings">Retry</UiButton></template>
+    <UiEmptyState v-if="holdingsError != null" data-qa="trip-new-holdings-error" title="Couldn't load" :description="holdingsError.message">
+      <template #action><UiButton data-qa="trip-new-holdings-retry" variant="secondary" @click="reloadHoldings">Retry</UiButton></template>
     </UiEmptyState>
     <template v-else-if="holdings != null">
-      <UiCard v-for="product in deliverableProducts" :key="product.id" :title="product.name">
+      <UiCard v-for="product in deliverableProducts" :key="product.id" :data-qa="`trip-new-product-${product.id}`" :title="product.name">
         <div class="flex items-center justify-between gap-3">
-          <UiStepper :model-value="qtyFor(product.id)" :min="0" :max="maxFor(product)" @update:model-value="(value) => setQty(product.id, value)" />
-          <span class="text-sm text-zinc-500">{{ availableFor(product.containerType) }} in stock</span>
+          <UiStepper
+            :data-qa="`trip-new-qty-${product.id}`"
+            :model-value="qtyFor(product.id)"
+            :min="0"
+            :max="maxFor(product)"
+            @update:model-value="(value) => setQty(product.id, value)"
+          />
+          <span :data-qa="`trip-new-stock-${product.id}`" class="text-sm text-zinc-500">{{ availableFor(product.containerType) }} in stock</span>
         </div>
       </UiCard>
     </template>
     <p v-else-if="isLoadingHoldings" class="text-sm text-zinc-500">Loading stock…</p>
 
-    <p v-if="errorMessage" role="alert" class="text-sm font-medium text-red-700">{{ errorMessage }}</p>
+    <p v-if="errorMessage" data-qa="trip-new-alert" role="alert" class="text-sm font-medium text-red-700">{{ errorMessage }}</p>
   </div>
 </template>

@@ -29,6 +29,7 @@ function stockActions(consumable: TConsumable): TRowAction[] {
 <template>
   <div class="flex flex-col gap-4">
     <UiDataTable
+      data-qa="stock-table"
       :row-actions="stockActions"
       title="Stock"
       :icon="IconPackage"

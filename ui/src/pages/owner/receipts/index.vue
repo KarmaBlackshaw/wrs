@@ -141,7 +141,7 @@ function rowActions(row: TReceipt): TRowAction[] {
       </template>
       <template #filters>
         <div class="flex w-full flex-col gap-3">
-          <UiSegmentedControl v-model="scope" label="Show" :options="RECEIPT_SCOPE_OPTIONS" />
+          <UiSegmentedControl v-model="scope" data-qa="owner-receipts-filter-scope" label="Show" :options="RECEIPT_SCOPE_OPTIONS" />
           <div :class="FILTER_FIELDS_CLASS">
             <UiSelect
               v-if="scope !== 'personal'"
@@ -178,8 +178,8 @@ function rowActions(row: TReceipt): TRowAction[] {
       </template>
       <template #footer>
         <div v-if="data != null" class="flex items-center justify-between gap-3 px-5 py-3 text-sm">
-          <span class="text-zinc-500">Total <UiMoneyText :centavos="data.totals.total" /></span>
-          <span class="text-zinc-500">Tax <UiMoneyText :centavos="data.totals.tax" /></span>
+          <span data-qa="owner-receipts-total" class="text-zinc-500">Total <UiMoneyText :centavos="data.totals.total" /></span>
+          <span data-qa="owner-receipts-tax" class="text-zinc-500">Tax <UiMoneyText :centavos="data.totals.tax" /></span>
         </div>
         <UiPagination v-if="data != null" v-model:page="page" :total="data.total" :page-size="RECEIPT_PAGE_SIZE" @clamp="clampTo" />
       </template>

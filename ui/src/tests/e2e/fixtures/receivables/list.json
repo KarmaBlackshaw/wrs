@@ -1,0 +1,101 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "name": "Rogelio Pascual",
+        "phone": "09170000014",
+        "buckets": {
+          "7": 0,
+          "15": 0,
+          "30+": 0,
+          "current": 42000
+        },
+        "customerId": "00000000-0000-4000-8000-000300000014",
+        "agingBucket": "current",
+        "creditLimit": 200000,
+        "creditBalance": 42000,
+        "lastPaymentAt": "2026-12-04T03:10:00.000Z",
+        "oldestUnpaidOn": "2026-12-05"
+      },
+      {
+        "name": "Mang Tomas Villaruel",
+        "phone": "09170000002",
+        "buckets": {
+          "7": 3500,
+          "15": 0,
+          "30+": 0,
+          "current": 24500
+        },
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "agingBucket": "7",
+        "creditLimit": 200000,
+        "creditBalance": 28000,
+        "lastPaymentAt": "2026-12-02T03:18:00.000Z",
+        "oldestUnpaidOn": "2026-12-04"
+      },
+      {
+        "name": "Renato Gonzales",
+        "phone": "09170000004",
+        "buckets": {
+          "7": 0,
+          "15": 0,
+          "30+": 0,
+          "current": 14000
+        },
+        "customerId": "00000000-0000-4000-8000-000300000004",
+        "agingBucket": "current",
+        "creditLimit": 150000,
+        "creditBalance": 14000,
+        "lastPaymentAt": "2026-11-04T07:24:00.000Z",
+        "oldestUnpaidOn": "2026-12-10"
+      },
+      {
+        "name": "Estrella Manalo",
+        "phone": "09170000005",
+        "buckets": {
+          "7": 0,
+          "15": 0,
+          "30+": 0,
+          "current": 7000
+        },
+        "customerId": "00000000-0000-4000-8000-000300000005",
+        "agingBucket": "current",
+        "creditLimit": 50000,
+        "creditBalance": 7000,
+        "lastPaymentAt": null,
+        "oldestUnpaidOn": "2026-12-11"
+      },
+      {
+        "name": "Bienvenido Torres",
+        "phone": "09170000006",
+        "buckets": {
+          "7": 0,
+          "15": 0,
+          "30+": 0,
+          "current": 6500
+        },
+        "customerId": "00000000-0000-4000-8000-000300000006",
+        "agingBucket": "current",
+        "creditLimit": 100000,
+        "creditBalance": 6500,
+        "lastPaymentAt": "2026-12-10T21:27:07.695Z",
+        "oldestUnpaidOn": "2026-12-11"
+      }
+    ],
+    "total": 5,
+    "totals": {
+      "balance": 97500,
+      "buckets": {
+        "7": 3500,
+        "15": 0,
+        "30+": 0,
+        "current": 94000
+      },
+      "customers": 5
+    },
+    "pageSize": 25
+  }
+}

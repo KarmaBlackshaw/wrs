@@ -1,0 +1,4038 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "rows": [
+      {
+        "date": "2026-12-10T21:27:07.695Z",
+        "type": "Walk-in",
+        "amount": 7500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-10T21:27:07.695Z",
+        "type": "Walk-in",
+        "amount": 5000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-10T21:27:07.695Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Josefina Ramos"
+      },
+      {
+        "date": "2026-12-10T21:27:07.695Z",
+        "type": "Walk-in",
+        "amount": 9000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-10T21:27:07.695Z",
+        "type": "Walk-in",
+        "amount": 17000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-10T21:27:07.695Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-10T21:27:07.695Z",
+        "type": "Walk-in",
+        "amount": 60000,
+        "status": "Void pending",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-10T21:27:07.695Z",
+        "type": "Walk-in",
+        "amount": 12000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-10T21:27:07.695Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Renato Gonzales"
+      },
+      {
+        "date": "2026-12-10T21:27:07.694Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-12-10T21:27:07.694Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Josefina Ramos"
+      },
+      {
+        "date": "2026-12-10T21:27:07.694Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Corazon Ferrer"
+      },
+      {
+        "date": "2026-12-10T21:27:07.694Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Nenita Ocampo"
+      },
+      {
+        "date": "2026-12-10T21:27:07.694Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-12-10T21:27:07.694Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-12-10T21:27:07.694Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-12-10T21:27:07.694Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-12-10T21:27:07.694Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-12-10T21:27:07.694Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-12-10T21:27:07.694Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-12-10T09:57:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Voided",
+        "payment": "Cash",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-12-10T08:17:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Renato Gonzales"
+      },
+      {
+        "date": "2026-12-10T08:11:00.000Z",
+        "type": "Walk-in",
+        "amount": 7500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-10T06:28:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Corazon Ferrer"
+      },
+      {
+        "date": "2026-12-10T04:30:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-12-10T03:50:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-12-10T03:21:00.000Z",
+        "type": "Walk-in",
+        "amount": 15000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-10T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-12-10T02:58:00.000Z",
+        "type": "Walk-in",
+        "amount": 5000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-10T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-12-10T01:58:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-10T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-12-10T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-12-10T01:13:00.000Z",
+        "type": "Walk-in",
+        "amount": 10000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-10T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-12-10T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-12-10T00:29:00.000Z",
+        "type": "Walk-in",
+        "amount": 9000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-09T09:51:00.000Z",
+        "type": "Walk-in",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-09T07:35:00.000Z",
+        "type": "Walk-in",
+        "amount": 17000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-09T06:59:00.000Z",
+        "type": "Walk-in",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-09T04:54:00.000Z",
+        "type": "Walk-in",
+        "amount": 7500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-09T03:55:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-12-09T03:50:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-12-09T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-12-09T03:00:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-12-09T02:40:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Josefina Ramos"
+      },
+      {
+        "date": "2026-12-09T02:30:00.000Z",
+        "type": "Walk-in",
+        "amount": 60000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-09T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-12-09T02:20:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-12-09T02:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Corazon Ferrer"
+      },
+      {
+        "date": "2026-12-09T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-12-09T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-12-09T01:20:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Nenita Ocampo"
+      },
+      {
+        "date": "2026-12-09T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-12-09T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-12-09T00:19:00.000Z",
+        "type": "Walk-in",
+        "amount": 10000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-09T00:08:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Danilo Aquino"
+      },
+      {
+        "date": "2026-12-08T09:10:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-08T08:37:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-12-08T06:03:00.000Z",
+        "type": "Walk-in",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-08T04:26:00.000Z",
+        "type": "Walk-in",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-08T03:00:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-12-08T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-12-08T02:24:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-08T02:20:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-12-08T02:04:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-08T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-12-08T01:45:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Corazon Ferrer"
+      },
+      {
+        "date": "2026-12-08T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-12-08T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-12-08T01:07:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-12-08T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-12-08T00:08:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Nenita Ocampo"
+      },
+      {
+        "date": "2026-12-07T08:26:00.000Z",
+        "type": "Walk-in",
+        "amount": 6000,
+        "status": "Voided",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-07T07:33:00.000Z",
+        "type": "Walk-in",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-07T06:07:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-07T05:28:00.000Z",
+        "type": "Walk-in",
+        "amount": 13500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-07T03:54:00.000Z",
+        "type": "Walk-in",
+        "amount": 17000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-07T03:46:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-12-07T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-12-07T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-12-07T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-12-07T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-12-07T01:03:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Josefina Ramos"
+      },
+      {
+        "date": "2026-12-07T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-12-07T00:41:00.000Z",
+        "type": "Walk-in",
+        "amount": 7500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-07T00:15:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-12-06T10:00:00.000Z",
+        "type": "Walk-in",
+        "amount": 12000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-06T09:57:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-12-06T09:04:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-12-06T08:58:00.000Z",
+        "type": "Walk-in",
+        "amount": 17000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-06T08:39:00.000Z",
+        "type": "Walk-in",
+        "amount": 10000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-06T07:29:00.000Z",
+        "type": "Walk-in",
+        "amount": 9000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-06T05:23:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Danilo Aquino"
+      },
+      {
+        "date": "2026-12-06T04:40:00.000Z",
+        "type": "Walk-in",
+        "amount": 15000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-06T03:36:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-12-06T00:25:00.000Z",
+        "type": "Walk-in",
+        "amount": 5000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-06T00:18:00.000Z",
+        "type": "Walk-in",
+        "amount": 17000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-05T09:44:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-12-05T09:00:00.000Z",
+        "type": "Walk-in",
+        "amount": 6000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-05T08:29:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-05T06:50:00.000Z",
+        "type": "Walk-in",
+        "amount": 6000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-05T06:20:00.000Z",
+        "type": "Walk-in",
+        "amount": 12000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-05T06:15:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-05T05:02:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-12-05T04:45:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-12-05T04:30:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-12-05T03:50:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-12-05T03:25:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-05T03:14:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Nenita Ocampo"
+      },
+      {
+        "date": "2026-12-05T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-12-05T03:04:00.000Z",
+        "type": "Walk-in",
+        "amount": 9000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-05T02:40:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Josefina Ramos"
+      },
+      {
+        "date": "2026-12-05T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-12-05T02:00:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Corazon Ferrer"
+      },
+      {
+        "date": "2026-12-05T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-12-05T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-12-05T01:20:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Nenita Ocampo"
+      },
+      {
+        "date": "2026-12-05T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-12-05T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-12-05T00:57:00.000Z",
+        "type": "Walk-in",
+        "amount": 12000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-04T09:54:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-12-04T09:53:00.000Z",
+        "type": "Walk-in",
+        "amount": 6000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-04T09:27:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-12-04T09:03:00.000Z",
+        "type": "Walk-in",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-04T08:38:00.000Z",
+        "type": "Walk-in",
+        "amount": 12000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-04T07:11:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Nenita Ocampo"
+      },
+      {
+        "date": "2026-12-04T06:12:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-12-04T05:48:00.000Z",
+        "type": "Walk-in",
+        "amount": 12000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-04T04:22:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-04T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-12-04T02:36:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Josefina Ramos"
+      },
+      {
+        "date": "2026-12-04T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-12-04T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-12-04T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-12-04T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-12-04T01:04:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-12-04T01:00:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-12-04T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-12-03T10:00:00.000Z",
+        "type": "Walk-in",
+        "amount": 12000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-03T06:53:00.000Z",
+        "type": "Walk-in",
+        "amount": 12000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-03T06:39:00.000Z",
+        "type": "Walk-in",
+        "amount": 17000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-03T05:14:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-12-03T04:56:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-12-03T04:47:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-12-03T03:24:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-12-03T03:16:00.000Z",
+        "type": "Walk-in",
+        "amount": 9000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-03T02:57:00.000Z",
+        "type": "Walk-in",
+        "amount": 9000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-03T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-12-03T02:20:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-12-03T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-12-03T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-12-03T01:19:00.000Z",
+        "type": "Walk-in",
+        "amount": 13500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-03T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-12-03T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-12-02T08:02:00.000Z",
+        "type": "Walk-in",
+        "amount": 6000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-02T05:56:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-12-02T05:55:00.000Z",
+        "type": "Walk-in",
+        "amount": 5000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-02T04:18:00.000Z",
+        "type": "Walk-in",
+        "amount": 12000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-02T03:34:00.000Z",
+        "type": "Walk-in",
+        "amount": 5000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-02T02:30:00.000Z",
+        "type": "Walk-in",
+        "amount": 60000,
+        "status": "Voided",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-02T02:20:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-12-02T01:57:00.000Z",
+        "type": "Walk-in",
+        "amount": 6000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-02T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-12-02T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-12-02T01:27:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-12-02T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-12-02T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-12-02T00:57:00.000Z",
+        "type": "Walk-in",
+        "amount": 12000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-01T09:35:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-12-01T09:12:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-12-01T07:50:00.000Z",
+        "type": "Walk-in",
+        "amount": 7500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-01T07:34:00.000Z",
+        "type": "Walk-in",
+        "amount": 17000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-01T06:49:00.000Z",
+        "type": "Walk-in",
+        "amount": 6000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-01T06:18:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-12-01T06:17:00.000Z",
+        "type": "Walk-in",
+        "amount": 5000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-01T05:01:00.000Z",
+        "type": "Walk-in",
+        "amount": 5000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-01T04:00:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-12-01T03:04:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Renato Gonzales"
+      },
+      {
+        "date": "2026-12-01T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-12-01T02:20:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-12-01T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-12-01T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-12-01T01:36:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-12-01T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-12-01T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-12-01T00:45:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-30T08:41:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-11-30T08:33:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-30T08:21:00.000Z",
+        "type": "Walk-in",
+        "amount": 8500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-30T08:07:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-30T04:36:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-30T04:28:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-30T04:25:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-30T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-30T03:00:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-11-30T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-11-30T02:20:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-30T02:00:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Josefina Ramos"
+      },
+      {
+        "date": "2026-11-30T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-11-30T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-11-30T01:20:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Corazon Ferrer"
+      },
+      {
+        "date": "2026-11-30T01:11:00.000Z",
+        "type": "Walk-in",
+        "amount": 9000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-30T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-30T01:01:00.000Z",
+        "type": "Walk-in",
+        "amount": 5000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-30T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-11-30T00:31:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-29T08:07:00.000Z",
+        "type": "Walk-in",
+        "amount": 6000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-29T05:32:00.000Z",
+        "type": "Walk-in",
+        "amount": 6000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-29T05:25:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-29T03:04:00.000Z",
+        "type": "Walk-in",
+        "amount": 17000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-29T02:50:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-11-29T01:22:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Corazon Ferrer"
+      },
+      {
+        "date": "2026-11-29T00:42:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-11-29T00:07:00.000Z",
+        "type": "Walk-in",
+        "amount": 7500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-28T09:54:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-11-28T09:18:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-11-28T06:29:00.000Z",
+        "type": "Walk-in",
+        "amount": 5000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-28T06:16:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-28T05:37:00.000Z",
+        "type": "Walk-in",
+        "amount": 4500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-28T05:29:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-28T04:48:00.000Z",
+        "type": "Walk-in",
+        "amount": 1500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-28T04:38:00.000Z",
+        "type": "Walk-in",
+        "amount": 15000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-28T04:30:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-28T04:21:00.000Z",
+        "type": "Walk-in",
+        "amount": 1500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-28T03:50:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-28T03:41:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-28T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-11-28T03:05:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Nenita Ocampo"
+      },
+      {
+        "date": "2026-11-28T02:54:00.000Z",
+        "type": "Walk-in",
+        "amount": 15000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-28T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-11-28T02:20:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-11-28T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-11-28T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-28T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-28T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-11-27T09:49:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-27T07:48:00.000Z",
+        "type": "Walk-in",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-27T06:22:00.000Z",
+        "type": "Walk-in",
+        "amount": 17000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-27T03:52:00.000Z",
+        "type": "Walk-in",
+        "amount": 6000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-27T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-27T03:00:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-11-27T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-27T02:20:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-27T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-11-27T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-11-27T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-27T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-11-27T00:17:00.000Z",
+        "type": "Walk-in",
+        "amount": 8500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-27T00:09:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-26T09:48:00.000Z",
+        "type": "Walk-in",
+        "amount": 4500,
+        "status": "Voided",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-26T08:10:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-11-26T07:46:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Corazon Ferrer"
+      },
+      {
+        "date": "2026-11-26T07:14:00.000Z",
+        "type": "Walk-in",
+        "amount": 13500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-26T05:19:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-11-26T04:30:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-26T04:25:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-26T03:50:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-26T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-11-26T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-11-26T02:04:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Nenita Ocampo"
+      },
+      {
+        "date": "2026-11-26T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-11-26T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-26T01:32:00.000Z",
+        "type": "Walk-in",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-26T01:20:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Corazon Ferrer"
+      },
+      {
+        "date": "2026-11-26T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-26T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-11-26T00:34:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-26T00:09:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-25T07:55:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Voided",
+        "payment": "Cash",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-11-25T07:15:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-25T07:07:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Danilo Aquino"
+      },
+      {
+        "date": "2026-11-25T06:33:00.000Z",
+        "type": "Walk-in",
+        "amount": 6000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-25T05:56:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-25T05:05:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-11-25T04:57:00.000Z",
+        "type": "Walk-in",
+        "amount": 4500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-25T03:28:00.000Z",
+        "type": "Walk-in",
+        "amount": 12000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-25T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-25T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-11-25T02:20:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-25T02:15:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Josefina Ramos"
+      },
+      {
+        "date": "2026-11-25T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-11-25T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-11-25T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-25T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-11-25T00:11:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-24T09:23:00.000Z",
+        "type": "Walk-in",
+        "amount": 6000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-24T07:46:00.000Z",
+        "type": "Walk-in",
+        "amount": 1500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-24T07:14:00.000Z",
+        "type": "Walk-in",
+        "amount": 7500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-24T06:20:00.000Z",
+        "type": "Walk-in",
+        "amount": 12000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-24T06:19:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-24T04:07:00.000Z",
+        "type": "Walk-in",
+        "amount": 9000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-24T03:39:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Corazon Ferrer"
+      },
+      {
+        "date": "2026-11-24T03:38:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-24T03:29:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Nenita Ocampo"
+      },
+      {
+        "date": "2026-11-24T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-24T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-24T02:20:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-11-24T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-11-24T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-11-24T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-11-24T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-11-24T00:56:00.000Z",
+        "type": "Walk-in",
+        "amount": 7500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-24T00:51:00.000Z",
+        "type": "Walk-in",
+        "amount": 9000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-23T09:38:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Voided",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-23T07:34:00.000Z",
+        "type": "Walk-in",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-23T06:59:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-23T05:24:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-23T05:17:00.000Z",
+        "type": "Walk-in",
+        "amount": 15000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-23T04:30:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-23T03:50:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-23T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-11-23T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-11-23T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-11-23T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-11-23T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-23T01:07:00.000Z",
+        "type": "Walk-in",
+        "amount": 15000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-23T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-23T00:39:00.000Z",
+        "type": "Walk-in",
+        "amount": 9000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-22T09:25:00.000Z",
+        "type": "Walk-in",
+        "amount": 4500,
+        "status": "Voided",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-22T09:16:00.000Z",
+        "type": "Walk-in",
+        "amount": 9000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-22T08:49:00.000Z",
+        "type": "Walk-in",
+        "amount": 6000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-22T08:18:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-22T07:32:00.000Z",
+        "type": "Walk-in",
+        "amount": 5000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-22T07:02:00.000Z",
+        "type": "Walk-in",
+        "amount": 17000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-22T05:49:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Renato Gonzales"
+      },
+      {
+        "date": "2026-11-22T04:13:00.000Z",
+        "type": "Walk-in",
+        "amount": 15000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-22T03:02:00.000Z",
+        "type": "Walk-in",
+        "amount": 10000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-22T01:56:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-22T00:52:00.000Z",
+        "type": "Walk-in",
+        "amount": 7500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-22T00:10:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-21T07:33:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-21T06:09:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-21T04:26:00.000Z",
+        "type": "Walk-in",
+        "amount": 5000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-21T03:15:00.000Z",
+        "type": "Walk-in",
+        "amount": 1500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-21T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-21T02:10:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-21T01:54:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Renato Gonzales"
+      },
+      {
+        "date": "2026-11-21T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-11-21T01:15:00.000Z",
+        "type": "Walk-in",
+        "amount": 9000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-21T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-11-21T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-21T00:26:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-20T09:41:00.000Z",
+        "type": "Walk-in",
+        "amount": 7500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-20T07:49:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-20T06:34:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Josefina Ramos"
+      },
+      {
+        "date": "2026-11-20T04:18:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-20T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-20T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-20T02:29:00.000Z",
+        "type": "Walk-in",
+        "amount": 12000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-20T02:20:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-11-20T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-11-20T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-20T01:31:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-20T01:11:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-11-20T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-20T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-11-20T00:58:00.000Z",
+        "type": "Walk-in",
+        "amount": 13500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-20T00:39:00.000Z",
+        "type": "Walk-in",
+        "amount": 17000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-20T00:36:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-20T00:21:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Corazon Ferrer"
+      },
+      {
+        "date": "2026-11-19T09:50:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-19T09:13:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-19T06:16:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-19T06:03:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-19T05:08:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-19T04:32:00.000Z",
+        "type": "Walk-in",
+        "amount": 5000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-19T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-19T03:00:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-11-19T02:40:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Josefina Ramos"
+      },
+      {
+        "date": "2026-11-19T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-11-19T02:20:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-19T02:00:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Corazon Ferrer"
+      },
+      {
+        "date": "2026-11-19T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-11-19T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-11-19T01:30:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-19T01:20:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Nenita Ocampo"
+      },
+      {
+        "date": "2026-11-19T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-19T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-11-19T00:12:00.000Z",
+        "type": "Walk-in",
+        "amount": 13500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-18T09:46:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-18T08:43:00.000Z",
+        "type": "Walk-in",
+        "amount": 5000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-18T08:34:00.000Z",
+        "type": "Walk-in",
+        "amount": 6000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-18T08:01:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-18T07:37:00.000Z",
+        "type": "Walk-in",
+        "amount": 1500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-18T06:03:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-18T04:58:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-18T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-18T02:40:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Josefina Ramos"
+      },
+      {
+        "date": "2026-11-18T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-18T02:29:00.000Z",
+        "type": "Walk-in",
+        "amount": 9000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-18T02:20:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-11-18T02:00:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Corazon Ferrer"
+      },
+      {
+        "date": "2026-11-18T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-11-18T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-18T01:24:00.000Z",
+        "type": "Walk-in",
+        "amount": 6000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-18T01:20:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Nenita Ocampo"
+      },
+      {
+        "date": "2026-11-18T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-11-18T01:07:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-18T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-11-18T00:26:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Renato Gonzales"
+      },
+      {
+        "date": "2026-11-18T00:10:00.000Z",
+        "type": "Walk-in",
+        "amount": 12000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-17T09:52:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-17T09:33:00.000Z",
+        "type": "Walk-in",
+        "amount": 7500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-17T09:21:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Renato Gonzales"
+      },
+      {
+        "date": "2026-11-17T08:47:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Josefina Ramos"
+      },
+      {
+        "date": "2026-11-17T06:46:00.000Z",
+        "type": "Walk-in",
+        "amount": 15000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-17T06:42:00.000Z",
+        "type": "Walk-in",
+        "amount": 15000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-17T05:04:00.000Z",
+        "type": "Walk-in",
+        "amount": 7500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-17T03:42:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Josefina Ramos"
+      },
+      {
+        "date": "2026-11-17T03:00:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-11-17T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-17T02:20:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-17T02:00:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-11-17T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-11-17T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-11-17T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-17T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-11-17T00:43:00.000Z",
+        "type": "Walk-in",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-16T08:10:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-11-16T05:41:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Danilo Aquino"
+      },
+      {
+        "date": "2026-11-16T05:22:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-11-16T04:40:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-16T04:21:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-16T03:50:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-16T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-16T02:55:00.000Z",
+        "type": "Walk-in",
+        "amount": 1500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-16T02:50:00.000Z",
+        "type": "Walk-in",
+        "amount": 15000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-16T02:32:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Renato Gonzales"
+      },
+      {
+        "date": "2026-11-16T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-11-16T02:17:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-11-16T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-11-16T01:36:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-16T01:20:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Corazon Ferrer"
+      },
+      {
+        "date": "2026-11-16T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-11-16T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-15T09:48:00.000Z",
+        "type": "Walk-in",
+        "amount": 9000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-15T08:10:00.000Z",
+        "type": "Walk-in",
+        "amount": 12000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-15T08:07:00.000Z",
+        "type": "Walk-in",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-15T07:54:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-15T06:34:00.000Z",
+        "type": "Walk-in",
+        "amount": 8500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-15T05:03:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-15T04:41:00.000Z",
+        "type": "Walk-in",
+        "amount": 12000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-15T03:30:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-15T00:38:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-15T00:07:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-14T09:10:00.000Z",
+        "type": "Walk-in",
+        "amount": 8500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-14T08:05:00.000Z",
+        "type": "Walk-in",
+        "amount": 10000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-14T07:41:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Danilo Aquino"
+      },
+      {
+        "date": "2026-11-14T06:52:00.000Z",
+        "type": "Walk-in",
+        "amount": 10000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-14T04:41:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-14T02:54:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-14T02:40:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Josefina Ramos"
+      },
+      {
+        "date": "2026-11-14T02:36:00.000Z",
+        "type": "Walk-in",
+        "amount": 1500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-14T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-14T02:20:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-11-14T02:00:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Corazon Ferrer"
+      },
+      {
+        "date": "2026-11-14T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-11-14T01:49:00.000Z",
+        "type": "Walk-in",
+        "amount": 7500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-14T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-11-14T01:28:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-14T01:20:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Nenita Ocampo"
+      },
+      {
+        "date": "2026-11-14T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Bienvenido Torres"
+      },
+      {
+        "date": "2026-11-14T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-11-14T00:48:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-13T07:38:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-13T05:48:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-13T04:21:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-13T03:42:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-13T03:36:00.000Z",
+        "type": "Walk-in",
+        "amount": 6000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-13T03:32:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-11-13T03:26:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-13T03:10:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Rogelio Pascual"
+      },
+      {
+        "date": "2026-11-13T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-11-13T02:21:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Nenita Ocampo"
+      },
+      {
+        "date": "2026-11-13T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-11-13T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-13T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-12T09:45:00.000Z",
+        "type": "Walk-in",
+        "amount": 10000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-12T09:36:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-12T06:09:00.000Z",
+        "type": "Walk-in",
+        "amount": 4500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-12T05:17:00.000Z",
+        "type": "Walk-in",
+        "amount": 13500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-12T04:17:00.000Z",
+        "type": "Walk-in",
+        "amount": 8500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-12T04:16:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Mang Tomas Villaruel"
+      },
+      {
+        "date": "2026-11-12T03:30:00.000Z",
+        "type": "Walk-in",
+        "amount": 5000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-12T03:10:00.000Z",
+        "type": "Walk-in",
+        "amount": 3000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-12T03:00:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Teresita Navarro"
+      },
+      {
+        "date": "2026-11-12T02:40:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Josefina Ramos"
+      },
+      {
+        "date": "2026-11-12T02:30:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Marilou Espino"
+      },
+      {
+        "date": "2026-11-12T02:20:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Perlita Magsino"
+      },
+      {
+        "date": "2026-11-12T02:00:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Corazon Ferrer"
+      },
+      {
+        "date": "2026-11-12T01:50:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Eduardo Mercado"
+      },
+      {
+        "date": "2026-11-12T01:40:00.000Z",
+        "type": "Delivery",
+        "amount": 10500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Estrella Manalo"
+      },
+      {
+        "date": "2026-11-12T01:20:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "E-wallet",
+        "customer": "Nenita Ocampo"
+      },
+      {
+        "date": "2026-11-12T01:10:00.000Z",
+        "type": "Delivery",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Credit",
+        "customer": "Armando Salvador"
+      },
+      {
+        "date": "2026-11-12T01:09:00.000Z",
+        "type": "Walk-in",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      },
+      {
+        "date": "2026-11-12T01:00:00.000Z",
+        "type": "Delivery",
+        "amount": 7000,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Aling Rosa Hernandez"
+      },
+      {
+        "date": "2026-11-12T00:11:00.000Z",
+        "type": "Walk-in",
+        "amount": 3500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Danilo Aquino"
+      },
+      {
+        "date": "2026-11-12T00:02:00.000Z",
+        "type": "Walk-in",
+        "amount": 7500,
+        "status": "Completed",
+        "payment": "Cash",
+        "customer": "Walk-in customer"
+      }
+    ],
+    "columns": [
+      {
+        "key": "date",
+        "align": "left",
+        "label": "Date",
+        "format": "datetime"
+      },
+      {
+        "key": "type",
+        "align": "left",
+        "label": "Type",
+        "format": "text"
+      },
+      {
+        "key": "customer",
+        "align": "left",
+        "label": "Customer",
+        "format": "text"
+      },
+      {
+        "key": "amount",
+        "align": "right",
+        "label": "Amount",
+        "format": "money"
+      },
+      {
+        "key": "payment",
+        "align": "left",
+        "label": "Payment",
+        "format": "text"
+      },
+      {
+        "key": "status",
+        "align": "left",
+        "label": "Status",
+        "format": "text"
+      }
+    ]
+  }
+}

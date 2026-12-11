@@ -1,0 +1,24 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "lines": [
+      {
+        "qty": 1,
+        "borrowed": 0,
+        "returned": 0,
+        "lineTotal": 3300,
+        "productId": "00000000-0000-4000-8000-000400000001",
+        "unitPrice": 3300,
+        "productName": "Round Container Refill"
+      }
+    ],
+    "amount": 3300,
+    "depositDue": 0,
+    "blockReason": {
+      "code": "credit.not_enabled",
+      "message": "Credit is not enabled for this customer."
+    },
+    "depositLines": []
+  }
+}

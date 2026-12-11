@@ -142,8 +142,8 @@ function saleActions(row: TSaleRow): TRowAction[] {
       <template #footer>
         <div v-if="data != null" class="flex flex-col gap-3">
           <div class="flex items-center justify-between text-sm font-medium text-zinc-700">
-            <span>{{ data.totals.count }} sales</span>
-            <UiMoneyText :centavos="data.totals.amount" />
+            <span data-qa="sales-totals-count">{{ data.totals.count }} sales</span>
+            <UiMoneyText data-qa="sales-totals-amount" :centavos="data.totals.amount" />
           </div>
           <UiPagination v-model:page="page" :total="data.total" :page-size="PAGE_SIZE" @clamp="clampTo" />
         </div>

@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "body": {
+    "byName": "Ligaya Santos",
+    "consumableId": "00000000-0000-4000-8000-000500000001",
+    "consumableName": "Cap",
+    "createdAt": "2026-12-10T22:39:58.732Z",
+    "createdBy": "00000000-0000-4000-8000-000100000002",
+    "id": "349978b6-ffad-4498-b03d-e25b3f61cabc",
+    "kind": "restock",
+    "qty": 50,
+    "reason": null,
+    "refId": null,
+    "refType": null,
+    "updatedAt": "2026-12-10T22:39:58.732Z"
+  }
+}

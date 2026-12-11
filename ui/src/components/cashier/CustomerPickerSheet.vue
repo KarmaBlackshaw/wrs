@@ -125,11 +125,11 @@ watch(open, (isOpen) => {
 </script>
 
 <template>
-  <UiBottomSheet v-model:open="open" :title="isAdding ? 'Quick-add customer' : title">
+  <UiBottomSheet v-model:open="open" data-qa="customer-picker" :title="isAdding ? 'Quick-add customer' : title">
     <div v-if="!isAdding" class="flex flex-col gap-3">
-      <UiSearchInput v-model="query" label="Search customers" />
+      <UiSearchInput v-model="query" data-qa="customer-picker-search" label="Search customers" />
       <div class="flex max-h-80 flex-col divide-y divide-zinc-100 overflow-y-auto">
-        <UiEmptyState v-if="loadError != null" title="Couldn't load" :description="loadError.message">
+        <UiEmptyState v-if="loadError != null" data-qa="customer-picker-error" title="Couldn't load" :description="loadError.message">
           <template #action>
             <UiButton variant="secondary" @click="reload">Retry</UiButton>
           </template>
@@ -138,6 +138,7 @@ watch(open, (isOpen) => {
           <button
             v-for="customer in results"
             :key="customer.id"
+            :data-qa="`customer-picker-result-${customer.id}`"
             type="button"
             class="flex min-h-12 shrink-0 flex-col items-start px-1 py-3 text-left focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:outline-none"
             @click="pick(customer)"
@@ -145,8 +146,10 @@ watch(open, (isOpen) => {
             <span class="text-base font-medium text-zinc-900">{{ fullName(customer) }}</span>
             <span class="text-sm text-zinc-500">{{ customer.address }}</span>
           </button>
-          <p v-if="isLoading" class="py-6 text-center text-base text-zinc-500">Searching…</p>
-          <p v-else-if="data != null && results.length === 0" class="py-6 text-center text-base text-zinc-500">No matching customers</p>
+          <p v-if="isLoading" data-qa="customer-picker-loading" class="py-6 text-center text-base text-zinc-500">Searching…</p>
+          <p v-else-if="data != null && results.length === 0" data-qa="customer-picker-empty" class="py-6 text-center text-base text-zinc-500">
+            No matching customers
+          </p>
         </template>
       </div>
       <UiButton v-if="allowQuickAdd" variant="secondary" @click="isAdding = true">Quick-add new customer</UiButton>

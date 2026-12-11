@@ -1,0 +1,46 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "date": "2026-01-01",
+    "totals": {
+      "units": 0,
+      "amount": 0,
+      "transactions": 0
+    },
+    "byRider": [],
+    "byCashier": [],
+    "byChannel": [
+      {
+        "units": 0,
+        "amount": 0,
+        "channel": "walk_in",
+        "transactions": 0
+      },
+      {
+        "units": 0,
+        "amount": 0,
+        "channel": "delivery",
+        "transactions": 0
+      }
+    ],
+    "byPayment": [
+      {
+        "amount": 0,
+        "paymentType": "cash",
+        "transactions": 0
+      },
+      {
+        "amount": 0,
+        "paymentType": "e_wallet",
+        "transactions": 0
+      },
+      {
+        "amount": 0,
+        "paymentType": "credit",
+        "transactions": 0
+      }
+    ],
+    "byProduct": []
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": [
+    {
+      "slug": "rider-reconciliation",
+      "tone": "default",
+      "count": 62,
+      "value": 0
+    },
+    {
+      "slug": "shortages",
+      "tone": "default",
+      "count": 7,
+      "value": 0
+    },
+    {
+      "slug": "cashier-variance",
+      "tone": "warn",
+      "count": 29,
+      "value": -23000
+    },
+    {
+      "slug": "sales",
+      "tone": "default",
+      "count": 492,
+      "value": 3507500
+    },
+    {
+      "slug": "credit-aging",
+      "tone": "default",
+      "count": 5,
+      "value": 97500
+    },
+    {
+      "slug": "containers-held",
+      "tone": "default",
+      "count": 19,
+      "value": 276
+    },
+    {
+      "slug": "container-count-variance",
+      "tone": "warn",
+      "count": 58,
+      "value": 2
+    },
+    {
+      "slug": "stock-reorder",
+      "tone": "default",
+      "count": 7,
+      "value": 0
+    },
+    {
+      "slug": "maintenance-due",
+      "tone": "warn",
+      "count": 4,
+      "value": 2
+    },
+    {
+      "slug": "water-quality",
+      "tone": "default",
+      "count": 60,
+      "value": 5
+    },
+    {
+      "slug": "expenses",
+      "tone": "default",
+      "count": 16,
+      "value": 5403300
+    },
+    {
+      "slug": "payroll-summary",
+      "tone": "default",
+      "count": 7,
+      "value": 3342500
+    },
+    {
+      "slug": "loan-balances",
+      "tone": "default",
+      "count": 2,
+      "value": 400000
+    },
+    {
+      "slug": "monthly-profit",
+      "tone": "warn",
+      "count": 2,
+      "value": -1895800
+    }
+  ]
+}

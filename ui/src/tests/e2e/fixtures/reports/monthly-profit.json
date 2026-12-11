@@ -1,0 +1,40 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "rows": [
+      {
+        "month": "2026-12",
+        "sales": 1481000,
+        "profit": 612200,
+        "expenses": 868800
+      }
+    ],
+    "columns": [
+      {
+        "key": "month",
+        "align": "left",
+        "label": "Month",
+        "format": "text"
+      },
+      {
+        "key": "sales",
+        "align": "right",
+        "label": "Sales",
+        "format": "money"
+      },
+      {
+        "key": "expenses",
+        "align": "right",
+        "label": "Expenses",
+        "format": "money"
+      },
+      {
+        "key": "profit",
+        "align": "right",
+        "label": "Profit",
+        "format": "money"
+      }
+    ]
+  }
+}

@@ -46,22 +46,22 @@ async function endTrip() {
   <div class="flex flex-col gap-4">
     <UiPageHeader title="Return summary" :subtitle="isTrip && trip != null ? `Trip ${trip.id}` : undefined" :back="ROUTES.RIDER.INDEX">
       <template #actions>
-        <UiButton v-if="isOpen" @click="endTrip">End trip</UiButton>
+        <UiButton v-if="isOpen" data-qa="return-end-trip" @click="endTrip">End trip</UiButton>
       </template>
     </UiPageHeader>
 
-    <UiEmptyState v-if="!isHydrated" title="Loading" description="Reading your saved trip." />
+    <UiEmptyState v-if="!isHydrated" data-qa="return-empty" title="Loading" description="Reading your saved trip." />
 
-    <UiEmptyState v-else-if="!isTrip || trip == null" title="Trip not found" description="This trip may not exist." />
+    <UiEmptyState v-else-if="!isTrip || trip == null" data-qa="return-empty" title="Trip not found" description="This trip may not exist." />
 
     <template v-else>
       <div class="grid grid-cols-2 gap-3">
-        <UiStatCard label="Expected full">{{ expectedFull }}</UiStatCard>
-        <UiStatCard label="Expected empties">{{ emptiesCollected }}</UiStatCard>
+        <UiStatCard data-qa="return-expected-full" label="Expected full">{{ expectedFull }}</UiStatCard>
+        <UiStatCard data-qa="return-expected-empties" label="Expected empties">{{ emptiesCollected }}</UiStatCard>
       </div>
 
       <UiCard title="Expected cash">
-        <UiMoneyText :centavos="trip.expectedCash" size="xl" />
+        <UiMoneyText data-qa="return-expected-cash" :centavos="trip.expectedCash" size="xl" />
       </UiCard>
     </template>
   </div>

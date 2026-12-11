@@ -1,0 +1,72 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "id": "00000000-0000-4000-8000-000100000004",
+    "pto": {
+      "used": 2,
+      "year": 2026,
+      "allowance": 5,
+      "remaining": 3
+    },
+    "phone": "09204567890",
+    "roles": ["rider"],
+    "active": true,
+    "absences": [
+      {
+        "id": "bef92032-d3f5-4284-9b71-22d2c79528f5",
+        "to": "2026-12-12",
+        "days": 2,
+        "from": "2026-12-11",
+        "createdAt": "2026-12-10T21:27:07.695Z",
+        "employeeId": "00000000-0000-4000-8000-000100000004",
+        "employeeName": "Ramil Bautista",
+        "createdByName": "Demo Owner"
+      }
+    ],
+    "hireDate": "2025-08-15",
+    "lastName": "Bautista",
+    "username": "rider2",
+    "createdAt": "2026-12-10T08:35:09.682Z",
+    "firstName": "Ramil",
+    "updatedAt": "2026-12-10T08:35:09.682Z",
+    "currentPlan": {
+      "id": "00000000-0000-4000-8000-000200000004",
+      "quota": 100,
+      "baseRate": 55000,
+      "createdAt": "2026-12-10T08:35:10.322Z",
+      "frequency": "daily",
+      "rateBasis": "per_day",
+      "updatedAt": "2026-12-10T08:35:10.322Z",
+      "employeeId": "00000000-0000-4000-8000-000100000004",
+      "effectiveTo": null,
+      "restWeekday": 0,
+      "employeeName": "Ramil Bautista",
+      "effectiveFrom": "2026-01-01",
+      "deductionCapPct": null,
+      "ptoDaysOverride": null,
+      "incentivePerContainer": 500,
+      "maxLoanAmountOverride": null
+    },
+    "planHistory": [
+      {
+        "id": "00000000-0000-4000-8000-000200000004",
+        "quota": 100,
+        "baseRate": 55000,
+        "createdAt": "2026-12-10T08:35:10.322Z",
+        "frequency": "daily",
+        "rateBasis": "per_day",
+        "updatedAt": "2026-12-10T08:35:10.322Z",
+        "employeeId": "00000000-0000-4000-8000-000100000004",
+        "effectiveTo": null,
+        "restWeekday": 0,
+        "employeeName": "Ramil Bautista",
+        "effectiveFrom": "2026-01-01",
+        "deductionCapPct": null,
+        "ptoDaysOverride": null,
+        "incentivePerContainer": 500,
+        "maxLoanAmountOverride": null
+      }
+    ]
+  }
+}

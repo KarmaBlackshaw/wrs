@@ -1,0 +1,9 @@
+{
+  "status": 409,
+  "body": {
+    "code": "trip.open_exists",
+    "details": "{\"tripId\": \"b7ffaabe-10c2-4f47-b2bc-ea28e051e3d8\"}",
+    "hint": null,
+    "message": "This rider already has a trip in progress."
+  }
+}

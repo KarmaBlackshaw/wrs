@@ -1,0 +1,5 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": "Month,Sales,Expenses,Profit\r\n2026-12,14810.00,8688.00,6122.00\r\n"
+}

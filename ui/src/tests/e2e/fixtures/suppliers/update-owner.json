@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "active": true,
+    "contactName": "Rhea Mendoza",
+    "createdAt": "2026-10-25T16:00:00.000Z",
+    "email": "user-a3f04104@example.test",
+    "id": "00000000-0000-4000-8000-003600000001",
+    "name": "AquaPack Trading",
+    "phone": "09175550101",
+    "terms": "Net 45",
+    "updatedAt": "2026-12-11T03:35:16.933Z"
+  }
+}

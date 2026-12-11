@@ -3,6 +3,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(73);
 
+do $$
+begin
+  perform pg_temp.use_own_seed_scope();
+end
+$$;
+
 create temp table vd_pre_voids as
 select v.id from public.voids v;
 
@@ -52,14 +58,14 @@ select is(
   jsonb_build_array(
     jsonb_build_object(
       'day', (seed.window(2))[1], 'refType', 'walk_in_sale', 'amount', 60000, 'reason', 'Rung up the wrong product',
-      'requestedBy', seed.id(1, 2), 'status', 'rejected', 'approvedBy', seed.id(1, 1), 'decisionReason', 'The sale went through, keep it'
+      'requestedBy', seed.scoped_id(1, 2), 'status', 'rejected', 'approvedBy', seed.scoped_id(1, 1), 'decisionReason', 'The sale went through, keep it'
     ),
     jsonb_build_object(
       'day', (seed.window(2))[3], 'refType', 'walk_in_sale', 'amount', 60000, 'reason', 'Entered twice by mistake',
-      'requestedBy', seed.id(1, 2), 'status', 'pending', 'approvedBy', null, 'decisionReason', null
+      'requestedBy', seed.scoped_id(1, 2), 'status', 'pending', 'approvedBy', null, 'decisionReason', null
     )
   ),
-  'hook 75: rand stream 10 = mulberry32(10) gives 0.50199, 0.91749, 0.69132. Day 1 (2 days ago): bulk sale 40 x 1500 = 60000 >= threshold 50000 -> pending, pick floor(0.50199 x 3) = 1 -> "Rung up the wrong product", owner rejects. Day 2: 0.91749 >= 0.15 -> no void. Today: pick floor(0.69132 x 3) = 2 -> "Entered twice by mistake", stays pending'
+  'hook 75: rand stream 10 = mulberry32(10) gives 0.50199, 0.91749, 0.69132. Day 1 (2 days ago): bulk sale 50 at the 24+ tier price 1200 = 60000 >= threshold 50000 -> pending, pick floor(0.50199 x 3) = 1 -> "Rung up the wrong product", owner rejects. Day 2: 0.91749 >= 0.15 -> no void. Today: pick floor(0.69132 x 3) = 2 -> "Entered twice by mistake", stays pending'
 );
 
 select is(
@@ -72,14 +78,14 @@ select is(
     where w.voided_at is null
       and w.payment_type = 'cash'
       and w.amount = 60000
-      and s.cashier_id = seed.id(1, 2)
+      and s.cashier_id = seed.scoped_id(1, 2)
       and app.manila_date(s.opened_at) = app.manila_date(h.created_at)
       and l.product_id = seed.id(4, 5)
-      and l.qty = 40
+      and l.qty = 50
       and (select count(*) from public.walk_in_sale_lines x where x.sale_id = w.id) = 1
   ),
   2,
-  'hook 75: each void targets that day''s bulk cash sale of 40 bottled (one line, 60000) in the seed cashier''s session, and neither sale is voided (pending and rejected do not reverse)'
+  'hook 75: each void targets that day''s bulk cash sale of 50 bottled at the tier price 1200 (one line, 60000) in the seed cashier''s session, and neither sale is voided (pending and rejected do not reverse)'
 );
 
 select is(

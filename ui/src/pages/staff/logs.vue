@@ -59,6 +59,7 @@ function reload() {
 <template>
   <div class="flex flex-col gap-4">
     <UiDataTable
+      data-qa="water-table"
       title="Water quality"
       :icon="IconDropFill"
       :columns="waterColumns"
@@ -70,7 +71,7 @@ function reload() {
       @retry="reloadWater"
     >
       <template #actions>
-        <UiButton @click="isSheetOpen = true">Log reading</UiButton>
+        <UiButton data-qa="reading-open" @click="isSheetOpen = true">Log reading</UiButton>
       </template>
       <template #filters>
         <UiFilterChip label="Date" :value="formatDate(day)" @clear="date = ''">
@@ -92,6 +93,7 @@ function reload() {
     </UiDataTable>
 
     <UiDataTable
+      data-qa="meter-table"
       title="Meter readings"
       :icon="IconClipboardText"
       :columns="meterColumns"

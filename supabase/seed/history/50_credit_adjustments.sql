@@ -11,12 +11,12 @@ declare
   amount integer;
   reason text;
 begin
-  perform seed.act(seed.id(1, 1), 'owner', seed.at(p_dates[greatest(1, cardinality(p_dates) - 1)], '09:30'));
+  perform seed.act(seed.scoped_id(1, 1), 'owner', seed.at(p_dates[greatest(1, cardinality(p_dates) - 1)], '09:30'));
 
   for customer_id, owed in
     select c.id, (app.get_customer(c.id) ->> 'creditBalance')::bigint
     from public.customers c
-    where c.credit_enabled
+    where c.credit_enabled and seed.in_scope(c.id)
     order by c.id
   loop
     continue when owed <= 0;
@@ -25,7 +25,7 @@ begin
 
     exit when n > 3;
 
-    adjustment_id := seed.id(60, n);
+    adjustment_id := seed.scoped_id(60, n);
 
     continue when exists (select 1 from public.credit_adjustments a where a.id = adjustment_id);
 

@@ -1,0 +1,37 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "name": "Mang Tomas Villaruel",
+        "phone": "09170000002",
+        "buckets": {
+          "7": 3500,
+          "15": 0,
+          "30+": 0,
+          "current": 24500
+        },
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "agingBucket": "7",
+        "creditLimit": 200000,
+        "creditBalance": 28000,
+        "lastPaymentAt": "2026-12-02T03:18:00.000Z",
+        "oldestUnpaidOn": "2026-12-04"
+      }
+    ],
+    "total": 1,
+    "totals": {
+      "balance": 97500,
+      "buckets": {
+        "7": 3500,
+        "15": 0,
+        "30+": 0,
+        "current": 94000
+      },
+      "customers": 5
+    },
+    "pageSize": 25
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "full": 81,
+        "empty": -78,
+        "label": "Aling Rosa Hernandez",
+        "locationId": "00000000-0000-4000-8000-000300000001",
+        "locationKind": "customer",
+        "containerType": "round"
+      },
+      {
+        "full": 73,
+        "empty": -70,
+        "label": "Armando Salvador",
+        "locationId": "00000000-0000-4000-8000-000300000010",
+        "locationKind": "customer",
+        "containerType": "round"
+      },
+      {
+        "full": 62,
+        "empty": -59,
+        "label": "Bienvenido Torres",
+        "locationId": "00000000-0000-4000-8000-000300000006",
+        "locationKind": "customer",
+        "containerType": "round"
+      },
+      {
+        "full": 40,
+        "empty": -37,
+        "label": "Corazon Ferrer",
+        "locationId": "00000000-0000-4000-8000-000300000007",
+        "locationKind": "customer",
+        "containerType": "round"
+      },
+      {
+        "full": 16,
+        "empty": -14,
+        "label": "Danilo Aquino",
+        "locationId": "00000000-0000-4000-8000-000300000008",
+        "locationKind": "customer",
+        "containerType": "round"
+      },
+      {
+        "full": 67,
+        "empty": -64,
+        "label": "Eduardo Mercado",
+        "locationId": "00000000-0000-4000-8000-000300000012",
+        "locationKind": "customer",
+        "containerType": "round"
+      },
+      {
+        "full": 61,
+        "empty": -58,
+        "label": "Estrella Manalo",
+        "locationId": "00000000-0000-4000-8000-000300000005",
+        "locationKind": "customer",
+        "containerType": "round"
+      },
+      {
+        "full": 37,
+        "empty": -35,
+        "label": "Josefina Ramos",
+        "locationId": "00000000-0000-4000-8000-000300000011",
+        "locationKind": "customer",
+        "containerType": "round"
+      },
+      {
+        "full": 76,
+        "empty": -74,
+        "label": "Mang Tomas Villaruel",
+        "locationId": "00000000-0000-4000-8000-000300000002",
+        "locationKind": "customer",
+        "containerType": "round"
+      },
+      {
+        "full": 67,
+        "empty": -64,
+        "label": "Marilou Espino",
+        "locationId": "00000000-0000-4000-8000-000300000013",
+        "locationKind": "customer",
+        "containerType": "round"
+      },
+      {
+        "full": 43,
+        "empty": -40,
+        "label": "Nenita Ocampo",
+        "locationId": "00000000-0000-4000-8000-000300000003",
+        "locationKind": "customer",
+        "containerType": "round"
+      },
+      {
+        "full": 81,
+        "empty": -78,
+        "label": "Perlita Magsino",
+        "locationId": "00000000-0000-4000-8000-000300000009",
+        "locationKind": "customer",
+        "containerType": "round"
+      },
+      {
+        "full": 18,
+        "empty": -16,
+        "label": "Renato Gonzales",
+        "locationId": "00000000-0000-4000-8000-000300000004",
+        "locationKind": "customer",
+        "containerType": "round"
+      },
+      {
+        "full": 74,
+        "empty": -71,
+        "label": "Rogelio Pascual",
+        "locationId": "00000000-0000-4000-8000-000300000014",
+        "locationKind": "customer",
+        "containerType": "round"
+      },
+      {
+        "full": 56,
+        "empty": -53,
+        "label": "Teresita Navarro",
+        "locationId": "00000000-0000-4000-8000-000300000015",
+        "locationKind": "customer",
+        "containerType": "round"
+      },
+      {
+        "full": 3,
+        "empty": 5,
+        "label": "Mario Cruz",
+        "locationId": "00000000-0000-4000-8000-000100000003",
+        "locationKind": "rider",
+        "containerType": "round"
+      },
+      {
+        "full": 6,
+        "empty": 11,
+        "label": "Ramil Bautista",
+        "locationId": "00000000-0000-4000-8000-000100000004",
+        "locationKind": "rider",
+        "containerType": "round"
+      },
+      {
+        "full": 4,
+        "empty": 126,
+        "label": "Station",
+        "locationId": null,
+        "locationKind": "station",
+        "containerType": "round"
+      },
+      {
+        "full": 0,
+        "empty": 80,
+        "label": "Station",
+        "locationId": null,
+        "locationKind": "station",
+        "containerType": "slim"
+      }
+    ],
+    "total": 19,
+    "pageSize": 20
+  }
+}

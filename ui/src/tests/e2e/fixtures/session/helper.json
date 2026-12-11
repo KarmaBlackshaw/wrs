@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "body": {
+    "id": "00000000-0000-4000-8000-000100000006",
+    "phone": "09226789012",
+    "roles": ["helper"],
+    "lastName": "Dela Cruz",
+    "username": "helper",
+    "firstName": "Fernando"
+  },
+  "capturedAt": "2026-12-10T22:36:33.971Z"
+}

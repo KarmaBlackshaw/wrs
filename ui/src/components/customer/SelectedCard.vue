@@ -16,7 +16,7 @@ const emit = defineEmits<{ change: [] }>();
         <span class="text-base font-medium text-zinc-900">{{ fullName(customer) }}</span>
         <span class="text-sm text-zinc-500">{{ customer.address }}</span>
       </div>
-      <UiButton variant="ghost" @click="emit('change')">Change</UiButton>
+      <UiButton data-qa="customer-card-change" variant="ghost" @click="emit('change')">Change</UiButton>
     </div>
     <dl class="mt-3 grid grid-cols-3 gap-2 text-sm">
       <div class="flex flex-col">

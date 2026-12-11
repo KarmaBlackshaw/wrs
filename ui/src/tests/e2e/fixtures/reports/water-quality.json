@@ -1,0 +1,460 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "rows": [
+      {
+        "by": "Ligaya Santos",
+        "ph": 7,
+        "tds": 5,
+        "date": "2026-12-10T21:27:07.694Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.9,
+        "tds": 14,
+        "date": "2026-12-10T21:27:07.694Z",
+        "outOfRange": "Yes"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.1,
+        "tds": 2,
+        "date": "2026-12-10T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7,
+        "tds": 4,
+        "date": "2026-12-10T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.6,
+        "tds": 3,
+        "date": "2026-12-09T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.1,
+        "tds": 4,
+        "date": "2026-12-09T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.2,
+        "tds": 6,
+        "date": "2026-12-08T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.1,
+        "tds": 7,
+        "date": "2026-12-08T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.2,
+        "tds": 3,
+        "date": "2026-12-07T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.7,
+        "tds": 5,
+        "date": "2026-12-07T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.2,
+        "tds": 2,
+        "date": "2026-12-06T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.3,
+        "tds": 4,
+        "date": "2026-12-06T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.8,
+        "tds": 7,
+        "date": "2026-12-05T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.7,
+        "tds": 3,
+        "date": "2026-12-05T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.5,
+        "tds": 7,
+        "date": "2026-12-04T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.4,
+        "tds": 14,
+        "date": "2026-12-04T00:30:00.000Z",
+        "outOfRange": "Yes"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.8,
+        "tds": 6,
+        "date": "2026-12-03T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.3,
+        "tds": 2,
+        "date": "2026-12-03T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.9,
+        "tds": 8,
+        "date": "2026-12-02T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.7,
+        "tds": 2,
+        "date": "2026-12-02T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.6,
+        "tds": 2,
+        "date": "2026-12-01T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.8,
+        "tds": 7,
+        "date": "2026-12-01T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.4,
+        "tds": 6,
+        "date": "2026-11-30T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.5,
+        "tds": 6,
+        "date": "2026-11-30T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.8,
+        "tds": 4,
+        "date": "2026-11-29T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.6,
+        "tds": 2,
+        "date": "2026-11-29T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.2,
+        "tds": 6,
+        "date": "2026-11-28T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.5,
+        "tds": 7,
+        "date": "2026-11-28T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.9,
+        "tds": 6,
+        "date": "2026-11-27T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.5,
+        "tds": 3,
+        "date": "2026-11-27T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.7,
+        "tds": 6,
+        "date": "2026-11-26T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.7,
+        "tds": 6,
+        "date": "2026-11-26T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.9,
+        "tds": 2,
+        "date": "2026-11-25T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.1,
+        "tds": 3,
+        "date": "2026-11-25T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.4,
+        "tds": 5,
+        "date": "2026-11-24T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.6,
+        "tds": 7,
+        "date": "2026-11-24T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.5,
+        "tds": 7,
+        "date": "2026-11-23T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.8,
+        "tds": 8,
+        "date": "2026-11-23T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.9,
+        "tds": 2,
+        "date": "2026-11-22T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.9,
+        "tds": 4,
+        "date": "2026-11-22T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.6,
+        "tds": 6,
+        "date": "2026-11-21T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.5,
+        "tds": 7,
+        "date": "2026-11-21T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.6,
+        "tds": 7,
+        "date": "2026-11-20T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.2,
+        "tds": 4,
+        "date": "2026-11-20T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.5,
+        "tds": 4,
+        "date": "2026-11-19T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.6,
+        "tds": 4,
+        "date": "2026-11-19T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.2,
+        "tds": 7,
+        "date": "2026-11-18T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.8,
+        "tds": 2,
+        "date": "2026-11-18T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.6,
+        "tds": 7,
+        "date": "2026-11-17T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.7,
+        "tds": 3,
+        "date": "2026-11-17T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7,
+        "tds": 4,
+        "date": "2026-11-16T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.6,
+        "tds": 5,
+        "date": "2026-11-16T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.2,
+        "tds": 8,
+        "date": "2026-11-15T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.1,
+        "tds": 7,
+        "date": "2026-11-15T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.4,
+        "tds": 5,
+        "date": "2026-11-14T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.8,
+        "tds": 8,
+        "date": "2026-11-14T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.3,
+        "tds": 2,
+        "date": "2026-11-13T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7.5,
+        "tds": 3,
+        "date": "2026-11-13T00:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 7,
+        "tds": 7,
+        "date": "2026-11-12T07:30:00.000Z",
+        "outOfRange": "No"
+      },
+      {
+        "by": "Ligaya Santos",
+        "ph": 6.5,
+        "tds": 2,
+        "date": "2026-11-12T00:30:00.000Z",
+        "outOfRange": "No"
+      }
+    ],
+    "columns": [
+      {
+        "key": "date",
+        "align": "left",
+        "label": "Date",
+        "format": "datetime"
+      },
+      {
+        "key": "tds",
+        "align": "right",
+        "label": "TDS",
+        "format": "number"
+      },
+      {
+        "key": "ph",
+        "align": "right",
+        "label": "pH",
+        "format": "number"
+      },
+      {
+        "key": "outOfRange",
+        "align": "left",
+        "label": "Out of range",
+        "format": "text"
+      },
+      {
+        "key": "by",
+        "align": "left",
+        "label": "Logged by",
+        "format": "text"
+      }
+    ]
+  }
+}

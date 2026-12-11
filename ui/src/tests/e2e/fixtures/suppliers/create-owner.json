@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "active": true,
+    "contactName": "Ana Reyes",
+    "createdAt": "2026-12-11T03:35:16.933Z",
+    "email": "user-50b7b502@example.test",
+    "id": "9b10b6e1-e838-4b28-90b7-2967bf88d1d3",
+    "name": "[TEST] e2e supplier",
+    "phone": "09175550199",
+    "terms": "Net 30",
+    "updatedAt": "2026-12-11T03:35:16.933Z"
+  }
+}

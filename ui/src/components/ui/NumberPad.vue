@@ -25,6 +25,7 @@ function press(key: (typeof keys)[number]) {
     <button
       v-for="key in keys"
       :key="key"
+      :data-qa="`number-pad-key-${key}`"
       type="button"
       class="flex h-12 items-center justify-center rounded-lg border border-zinc-200 bg-white text-xl font-semibold text-zinc-900 tabular-nums shadow-xs transition focus-visible:outline-2 focus-visible:outline-brand-600 active:scale-[0.97] active:bg-zinc-100 motion-reduce:active:scale-100"
       :aria-label="key === 'clear' ? 'Clear' : key === 'backspace' ? 'Backspace' : key"

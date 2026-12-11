@@ -1,0 +1,126 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": [
+    {
+      "id": "00000000-0000-4000-8000-000500000001",
+      "kind": "per_unit",
+      "name": "Cap",
+      "unit": "pc",
+      "onHand": 1863,
+      "usages": [
+        {
+          "qty": 1,
+          "productId": "00000000-0000-4000-8000-000400000001",
+          "productName": "Round Container Refill"
+        },
+        {
+          "qty": 1,
+          "productId": "00000000-0000-4000-8000-000400000002",
+          "productName": "Slim Container Refill"
+        }
+      ],
+      "createdAt": "2026-10-24T16:00:00.000Z",
+      "updatedAt": "2026-10-24T16:00:00.000Z",
+      "stockStatus": "ok",
+      "intervalDays": null,
+      "reorderLevel": 200,
+      "intervalLiters": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000500000002",
+      "kind": "per_unit",
+      "name": "Seal",
+      "unit": "pc",
+      "onHand": 663,
+      "usages": [
+        {
+          "qty": 1,
+          "productId": "00000000-0000-4000-8000-000400000001",
+          "productName": "Round Container Refill"
+        },
+        {
+          "qty": 1,
+          "productId": "00000000-0000-4000-8000-000400000002",
+          "productName": "Slim Container Refill"
+        }
+      ],
+      "createdAt": "2026-10-24T16:00:00.000Z",
+      "updatedAt": "2026-10-24T16:00:00.000Z",
+      "stockStatus": "ok",
+      "intervalDays": null,
+      "reorderLevel": 200,
+      "intervalLiters": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000500000003",
+      "kind": "maintenance",
+      "name": "Sediment filter",
+      "unit": "pc",
+      "onHand": 3,
+      "usages": [],
+      "createdAt": "2026-10-24T16:00:00.000Z",
+      "updatedAt": "2026-10-24T16:00:00.000Z",
+      "stockStatus": "soon",
+      "intervalDays": 30,
+      "reorderLevel": 2,
+      "intervalLiters": 20000
+    },
+    {
+      "id": "00000000-0000-4000-8000-000500000004",
+      "kind": "maintenance",
+      "name": "Carbon filter",
+      "unit": "pc",
+      "onHand": 2,
+      "usages": [],
+      "createdAt": "2026-10-24T16:00:00.000Z",
+      "updatedAt": "2026-10-24T16:00:00.000Z",
+      "stockStatus": "ok",
+      "intervalDays": 90,
+      "reorderLevel": 1,
+      "intervalLiters": 40000
+    },
+    {
+      "id": "00000000-0000-4000-8000-000500000005",
+      "kind": "maintenance",
+      "name": "RO membrane",
+      "unit": "pc",
+      "onHand": 2,
+      "usages": [],
+      "createdAt": "2026-10-24T16:00:00.000Z",
+      "updatedAt": "2026-10-24T16:00:00.000Z",
+      "stockStatus": "ok",
+      "intervalDays": 730,
+      "reorderLevel": 1,
+      "intervalLiters": 400000
+    },
+    {
+      "id": "00000000-0000-4000-8000-000500000006",
+      "kind": "maintenance",
+      "name": "UV lamp",
+      "unit": "pc",
+      "onHand": 2,
+      "usages": [],
+      "createdAt": "2026-10-24T16:00:00.000Z",
+      "updatedAt": "2026-10-24T16:00:00.000Z",
+      "stockStatus": "ok",
+      "intervalDays": 365,
+      "reorderLevel": 1,
+      "intervalLiters": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000500000007",
+      "kind": "general",
+      "name": "Sanitizer",
+      "unit": "L",
+      "onHand": 8,
+      "usages": [],
+      "createdAt": "2026-10-24T16:00:00.000Z",
+      "updatedAt": "2026-10-24T16:00:00.000Z",
+      "stockStatus": "ok",
+      "intervalDays": null,
+      "reorderLevel": 2,
+      "intervalLiters": null
+    }
+  ]
+}

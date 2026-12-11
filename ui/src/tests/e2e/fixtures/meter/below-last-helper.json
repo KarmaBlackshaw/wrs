@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "code": "meter.below_last",
+    "details": "{\"last\": 146000, \"liters\": 1}",
+    "hint": null,
+    "message": "Meter reading can't be lower than the last one."
+  }
+}

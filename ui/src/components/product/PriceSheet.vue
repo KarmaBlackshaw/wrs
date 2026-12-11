@@ -65,19 +65,26 @@ async function submit() {
   <UiBottomSheet v-model:open="isOpen" title="Change price">
     <div class="flex flex-col gap-4">
       <p class="text-sm text-zinc-500">{{ product?.name }}</p>
-      <UiMoneyField v-model="amount" label="New price (₱)" />
-      <UiField v-model="effectiveFrom" label="Effective date" type="date" hint="Applies forward from this date; price history is kept." />
+      <UiMoneyField v-model="amount" label="New price (₱)" data-qa="product-price-amount" />
+      <UiField
+        v-model="effectiveFrom"
+        label="Effective date"
+        type="date"
+        hint="Applies forward from this date; price history is kept."
+        data-qa="product-price-effective-from"
+      />
     </div>
 
     <template #footer>
       <div class="flex flex-col gap-2">
-        <p v-if="blockReason != null" id="price-block-reason" class="text-sm text-zinc-600">{{ blockReason }}</p>
-        <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
+        <p v-if="blockReason != null" id="price-block-reason" class="text-sm text-zinc-600" data-qa="product-price-block-reason">{{ blockReason }}</p>
+        <p v-if="error != null" role="alert" class="text-sm text-red-700" data-qa="product-price-error">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
           <UiButton
             size="lg"
             :disabled="blockReason != null"
             :loading="isRunning"
+            data-qa="product-price-save"
             :aria-describedby="blockReason != null ? 'price-block-reason' : undefined"
             @click="submit"
             >Save price</UiButton

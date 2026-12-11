@@ -10,13 +10,13 @@ declare
 begin
   select c.id into approved_customer_id
   from public.customers c
-  where c.rider_id = seed.id(1, 3) and not c.deposit_waived
+  where c.rider_id = seed.scoped_id(1, 3) and not c.deposit_waived
   order by c.id
   limit 1;
 
   select c.id into pending_customer_id
   from public.customers c
-  where c.rider_id = seed.id(1, 4) and not c.deposit_waived
+  where c.rider_id = seed.scoped_id(1, 4) and not c.deposit_waived
   order by c.id
   limit 1;
 
@@ -24,20 +24,20 @@ begin
     raise exception 'Waiver seeds need an unwaived customer for rider1 and rider2';
   end if;
 
-  perform seed.act(seed.id(1, 3), 'rider', seed.at(p_dates[greatest(1, cardinality(p_dates) - 15)], '11:00'));
+  perform seed.act(seed.scoped_id(1, 3), 'rider', seed.at(p_dates[greatest(1, cardinality(p_dates) - 15)], '11:00'));
   request := app.request_waiver(seed.next_id(seed.id_group('approvalRequest')), approved_customer_id);
 
-  perform seed.act(seed.id(1, 1), 'owner', seed.at(p_dates[greatest(1, cardinality(p_dates) - 14)], '09:00'));
+  perform seed.act(seed.scoped_id(1, 1), 'owner', seed.at(p_dates[greatest(1, cardinality(p_dates) - 14)], '09:00'));
   perform app.approve_waiver_request((request ->> 'id')::uuid);
 
-  perform seed.act(seed.id(1, 4), 'rider', seed.at(p_dates[cardinality(p_dates)], '09:15'));
+  perform seed.act(seed.scoped_id(1, 4), 'rider', seed.at(p_dates[cardinality(p_dates)], '09:15'));
   perform app.request_waiver(seed.next_id(seed.id_group('approvalRequest')), pending_customer_id);
 
-  perform seed.act(seed.id(1, 2), 'cashier', seed.at(p_dates[cardinality(p_dates)], '08:45'));
+  perform seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(p_dates[cardinality(p_dates)], '08:45'));
   perform app.create_customer(jsonb_build_object(
     'firstName', 'Estrella',
     'lastName', 'Manalo',
-    'phone', '09171234567',
+    'phone', seed.scoped_phone('09171234567'),
     'address', '22 Sampaguita St., Brgy. San Juan, Taytay, Rizal',
     'allowDuplicateName', true
   ));

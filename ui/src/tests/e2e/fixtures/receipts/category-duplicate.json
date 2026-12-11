@@ -1,0 +1,9 @@
+{
+  "status": 409,
+  "body": {
+    "code": "23505",
+    "details": "Key (COALESCE(parent_id, '00000000-0000-0000-0000-000000000000'::uuid), lower(name::text))=(00000000-0000-0000-0000-000000000000, meals) already exists.",
+    "hint": null,
+    "message": "duplicate key value violates unique constraint \"receipt_categories_name_unique\""
+  }
+}

@@ -89,7 +89,14 @@ async function submit() {
   <UiBottomSheet v-model:open="isOpen" title="Credit settings">
     <div class="flex flex-col gap-4">
       <UiSegmentedControl v-model="creditEnabledDraft" label="Credit" :options="creditOptions" />
-      <UiMoneyField v-if="creditEnabledDraft === 'enabled'" v-model="limitDraft" label="Credit limit override" :hint="limitHint" :error="limitError" />
+      <UiMoneyField
+        v-if="creditEnabledDraft === 'enabled'"
+        v-model="limitDraft"
+        data-qa="customer-credit-limit"
+        label="Credit limit override"
+        :hint="limitHint"
+        :error="limitError"
+      />
       <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
     </div>
 
@@ -98,6 +105,7 @@ async function submit() {
         <p v-if="blockReason != null" :id="reasonId" class="text-sm text-zinc-600">{{ blockReason }}</p>
         <div class="flex justify-end gap-2">
           <UiButton
+            data-qa="customer-credit-submit"
             size="lg"
             :disabled="blockReason != null"
             :aria-describedby="blockReason != null ? reasonId : undefined"

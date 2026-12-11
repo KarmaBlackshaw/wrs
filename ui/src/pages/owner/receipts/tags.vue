@@ -33,7 +33,7 @@ const {
   remove: deleteReceiptTag,
 });
 
-const { isLoading, error } = useResource(() => optionStore.reload());
+const { isLoading, error, reload } = useResource(() => optionStore.reload());
 
 function rowActions(row: TReceiptTag): TRowAction[] {
   return [
@@ -56,7 +56,7 @@ function rowActions(row: TReceiptTag): TRowAction[] {
       :row-key="(row) => row.id"
       :row-label="(row) => row.name"
       :row-actions="rowActions"
-      @retry="optionStore.reload"
+      @retry="reload"
     >
       <template #actions>
         <UiButton data-qa="owner-receipt-tags-add" @click="openAdd()">Add tag</UiButton>

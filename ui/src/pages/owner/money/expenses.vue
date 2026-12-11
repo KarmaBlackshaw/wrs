@@ -148,7 +148,7 @@ function rowActions(row: TExpense): TRowAction[] {
       <template #footer>
         <div v-if="data != null" class="flex items-center justify-between gap-3 px-5 py-3 text-sm">
           <span class="text-zinc-500">Total</span>
-          <UiMoneyText :centavos="data.totals.amount" />
+          <UiMoneyText data-qa="expenses-total" :centavos="data.totals.amount" />
         </div>
         <UiPagination v-if="data != null" v-model:page="page" :total="data.total" :page-size="PAGE_SIZE" @clamp="clampTo" />
       </template>

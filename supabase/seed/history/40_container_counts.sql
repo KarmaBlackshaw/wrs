@@ -11,10 +11,10 @@ declare
   counts jsonb := '[]'::jsonb;
 begin
   if seed.rand(4) < 0.15 then
-    customer_id := seed.pick(4, array(select c.id from public.customers c order by c.id));
+    customer_id := seed.pick(4, array(select c.id from public.customers c where seed.in_scope(c.id) order by c.id));
 
     if customer_id is not null then
-      perform seed.act(seed.id(1, 2), 'cashier', seed.at(p_day, '14:00'));
+      perform seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(p_day, '14:00'));
       held_round := coalesce((app.get_customer(customer_id) -> 'heldByType' ->> 'round')::integer, 0);
 
       if held_round >= 2 then
@@ -27,7 +27,7 @@ begin
   end if;
 
   if seed.rand(4) < 0.06 then
-    perform seed.act(seed.id(1, 1), 'owner', seed.at(p_day, '12:00'));
+    perform seed.act(seed.scoped_id(1, 1), 'owner', seed.at(p_day, '12:00'));
 
     select h.empty into station_empty
     from app.station_holdings() h
@@ -48,7 +48,7 @@ begin
     return;
   end if;
 
-  perform seed.act(seed.id(1, 2), 'cashier', seed.at(p_day, '18:30'));
+  perform seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(p_day, '18:30'));
 
   for holding in
     select h.container_type, h."full", h.empty

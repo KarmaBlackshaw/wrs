@@ -68,31 +68,37 @@ async function submit() {
 </script>
 
 <template>
-  <UiEmptyState v-if="loadError != null" class="mx-auto w-full max-w-xl" title="Couldn't load" :description="loadError.message">
+  <UiEmptyState v-if="loadError != null" data-qa="trip-receive-error" class="mx-auto w-full max-w-xl" title="Couldn't load" :description="loadError.message">
     <template #action>
-      <UiButton variant="secondary" @click="reload">Retry</UiButton>
+      <UiButton data-qa="trip-receive-retry" variant="secondary" @click="reload">Retry</UiButton>
     </template>
   </UiEmptyState>
 
   <div v-else-if="trip != null" class="mx-auto flex w-full max-w-xl flex-col gap-4">
     <UiPageHeader title="Receive return" :subtitle="`Loaded ${formatDateTime(trip.loadedAt)}`" :back="ROUTES.CASHIER.TRIPS.INDEX">
       <template #actions>
-        <UiStatusPill :tone="TRIP_STATUS_TONE[trip.status]">{{ TRIP_STATUS_LABEL[trip.status] }}</UiStatusPill>
-        <UiButton v-if="isReceivable" :loading="isRunning" @click="submit">Submit return</UiButton>
+        <UiStatusPill data-qa="trip-receive-status" :tone="TRIP_STATUS_TONE[trip.status]">{{ TRIP_STATUS_LABEL[trip.status] }}</UiStatusPill>
+        <UiButton v-if="isReceivable" data-qa="trip-receive-submit" :loading="isRunning" @click="submit">Submit return</UiButton>
       </template>
     </UiPageHeader>
 
-    <UiEmptyState v-if="!isReceivable" title="Not ready to receive" description="Only trips the rider has ended can be received.">
+    <UiEmptyState
+      v-if="!isReceivable"
+      data-qa="trip-receive-not-ready"
+      title="Not ready to receive"
+      description="Only trips the rider has ended can be received."
+    >
       <template #action>
         <UiButton :to="ROUTES.CASHIER.TRIPS.INDEX">Back to trips</UiButton>
       </template>
     </UiEmptyState>
 
     <template v-else>
-      <UiCard v-for="line in trip.lines" :key="line.productId" :title="line.productName">
+      <UiCard v-for="line in trip.lines" :key="line.productId" :data-qa="`trip-receive-line-${line.productId}`" :title="line.productName">
         <p class="text-sm text-zinc-500">Loaded {{ line.loaded }}, expected {{ line.expectedFull }} full, {{ line.emptiesCollected }} empty</p>
         <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <UiStepper
+            :data-qa="`trip-receive-full-${line.productId}`"
             label="Full returned"
             :model-value="counted[line.productId]?.full ?? 0"
             :min="0"
@@ -100,6 +106,7 @@ async function submit() {
             @update:model-value="(value) => setFull(line.productId, value)"
           />
           <UiStepper
+            :data-qa="`trip-receive-empty-${line.productId}`"
             label="Empties returned"
             :model-value="counted[line.productId]?.empty ?? 0"
             :min="0"
@@ -110,13 +117,13 @@ async function submit() {
       </UiCard>
 
       <UiCard title="Cash">
-        <p class="text-sm text-zinc-500">Expected <UiMoneyText :centavos="trip.expectedCash" size="sm" /></p>
-        <UiMoneyPad v-model="cashAmount" class="mt-2" :suggestion="trip.expectedCash" />
+        <p class="text-sm text-zinc-500">Expected <UiMoneyText data-qa="trip-receive-expected-cash" :centavos="trip.expectedCash" size="sm" /></p>
+        <UiMoneyPad v-model="cashAmount" data-qa="trip-receive-pad" class="mt-2" :suggestion="trip.expectedCash" />
       </UiCard>
 
-      <p v-if="error != null" role="alert" class="text-sm text-red-700">
+      <p v-if="error != null" data-qa="trip-receive-alert" role="alert" class="text-sm text-red-700">
         {{ error.message }}
-        <RouterLink v-if="isDrawerClosed" :to="ROUTES.CASHIER.INDEX" class="underline">Open the drawer</RouterLink>
+        <RouterLink v-if="isDrawerClosed" data-qa="trip-receive-open-drawer" :to="ROUTES.CASHIER.INDEX" class="underline">Open the drawer</RouterLink>
       </p>
     </template>
   </div>

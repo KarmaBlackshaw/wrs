@@ -1,0 +1,33 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "at": "2026-12-10T21:27:07.694Z",
+        "id": "9efdce80-0e04-47ca-b653-499a4c287b21",
+        "ph": 7,
+        "tds": 5,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "isOutOfRange": false,
+        "loggedByName": "Ligaya Santos"
+      },
+      {
+        "at": "2026-12-10T21:27:07.694Z",
+        "id": "5774e4c0-ffee-4d55-8366-c62836b39469",
+        "ph": 6.9,
+        "tds": 14,
+        "loggedBy": "00000000-0000-4000-8000-000100000002",
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "isOutOfRange": true,
+        "loggedByName": "Ligaya Santos"
+      }
+    ],
+    "total": 2,
+    "pageSize": 20
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "b7ffaabe-10c2-4f47-b2bc-ea28e051e3d8",
+        "status": "open",
+        "endedAt": null,
+        "riderId": "00000000-0000-4000-8000-000100000003",
+        "loadedAt": "2026-12-10T21:27:07.695Z",
+        "createdAt": "2026-12-10T21:27:07.695Z",
+        "createdBy": "00000000-0000-4000-8000-000100000002",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "receivedBy": null,
+        "returnedAt": null,
+        "cashRemitted": null,
+        "cashVariance": null,
+        "expectedCash": 20500,
+        "reconciledAt": null,
+        "reconciledBy": null,
+        "createdByName": "Ligaya Santos",
+        "receivedByName": null,
+        "reconciledByName": null,
+        "receivedDrawerSessionId": null
+      }
+    ],
+    "total": 1,
+    "pageSize": 20
+  }
+}

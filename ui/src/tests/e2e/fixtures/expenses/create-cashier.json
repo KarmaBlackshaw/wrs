@@ -1,0 +1,24 @@
+{
+  "status": 200,
+  "body": {
+    "amount": 15000,
+    "categoryId": "00000000-0000-4000-8000-000800000004",
+    "categoryName": "Fuel",
+    "consumableId": null,
+    "createdAt": "2026-12-10T22:39:58.732Z",
+    "date": "2026-12-11",
+    "deletedAt": null,
+    "deletedBy": null,
+    "drawerSessionId": "7e16f6df-f92c-4f3f-96b8-1db4e5a63aa5",
+    "id": "43cb74af-8c57-442e-9041-8aa21b8ab95f",
+    "note": "Delivery fuel",
+    "paidBy": "00000000-0000-4000-8000-000100000002",
+    "paidByName": "Ligaya Santos",
+    "qty": null,
+    "receiptFileId": null,
+    "refId": null,
+    "refType": null,
+    "source": "drawer",
+    "updatedAt": "2026-12-10T22:39:58.732Z"
+  }
+}

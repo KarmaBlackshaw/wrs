@@ -42,22 +42,27 @@ function deliverTo({ id }: TCustomer) {
   <div class="flex flex-col gap-4">
     <UiPageHeader title="Today's trip" :subtitle="trip != null ? `Trip ${trip.id}` : undefined">
       <template #actions>
-        <UiButton v-if="trip != null && isOpen" :to="ROUTES.RIDER.TRIP_RETURN(trip.id)">End trip</UiButton>
-        <UiButton v-else-if="trip != null" variant="secondary" :to="ROUTES.RIDER.TRIP_RETURN(trip.id)">Return summary</UiButton>
+        <UiButton v-if="trip != null && isOpen" data-qa="trip-end" :to="ROUTES.RIDER.TRIP_RETURN(trip.id)">End trip</UiButton>
+        <UiButton v-else-if="trip != null" data-qa="trip-return-summary" variant="secondary" :to="ROUTES.RIDER.TRIP_RETURN(trip.id)">Return summary</UiButton>
       </template>
     </UiPageHeader>
 
-    <UiEmptyState v-if="!isHydrated" title="Loading" description="Reading your saved trip." />
+    <UiEmptyState v-if="!isHydrated" data-qa="trip-empty" title="Loading" description="Reading your saved trip." />
 
-    <UiEmptyState v-else-if="trip == null" title="No open trip" description="Ask your cashier to load out a trip to get started." />
+    <UiEmptyState v-else-if="trip == null" data-qa="trip-empty" title="No open trip" description="Ask your cashier to load out a trip to get started." />
 
     <template v-else>
-      <UiEmptyState v-if="!isOpen" title="Trip ended" description="Hand the empties, unsold stock and cash to your cashier. Deliveries are locked." />
+      <UiEmptyState
+        v-if="!isOpen"
+        data-qa="trip-ended"
+        title="Trip ended"
+        description="Hand the empties, unsold stock and cash to your cashier. Deliveries are locked."
+      />
 
       <div class="grid grid-cols-3 gap-3">
-        <UiStatCard label="Loaded">{{ loaded }}</UiStatCard>
-        <UiStatCard label="Delivered" tone="ok">{{ delivered }}</UiStatCard>
-        <UiStatCard label="Left" :tone="left === 0 ? 'ok' : 'default'">{{ left }}</UiStatCard>
+        <UiStatCard data-qa="trip-loaded" label="Loaded">{{ loaded }}</UiStatCard>
+        <UiStatCard data-qa="trip-delivered" label="Delivered" tone="ok">{{ delivered }}</UiStatCard>
+        <UiStatCard data-qa="trip-left" label="Left" :tone="left === 0 ? 'ok' : 'default'">{{ left }}</UiStatCard>
       </div>
 
       <UiDataTable
@@ -79,7 +84,7 @@ function deliverTo({ id }: TCustomer) {
           </span>
         </template>
         <template #empty>
-          <UiEmptyState title="No customers" description="Add a customer from the Customers tab." />
+          <UiEmptyState data-qa="trip-customers-empty" title="No customers" description="Add a customer from the Customers tab." />
         </template>
       </UiDataTable>
     </template>

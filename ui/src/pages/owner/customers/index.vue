@@ -132,9 +132,9 @@ function openCustomer({ id }: TCustomer) {
       @row-click="openCustomer"
     >
       <template #actions>
-        <UiSearchInput v-model="search" label="Search customers" />
+        <UiSearchInput v-model="search" data-qa="customers-search" label="Search customers" />
         <UiButton v-if="riderId && data?.total" variant="secondary" :loading="isListingIds" @click="openDistribute">{{ distributeLabel }}</UiButton>
-        <UiButton @click="isAddOpen = true">Add customer</UiButton>
+        <UiButton data-qa="customers-add" @click="isAddOpen = true">Add customer</UiButton>
       </template>
       <template #filters>
         <UiFilterChip label="Show" :value="showLabel" @clear="show = 'all'">

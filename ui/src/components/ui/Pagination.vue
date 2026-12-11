@@ -62,9 +62,17 @@ async function step(delta: number) {
 
 <template>
   <nav v-if="total > pageSize" :aria-label="label" class="flex flex-wrap items-center justify-between gap-2">
-    <p aria-live="polite" class="text-sm text-zinc-500 tabular-nums">{{ rangeStart }}–{{ rangeEnd }} of {{ total }}</p>
+    <p data-qa="pagination-summary" aria-live="polite" class="text-sm text-zinc-500 tabular-nums">{{ rangeStart }}–{{ rangeEnd }} of {{ total }}</p>
     <div class="flex flex-wrap items-center gap-2">
-      <button ref="prevButton" type="button" aria-label="Previous page" :class="[itemBase, idleClasses]" :disabled="page <= 1" @click="step(-1)">
+      <button
+        ref="prevButton"
+        data-qa="pagination-prev"
+        type="button"
+        aria-label="Previous page"
+        :class="[itemBase, idleClasses]"
+        :disabled="page <= 1"
+        @click="step(-1)"
+      >
         <IconCaretLeft class="size-4" />
       </button>
       <span class="text-sm text-zinc-700 tabular-nums sm:hidden">Page {{ page }} of {{ lastPage }}</span>
@@ -81,7 +89,15 @@ async function step(delta: number) {
           {{ item }}
         </button>
       </template>
-      <button ref="nextButton" type="button" aria-label="Next page" :class="[itemBase, idleClasses]" :disabled="page >= lastPage" @click="step(1)">
+      <button
+        ref="nextButton"
+        data-qa="pagination-next"
+        type="button"
+        aria-label="Next page"
+        :class="[itemBase, idleClasses]"
+        :disabled="page >= lastPage"
+        @click="step(1)"
+      >
         <IconCaretRight class="size-4" />
       </button>
     </div>

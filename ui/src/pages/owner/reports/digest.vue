@@ -39,26 +39,28 @@ function selectDay(day: { date: string }) {
     <div class="grid gap-4 lg:grid-cols-[auto_1fr] lg:items-start">
       <div class="@container flex min-w-0 flex-col gap-3">
         <UiField v-model="selectedDate" data-qa="digest-day-field" class="sm:w-48" label="Day" type="date" :max="today" />
-        <UiCard v-if="selectedDay" :title="formatDate(selectedDay.date)">
+        <UiCard v-if="selectedDay" data-qa="digest-day" :title="formatDate(selectedDay.date)">
           <div data-qa="digest-stats-grid" class="grid grid-cols-1 gap-3 @md:grid-cols-2 @4xl:grid-cols-4">
-            <UiStatCard label="Cash sales">
+            <UiStatCard data-qa="digest-cash-sales" label="Cash sales">
               <UiMoneyText :centavos="selectedDay.salesCash" size="lg" />
             </UiStatCard>
-            <UiStatCard label="Credit sales">
+            <UiStatCard data-qa="digest-credit-sales" label="Credit sales">
               <UiMoneyText :centavos="selectedDay.salesCredit" size="lg" />
             </UiStatCard>
-            <UiStatCard label="Collections">
+            <UiStatCard data-qa="digest-collections" label="Collections">
               <UiMoneyText :centavos="selectedDay.collections" size="lg" />
             </UiStatCard>
-            <UiStatCard label="Expenses">
+            <UiStatCard data-qa="digest-expenses" label="Expenses">
               <UiMoneyText :centavos="selectedDay.expenses" size="lg" />
             </UiStatCard>
-            <UiStatCard label="Variances" :tone="statTone(selectedDay.variances)">
+            <UiStatCard data-qa="digest-variances" label="Variances" :tone="statTone(selectedDay.variances)">
               <UiMoneyText :centavos="selectedDay.variances" size="lg" :tone="statTone(selectedDay.variances)" />
             </UiStatCard>
-            <UiStatCard label="Low stock" :tone="statTone(selectedDay.lowStockCount)">{{ selectedDay.lowStockCount }}</UiStatCard>
-            <UiStatCard label="Maintenance due" :tone="statTone(selectedDay.maintenanceDueCount)">{{ selectedDay.maintenanceDueCount }}</UiStatCard>
-            <UiStatCard label="Tests due" :tone="statTone(selectedDay.testsDueCount)">{{ selectedDay.testsDueCount }}</UiStatCard>
+            <UiStatCard data-qa="digest-low-stock" label="Low stock" :tone="statTone(selectedDay.lowStockCount)">{{ selectedDay.lowStockCount }}</UiStatCard>
+            <UiStatCard data-qa="digest-maintenance-due" label="Maintenance due" :tone="statTone(selectedDay.maintenanceDueCount)">{{
+              selectedDay.maintenanceDueCount
+            }}</UiStatCard>
+            <UiStatCard data-qa="digest-tests-due" label="Tests due" :tone="statTone(selectedDay.testsDueCount)">{{ selectedDay.testsDueCount }}</UiStatCard>
           </div>
         </UiCard>
         <UiEmptyState v-else-if="dayError" title="Couldn't load" :description="dayError.message">

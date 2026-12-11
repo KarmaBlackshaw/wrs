@@ -1,0 +1,27 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "full": 3,
+        "empty": 5,
+        "label": "Mario Cruz",
+        "locationId": "00000000-0000-4000-8000-000100000003",
+        "locationKind": "rider",
+        "containerType": "round"
+      },
+      {
+        "full": 6,
+        "empty": 11,
+        "label": "Ramil Bautista",
+        "locationId": "00000000-0000-4000-8000-000100000004",
+        "locationKind": "rider",
+        "containerType": "round"
+      }
+    ],
+    "total": 2,
+    "pageSize": 20
+  }
+}

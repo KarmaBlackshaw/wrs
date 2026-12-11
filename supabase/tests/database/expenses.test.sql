@@ -3,6 +3,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(88);
 
+do $$
+begin
+  perform pg_temp.use_own_seed_scope();
+end
+$$;
+
 create temp table ex_ids (
   label text primary key,
   id uuid not null default gen_random_uuid()
@@ -658,10 +664,10 @@ select is(
     from ex_seeded s
   ),
   jsonb_build_array(
-    jsonb_build_array(4, 'owner', seed.id(8, 5), 37400, 'Pump repair', seed.id(1, 1)),
-    jsonb_build_array(3, 'owner', seed.id(8, 8), 1500000, 'Monthly rent', seed.id(1, 1)),
-    jsonb_build_array(0, 'drawer', seed.id(8, 9), 23100, 'Ice bags', seed.id(1, 2)),
-    jsonb_build_array(0, 'owner', seed.id(8, 3), 131100, 'Source water delivery', seed.id(1, 1))
+    jsonb_build_array(4, 'owner', seed.id(8, 5), 37400, 'Pump repair', seed.scoped_id(1, 1)),
+    jsonb_build_array(3, 'owner', seed.id(8, 8), 1500000, 'Monthly rent', seed.scoped_id(1, 1)),
+    jsonb_build_array(0, 'drawer', seed.id(8, 9), 23100, 'Ice bags', seed.scoped_id(1, 2)),
+    jsonb_build_array(0, 'owner', seed.id(8, 3), 131100, 'Source water delivery', seed.scoped_id(1, 1))
   ),
   'hook 60 on window indexes 0..4 (run_history sets wrs.seed_days) with mulberry32(7): idx 0 rand 0.0117 < 0.05 -> repairs 300 + floor(0.0620 * 1201) = 374 pesos, drawer 0.9769 skips; idx 1 (1 % 15 = 1) rent 15000, 0.6990 and 0.5215 skip; idx 2 and 3 skip; idx 4 (4 % 10 = 4) water 1311, drawer 0.1559 < 0.25 -> Ice bags 231'
 );
@@ -670,7 +676,7 @@ select is(
   (
     select s.drawer_session_id = d.id and d.closed_at is null
     from ex_seeded s
-    join public.drawer_sessions d on d.cashier_id = seed.id(1, 2) and d.closed_at is null
+    join public.drawer_sessions d on d.cashier_id = seed.scoped_id(1, 2) and d.closed_at is null
     where s.source = 'drawer'
   ),
   true,

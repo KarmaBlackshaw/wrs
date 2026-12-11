@@ -3,6 +3,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(70);
 
+do $$
+begin
+  perform pg_temp.use_own_seed_scope();
+end
+$$;
+
 create temp table mw_people (
   label text primary key,
   id uuid not null default gen_random_uuid(),
@@ -270,12 +276,12 @@ select is(
     from mw_seed_water w
   ),
   jsonb_build_array(
-    jsonb_build_array(2, 6, 7.3, seed.id(1, 2)),
-    jsonb_build_array(2, 3, 7.1, seed.id(1, 2)),
-    jsonb_build_array(1, 2, 7.1, seed.id(1, 2)),
-    jsonb_build_array(1, 7, 7.0, seed.id(1, 2)),
-    jsonb_build_array(0, 8, 6.7, seed.id(1, 2)),
-    jsonb_build_array(0, 14, 7.3, seed.id(1, 2))
+    jsonb_build_array(2, 6, 7.3, seed.scoped_id(1, 2)),
+    jsonb_build_array(2, 3, 7.1, seed.scoped_id(1, 2)),
+    jsonb_build_array(1, 2, 7.1, seed.scoped_id(1, 2)),
+    jsonb_build_array(1, 7, 7.0, seed.scoped_id(1, 2)),
+    jsonb_build_array(0, 8, 6.7, seed.scoped_id(1, 2)),
+    jsonb_build_array(0, 14, 7.3, seed.scoped_id(1, 2))
   ),
   'hook 50 with mulberry32(5): idx 0 08:30 tds 2 + floor(0.6898 * 7) = 6, ph (65 + floor(0.7727 * 11)) / 10 = 7.3; 15:30 tds 2 + floor(0.2198 * 7) = 3, ph 7.1 (0.6232); idx 1 tds 2 (0.0851) ph 7.1 (0.5922), tds 7 (0.7201) ph 7.0 (0.4581); idx 2 (last) 08:30 tds 8 (0.9056) ph 6.7 (0.2294), 15:30 OUT_OF_RANGE_TDS 14 with no tds draw, ph 7.3 (0.7799); all logged by SEED_ACTOR.cashier'
 );
@@ -296,9 +302,9 @@ select is(
     where m.at <= seed.run_now()
   ),
   jsonb_build_array(
-    jsonb_build_array(2, 101000, seed.id(1, 2)),
-    jsonb_build_array(1, 102000, seed.id(1, 2)),
-    jsonb_build_array(0, 103000, seed.id(1, 2))
+    jsonb_build_array(2, 101000, seed.scoped_id(1, 2)),
+    jsonb_build_array(1, 102000, seed.scoped_id(1, 2)),
+    jsonb_build_array(0, 103000, seed.scoped_id(1, 2))
   ),
   'hook 50 logs METER_START + LITERS_PER_DAY * (index + 1) at 18:00: 100000 + 1000 * 1 = 101000, 102000, 103000'
 );
@@ -309,9 +315,9 @@ select is(
     from mw_seed_logs l
   ),
   jsonb_build_array(
-    jsonb_build_array(2, seed.id(5, 6), 101000, seed.id(1, 1)),
-    jsonb_build_array(1, seed.id(5, 5), 102000, seed.id(1, 1)),
-    jsonb_build_array(0, seed.id(5, 3), 103000, seed.id(1, 1))
+    jsonb_build_array(2, seed.id(5, 6), 101000, seed.scoped_id(1, 1)),
+    jsonb_build_array(1, seed.id(5, 5), 102000, seed.scoped_id(1, 1)),
+    jsonb_build_array(0, seed.id(5, 3), 103000, seed.scoped_id(1, 1))
   ),
   'hook 55 REPLACEMENT_DAYS: idx 0 UV lamp, idx 1 RO membrane, idx 2 sediment filter, each at 18:30 by SEED_ACTOR.owner with meterLiters = latestMeterReading() = that day''s 18:00 reading'
 );
@@ -323,9 +329,9 @@ select is(
     join public.stock_entries s on s.ref_id = l.id
   ),
   jsonb_build_array(
-    jsonb_build_array(seed.id(5, 6), 'maintenance', -1, 'maintenance_log', seed.id(1, 1)),
-    jsonb_build_array(seed.id(5, 5), 'maintenance', -1, 'maintenance_log', seed.id(1, 1)),
-    jsonb_build_array(seed.id(5, 3), 'maintenance', -1, 'maintenance_log', seed.id(1, 1))
+    jsonb_build_array(seed.id(5, 6), 'maintenance', -1, 'maintenance_log', seed.scoped_id(1, 1)),
+    jsonb_build_array(seed.id(5, 5), 'maintenance', -1, 'maintenance_log', seed.scoped_id(1, 1)),
+    jsonb_build_array(seed.id(5, 3), 'maintenance', -1, 'maintenance_log', seed.scoped_id(1, 1))
   ),
   'every seeded replacement books one maintenance stock entry of qty -1 referencing its log'
 );
@@ -338,13 +344,10 @@ select ok(
   'seeded water readings and the maintenance list render with no +00:00 timestamps'
 );
 
-delete from public.lab_tests l where l.file_id in (seed.id(34, 1), seed.id(34, 2));
-delete from public.files f where f.id in (seed.id(34, 1), seed.id(34, 2));
-
 insert into storage.objects (bucket_id, name, metadata)
-select 'files', seed.id(34, n)::text, '{"mimetype":"application/pdf","size":193}'::jsonb
+select 'files', seed.scoped_id(34, n)::text, '{"mimetype":"application/pdf","size":193}'::jsonb
 from generate_series(1, 2) as n
-where not exists (select 1 from storage.objects o where o.bucket_id = 'files' and o.name = seed.id(34, n)::text);
+where not exists (select 1 from storage.objects o where o.bucket_id = 'files' and o.name = seed.scoped_id(34, n)::text);
 
 select lives_ok(
   $$select seed.hook_lab_tests_after(array[current_date - 1, current_date], current_date)$$,
@@ -375,10 +378,10 @@ select is(
     where l.id not in (select p.id from mw_pre_labs p)
   ),
   jsonb_build_array(
-    jsonb_build_array('Bacteriological (coliform)', 43, 'Negative, safe to drink', 5, seed.id(34, 1), 'Bacteriological (coliform).pdf', seed.id(1, 1), seed.id(1, 1), true),
-    jsonb_build_array('Physical-chemical', 15, 'Within standards', 60, seed.id(34, 2), 'Physical-chemical.pdf', seed.id(1, 1), seed.id(1, 1), true)
+    jsonb_build_array('Bacteriological (coliform)', 43, 'Negative, safe to drink', 5, seed.scoped_id(34, 1), 'Bacteriological (coliform).pdf', seed.scoped_id(1, 1), seed.scoped_id(1, 1), true),
+    jsonb_build_array('Physical-chemical', 15, 'Within standards', 60, seed.scoped_id(34, 2), 'Physical-chemical.pdf', seed.scoped_id(1, 1), seed.scoped_id(1, 1), true)
   ),
-  'hook 65: dates[2] = today - 43 and dates[30] = today - 15 at 10:00 by SEED_ACTOR.owner, nextDue addDays(today, 5) and addDays(today, 60), files seed.id(34, 1..2) named <type>.pdf'
+  'hook 65: dates[2] = today - 43 and dates[30] = today - 15 at 10:00 by SEED_ACTOR.owner, nextDue addDays(today, 5) and addDays(today, 60), files seed.scoped_id(34, 1..2) named <type>.pdf'
 );
 
 select ok(

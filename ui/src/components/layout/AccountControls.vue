@@ -29,8 +29,14 @@ const roleOptions = computed(() => authStore.me?.roles.map((role) => ({ value: r
 
 <template>
   <div class="flex flex-col gap-4">
-    <UiSelect v-if="authStore.me && authStore.me.roles.length > 1" v-model="activeRole" label="Switch role" :options="roleOptions" />
-    <UiButton variant="ghost" block @click="logout">
+    <UiSelect
+      v-if="authStore.me && authStore.me.roles.length > 1"
+      v-model="activeRole"
+      data-qa="account-switch-role"
+      label="Switch role"
+      :options="roleOptions"
+    />
+    <UiButton data-qa="account-logout" variant="ghost" block @click="logout">
       <IconSignOut class="size-5" />
       Log out
     </UiButton>

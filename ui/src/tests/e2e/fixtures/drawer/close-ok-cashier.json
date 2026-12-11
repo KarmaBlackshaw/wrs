@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "body": {
+    "cashierId": "00000000-0000-4000-8000-000100000002",
+    "cashierName": "Ligaya Santos",
+    "closedAt": "2026-12-10T22:39:58.732Z",
+    "countedCash": 335600,
+    "createdAt": "2026-12-10T21:27:07.695Z",
+    "expectedCash": 335600,
+    "id": "7e16f6df-f92c-4f3f-96b8-1db4e5a63aa5",
+    "openedAt": "2026-12-10T21:27:07.695Z",
+    "openingCash": 200000,
+    "updatedAt": "2026-12-10T22:39:58.732Z",
+    "variance": 0
+  }
+}

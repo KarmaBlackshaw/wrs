@@ -1,0 +1,13 @@
+{
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "codes": ["delivery.duplicate"],
+        "conflictId": "8ccebd8d-cdcf-4964-937d-982a4b0a82db",
+        "opId": "00000000-0000-4000-8000-00e2e0000002",
+        "status": "conflict"
+      }
+    ]
+  }
+}

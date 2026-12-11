@@ -3,6 +3,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(128);
 
+do $$
+begin
+  perform pg_temp.use_own_seed_scope();
+end
+$$;
+
 create temp table cl_ids (
   label text primary key,
   id uuid not null default gen_random_uuid()
@@ -828,7 +834,7 @@ select is(
       order by k.date, k.container_type
     )
     from public.container_counts k
-    where k.date in ((seed.window(2))[1], (seed.window(2))[2]) and k.created_by = seed.id(1, 2)
+    where k.date in ((seed.window(2))[1], (seed.window(2))[2]) and k.created_by = seed.scoped_id(1, 2)
   ),
   '[[0,"round",104,1,104,1],[0,"slim",1,1000,1,1001],[1,"round",104,0,104,1],[1,"slim",1,1001,1,1001]]'::jsonb,
   'hook 40 counts every past day: full = held; empty draws (day 1 round 0.2217 keep, slim 0.0818 minus 1; day 2 round 0.0774 minus 1, slim 0.9739 keep) give 1, 1001 - 1 = 1000, 1 - 1 = 0, 1001'
@@ -838,7 +844,7 @@ select ok(
   (
     select bool_and(k.created_at = (k.date + time '18:30') at time zone 'Asia/Manila') and count(*) = 4
     from public.container_counts k
-    where k.date in ((seed.window(2))[1], (seed.window(2))[2]) and k.created_by = seed.id(1, 2)
+    where k.date in ((seed.window(2))[1], (seed.window(2))[2]) and k.created_by = seed.scoped_id(1, 2)
   ),
   'hook 40 counts are stamped 18:30 Manila by the seed cashier'
 );
@@ -857,7 +863,7 @@ select is(
 );
 
 create temp table cl_pick as
-select (array(select c.id from public.customers c order by c.id))[floor(0.3429913413710892::double precision * (select count(*) from public.customers))::int + 1] as id;
+select (array(select c.id from public.customers c where seed.in_scope(c.id) order by c.id))[floor(0.3429913413710892::double precision * (select count(*) from public.customers c where seed.in_scope(c.id)))::int + 1] as id;
 
 insert into public.container_movements (id, created_at, type, container_type, qty, "full", from_location, to_location, customer_id, ref_type, ref_id, created_by)
 select gen_random_uuid(), '2000-01-31T03:00:00Z', 'to_customer', 'round',
@@ -883,7 +889,7 @@ select is(
 
 select is(
   (
-    select jsonb_agg(jsonb_build_array(m.type, m.container_type, m.qty, m."full", m.from_location, m.to_location, m.created_by = seed.id(1, 2), app.iso(m.created_at)))
+    select jsonb_agg(jsonb_build_array(m.type, m.container_type, m.qty, m."full", m.from_location, m.to_location, m.created_by = seed.scoped_id(1, 2), app.iso(m.created_at)))
     from public.container_movements m
     where m.customer_id = (select p.id from cl_pick p) and m.ref_type = 'container_return' and m.created_at >= '2000-02-01T00:00:00Z' and m.created_at < '2000-02-02T00:00:00Z'
   ),
@@ -893,7 +899,7 @@ select is(
 
 select is(
   (
-    select jsonb_agg(jsonb_build_array(m.type, m.container_type, m.qty, m."full", m.from_location, m.to_location, m.ref_type, m.created_by = seed.id(1, 1), app.iso(m.created_at)))
+    select jsonb_agg(jsonb_build_array(m.type, m.container_type, m.qty, m."full", m.from_location, m.to_location, m.ref_type, m.created_by = seed.scoped_id(1, 1), app.iso(m.created_at)))
     from public.container_movements m
     where m.reason = 'Cracked during washing' and m.created_at >= '2000-02-01T00:00:00Z' and m.created_at < '2000-02-02T00:00:00Z'
   ),
