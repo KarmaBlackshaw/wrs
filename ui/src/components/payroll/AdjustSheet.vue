@@ -18,7 +18,11 @@ const DIRECTION_OPTIONS: TOption<TDirection>[] = [
 ];
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(addPayAdjustment, { inline: ["payroll.finalized", "validation"], onQueued: () => (line.value = undefined) });
+
+const { run, isRunning, isQueued, error } = useAction(addPayAdjustment, {
+  inline: ["payroll.finalized", "validation"],
+  onQueued: () => (line.value = undefined),
+});
 
 const open = computed({
   get: () => line.value != null,
@@ -52,7 +56,7 @@ async function submit() {
 
   await run({ id: runId, body: { employeeId: line.value.employeeId, amount: signed, reason: reason.value.trim() } });
 
-  if (error.value != null) {
+  if (error.value != null || isQueued.value) {
     return;
   }
 
@@ -67,15 +71,15 @@ async function submit() {
     <div class="flex flex-col gap-4">
       <p class="text-sm text-zinc-500">{{ line?.employeeName }}</p>
       <UiSelect v-model="direction" label="Type" :options="DIRECTION_OPTIONS" />
-      <UiMoneyField v-model="amount" label="Amount" />
-      <UiField v-model="reason" label="Reason" maxlength="255" required />
+      <UiMoneyField v-model="amount" data-qa="payroll-adjust-amount" label="Amount" />
+      <UiField v-model="reason" data-qa="payroll-adjust-reason" label="Reason" maxlength="255" required />
     </div>
 
     <template #footer>
       <div class="flex flex-col gap-2">
         <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
-          <UiButton :disabled="!canSubmit" :loading="isRunning" @click="submit">Save adjustment</UiButton>
+          <UiButton data-qa="payroll-adjust-submit" :disabled="!canSubmit" :loading="isRunning" @click="submit">Save adjustment</UiButton>
         </div>
       </div>
     </template>

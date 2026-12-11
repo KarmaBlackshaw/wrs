@@ -16,6 +16,7 @@ export function useExpenseDraft({
   const toast = useToast();
   const expenseCategoryStore = useExpenseCategoryStore();
   const { options: categoryOptions } = storeToRefs(expenseCategoryStore);
+  const { run: loadCategories } = useAction(expenseCategoryStore.load);
   const { data: consumables, reload: reloadConsumables } = useResource(listConsumables);
   const syncStore = useSyncStore();
   const { run: runUpload, isRunning: isUploading } = useAction(syncStore.uploadFile);
@@ -71,7 +72,7 @@ export function useExpenseDraft({
     receipt.value = undefined;
     isLocked.value = false;
 
-    await Promise.all([expenseCategoryStore.load(), reloadConsumables()]);
+    await Promise.all([loadCategories(), reloadConsumables()]);
 
     if (current == null) {
       categoryId.value = categoryOptions.value[0]?.value;

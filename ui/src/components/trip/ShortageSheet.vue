@@ -9,7 +9,7 @@ const trip = defineModel<TTripDetail>("trip");
 const emit = defineEmits<{ submit: [] }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createShortage, { inline: ["validation", "conflict"], onQueued: () => (trip.value = undefined) });
+const { run, isRunning, isQueued, error } = useAction(createShortage, { inline: ["validation", "conflict"], onQueued: () => (trip.value = undefined) });
 
 const cash = ref(0);
 const containers = ref(0);
@@ -46,7 +46,7 @@ async function submit() {
   hasSubmitted.value = true;
   await run({ source: "trip", refId: current.id, cash: cash.value, containers: containers.value });
 
-  if (error.value != null) {
+  if (error.value != null || isQueued.value) {
     return;
   }
 
@@ -59,15 +59,15 @@ async function submit() {
 <template>
   <UiBottomSheet v-model:open="isOpen" title="Record shortage">
     <div class="flex flex-col gap-4">
-      <UiStepper v-model="containers" label="Containers short" :min="0" :max="999" />
-      <UiMoneyPad v-model="cash" :suggestion="suggestedCash" />
+      <UiStepper v-model="containers" data-qa="trip-shortage-containers" label="Containers short" :min="0" :max="999" />
+      <UiMoneyPad v-model="cash" data-qa="trip-shortage-pad" :suggestion="suggestedCash" />
     </div>
 
     <template #footer>
       <div class="flex flex-col gap-2">
         <p v-if="hasSubmitted && error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
-          <UiButton :disabled="!isValid" :loading="isRunning" @click="submit">Save shortage</UiButton>
+          <UiButton data-qa="trip-shortage-submit" :disabled="!isValid" :loading="isRunning" @click="submit">Save shortage</UiButton>
         </div>
       </div>
     </template>

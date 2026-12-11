@@ -10,7 +10,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createStockEntry, { inline: ["validation"], onQueued: () => (consumable.value = undefined) });
+const { run, isRunning, isQueued, error } = useAction(createStockEntry, { inline: ["validation"], onQueued: () => (consumable.value = undefined) });
 
 const open = computed({
   get: () => consumable.value != null,
@@ -52,7 +52,7 @@ async function submit() {
 
   await run({ kind: "stock_take", consumableId: consumable.value.id, counted: countedQty.value, reason: reason.value.trim() });
 
-  if (error.value != null) {
+  if (error.value != null || isQueued.value) {
     return;
   }
 

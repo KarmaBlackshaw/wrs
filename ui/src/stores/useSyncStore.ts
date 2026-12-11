@@ -380,13 +380,17 @@ export const useSyncStore = defineStore("sync", () => {
       return;
     }
 
-    const conflict = await db.get("conflicts", opId);
+    const tx = db.transaction("conflicts", "readwrite");
+    const conflict = await tx.store.get(opId);
 
     if (conflict?.op.kind !== "rpc.call") {
+      await tx.done;
+
       return;
     }
 
-    await db.delete("conflicts", opId);
+    await tx.store.delete(opId);
+    await tx.done;
     await enqueue({ kind: "rpc.call", payload: conflict.op.payload });
   }
 

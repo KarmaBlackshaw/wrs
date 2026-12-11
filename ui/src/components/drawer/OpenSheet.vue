@@ -6,7 +6,7 @@ const open = defineModel<boolean>("open", { default: false });
 const emit = defineEmits<{ submit: [] }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(openDrawer, { inline: ["drawer.open_exists"], onQueued: () => (open.value = false) });
+const { run, isRunning, isQueued, error } = useAction(openDrawer, { inline: ["drawer.open_exists"], onQueued: () => (open.value = false) });
 
 const openingCash = ref(0);
 
@@ -19,7 +19,7 @@ watch(open, (isOpen) => {
 async function submit() {
   await run({ openingCash: openingCash.value });
 
-  if (error.value != null) {
+  if (error.value != null || isQueued.value) {
     return;
   }
 

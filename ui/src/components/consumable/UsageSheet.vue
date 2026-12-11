@@ -13,7 +13,7 @@ const productStore = useProductStore();
 const { products } = storeToRefs(productStore);
 const toast = useToast();
 
-const { run, isRunning, error } = useAction(putConsumableUsages, {
+const { run, isRunning, isQueued, error } = useAction(putConsumableUsages, {
   inline: ["validation", "reference.not_found"],
   onQueued: () => (consumable.value = undefined),
 });
@@ -76,7 +76,7 @@ async function submit() {
 
   await run({ id: consumable.value.id, body: { usages } });
 
-  if (error.value != null) {
+  if (error.value != null || isQueued.value) {
     return;
   }
 
@@ -113,6 +113,7 @@ async function submit() {
         <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
           <UiButton
+            data-qa="consumable-usage-save"
             :disabled="blockReason != null"
             :loading="isRunning"
             :aria-describedby="blockReason != null ? 'usage-block-reason' : undefined"
