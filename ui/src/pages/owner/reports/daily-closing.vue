@@ -99,7 +99,10 @@ function printPdf() {
         <UiStatCard label="Delivery sales" :hint="`Cash ${formatMoney(report.station.deliverySales.cash)}`">
           <UiMoneyText :centavos="report.station.deliverySales.total" size="lg" />
         </UiStatCard>
-        <UiStatCard label="Collections" :hint="`${report.station.collections.count} payments`">
+        <UiStatCard
+          label="Collections"
+          :hint="`${report.station.collections.count} payments, outside the drawer ${formatMoney(report.station.ownerCollections.total)}`"
+        >
           <UiMoneyText :centavos="report.station.collections.total" size="lg" />
         </UiStatCard>
         <UiStatCard label="Drawer expenses" :hint="`Owner expenses ${formatMoney(report.station.ownerExpenses)}`">

@@ -21,6 +21,7 @@ export function buildDailyClosingPdfSections(report: TDailyClosingReport): TRepo
         ["Walk-in sales total", formatPdfMoney(station.walkInSales.total)],
         ["Delivery sales total", formatPdfMoney(station.deliverySales.total)],
         ["Collections", formatPdfMoney(station.collections.total)],
+        ["Collections outside the drawer", formatPdfMoney(station.ownerCollections.total)],
         ["Cash walk-ins", formatPdfMoney(station.cashWalkIns)],
         ["Cash deposits", formatPdfMoney(station.cashDeposits)],
         ["Cash payments", formatPdfMoney(station.cashPayments)],

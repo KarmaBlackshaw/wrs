@@ -21,7 +21,9 @@ export const dailySalesByPaymentSchema = z.object({
 
 export const dailySalesByProductSchema = z.object({
   productId: idSchema,
+  parentId: idSchema.nullable(),
   name: z.string(),
+  variationLabel: z.string().nullable(),
   walkInQty: countSchema,
   deliveryQty: countSchema,
   qty: countSchema,
@@ -95,6 +97,7 @@ export const dailyClosingStationSchema = drawerTermsSchema.extend({
   walkInSales: salesByMethodSchema,
   deliverySales: salesByMethodSchema,
   collections: collectionsSchema,
+  ownerCollections: collectionsSchema,
   ownerExpenses: moneySchema,
   countedCash: moneySchema,
   variance: moneySchema,

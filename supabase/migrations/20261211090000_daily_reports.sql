@@ -113,7 +113,9 @@ begin
         jsonb_agg(
           jsonb_build_object(
             'productId', g.product_id,
+            'parentId', g.parent_id,
             'name', g.name,
+            'variationLabel', g.variation_label,
             'walkInQty', g.walk_in_qty,
             'deliveryQty', g.delivery_qty,
             'qty', g.walk_in_qty + g.delivery_qty,
@@ -121,21 +123,31 @@ begin
             'deliveryAmount', g.delivery_amount,
             'amount', g.walk_in_amount + g.delivery_amount
           )
-          order by g.walk_in_amount + g.delivery_amount desc, g.name, g.product_id
+          order by g.family_amount desc, g.family_name, g.family_id, g.parent_id nulls first, g.variation_label, g.product_id
         ),
         '[]'::jsonb
       )
       from (
         select
-          f.product_id,
-          p.name,
-          coalesce(sum(f.qty) filter (where f.channel = 'walk_in'), 0) as walk_in_qty,
-          coalesce(sum(f.qty) filter (where f.channel = 'delivery'), 0) as delivery_qty,
-          coalesce(sum(f.line_amount) filter (where f.channel = 'walk_in'), 0) as walk_in_amount,
-          coalesce(sum(f.line_amount) filter (where f.channel = 'delivery'), 0) as delivery_amount
-        from facts f
-        join public.products p on p.id = f.product_id
-        group by f.product_id, p.name
+          v.*,
+          sum(v.walk_in_amount + v.delivery_amount) over (partition by v.family_id) as family_amount
+        from (
+          select
+            f.product_id,
+            p.parent_id,
+            p.name,
+            p.variation_label,
+            coalesce(p.parent_id, p.id) as family_id,
+            coalesce(parent.name, p.name) as family_name,
+            coalesce(sum(f.qty) filter (where f.channel = 'walk_in'), 0) as walk_in_qty,
+            coalesce(sum(f.qty) filter (where f.channel = 'delivery'), 0) as delivery_qty,
+            coalesce(sum(f.line_amount) filter (where f.channel = 'walk_in'), 0) as walk_in_amount,
+            coalesce(sum(f.line_amount) filter (where f.channel = 'delivery'), 0) as delivery_amount
+          from facts f
+          join public.products p on p.id = f.product_id
+          left join public.products parent on parent.id = p.parent_id
+          group by f.product_id, p.id, p.parent_id, p.name, p.variation_label, parent.name
+        ) v
       ) g
     ),
     'byCashier', (
@@ -339,6 +351,16 @@ begin
           'cash', coalesce(sum(s.payment_cash), 0),
           'eWallet', coalesce(sum(s.payment_e_wallet), 0),
           'total', coalesce(sum(s.payment_cash + s.payment_e_wallet), 0)
+        ),
+        'ownerCollections', (
+          select jsonb_build_object(
+            'count', count(*),
+            'cash', coalesce(sum(p.amount) filter (where p.method = 'cash'), 0),
+            'eWallet', coalesce(sum(p.amount) filter (where p.method = 'e_wallet'), 0),
+            'total', coalesce(sum(p.amount), 0)
+          )
+          from public.payments p
+          where p.source = 'owner' and p.created_at >= day_start and p.created_at < day_end and p.voided_at is null
         ),
         'cashWalkIns', coalesce(sum(s.cash_walk_ins), 0),
         'cashDeposits', coalesce(sum(s.cash_deposits), 0),

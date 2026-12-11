@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(36);
+select plan(37);
 
 create temp table dr_ids (
   label text primary key,
@@ -99,6 +99,9 @@ values
   (pg_temp.did('p1'), 'Dr Refill', 'refill', null),
   (pg_temp.did('p2'), 'Dr Bottled', 'bottled', null);
 
+insert into public.products (id, name, kind, container_type, parent_id, variation_label)
+values (pg_temp.did('p3'), 'Dr Refill - Big', 'refill', null, pg_temp.did('p1'), 'Big');
+
 insert into public.customers (id, first_name, last_name, phone, address)
 values (pg_temp.did('customer'), 'Dr', 'Customer', 'dr-' || substr(md5(random()::text), 1, 12), 'Somewhere');
 
@@ -119,7 +122,8 @@ values
   (pg_temp.did('s4'), pg_temp.did('sa'), 25000, 'cash', '2026-03-10T05:00:00Z', '2026-03-10T05:30:00Z'),
   (pg_temp.did('s5'), pg_temp.did('sb'), 30000, 'cash', '2026-03-10T15:59:59.999Z', null),
   (pg_temp.did('n1'), pg_temp.did('sd'), 2500, 'cash', '2026-03-10T16:00:00Z', null),
-  (pg_temp.did('n2'), pg_temp.did('sc'), 2500, 'cash', '2026-03-09T15:59:59.999Z', null);
+  (pg_temp.did('n2'), pg_temp.did('sc'), 2500, 'cash', '2026-03-09T15:59:59.999Z', null),
+  (pg_temp.did('s6'), pg_temp.did('sd'), 25500, 'e_wallet', '2026-03-13T02:00:00Z', null);
 
 insert into public.walk_in_sale_lines (sale_id, product_id, qty, unit_price)
 values
@@ -130,7 +134,10 @@ values
   (pg_temp.did('s4'), pg_temp.did('p1'), 10, 2500),
   (pg_temp.did('s5'), pg_temp.did('p2'), 2, 15000),
   (pg_temp.did('n1'), pg_temp.did('p1'), 1, 2500),
-  (pg_temp.did('n2'), pg_temp.did('p1'), 1, 2500);
+  (pg_temp.did('n2'), pg_temp.did('p1'), 1, 2500),
+  (pg_temp.did('s6'), pg_temp.did('p3'), 2, 4000),
+  (pg_temp.did('s6'), pg_temp.did('p1'), 1, 2500),
+  (pg_temp.did('s6'), pg_temp.did('p2'), 1, 15000);
 
 insert into public.trips (id, rider_id, created_by, status, loaded_at, received_by, received_drawer_session_id, cash_remitted)
 values (pg_temp.did('trip'), pg_temp.did('romeo'), pg_temp.did('alpha'), 'returned', '2026-03-10T00:30:00Z', pg_temp.did('alpha'), pg_temp.did('sa'), 12500);
@@ -152,6 +159,11 @@ values
   (pg_temp.did('pay1'), pg_temp.did('customer'), 3000, pg_temp.did('alpha'), 'drawer', pg_temp.did('sa'), 'cash', '2026-03-10T06:00:00Z', null),
   (pg_temp.did('pay2'), pg_temp.did('customer'), 1000, pg_temp.did('alpha'), 'drawer', pg_temp.did('sa'), 'e_wallet', '2026-03-10T06:30:00Z', null),
   (pg_temp.did('pay3'), pg_temp.did('customer'), 9000, pg_temp.did('alpha'), 'drawer', pg_temp.did('sa'), 'cash', '2026-03-10T07:00:00Z', '2026-03-10T07:10:00Z');
+
+insert into public.payments (id, customer_id, amount, collected_by, source, method, created_at, voided_at)
+values
+  (pg_temp.did('pay4'), pg_temp.did('customer'), 4500, pg_temp.did('owner'), 'owner', 'cash', '2026-03-10T09:00:00Z', null),
+  (pg_temp.did('pay5'), pg_temp.did('customer'), 800, pg_temp.did('owner'), 'owner', 'e_wallet', '2026-03-10T09:30:00Z', '2026-03-10T09:40:00Z');
 
 insert into public.expense_categories (id, name) values (pg_temp.did('category'), 'Dr Category ' || substr(md5(random()::text), 1, 8));
 
@@ -243,10 +255,20 @@ select is(
 select is(
   pg_temp.sales('2026-03-10') -> 'byProduct',
   jsonb_build_array(
-    jsonb_build_object('productId', pg_temp.did('p2'), 'name', 'Dr Bottled', 'walkInQty', 3, 'deliveryQty', 0, 'qty', 3, 'walkInAmount', 45000, 'deliveryAmount', 0, 'amount', 45000),
-    jsonb_build_object('productId', pg_temp.did('p1'), 'name', 'Dr Refill', 'walkInQty', 6, 'deliveryQty', 7, 'qty', 13, 'walkInAmount', 15000, 'deliveryAmount', 17500, 'amount', 32500)
+    jsonb_build_object('productId', pg_temp.did('p2'), 'parentId', null, 'name', 'Dr Bottled', 'variationLabel', null, 'walkInQty', 3, 'deliveryQty', 0, 'qty', 3, 'walkInAmount', 45000, 'deliveryAmount', 0, 'amount', 45000),
+    jsonb_build_object('productId', pg_temp.did('p1'), 'parentId', null, 'name', 'Dr Refill', 'variationLabel', null, 'walkInQty', 6, 'deliveryQty', 7, 'qty', 13, 'walkInAmount', 15000, 'deliveryAmount', 17500, 'amount', 32500)
   ),
   'sales by product: quantity and amount split by channel, biggest amount first, summing to the total'
+);
+
+select is(
+  pg_temp.sales('2026-03-13') -> 'byProduct',
+  jsonb_build_array(
+    jsonb_build_object('productId', pg_temp.did('p2'), 'parentId', null, 'name', 'Dr Bottled', 'variationLabel', null, 'walkInQty', 1, 'deliveryQty', 0, 'qty', 1, 'walkInAmount', 15000, 'deliveryAmount', 0, 'amount', 15000),
+    jsonb_build_object('productId', pg_temp.did('p1'), 'parentId', null, 'name', 'Dr Refill', 'variationLabel', null, 'walkInQty', 1, 'deliveryQty', 0, 'qty', 1, 'walkInAmount', 2500, 'deliveryAmount', 0, 'amount', 2500),
+    jsonb_build_object('productId', pg_temp.did('p3'), 'parentId', pg_temp.did('p1'), 'name', 'Dr Refill - Big', 'variationLabel', 'Big', 'walkInQty', 2, 'deliveryQty', 0, 'qty', 2, 'walkInAmount', 8000, 'deliveryAmount', 0, 'amount', 8000)
+  ),
+  'sales by product: a variation is its own row under its parent; families rank by their combined amount, the parent first'
 );
 
 select is(
@@ -322,8 +344,8 @@ select is(
 
 select is(
   pg_temp.closing('2026-03-10') -> 'station',
-  '{"sessions":2,"openSessions":1,"openingCash":150000,"walkInSales":{"count":4,"cash":52500,"eWallet":5000,"credit":2500,"total":60000},"deliverySales":{"count":2,"cash":12500,"eWallet":0,"credit":5000,"total":17500},"collections":{"count":2,"cash":3000,"eWallet":1000,"total":4000},"cashWalkIns":52500,"cashDeposits":0,"cashPayments":3000,"riderRemittances":12500,"drawerExpenses":2000,"ownerExpenses":5000,"depositRefunds":0,"voidRefunds":0,"expectedCash":216000,"countedCash":135500,"variance":-500,"containersOut":9,"containersIn":6}'::jsonb,
-  'closing station: sums every session; delivery sales and owner expenses are that day''s; counted cash and variance cover closed sessions only'
+  '{"sessions":2,"openSessions":1,"openingCash":150000,"walkInSales":{"count":4,"cash":52500,"eWallet":5000,"credit":2500,"total":60000},"deliverySales":{"count":2,"cash":12500,"eWallet":0,"credit":5000,"total":17500},"collections":{"count":2,"cash":3000,"eWallet":1000,"total":4000},"ownerCollections":{"count":1,"cash":4500,"eWallet":0,"total":4500},"cashWalkIns":52500,"cashDeposits":0,"cashPayments":3000,"riderRemittances":12500,"drawerExpenses":2000,"ownerExpenses":5000,"depositRefunds":0,"voidRefunds":0,"expectedCash":216000,"countedCash":135500,"variance":-500,"containersOut":9,"containersIn":6}'::jsonb,
+  'closing station: sums every session; delivery sales, owner expenses and owner collections are that day''s and stay out of drawer cash; counted cash and variance cover closed sessions only'
 );
 
 select is(
@@ -356,7 +378,7 @@ select is(
 
 select is(
   pg_temp.closing('2026-03-12') -> 'station',
-  '{"sessions":0,"openSessions":0,"openingCash":0,"walkInSales":{"count":0,"cash":0,"eWallet":0,"credit":0,"total":0},"deliverySales":{"count":0,"cash":0,"eWallet":0,"credit":0,"total":0},"collections":{"count":0,"cash":0,"eWallet":0,"total":0},"cashWalkIns":0,"cashDeposits":0,"cashPayments":0,"riderRemittances":0,"drawerExpenses":0,"ownerExpenses":0,"depositRefunds":0,"voidRefunds":0,"expectedCash":0,"countedCash":0,"variance":0,"containersOut":0,"containersIn":0}'::jsonb,
+  '{"sessions":0,"openSessions":0,"openingCash":0,"walkInSales":{"count":0,"cash":0,"eWallet":0,"credit":0,"total":0},"deliverySales":{"count":0,"cash":0,"eWallet":0,"credit":0,"total":0},"collections":{"count":0,"cash":0,"eWallet":0,"total":0},"ownerCollections":{"count":0,"cash":0,"eWallet":0,"total":0},"cashWalkIns":0,"cashDeposits":0,"cashPayments":0,"riderRemittances":0,"drawerExpenses":0,"ownerExpenses":0,"depositRefunds":0,"voidRefunds":0,"expectedCash":0,"countedCash":0,"variance":0,"containersOut":0,"containersIn":0}'::jsonb,
   'closing station: a day with no activity is all zeros'
 );
 
