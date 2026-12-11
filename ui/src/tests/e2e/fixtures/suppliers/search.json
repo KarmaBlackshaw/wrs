@@ -1,0 +1,22 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-003600000002",
+        "name": "FilterWorks Supply",
+        "email": "user-35e2e1ec@example.test",
+        "phone": "09175550102",
+        "terms": "Cash on delivery",
+        "active": true,
+        "createdAt": "2026-10-25T16:00:00.000Z",
+        "updatedAt": "2026-10-25T16:00:00.000Z",
+        "contactName": "Jun Aquino"
+      }
+    ],
+    "total": 1,
+    "pageSize": 25
+  }
+}

@@ -75,7 +75,6 @@ function cellClass(key: string, row: T) {
         <tr
           v-for="row in rows"
           :key="rowKey(row)"
-          :data-qa="`row-${rowKey(row)}`"
           class="group relative"
           :data-qa="`data-table-row-${rowKey(row)}`"
           :class="[clickable ? 'transition-colors hover:bg-zinc-50' : '', isActive(row) ? 'bg-brand-50 hover:bg-brand-50' : '']"

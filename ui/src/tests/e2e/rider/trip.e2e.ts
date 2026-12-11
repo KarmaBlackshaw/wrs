@@ -34,7 +34,7 @@ test.describe("Today's trip", () => {
       await expect(page.getByTestId(`cell-${id}-name`)).toHaveText(name);
     }
 
-    await expect(page.getByTestId(`row-${AQUINO_ID}`)).toHaveCount(0);
+    await expect(page.getByTestId(`data-table-row-${AQUINO_ID}`)).toHaveCount(0);
   });
 
   test("marks delivered customers and offers Deliver on the rest", async ({ page, supa }) => {

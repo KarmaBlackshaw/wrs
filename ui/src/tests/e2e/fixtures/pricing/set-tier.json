@@ -1,0 +1,11 @@
+{
+  "status": 200,
+  "body": {
+    "amount": 2800,
+    "customerType": "wholesale",
+    "effectiveFrom": "2026-12-11T03:35:28.195Z",
+    "id": "155407b6-fc48-4bd8-9cfa-0936939e13bd",
+    "minQty": 5,
+    "productId": "00000000-0000-4000-8000-000400000001"
+  }
+}

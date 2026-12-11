@@ -35,10 +35,10 @@ test.describe("Drawer session", () => {
     await expect(page.getByTestId("drawer-stat-Void refunds")).toContainText("₱0.00");
     await expect(page.getByTestId("drawer-stat-Expected cash")).toContainText("₱3,356.00");
     await expect(page.getByTestId("drawer-expenses")).toContainText("None recorded yet.");
-    await expect(page.getByTestId("drawer-collect")).toBeVisible();
-    await expect(page.getByTestId("drawer-return-container")).toBeVisible();
-    await expect(page.getByTestId("drawer-record-expense")).toBeVisible();
-    await expect(page.getByTestId("drawer-close")).toBeVisible();
+    await expect(page.getByTestId("cashier-drawer-collect")).toBeVisible();
+    await expect(page.getByTestId("cashier-drawer-return-container")).toBeVisible();
+    await expect(page.getByTestId("cashier-drawer-record-expense")).toBeVisible();
+    await expect(page.getByTestId("cashier-drawer-close")).toBeVisible();
   });
 
   test("shows the closed drawer with only the Open drawer action", async ({ page, supa }) => {
@@ -51,9 +51,9 @@ test.describe("Drawer session", () => {
     await expect(page.getByTestId("page-header-subtitle")).toHaveText("Drawer is closed");
     await expect(page.getByTestId("drawer-closed")).toContainText("Open the drawer with a starting cash count to begin the day.");
     await expect(page.getByTestId("drawer-open")).toBeVisible();
-    await expect(page.getByTestId("drawer-collect")).toHaveCount(0);
-    await expect(page.getByTestId("drawer-record-expense")).toHaveCount(0);
-    await expect(page.getByTestId("drawer-close")).toHaveCount(0);
+    await expect(page.getByTestId("cashier-drawer-collect")).toHaveCount(0);
+    await expect(page.getByTestId("cashier-drawer-record-expense")).toHaveCount(0);
+    await expect(page.getByTestId("cashier-drawer-close")).toHaveCount(0);
   });
 
   test("shows the load error and recovers on retry", async ({ page, supa, qaGuard }) => {
@@ -144,7 +144,7 @@ test.describe("Drawer expense", () => {
       },
     });
 
-    await page.getByTestId("drawer-record-expense").click();
+    await page.getByTestId("cashier-drawer-record-expense").click();
     await expect(page.getByTestId("drawer-expense-sheet")).toBeVisible();
     await expect(page.getByTestId("drawer-expense-category")).toHaveText("Consumables");
     await page.getByTestId("drawer-expense-category").click();
@@ -156,7 +156,7 @@ test.describe("Drawer expense", () => {
 
     await expect(page.getByTestId("toast-message")).toHaveText("Saved");
     await expect(page.getByTestId("drawer-expense-sheet")).toBeHidden();
-    await expect(page.getByTestId(`row-${expense.id}`)).toBeVisible();
+    await expect(page.getByTestId(`data-table-row-${expense.id}`)).toBeVisible();
     await expect(page.getByTestId(`cell-${expense.id}-categoryName`)).toHaveText("Fuel");
     await expect(page.getByTestId(`cell-${expense.id}-note`)).toHaveText("Delivery fuel");
     await expect(page.getByTestId(`cell-${expense.id}-amount`)).toHaveText("₱150.00");
@@ -169,7 +169,7 @@ test.describe("Drawer expense", () => {
     mockHome(supa);
 
     await page.goto("/cashier");
-    await page.getByTestId("drawer-record-expense").click();
+    await page.getByTestId("cashier-drawer-record-expense").click();
 
     const pad = page.getByTestId("drawer-expense-pad");
 
@@ -186,7 +186,7 @@ test.describe("Drawer expense", () => {
     supa.rpc("create_expense", "expenses/create-restock-cashier");
 
     await page.goto("/cashier");
-    await page.getByTestId("drawer-record-expense").click();
+    await page.getByTestId("cashier-drawer-record-expense").click();
     await expect(page.getByTestId("drawer-expense-qty")).toHaveCount(0);
     await pressDigits(page.getByTestId("drawer-expense-pad"), "20000");
     await page.getByTestId("drawer-expense-consumable").click();
@@ -214,7 +214,7 @@ test.describe("Close drawer", () => {
     supa.rpc("close_drawer", "drawer/close-ok-cashier");
 
     await page.goto("/cashier");
-    await page.getByTestId("drawer-close").click();
+    await page.getByTestId("cashier-drawer-close").click();
 
     await expect(page.getByTestId("drawer-close-sheet")).toBeVisible();
     await expect(page.getByTestId("drawer-close-expected")).toHaveText("₱3,356.00");
@@ -235,7 +235,7 @@ test.describe("Close drawer", () => {
     mockHome(supa);
 
     await page.goto("/cashier");
-    await page.getByTestId("drawer-close").click();
+    await page.getByTestId("cashier-drawer-close").click();
 
     const pad = page.getByTestId("drawer-close-pad");
 
@@ -255,7 +255,7 @@ test.describe("Close drawer", () => {
     qaGuard.expect({ kind: "http", status: 409, url: /\/rpc\/close_drawer/ });
 
     await page.goto("/cashier");
-    await page.getByTestId("drawer-close").click();
+    await page.getByTestId("cashier-drawer-close").click();
     await page.getByTestId("drawer-close-pad").getByTestId("money-pad-suggestion").click();
     await page.getByTestId("drawer-close-submit").click();
 

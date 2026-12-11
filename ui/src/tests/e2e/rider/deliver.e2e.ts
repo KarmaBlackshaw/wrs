@@ -179,12 +179,12 @@ test.describe("Log delivery", () => {
     await page.goto(FORM_URL);
     await page.getByTestId(`deliver-qty-${ROUND_REFILL_ID}`).getByTestId("stepper-increment").click();
     await page.getByTestId(`deliver-empties-${ROUND_REFILL_ID}`).getByTestId("stepper-increment").click();
-    await page.getByTestId("deliver-payment").getByTestId("segmented-option-credit").click();
+    await page.getByTestId("deliver-payment").getByTestId("segmented-control-credit").click();
 
     await expect(page.getByTestId("deliver-block-reason")).toHaveText("Credit is not enabled for this customer, take cash.");
     await expect(page.getByTestId("deliver-confirm")).toBeDisabled();
 
-    await page.getByTestId("deliver-payment").getByTestId("segmented-option-cash").click();
+    await page.getByTestId("deliver-payment").getByTestId("segmented-control-cash").click();
 
     await expect(page.getByTestId("deliver-confirm")).toBeEnabled();
   });

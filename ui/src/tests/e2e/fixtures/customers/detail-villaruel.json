@@ -1,0 +1,38 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "id": "00000000-0000-4000-8000-000300000002",
+    "phone": "09170000002",
+    "status": "active",
+    "address": "45 Mabini St., Brgy. Poblacion, Cainta, Rizal",
+    "riderId": "00000000-0000-4000-8000-000100000004",
+    "coverage": {
+      "from": "2026-12-11",
+      "until": "2026-12-12",
+      "coveringRiderId": "00000000-0000-4000-8000-000100000003",
+      "coveringRiderName": "Mario Cruz"
+    },
+    "lastName": "Villaruel",
+    "createdAt": "2026-10-24T16:00:00.000Z",
+    "dueStatus": "due",
+    "firstName": "Mang Tomas",
+    "nextDueOn": null,
+    "riderName": "Ramil Bautista",
+    "updatedAt": "2026-10-24T16:00:00.000Z",
+    "heldByType": {
+      "slim": 0,
+      "round": 2
+    },
+    "agingBucket": "7",
+    "creditLimit": 200000,
+    "creditBalance": 28000,
+    "creditEnabled": true,
+    "depositOnFile": 40000,
+    "depositWaived": false,
+    "containersHeld": 2,
+    "lastDeliveredAt": "2026-12-10T01:10:00.000Z",
+    "creditLimitOverride": 200000,
+    "deliveryIntervalDays": null
+  }
+}

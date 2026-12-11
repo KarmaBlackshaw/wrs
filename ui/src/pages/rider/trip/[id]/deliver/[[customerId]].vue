@@ -341,7 +341,13 @@ async function confirmDelivery() {
             </div>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <UiStepper v-model="row.draft.qty" :data-qa="`deliver-qty-${row.draft.productId}`" label="Delivered (full)" :min="0" :max="row.line.remaining" />
-              <UiStepper v-if="row.containerType != null" v-model="row.draft.emptiesCollected" :data-qa="`deliver-empties-${row.draft.productId}`" label="Empties collected" :min="0" />
+              <UiStepper
+                v-if="row.containerType != null"
+                v-model="row.draft.emptiesCollected"
+                :data-qa="`deliver-empties-${row.draft.productId}`"
+                label="Empties collected"
+                :min="0"
+              />
             </div>
           </div>
         </div>

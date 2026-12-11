@@ -97,23 +97,38 @@ function printPdf() {
     </div>
     <template v-else>
       <div data-qa="daily-sales-totals" class="grid grid-cols-1 gap-3 sm:grid-cols-3" :class="{ 'opacity-60': isLoading }">
-        <UiStatCard label="Total sales"><UiMoneyText :centavos="report.totals.amount" size="lg" /></UiStatCard>
-        <UiStatCard label="Transactions">{{ report.totals.transactions }}</UiStatCard>
-        <UiStatCard label="Units sold">{{ report.totals.units }}</UiStatCard>
+        <UiStatCard data-qa="daily-sales-total" label="Total sales"><UiMoneyText :centavos="report.totals.amount" size="lg" /></UiStatCard>
+        <UiStatCard data-qa="daily-sales-transactions" label="Transactions">{{ report.totals.transactions }}</UiStatCard>
+        <UiStatCard data-qa="daily-sales-units" label="Units sold">{{ report.totals.units }}</UiStatCard>
       </div>
 
       <div class="grid gap-4 lg:grid-cols-2" :class="{ 'opacity-60': isLoading }">
-        <UiDataTable title="By channel" :icon="IconClipboardText" :columns="channelColumns" :rows="report.byChannel" :row-key="(row) => row.channel">
+        <UiDataTable
+          data-qa="daily-sales-by-channel"
+          title="By channel"
+          :icon="IconClipboardText"
+          :columns="channelColumns"
+          :rows="report.byChannel"
+          :row-key="(row) => row.channel"
+        >
           <template #cell-channel="{ row }">{{ SALE_SOURCE_LABEL[row.channel] }}</template>
           <template #cell-amount="{ row }"><UiMoneyText :centavos="row.amount" size="sm" /></template>
         </UiDataTable>
-        <UiDataTable title="By payment method" :icon="IconClipboardText" :columns="paymentColumns" :rows="report.byPayment" :row-key="(row) => row.paymentType">
+        <UiDataTable
+          data-qa="daily-sales-by-payment"
+          title="By payment method"
+          :icon="IconClipboardText"
+          :columns="paymentColumns"
+          :rows="report.byPayment"
+          :row-key="(row) => row.paymentType"
+        >
           <template #cell-paymentType="{ row }">{{ PAYMENT_LABEL[row.paymentType] }}</template>
           <template #cell-amount="{ row }"><UiMoneyText :centavos="row.amount" size="sm" /></template>
         </UiDataTable>
       </div>
 
       <UiDataTable
+        data-qa="daily-sales-by-product"
         title="By product"
         :icon="IconClipboardText"
         :columns="productColumns"
@@ -128,11 +143,25 @@ function printPdf() {
       </UiDataTable>
 
       <div class="grid gap-4 lg:grid-cols-2" :class="{ 'opacity-60': isLoading }">
-        <UiDataTable title="By cashier" :icon="IconClipboardText" :columns="cashierColumns" :rows="report.byCashier" :row-key="(row) => row.employeeId">
+        <UiDataTable
+          data-qa="daily-sales-by-cashier"
+          title="By cashier"
+          :icon="IconClipboardText"
+          :columns="cashierColumns"
+          :rows="report.byCashier"
+          :row-key="(row) => row.employeeId"
+        >
           <template #cell-amount="{ row }"><UiMoneyText :centavos="row.amount" size="sm" /></template>
           <template #empty><UiEmptyState title="No walk-in sales" /></template>
         </UiDataTable>
-        <UiDataTable title="By rider" :icon="IconClipboardText" :columns="riderColumns" :rows="report.byRider" :row-key="(row) => row.employeeId">
+        <UiDataTable
+          data-qa="daily-sales-by-rider"
+          title="By rider"
+          :icon="IconClipboardText"
+          :columns="riderColumns"
+          :rows="report.byRider"
+          :row-key="(row) => row.employeeId"
+        >
           <template #cell-amount="{ row }"><UiMoneyText :centavos="row.amount" size="sm" /></template>
           <template #empty><UiEmptyState title="No deliveries" /></template>
         </UiDataTable>

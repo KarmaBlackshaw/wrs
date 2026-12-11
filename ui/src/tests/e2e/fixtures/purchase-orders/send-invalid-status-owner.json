@@ -1,0 +1,9 @@
+{
+  "status": 409,
+  "body": {
+    "code": "purchase_order.invalid_status",
+    "details": "{\"status\": \"cancelled\"}",
+    "hint": null,
+    "message": "Only a draft purchase order can be sent."
+  }
+}

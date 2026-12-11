@@ -1,7 +1,7 @@
 import { expect, test } from "../../support/test.ts";
 import { hasQuery } from "../../support/query.ts";
 
-const MOVEMENT_ROW = "row-d6dcc4e0-3dd0-44b3-83b7-9031d853c61e";
+const MOVEMENT_ROW = "data-table-row-d6dcc4e0-3dd0-44b3-83b7-9031d853c61e";
 
 test.describe("Owner containers", () => {
   test("holdings list where the containers are", async ({ page, supa }) => {
@@ -15,7 +15,7 @@ test.describe("Owner containers", () => {
     await expect(page.getByTestId("cell-station-null-round-full")).toHaveText("4");
     await expect(page.getByTestId("cell-station-null-round-empty")).toHaveText("126");
     await expect(page.getByTestId("cell-rider-00000000-0000-4000-8000-000100000003-round-label")).toHaveText("Mario Cruz");
-    await expect(page.getByTestId("tab-/owner/containers")).toHaveAttribute("aria-current", "page");
+    await expect(page.getByTestId("tabs-holdings")).toHaveAttribute("aria-current", "page");
   });
 
   test("filtering holdings by location asks for that location", async ({ page, supa }) => {
@@ -25,7 +25,7 @@ test.describe("Owner containers", () => {
     await page.goto("/owner/containers");
     await expect(page.getByTestId("panel-count")).toHaveText("19 records");
     await page.getByTestId("filter-chip-location").click();
-    await page.getByTestId("filter-panel-location").getByTestId("segmented-option-rider").click();
+    await page.getByTestId("filter-panel-location").getByTestId("segmented-control-rider").click();
 
     await expect(page).toHaveURL(/locationKind=rider/);
     await expect(page.getByTestId("panel-count")).toHaveText("2 records");
@@ -48,7 +48,7 @@ test.describe("Owner containers", () => {
 
     await page.goto("/owner/containers");
     await expect(page.getByTestId("panel-count")).toHaveText("19 records");
-    await page.getByTestId("tab-/owner/containers/movements").click();
+    await page.getByTestId("tabs-movement-log").click();
 
     await expect(page.getByTestId("panel-count")).toHaveText("1387 records");
 
@@ -95,7 +95,7 @@ test.describe("Owner containers", () => {
 
     await page.goto("/owner/containers");
     await expect(page.getByTestId("panel-count")).toHaveText("19 records");
-    await page.getByTestId("tab-/owner/containers/counts").click();
+    await page.getByTestId("tabs-count-variances").click();
 
     await expect(page.getByTestId("panel-count")).toHaveText("90 records");
     await expect(page.getByTestId("cell-d9fb8339-31aa-4d60-bf69-cd0abd7341ca-expected")).toHaveText("154");

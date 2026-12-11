@@ -107,7 +107,7 @@ test.describe("Owner water quality", () => {
     await expect(page.getByTestId("empty-state-description").filter({ visible: true }).first()).toHaveText(SERVER_ERROR_TEXT);
 
     supa.rpc("list_water_readings", "water/readings");
-    await page.getByTestId("table-retry").click();
+    await page.getByTestId("data-table-retry").click();
 
     const [reading] = supa.fixture("list_water_readings", "water/readings").items;
 

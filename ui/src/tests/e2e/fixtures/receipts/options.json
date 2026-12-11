@@ -1,0 +1,117 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "tags": [
+      {
+        "id": "00000000-0000-4000-8000-500300000003",
+        "name": "Needs review",
+        "receiptCount": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-500300000001",
+        "name": "Reimbursable",
+        "receiptCount": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-500300000002",
+        "name": "Tax deductible",
+        "receiptCount": 0
+      }
+    ],
+    "businesses": [
+      {
+        "id": "00000000-0000-4000-8000-500100000001",
+        "name": "Main refilling station",
+        "receiptCount": 0
+      }
+    ],
+    "categories": [
+      {
+        "id": "00000000-0000-4000-8000-500200000005",
+        "name": "Maintenance",
+        "children": [
+          {
+            "id": "00000000-0000-4000-8000-500200000052",
+            "name": "Equipment repair",
+            "receiptCount": 0
+          },
+          {
+            "id": "00000000-0000-4000-8000-500200000051",
+            "name": "Vehicle repair",
+            "receiptCount": 0
+          }
+        ],
+        "receiptCount": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-500200000001",
+        "name": "Meals",
+        "children": [
+          {
+            "id": "00000000-0000-4000-8000-500200000012",
+            "name": "Dinner",
+            "receiptCount": 0
+          },
+          {
+            "id": "00000000-0000-4000-8000-500200000011",
+            "name": "Lunch",
+            "receiptCount": 0
+          }
+        ],
+        "receiptCount": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-500200000003",
+        "name": "Supplies",
+        "children": [
+          {
+            "id": "00000000-0000-4000-8000-500200000032",
+            "name": "Cleaning",
+            "receiptCount": 0
+          },
+          {
+            "id": "00000000-0000-4000-8000-500200000031",
+            "name": "Office",
+            "receiptCount": 0
+          }
+        ],
+        "receiptCount": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-500200000002",
+        "name": "Transport",
+        "children": [
+          {
+            "id": "00000000-0000-4000-8000-500200000021",
+            "name": "Fuel",
+            "receiptCount": 0
+          },
+          {
+            "id": "00000000-0000-4000-8000-500200000022",
+            "name": "Parking and tolls",
+            "receiptCount": 0
+          }
+        ],
+        "receiptCount": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-500200000004",
+        "name": "Utilities",
+        "children": [
+          {
+            "id": "00000000-0000-4000-8000-500200000041",
+            "name": "Electricity",
+            "receiptCount": 0
+          },
+          {
+            "id": "00000000-0000-4000-8000-500200000042",
+            "name": "Water",
+            "receiptCount": 0
+          }
+        ],
+        "receiptCount": 0
+      }
+    ]
+  }
+}

@@ -29,6 +29,7 @@ function onChange(event: Event) {
     <input
       :id="id"
       ref="input"
+      data-qa="file-input-control"
       type="file"
       :accept="accept"
       :capture="capture"

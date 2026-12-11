@@ -1,8 +1,8 @@
 import { expect, test } from "../../support/test.ts";
 import { hasQuery } from "../../support/query.ts";
 
-const OPEN_ROW = "row-b7ffaabe-10c2-4f47-b2bc-ea28e051e3d8";
-const RETURNED_ROW = "row-cfde2a9c-f1f0-44f6-91c3-f6e8076f84d4";
+const OPEN_ROW = "data-table-row-b7ffaabe-10c2-4f47-b2bc-ea28e051e3d8";
+const RETURNED_ROW = "data-table-row-cfde2a9c-f1f0-44f6-91c3-f6e8076f84d4";
 
 test.describe("Owner trips", () => {
   test.beforeEach(({ supa }) => {
@@ -39,7 +39,7 @@ test.describe("Owner trips", () => {
 
     await page.goto("/owner/trips");
     await expect(page.getByTestId("panel-count")).toHaveText("95 records");
-    await page.getByTestId("trips-status").click();
+    await page.getByTestId("owner-trips-filter-status").click();
     await page.getByTestId("select-option-open").click();
 
     await expect(page).toHaveURL(/status=open/);

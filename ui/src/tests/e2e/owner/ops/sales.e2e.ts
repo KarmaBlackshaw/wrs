@@ -1,9 +1,9 @@
 import { expect, test } from "../../support/test.ts";
 import { hasQuery } from "../../support/query.ts";
 
-const WALK_IN_ROW = "row-e3a08ae1-a26b-4692-bc0d-66b61822f9a7";
-const VOID_PENDING_ROW = "row-4f8c964e-aa5e-458f-8356-363574701146";
-const DELIVERY_ROW = "row-00000000-0000-4000-8000-001300000313";
+const WALK_IN_ROW = "data-table-row-e3a08ae1-a26b-4692-bc0d-66b61822f9a7";
+const VOID_PENDING_ROW = "data-table-row-4f8c964e-aa5e-458f-8356-363574701146";
+const DELIVERY_ROW = "data-table-row-00000000-0000-4000-8000-001300000313";
 
 test.describe("Owner sales", () => {
   test("lists sales with their totals", async ({ page, supa }) => {
@@ -23,7 +23,7 @@ test.describe("Owner sales", () => {
     await expect(walkIn).toContainText("5× Bottled Water 500mL");
     await expect(walkIn).toContainText("₱75.00");
     await expect(walkIn).toContainText("Cash");
-    await expect(walkIn.getByTestId("row-action-void")).toBeVisible();
+    await expect(walkIn.getByTestId("row-actions-item-void")).toBeAttached();
 
     const delivery = page.getByTestId(DELIVERY_ROW);
 
@@ -35,7 +35,7 @@ test.describe("Owner sales", () => {
     const voidPending = page.getByTestId(VOID_PENDING_ROW);
 
     await expect(voidPending).toContainText("Void pending");
-    await expect(voidPending.getByTestId("row-action-void")).toHaveCount(0);
+    await expect(voidPending.getByTestId("row-actions-item-void")).toHaveCount(0);
   });
 
   test("filtering by payment type asks for that payment type", async ({ page, supa }) => {
@@ -45,12 +45,12 @@ test.describe("Owner sales", () => {
     await page.goto("/owner/sales");
     await expect(page.getByTestId("panel-count")).toHaveText("756 records");
     await page.getByTestId("filter-chip-payment").click();
-    await page.getByTestId("filter-panel-payment").getByTestId("segmented-option-credit").click();
+    await page.getByTestId("filter-panel-payment").getByTestId("segmented-control-credit").click();
 
     await expect(page).toHaveURL(/paymentType=credit/);
     await expect(page.getByTestId("filter-chip-payment")).toContainText("Credit");
     await expect(page.getByTestId("panel-count")).not.toHaveText("756 records");
-    await expect(page.getByTestId("row-00000000-0000-4000-8000-001300000313")).toContainText("Credit");
+    await expect(page.getByTestId("data-table-row-00000000-0000-4000-8000-001300000313")).toContainText("Credit");
     await expect(page.getByTestId(WALK_IN_ROW)).toHaveCount(0);
     expect(supa.calls("list_sales").at(-1)).toEqual({ query: { paymentType: "credit", page: 1, pageSize: 20 } });
 

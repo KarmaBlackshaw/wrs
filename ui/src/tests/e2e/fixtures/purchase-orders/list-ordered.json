@@ -1,0 +1,29 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-003700000001",
+        "notes": "Cap and seal restock",
+        "total": 810000,
+        "number": "PO-0001",
+        "status": "ordered",
+        "closedAt": null,
+        "createdAt": "2026-10-25T16:00:00.000Z",
+        "createdBy": "00000000-0000-4000-8000-000100000001",
+        "lineCount": 3,
+        "orderedAt": "2026-10-25T16:00:00.000Z",
+        "updatedAt": "2026-10-25T16:00:00.000Z",
+        "expectedOn": "2026-11-03",
+        "supplierId": "00000000-0000-4000-8000-003600000001",
+        "supplierName": "AquaPack Trading",
+        "createdByName": "Demo Owner",
+        "receivedTotal": 0
+      }
+    ],
+    "total": 1,
+    "pageSize": 25
+  }
+}

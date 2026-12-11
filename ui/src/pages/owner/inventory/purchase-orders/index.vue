@@ -109,7 +109,7 @@ function onCreated({ id }: TPurchaseOrderDetail) {
           <UiSegmentedControl v-model="status" :options="statusOptions" />
         </UiFilterChip>
         <UiFilterChip label="Supplier" :value="supplierLabel" @clear="supplierId = ''">
-          <UiSelect v-model="supplierSelection" label="Supplier" :options="supplierFilterOptions" />
+          <UiSelect v-model="supplierSelection" label="Supplier" :options="supplierFilterOptions" data-qa="purchase-orders-supplier-filter" />
         </UiFilterChip>
       </template>
       <template #cell-status="{ row }">

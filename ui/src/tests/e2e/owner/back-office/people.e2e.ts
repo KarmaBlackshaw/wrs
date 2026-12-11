@@ -3,8 +3,8 @@ import type { TPayRunDetail } from "@wrs/contract/payroll";
 
 import { formatMoney } from "../../../../utils/money/formatMoney.ts";
 import { expect, test } from "../../support/test.ts";
+import { runRowAction } from "../../support/rowActions.ts";
 import { SERVER_ERROR, SERVER_ERROR_TEXT } from "./errors.ts";
-import { runRowAction } from "./rowActions.ts";
 
 test.describe("Owner employees", () => {
   test("lists the employees with their phone and status", async ({ page, supa }) => {
@@ -32,7 +32,7 @@ test.describe("Owner employees", () => {
     await expect(page.getByTestId("panel-count")).toBeVisible();
 
     supa.rpc("list_employees", { fixture: "employees/list", transform: (body) => ({ ...body, items: [], total: 0 }) });
-    await page.getByTestId("segmented-option-inactive").click();
+    await page.getByTestId("segmented-control-inactive").click();
 
     await expect(page.getByTestId("empty-state-title").filter({ visible: true })).toHaveText("No employees match");
     await expect.poll(() => supa.calls("list_employees").at(-1)).toEqual({ query: { active: "inactive", page: 1, pageSize: 20 } });
@@ -41,6 +41,7 @@ test.describe("Owner employees", () => {
   test("clicking an employee opens the detail page", async ({ page, supa }) => {
     supa.rpc("list_employees", "employees/list");
     supa.rpc("get_employee", "employees/detail");
+    supa.rpc("list_attachments", "attachments/employee-detail");
 
     await page.goto("/owner/people");
     await expect(page.getByTestId("panel-count")).toBeVisible();
@@ -62,11 +63,11 @@ test.describe("Owner employees", () => {
     await expect(page.getByTestId("empty-state-description").filter({ visible: true })).toHaveText(SERVER_ERROR_TEXT);
 
     supa.rpc("list_employees", "employees/list");
-    await page.getByTestId("table-retry").click();
+    await page.getByTestId("data-table-retry").click();
 
     const [first] = supa.fixture("list_employees", "employees/list").items;
 
-    await expect(page.getByTestId(`row-${first?.id}`)).toBeVisible();
+    await expect(page.getByTestId(`data-table-row-${first?.id}`)).toBeVisible();
   });
 });
 
@@ -74,6 +75,7 @@ test.describe("Owner employee detail", () => {
   test("shows the roles, current pay plan, PTO and history", async ({ page, supa }) => {
     supa.rpc("list_employees", "employees/list");
     supa.rpc("get_employee", "employees/detail");
+    supa.rpc("list_attachments", "attachments/employee-detail");
 
     await page.goto("/owner/people");
     await expect(page.getByTestId("panel-count")).toBeVisible();
@@ -123,11 +125,11 @@ test.describe("Owner loans", () => {
     await expect(page.getByTestId("empty-state-description").filter({ visible: true })).toHaveText(SERVER_ERROR_TEXT);
 
     supa.rpc("list_loans", "loans/list");
-    await page.getByTestId("table-retry").click();
+    await page.getByTestId("data-table-retry").click();
 
     const [first] = supa.fixture("list_loans", "loans/list").items;
 
-    await expect(page.getByTestId(`row-${first?.id}`)).toBeVisible();
+    await expect(page.getByTestId(`data-table-row-${first?.id}`)).toBeVisible();
   });
 
   test("rejecting a requested loan sends the reason and reloads the list", async ({ page, supa }) => {
@@ -148,7 +150,7 @@ test.describe("Owner loans", () => {
       transform: (body) => ({ ...body, items: body.items.map((loan): TLoan => (loan.id === rejected.id ? rejected : loan)) }),
     });
 
-    await runRowAction(page.getByTestId(`row-${requested?.id}`), "reject");
+    await runRowAction(page.getByTestId(`data-table-row-${requested?.id}`), "reject");
     await expect(page.getByTestId("reason-sheet-submit")).toBeDisabled();
     await page.getByTestId("reason-sheet-reason").fill("Not this month");
     await page.getByTestId("reason-sheet-submit").click();
@@ -250,7 +252,7 @@ test.describe("Owner payroll run", () => {
     await expect(page.getByTestId(`cell-${line?.employeeId}-days`)).toHaveText(String(line?.daysWorked));
 
     supa.rpc("get_pay_run", "payroll/update-days");
-    await runRowAction(page.getByTestId(`row-${line?.employeeId}`), "edit-days");
+    await runRowAction(page.getByTestId(`data-table-row-${line?.employeeId}`), "edit-days");
     await expect(page.getByTestId("payroll-days-input")).toHaveValue(String(line?.daysWorked));
     await page.getByTestId("payroll-days-input").fill("14");
     await page.getByTestId("payroll-days-save").click();
@@ -274,7 +276,7 @@ test.describe("Owner payroll run", () => {
 
     const [line] = supa.fixture("get_pay_run", "payroll/run").lines;
 
-    await runRowAction(page.getByTestId(`row-${line?.employeeId}`), "edit-days");
+    await runRowAction(page.getByTestId(`data-table-row-${line?.employeeId}`), "edit-days");
     await page.getByTestId("payroll-days-input").fill("");
     await expect(page.getByTestId("payroll-days-save")).toBeDisabled();
     await page.getByTestId("payroll-days-input").fill("-1");
@@ -297,7 +299,7 @@ test.describe("Owner payroll run", () => {
 
     await expect(page.getByTestId("payroll-status")).toHaveText("Finalized");
     await expect(page.getByTestId("payroll-finalized-note")).toContainText("finalized and read-only (by Demo Owner)");
-    await expect(page.getByTestId("payroll-recompute")).toBeHidden();
+    await expect(page.getByTestId("payroll-run-recompute")).toBeHidden();
     await expect(page.getByTestId("row-actions-trigger")).toHaveCount(0);
   });
 });

@@ -2,10 +2,10 @@ import { expect, test, type TSupabaseMock } from "../../support/test.ts";
 import { hasQuery } from "../../support/query.ts";
 
 const CUSTOMER_ID = "00000000-0000-4000-8000-000300000015";
-const PENDING_ROW = "row-cea12c0f-527e-4e97-8c48-68b26ada25bc";
-const OVERDUE_AGING_ROW = "row-00000000-0000-4000-8000-000300000002";
-const CURRENT_AGING_ROW = "row-00000000-0000-4000-8000-000300000014";
-const TERESITA_ROW = `row-${CUSTOMER_ID}`;
+const PENDING_ROW = "data-table-row-cea12c0f-527e-4e97-8c48-68b26ada25bc";
+const OVERDUE_AGING_ROW = "data-table-row-00000000-0000-4000-8000-000300000002";
+const CURRENT_AGING_ROW = "data-table-row-00000000-0000-4000-8000-000300000014";
+const TERESITA_ROW = `data-table-row-${CUSTOMER_ID}`;
 
 function mockHistory(supa: TSupabaseMock) {
   supa.rpc("list_deliveries", "delivery/customer");
@@ -13,6 +13,8 @@ function mockHistory(supa: TSupabaseMock) {
   supa.rpc("list_deposits", "deposit/customer");
   supa.rpc("list_movements", "containers/movements-customer");
   supa.rpc("list_customer_ownerships", "customers/ownerships");
+  supa.rpc("get_customer_pricing", "customers/pricing-detail");
+  supa.rpc("list_attachments", "attachments/customer-detail");
 }
 
 function mockDetail(supa: TSupabaseMock) {
@@ -74,7 +76,7 @@ test.describe("Owner customers", () => {
     await page.goto("/owner/customers");
     await expect(page.getByTestId("panel-count")).toHaveText("16 records");
     await page.getByTestId("filter-chip-show").click();
-    await page.getByTestId("filter-panel-show").getByTestId("segmented-option-pending").click();
+    await page.getByTestId("filter-panel-show").getByTestId("segmented-control-pending").click();
 
     await expect(page).toHaveURL(/show=pending/);
     await expect(page.getByTestId("filter-chip-show")).toContainText("Pending");
@@ -258,7 +260,7 @@ test.describe("Owner customer detail", () => {
     await page.getByTestId("customer-credit-open").click();
 
     await expect(page.getByTestId("customer-credit-submit")).toBeDisabled();
-    await page.getByTestId("segmented-option-enabled").click();
+    await page.getByTestId("segmented-control-enabled").click();
     await page.getByTestId("customer-credit-limit").fill("1000");
 
     supa.rpc("get_customer", {

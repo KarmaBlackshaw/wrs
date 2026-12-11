@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "code": "reference.not_found",
+    "details": "{\"field\": \"fileId\"}",
+    "hint": null,
+    "message": "Referenced record not found."
+  }
+}

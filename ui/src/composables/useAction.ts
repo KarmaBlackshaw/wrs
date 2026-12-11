@@ -36,5 +36,9 @@ export function useAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>
     }
   }
 
-  return { run, isRunning: readonly(isRunning), error: shallowReadonly(error) };
+  function reset() {
+    error.value = undefined;
+  }
+
+  return { run, reset, isRunning: readonly(isRunning), error: shallowReadonly(error) };
 }

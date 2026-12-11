@@ -2,6 +2,7 @@ import type { TEmployeeOptionsQuery } from "@wrs/contract/employee";
 import type { TTripListQuery } from "@wrs/contract/trip";
 
 import { expect, test, type TSupabaseMock } from "../support/test.ts";
+import { runRowAction } from "../support/rowActions.ts";
 
 const RETURNED_TRIP = "cfde2a9c-f1f0-44f6-91c3-f6e8076f84d4";
 
@@ -42,10 +43,10 @@ test.describe("Trips", () => {
 
     await page.goto("/cashier/trips");
 
-    await expect(page.getByTestId(`row-${RETURNED_TRIP}`).getByTestId("row-action-reconcile")).toBeVisible();
-    await expect(page.getByTestId(`row-${OPEN_TRIP}`).getByTestId("row-action-view")).toBeVisible();
-    await expect(page.getByTestId(`row-${RECONCILED_TRIP}`).getByTestId("row-action-view")).toBeVisible();
-    await page.getByTestId(`row-${RETURNING_TRIP}`).getByTestId("row-action-receive").click();
+    await expect(page.getByTestId(`data-table-row-${RETURNED_TRIP}`).getByTestId("row-actions-item-reconcile")).toBeAttached();
+    await expect(page.getByTestId(`data-table-row-${OPEN_TRIP}`).getByTestId("row-actions-item-view")).toBeAttached();
+    await expect(page.getByTestId(`data-table-row-${RECONCILED_TRIP}`).getByTestId("row-actions-item-view")).toBeAttached();
+    await runRowAction(page.getByTestId(`data-table-row-${RETURNING_TRIP}`), "receive");
 
     await expect(page).toHaveURL(new RegExp(`/cashier/trips/${RETURNING_TRIP}/receive$`));
     await expect(page.getByTestId("trip-receive-status")).toHaveText("Returning");
@@ -61,7 +62,7 @@ test.describe("Trips", () => {
     await page.getByTestId("pagination-next").click();
 
     await expect(page.getByTestId("pagination-summary")).toHaveText("21–40 of 95");
-    await expect(page.getByTestId(`row-${RETURNED_TRIP}`)).toHaveCount(0);
+    await expect(page.getByTestId(`data-table-row-${RETURNED_TRIP}`)).toHaveCount(0);
     await expect(page).toHaveURL(/page=2/);
   });
 
@@ -70,12 +71,12 @@ test.describe("Trips", () => {
     supa.rpc("list_trips", { fixture: "trips/list-returning-cashier", when: ({ query }: { query: TTripListQuery }) => query.status === "returning" });
 
     await page.goto("/cashier/trips");
-    await expect(page.getByTestId(`row-${RETURNED_TRIP}`)).toBeVisible();
-    await page.getByTestId("trips-filter-status").click();
+    await expect(page.getByTestId(`data-table-row-${RETURNED_TRIP}`)).toBeVisible();
+    await page.getByTestId("cashier-trips-filter-status").click();
     await page.getByTestId("select-option-returning").click();
 
-    await expect(page.getByTestId(`row-${RETURNING_TRIP}`)).toBeVisible();
-    await expect(page.getByTestId(`row-${RETURNED_TRIP}`)).toHaveCount(0);
+    await expect(page.getByTestId(`data-table-row-${RETURNING_TRIP}`)).toBeVisible();
+    await expect(page.getByTestId(`data-table-row-${RETURNED_TRIP}`)).toHaveCount(0);
     await expect(page).toHaveURL(/status=returning/);
   });
 
@@ -98,9 +99,9 @@ test.describe("Trips", () => {
     await expect(page.getByTestId("trips-table")).toContainText("Something went wrong.");
 
     supa.rpc("list_trips", "trips/list-cashier");
-    await page.getByTestId("table-retry").click();
+    await page.getByTestId("data-table-retry").click();
 
-    await expect(page.getByTestId(`row-${RETURNED_TRIP}`)).toBeVisible();
+    await expect(page.getByTestId(`data-table-row-${RETURNED_TRIP}`)).toBeVisible();
   });
 
   test("opens the new load-out form", async ({ page, supa }) => {
@@ -116,8 +117,8 @@ test.describe("Trips", () => {
     supa.rpc("list_holdings", "holdings/station-cashier");
 
     await page.goto("/cashier/trips");
-    await expect(page.getByTestId(`row-${RETURNED_TRIP}`)).toBeVisible();
-    await page.getByTestId("trips-new").click();
+    await expect(page.getByTestId(`data-table-row-${RETURNED_TRIP}`)).toBeVisible();
+    await page.getByTestId("cashier-trips-new").click();
 
     await expect(page).toHaveURL(/\/cashier\/trips\/new$/);
     await expect(page.getByTestId("page-header-title")).toHaveText("New load-out");

@@ -1,0 +1,9 @@
+{
+  "status": 404,
+  "body": {
+    "code": "not_found",
+    "details": "{\"productId\": \"00000000-0000-4000-8000-000400000001\"}",
+    "hint": null,
+    "message": "Price tier not found."
+  }
+}

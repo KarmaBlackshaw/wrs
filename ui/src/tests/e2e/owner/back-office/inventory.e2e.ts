@@ -45,7 +45,7 @@ test.describe("Owner consumables", () => {
 
     await expect(page.getByTestId("panel-title")).toHaveText("Inventory");
     await expect(page.getByTestId("panel-count")).toHaveText(`${consumables.length} records`);
-    await expect(page.getByTestId(`row-${first?.id}`)).toContainText(first?.name ?? "");
+    await expect(page.getByTestId(`data-table-row-${first?.id}`)).toContainText(first?.name ?? "");
     await expect(page.getByTestId(`cell-${first?.id}-onHand`)).toHaveText(`${first?.onHand} ${first?.unit}`);
     await expect(page.getByTestId("consumables-add")).toBeVisible();
   });
@@ -55,13 +55,13 @@ test.describe("Owner consumables", () => {
 
     await page.goto("/owner/inventory/consumables");
     const [first] = supa.fixture("list_consumables", "consumables/list");
-    const row = page.getByTestId(`row-${first?.id}`);
+    const row = page.getByTestId(`data-table-row-${first?.id}`);
 
     await expect(row).toBeVisible();
     await row.getByTestId("row-actions-trigger").click();
 
     for (const action of ["edit", "restock", "usage", "stock-take", "history"]) {
-      await expect(row.getByTestId(`row-action-${action}`)).toBeVisible();
+      await expect(row.getByTestId(`row-actions-item-${action}`)).toBeAttached();
     }
   });
 
@@ -83,11 +83,11 @@ test.describe("Owner consumables", () => {
     await expect(page.getByTestId("empty-state-description").filter({ visible: true })).toHaveText(SERVER_ERROR_TEXT);
 
     supa.rpc("list_consumables", "consumables/list");
-    await page.getByTestId("table-retry").click();
+    await page.getByTestId("data-table-retry").click();
 
     const [first] = supa.fixture("list_consumables", "consumables/list");
 
-    await expect(page.getByTestId(`row-${first?.id}`)).toBeVisible();
+    await expect(page.getByTestId(`data-table-row-${first?.id}`)).toBeVisible();
     expect(supa.calls("list_consumables")).toHaveLength(2);
   });
 });
@@ -121,8 +121,8 @@ test.describe("Owner maintenance", () => {
     await page.goto("/owner/inventory/maintenance");
     const [first] = supa.fixture("list_maintenance", "maintenance/list");
 
-    await expect(page.getByTestId(`row-${first?.consumableId}`)).toBeVisible();
-    await expect(page.getByTestId("row-action-log-replacement").first()).toBeVisible();
+    await expect(page.getByTestId(`data-table-row-${first?.consumableId}`)).toBeVisible();
+    await expect(page.getByTestId("row-actions-item-log-replacement").first()).toBeAttached();
   });
 
   test("shows the empty state when nothing is tracked", async ({ page, supa }) => {

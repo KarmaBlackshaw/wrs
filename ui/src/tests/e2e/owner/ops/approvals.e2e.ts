@@ -1,5 +1,6 @@
 import { expect, test, type TSupabaseMock } from "../../support/test.ts";
 import { hasQuery } from "../../support/query.ts";
+import { runRowAction } from "../../support/rowActions.ts";
 
 const CUSTOMER_ROW = "customer:cea12c0f-527e-4e97-8c48-68b26ada25bc";
 const VOID_ROW = "void:7b8d83a4-dbb9-4703-983c-c5eb8e5ade0e";
@@ -37,7 +38,7 @@ test.describe("Owner approvals", () => {
     await expect(page.getByTestId(`cell-${WAIVER_ROW}-request`)).toHaveText("Deposit waiver · Mang Tomas Villaruel");
     await expect(page.getByTestId(`cell-${CONFLICT_ROW}-request`)).toHaveText("Delivery · Mario Cruz");
     await expect(page.getByTestId(`cell-${CONFLICT_ROW}-details`)).toContainText("Credit not enabled");
-    await expect(page.getByTestId("tab-/owner/approvals")).toHaveAttribute("aria-current", "page");
+    await expect(page.getByTestId("tabs-pending")).toHaveAttribute("aria-current", "page");
   });
 
   test("the handled tab shows who decided and why", async ({ page, supa }) => {
@@ -45,19 +46,19 @@ test.describe("Owner approvals", () => {
 
     await page.goto("/owner/approvals");
     await expect(page.getByTestId("panel-count")).toHaveText("6 records");
-    await page.getByTestId("tab-/owner/approvals/handled").click();
+    await page.getByTestId("tabs-handled").click();
 
     await expect(page).toHaveURL(/\/owner\/approvals\/handled$/);
     await expect(page.getByTestId("panel-count")).toHaveText("7 records");
 
-    const rejectedVoid = page.getByTestId("row-void:aeaef6b4-32cf-4b79-bddc-cfe4876672a6");
+    const rejectedVoid = page.getByTestId("data-table-row-void:aeaef6b4-32cf-4b79-bddc-cfe4876672a6");
 
     await expect(rejectedVoid.getByTestId("cell-void:aeaef6b4-32cf-4b79-bddc-cfe4876672a6-decision")).toHaveText("Rejected");
     await expect(rejectedVoid.getByTestId("cell-void:aeaef6b4-32cf-4b79-bddc-cfe4876672a6-decidedByName")).toHaveText("Demo Owner");
     await expect(rejectedVoid.getByTestId("cell-void:aeaef6b4-32cf-4b79-bddc-cfe4876672a6-decisionReason")).toHaveText("The sale went through, keep it");
     await expect(page.getByTestId("cell-loan:34a5aebe-419d-4508-bc76-cd6664458d5d-decision")).toHaveText("Approved");
     await expect(page.getByTestId("cell-sync_conflict:9e3143c9-57fb-4f8c-a208-7792911dafd9-decision")).toHaveText("Accepted");
-    await expect(page.getByTestId("row-actions-trigger")).toHaveCount(0);
+    await expect(page.getByTestId(/^row-actions-item-(approve|reject|accept)/)).toHaveCount(0);
   });
 
   test("approving a new customer calls approve_customer and refreshes the list", async ({ page, supa }) => {
@@ -66,14 +67,13 @@ test.describe("Owner approvals", () => {
 
     await page.goto("/owner/approvals");
     await expect(page.getByTestId("panel-count")).toHaveText("6 records");
-    await page.getByTestId(`row-${CUSTOMER_ROW}`).getByTestId("row-actions-trigger").click();
-    await page.getByTestId(`row-${CUSTOMER_ROW}`).getByTestId("row-action-approve").click();
+    await runRowAction(page.getByTestId(`data-table-row-${CUSTOMER_ROW}`), "approve");
     mockPendingWithout(supa, "cea12c0f-527e-4e97-8c48-68b26ada25bc");
     await page.getByTestId("confirm-dialog-confirm").click();
 
     await expect(page.getByTestId("toast-message")).toHaveText("Approved");
     await expect(page.getByTestId("panel-count")).toHaveText("5 records");
-    await expect(page.getByTestId(`row-${CUSTOMER_ROW}`)).toHaveCount(0);
+    await expect(page.getByTestId(`data-table-row-${CUSTOMER_ROW}`)).toHaveCount(0);
     expect(supa.calls("approve_customer")).toEqual([{ id: "cea12c0f-527e-4e97-8c48-68b26ada25bc" }]);
   });
 
@@ -83,8 +83,7 @@ test.describe("Owner approvals", () => {
 
     await page.goto("/owner/approvals");
     await expect(page.getByTestId("panel-count")).toHaveText("6 records");
-    await page.getByTestId(`row-${VOID_ROW}`).getByTestId("row-actions-trigger").click();
-    await page.getByTestId(`row-${VOID_ROW}`).getByTestId("row-action-reject").click();
+    await runRowAction(page.getByTestId(`data-table-row-${VOID_ROW}`), "reject");
 
     await expect(page.getByTestId("reason-sheet-submit")).toBeDisabled();
     await page.getByTestId("reason-sheet-reason").fill("   ");
@@ -95,7 +94,7 @@ test.describe("Owner approvals", () => {
 
     await expect(page.getByTestId("toast-message")).toHaveText("Rejected");
     await expect(page.getByTestId("panel-count")).toHaveText("5 records");
-    await expect(page.getByTestId(`row-${VOID_ROW}`)).toHaveCount(0);
+    await expect(page.getByTestId(`data-table-row-${VOID_ROW}`)).toHaveCount(0);
     expect(supa.calls("reject_void")).toEqual([{ id: "7b8d83a4-dbb9-4703-983c-c5eb8e5ade0e", body: { reason: "Sale was correct" } }]);
   });
 
@@ -106,8 +105,7 @@ test.describe("Owner approvals", () => {
 
     await page.goto("/owner/approvals");
     await expect(page.getByTestId("panel-count")).toHaveText("6 records");
-    await page.getByTestId(`row-${VOID_ROW}`).getByTestId("row-actions-trigger").click();
-    await page.getByTestId(`row-${VOID_ROW}`).getByTestId("row-action-approve").click();
+    await runRowAction(page.getByTestId(`data-table-row-${VOID_ROW}`), "approve");
     mockPendingWithout(supa, "7b8d83a4-dbb9-4703-983c-c5eb8e5ade0e");
     await page.getByTestId("confirm-dialog-confirm").click();
 
@@ -121,11 +119,10 @@ test.describe("Owner approvals", () => {
 
     await page.goto("/owner/approvals");
     await expect(page.getByTestId("panel-count")).toHaveText("6 records");
-    await page.getByTestId(`row-${CUSTOMER_ROW}`).getByTestId("row-actions-trigger").click();
-    await page.getByTestId(`row-${CUSTOMER_ROW}`).getByTestId("row-action-approve").click();
+    await runRowAction(page.getByTestId(`data-table-row-${CUSTOMER_ROW}`), "approve");
     await page.getByTestId("confirm-dialog-cancel").click();
 
-    await expect(page.getByTestId(`row-${CUSTOMER_ROW}`)).toBeVisible();
+    await expect(page.getByTestId(`data-table-row-${CUSTOMER_ROW}`)).toBeVisible();
     expect(supa.calls("approve_customer")).toEqual([]);
   });
 
@@ -145,7 +142,7 @@ test.describe("Owner approvals", () => {
     await page.goto("/owner/approvals");
 
     await expect(page.getByTestId("empty-state-title")).toHaveText("No pending approvals");
-    await page.getByTestId("tab-/owner/approvals/handled").click();
+    await page.getByTestId("tabs-handled").click();
     await expect(page.getByTestId("empty-state-title")).toHaveText("Nothing handled yet");
   });
 });

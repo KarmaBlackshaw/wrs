@@ -1,4 +1,5 @@
 import { expect, test, type TSupabaseMock } from "../support/test.ts";
+import { runRowAction } from "../support/rowActions.ts";
 import { pressDigits } from "./numberPad.ts";
 
 const CAP = "00000000-0000-4000-8000-000500000001";
@@ -41,7 +42,7 @@ test.describe("Stock", () => {
     await expect(page.getByTestId("stock-table")).toContainText("Something went wrong.");
 
     mockStock(supa);
-    await page.getByTestId("table-retry").click();
+    await page.getByTestId("data-table-retry").click();
 
     await expect(page.getByTestId(`cell-${CAP}-name`)).toHaveText("Cap");
   });
@@ -51,7 +52,7 @@ test.describe("Stock", () => {
     supa.rpc("create_stock_entry", "stock/restock-cashier");
 
     await page.goto("/cashier/stock");
-    await page.getByTestId(`row-${CAP}`).getByTestId("row-action-restock").click();
+    await runRowAction(page.getByTestId(`data-table-row-${CAP}`), "restock");
 
     await expect(page.getByTestId("stock-restock-sheet")).toBeVisible();
     await expect(page.getByTestId("stock-restock-name")).toHaveText("Cap");
@@ -83,7 +84,7 @@ test.describe("Stock", () => {
 
     await page.goto("/cashier/stock");
     await expect(page.getByTestId(`cell-${CAP}-status`)).toHaveText("Reorder now");
-    await page.getByTestId(`row-${CAP}`).getByTestId("row-action-restock").click();
+    await runRowAction(page.getByTestId(`data-table-row-${CAP}`), "restock");
 
     await expect(page.getByTestId("stock-restock-suggestion")).toHaveText("Use 50 (top up to reorder level)");
     await page.getByTestId("stock-restock-suggestion").click();
@@ -96,7 +97,7 @@ test.describe("Stock", () => {
     supa.rpc("create_stock_entry", "stock/stock-take-cashier");
 
     await page.goto("/cashier/stock");
-    await page.getByTestId(`row-${CAP}`).getByTestId("row-action-stock-take").click();
+    await runRowAction(page.getByTestId(`data-table-row-${CAP}`), "stock-take");
 
     await expect(page.getByTestId("stock-take-sheet")).toBeVisible();
     await expect(page.getByTestId("stock-take-counted")).toHaveValue("1863");

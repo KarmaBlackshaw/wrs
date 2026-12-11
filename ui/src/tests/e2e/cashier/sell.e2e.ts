@@ -170,7 +170,7 @@ test.describe("Walk-in sale", () => {
     await page.getByTestId("sell-select-customer").click();
     await page.getByTestId(`customer-picker-result-${ESTRELLA}`).click();
     await expect(page.getByTestId("sell-customer")).toContainText("Estrella Manalo");
-    await page.getByTestId("sell-payment").getByTestId("segmented-option-credit").click();
+    await page.getByTestId("sell-payment").getByTestId("segmented-control-credit").click();
     await page.getByTestId(`sell-qty-${ROUND_REFILL}`).getByTestId("stepper-increment").click();
 
     await expect(page.getByTestId("sell-total")).toHaveText("₱33.00");

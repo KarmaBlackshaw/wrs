@@ -35,6 +35,7 @@ function toggle(value: T, isOn: boolean) {
       <UiCheckbox
         v-for="option in options"
         :key="option.value"
+        :data-qa="`checkbox-group-option-${option.value}`"
         :model-value="isChecked(option.value)"
         :label="option.label"
         @update:model-value="toggle(option.value, $event)"

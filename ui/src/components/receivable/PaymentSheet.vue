@@ -76,12 +76,12 @@ async function submit() {
     <div class="flex flex-col gap-4">
       <UiMoneyField v-model="amountDraft" data-qa="receivable-payment-amount" label="Amount received" :hint :error="amountError" />
       <UiSegmentedControl v-model="methodDraft" label="Method" :options="PAYMENT_METHOD_OPTIONS" />
-      <p v-if="error != null" class="text-sm text-red-700">{{ error.message }}</p>
+      <p v-if="error != null" class="text-sm text-red-700" data-qa="receivable-payment-error">{{ error.message }}</p>
     </div>
 
     <template #footer>
       <div class="flex flex-col gap-2">
-        <p v-if="blockReason != null" class="text-sm text-zinc-600">{{ blockReason }}</p>
+        <p v-if="blockReason != null" class="text-sm text-zinc-600" data-qa="receivable-payment-block-reason">{{ blockReason }}</p>
         <div class="flex justify-end gap-2">
           <UiButton data-qa="receivable-payment-submit" size="lg" :disabled="blockReason != null" :loading="isRunning" @click="submit">Record payment</UiButton>
         </div>

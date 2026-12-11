@@ -87,7 +87,7 @@ test.describe("Owner report detail", () => {
       const textColumn = table.columns.find(({ format }) => format === "text");
 
       await expect(page.getByTestId("panel-count")).toHaveText(`${table.rows.length} ${table.rows.length === 1 ? "record" : "records"}`);
-      await expect(page.getByTestId("report-export")).toBeEnabled();
+      await expect(page.getByTestId("report-export-csv")).toBeEnabled();
 
       if (firstRow == null) {
         await expect(page.getByTestId("empty-state-title").filter({ visible: true })).toHaveText("No rows in this range");
@@ -127,7 +127,7 @@ test.describe("Owner report detail", () => {
     await expect(page.getByTestId("empty-state-description").filter({ visible: true })).toHaveText(SERVER_ERROR_TEXT);
 
     supa.rpc("get_report", "reports/sales");
-    await page.getByTestId("table-retry").click();
+    await page.getByTestId("data-table-retry").click();
 
     await expect(page.getByTestId("panel-count")).toBeVisible();
   });
@@ -141,7 +141,7 @@ test.describe("Owner report detail", () => {
 
     const downloading = page.waitForEvent("download");
 
-    await page.getByTestId("report-export").click();
+    await page.getByTestId("report-export-csv").click();
 
     const download = await downloading;
     const path = await download.path();
@@ -164,7 +164,7 @@ test.describe("Owner report detail", () => {
     const monthText = `${year}-${String(month).padStart(2, "0")}`;
     const downloading = page.waitForEvent("download");
 
-    await page.getByTestId("report-export").click();
+    await page.getByTestId("report-export-csv").click();
 
     const download = await downloading;
 

@@ -1,8 +1,8 @@
 import { formatMoney } from "../../../../utils/money/formatMoney.ts";
 import { SETTING_LABEL } from "../../../../types/labels/setting.ts";
 import { expect, test } from "../../support/test.ts";
+import { runRowAction } from "../../support/rowActions.ts";
 import { SERVER_ERROR, SERVER_ERROR_TEXT } from "./errors.ts";
-import { runRowAction } from "./rowActions.ts";
 
 const GROUPS = [
   {
@@ -91,7 +91,7 @@ test.describe("Owner settings", () => {
     await expect(page.getByTestId("empty-state-description").filter({ visible: true })).toHaveText(SERVER_ERROR_TEXT);
 
     supa.rpc("list_settings", "settings/list");
-    await page.getByTestId("table-retry").click();
+    await page.getByTestId("data-table-retry").click();
 
     await expect(page.getByTestId("cell-rider.dailyQuota-value")).toBeVisible();
   });
@@ -112,7 +112,7 @@ test.describe("Owner settings", () => {
       transform: (body) => body.map((entry) => (entry.key === saved.key ? saved : entry)),
     });
 
-    await runRowAction(page.getByTestId("row-rider.dailyQuota"), "edit");
+    await runRowAction(page.getByTestId("data-table-row-rider.dailyQuota"), "edit");
     await page.getByTestId("setting-number").fill("120");
     await page.getByTestId("setting-save").click();
 
@@ -126,7 +126,7 @@ test.describe("Owner settings", () => {
     supa.rpc("list_container_types", "containers/types");
 
     await page.goto("/owner/settings");
-    await runRowAction(page.getByTestId("row-rider.dailyQuota"), "edit");
+    await runRowAction(page.getByTestId("data-table-row-rider.dailyQuota"), "edit");
 
     await page.getByTestId("setting-number").fill("");
     await expect(page.getByTestId("setting-block-reason")).toHaveText("Enter a value.");

@@ -60,12 +60,12 @@ function entryActions(entry: TLedgerEntry): TRowAction[] {
 <template>
   <UiEmptyState v-if="isNotFound" title="Customer not found">
     <template #action>
-      <UiButton :to="ROUTES.OWNER.RECEIVABLES.INDEX" variant="secondary">Back to receivables</UiButton>
+      <UiButton :to="ROUTES.OWNER.RECEIVABLES.INDEX" variant="secondary" data-qa="owner-receivable-back">Back to receivables</UiButton>
     </template>
   </UiEmptyState>
   <UiEmptyState v-else-if="error != null && summary == null" title="Couldn't load" :description="error.message">
     <template #action>
-      <UiButton variant="secondary" @click="reload">Retry</UiButton>
+      <UiButton variant="secondary" data-qa="owner-receivable-retry" @click="reload">Retry</UiButton>
     </template>
   </UiEmptyState>
   <div v-else-if="summary != null" class="flex flex-col gap-4">

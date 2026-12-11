@@ -90,11 +90,11 @@ test.describe("Owner cash sessions", () => {
     await expect(page.getByTestId("empty-state-description").filter({ visible: true })).toHaveText(SERVER_ERROR_TEXT);
 
     supa.rpc("list_drawer_sessions", "drawer/sessions");
-    await page.getByTestId("table-retry").click();
+    await page.getByTestId("data-table-retry").click();
 
     const [first] = supa.fixture("list_drawer_sessions", "drawer/sessions").items;
 
-    await expect(page.getByTestId(`row-${first?.id}`)).toBeVisible();
+    await expect(page.getByTestId(`data-table-row-${first?.id}`)).toBeVisible();
   });
 });
 
@@ -156,7 +156,7 @@ test.describe("Owner expenses", () => {
     const category = supa.fixture("list_expense_categories", "expenses/categories").find(({ active }) => active);
 
     expect(category).toBeDefined();
-    await page.getByTestId("expenses-add").click();
+    await page.getByTestId("owner-expenses-add").click();
     await page.getByTestId("expense-category").click();
     await page.getByTestId(`select-option-${category?.id}`).filter({ visible: true }).click();
     await page.getByTestId("expense-amount").fill("125.50");
@@ -175,7 +175,7 @@ test.describe("Owner expenses", () => {
     supa.rpc("list_consumables", "consumables/list");
 
     await page.goto("/owner/money/expenses");
-    await page.getByTestId("expenses-add").click();
+    await page.getByTestId("owner-expenses-add").click();
 
     await expect(page.getByTestId("expense-save")).toBeDisabled();
     await page.getByTestId("expense-amount").fill("0");
@@ -194,7 +194,7 @@ test.describe("Owner expenses", () => {
 
     await page.goto("/owner/money/expenses");
     await expect(page.getByTestId("expenses-total")).toBeVisible();
-    await page.getByTestId("expenses-add").click();
+    await page.getByTestId("owner-expenses-add").click();
     await page.getByTestId("expense-amount").fill("10");
     await page.getByTestId("expense-note").fill(EXPENSE_NOTE_TOO_LONG);
     await page.getByTestId("expense-save").click();
@@ -230,7 +230,7 @@ test.describe("Owner expenses", () => {
     await expect(page.getByTestId("empty-state-description").filter({ visible: true })).toHaveText(SERVER_ERROR_TEXT);
 
     supa.rpc("list_expenses", "expenses/list");
-    await page.getByTestId("table-retry").click();
+    await page.getByTestId("data-table-retry").click();
 
     await expect(page.getByTestId("expenses-total")).toBeVisible();
   });

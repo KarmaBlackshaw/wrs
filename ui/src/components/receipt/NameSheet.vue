@@ -29,7 +29,7 @@ function submit() {
 </script>
 
 <template>
-  <UiBottomSheet v-model:open="open" :title="title">
+  <UiBottomSheet v-model:open="open" data-qa="receipt-name-sheet" :title="title">
     <form class="flex flex-col gap-4" @submit.prevent="submit">
       <UiField v-model="name" data-qa="receipt-name-sheet-name" :label="label" :error="error" />
     </form>

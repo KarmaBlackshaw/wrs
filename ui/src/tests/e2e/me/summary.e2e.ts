@@ -122,7 +122,7 @@ test.describe("Me", () => {
     await page.goto("/me");
     await expect(page.getByTestId("me-pto")).toBeVisible();
     await page.getByTestId("me-request-loan").click();
-    await page.getByTestId("segmented-option-loan").click();
+    await page.getByTestId("segmented-control-loan").click();
     await expect(page.getByTestId("loan-term").getByTestId("stepper-value")).toHaveText("3");
     await page.getByTestId("loan-term").getByTestId("stepper-increment").click();
     await expect(page.getByTestId("loan-term").getByTestId("stepper-value")).toHaveText("4");
