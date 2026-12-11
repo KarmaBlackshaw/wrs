@@ -15,6 +15,8 @@ import {
 } from "@/components";
 import { ROUTES } from "@/types";
 
+useSyncSession();
+
 const items = [
   { label: "Sell", to: ROUTES.CASHIER.SELL, icon: IconCashRegister, activeIcon: IconCashRegisterFill },
   { label: "Trips", to: ROUTES.CASHIER.TRIPS.INDEX, icon: IconTruck, activeIcon: IconTruckFill },
@@ -27,5 +29,9 @@ const items = [
 
 <template>
   <LayoutOfflineBanner />
-  <LayoutShell :items="items" :home="ROUTES.CASHIER.INDEX" />
+  <LayoutShell :items="items" :home="ROUTES.CASHIER.INDEX">
+    <template #header-extra>
+      <SyncStatusPill />
+    </template>
+  </LayoutShell>
 </template>

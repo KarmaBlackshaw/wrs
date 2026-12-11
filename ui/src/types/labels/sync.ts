@@ -29,4 +29,5 @@ export const SYNC_OP_KIND_LABEL: Record<TSyncOpKind, string> = {
   "payment.create": "Payment",
   "waiver_request.create": "Waiver request",
   "trip.end": "Trip end",
+  "rpc.call": "Offline change",
 };

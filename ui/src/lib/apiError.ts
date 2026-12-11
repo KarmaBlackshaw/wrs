@@ -2,6 +2,8 @@ import { isAuthError, isAuthRetryableFetchError, StorageApiError, type AuthError
 import { ERROR_CODES } from "@wrs/contract/rules/errorCodes";
 import type { TErrorCode } from "@wrs/contract/common";
 
+import { QUEUED_CODE, QUEUED_MESSAGE } from "@/constants/sync";
+
 type TApiErrorCode = TErrorCode | "network";
 
 type TApiErrorInit = { status: number; code: TApiErrorCode; message: string; details?: Record<string, unknown> };
@@ -41,6 +43,13 @@ export class ApiError extends Error {
     this.status = status;
     this.code = code;
     this.details = details;
+  }
+}
+
+export class QueuedError extends Error {
+  constructor() {
+    super(QUEUED_MESSAGE);
+    this.name = "QueuedError";
   }
 }
 
@@ -166,6 +175,10 @@ function fromPostgrestError({ error, status }: { error: Record<string, unknown>;
   }
 
   return new ApiError({ status: status || 500, code: "internal", message: "Something went wrong." });
+}
+
+export function isQueued(error: unknown) {
+  return isRecord(error) && error.code === QUEUED_CODE;
 }
 
 export function toApiError({ error, status }: { error: unknown; status: number }) {
