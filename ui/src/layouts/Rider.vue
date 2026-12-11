@@ -2,10 +2,7 @@
 import { IconTruck, IconTruckFill, IconUserCircle, IconUserCircleFill, IconUsers, IconUsersFill } from "@/components";
 import { ROUTES } from "@/types";
 
-const syncStore = useSyncStore();
-
-onMounted(() => syncStore.start());
-onUnmounted(() => syncStore.stop());
+useSyncSession();
 
 const items = [
   { label: "Trips", to: ROUTES.RIDER.INDEX, icon: IconTruck, activeIcon: IconTruckFill },

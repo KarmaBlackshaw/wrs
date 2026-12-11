@@ -20,7 +20,11 @@ const confirmDialog = useConfirm();
 const syncStore = useSyncStore();
 const employeeStore = useEmployeeStore();
 const { riderOptions } = storeToRefs(employeeStore);
-const { run, isRunning, error } = useAction(createCustomer, { inline: ["validation", "customer.duplicate_phone", "customer.duplicate_name"] });
+
+const { run, isRunning, error } = useAction(createCustomer, {
+  inline: ["validation", "customer.duplicate_phone", "customer.duplicate_name"],
+  onQueued: () => (open.value = false),
+});
 
 const firstNameDraft = ref("");
 const lastNameDraft = ref("");

@@ -62,11 +62,15 @@ function reloadIfFinalized(actionError?: ApiError) {
 }
 
 async function recompute() {
-  await runRecompute(runId.value);
+  const recomputed = await runRecompute(runId.value);
 
   if (recomputeError.value != null) {
     reloadIfFinalized(recomputeError.value);
 
+    return;
+  }
+
+  if (recomputed == null) {
     return;
   }
 
@@ -87,11 +91,15 @@ async function finalize() {
     return;
   }
 
-  await runFinalize(runId.value);
+  const finalized = await runFinalize(runId.value);
 
   if (finalizeError.value != null) {
     reloadIfFinalized(finalizeError.value);
 
+    return;
+  }
+
+  if (finalized == null) {
     return;
   }
 
@@ -108,12 +116,7 @@ async function submitShortage(reason: string) {
 
   const payload = { id: runId.value, shortageId: target.shortageId, body: { reason } };
 
-  if (target.mode === "exclude") {
-    await runExclude(payload);
-  } else {
-    await runDismiss(payload);
-  }
-
+  const updated = target.mode === "exclude" ? await runExclude(payload) : await runDismiss(payload);
   const actionError = target.mode === "exclude" ? excludeError.value : dismissError.value;
 
   if (actionError?.code === "payroll.finalized") {
@@ -122,6 +125,12 @@ async function submitShortage(reason: string) {
   }
 
   if (actionError != null) {
+    return;
+  }
+
+  if (updated == null) {
+    shortageTarget.value = undefined;
+
     return;
   }
 

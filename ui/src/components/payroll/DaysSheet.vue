@@ -10,7 +10,11 @@ const { runId } = defineProps<{ runId: string }>();
 const emit = defineEmits<{ submit: [] }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(updatePayLineDays, { inline: ["payroll.finalized", "validation"] });
+
+const { run, isRunning, isQueued, error } = useAction(updatePayLineDays, {
+  inline: ["payroll.finalized", "validation"],
+  onQueued: () => (line.value = undefined),
+});
 
 const open = computed({
   get: () => line.value != null,
@@ -38,7 +42,7 @@ async function submit() {
 
   await run({ id: runId, employeeId: line.value.employeeId, body: { daysWorked: daysWorked.value } });
 
-  if (error.value != null) {
+  if (error.value != null || isQueued.value) {
     return;
   }
 

@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { idSchema, isoDateTimeSchema } from "./common.ts";
+import { FILE_MIMES } from "./rules/fileMimes.ts";
 
-export const fileMimeSchema = z.enum(["image/png", "image/jpeg", "image/webp", "image/heic", "application/pdf"]);
+export const fileMimeSchema = z.enum(FILE_MIMES);
 
 export const fileSchema = z.object({
   id: idSchema,

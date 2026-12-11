@@ -20,7 +20,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createCreditAdjustment, { inline: ["validation", "payment.over_balance"] });
+const { run, isRunning, error } = useAction(createCreditAdjustment, { inline: ["validation", "payment.over_balance"], onQueued: () => (open.value = false) });
 
 const directionOptions: TOption<TDirection>[] = [
   { value: "increase", label: "Increase balance" },

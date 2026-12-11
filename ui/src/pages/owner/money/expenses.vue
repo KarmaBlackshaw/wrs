@@ -84,9 +84,9 @@ async function remove(row: TExpense) {
     return;
   }
 
-  await runDelete(row.id);
+  const deleted = await runDelete(row.id);
 
-  if (deleteError.value != null) {
+  if (deleteError.value != null || deleted == null) {
     return;
   }
 

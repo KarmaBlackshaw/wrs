@@ -8,7 +8,7 @@ const consumable = defineModel<TConsumable>("consumable");
 const emit = defineEmits<{ submit: [] }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createStockEntry, { inline: ["validation"] });
+const { run, isRunning, isQueued, error } = useAction(createStockEntry, { inline: ["validation"], onQueued: () => (consumable.value = undefined) });
 
 const restockPad = ref("");
 
@@ -37,7 +37,7 @@ async function confirmRestock() {
 
   await run({ kind: "restock", consumableId: consumable.value.id, qty: restockAmount.value });
 
-  if (error.value != null) {
+  if (error.value != null || isQueued.value) {
     return;
   }
 

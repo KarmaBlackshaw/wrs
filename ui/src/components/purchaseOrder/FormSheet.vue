@@ -25,8 +25,18 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run: create, isRunning: isCreating, error: createError } = useAction(createPurchaseOrder, { inline: ["validation"] });
-const { run: update, isRunning: isUpdating, error: updateError } = useAction(updatePurchaseOrder, { inline: ["validation", "purchase_order.invalid_status"] });
+
+const {
+  run: create,
+  isRunning: isCreating,
+  error: createError,
+} = useAction(createPurchaseOrder, { inline: ["validation"], onQueued: () => (open.value = false) });
+
+const {
+  run: update,
+  isRunning: isUpdating,
+  error: updateError,
+} = useAction(updatePurchaseOrder, { inline: ["validation", "purchase_order.invalid_status"], onQueued: () => (open.value = false) });
 
 async function loadSources(signal: AbortSignal) {
   const [suppliers, products, consumables] = await Promise.all([listSupplierOptions(signal), listProducts({}, signal), listConsumables(signal)]);

@@ -15,7 +15,12 @@ const emit = defineEmits<{
 
 const toast = useToast();
 const { run: preview, isRunning: isPreviewing, error: previewError } = useAction(previewAbsence, { inline: ["validation", "conflict"] });
-const { run: create, isRunning: isCreating, error: createError } = useAction(createAbsence, { inline: ["validation", "conflict", "reference.not_found"] });
+
+const {
+  run: create,
+  isRunning: isCreating,
+  error: createError,
+} = useAction(createAbsence, { inline: ["validation", "conflict", "reference.not_found"], onQueued: () => (open.value = false) });
 
 const from = ref(todayIso());
 const to = ref(todayIso());

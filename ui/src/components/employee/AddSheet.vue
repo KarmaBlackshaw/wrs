@@ -12,7 +12,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createEmployee, { inline: ["validation", "employee.duplicate_username"] });
+const { run, isRunning, error } = useAction(createEmployee, { inline: ["validation", "employee.duplicate_username"], onQueued: () => (open.value = false) });
 
 const passwordHint = `At least ${PASSWORD_MIN_LENGTH} characters`;
 
@@ -103,11 +103,19 @@ async function submit() {
 <template>
   <UiBottomSheet v-model:open="open" title="Add employee">
     <div class="flex flex-col gap-4">
-      <UiField v-model="firstName" label="First name" :error="requiredErrors.firstName" />
-      <UiField v-model="lastName" label="Last name" :error="requiredErrors.lastName" />
+      <UiField v-model="firstName" data-qa="employee-add-first-name" label="First name" :error="requiredErrors.firstName" />
+      <UiField v-model="lastName" data-qa="employee-add-last-name" label="Last name" :error="requiredErrors.lastName" />
       <UiField v-model="phone" label="Phone" type="tel" />
-      <UiField v-model="username" label="Username" autocomplete="username" :error="usernameError" />
-      <UiField v-model="password" label="Password" type="password" autocomplete="new-password" :hint="passwordHint" :error="requiredErrors.password" />
+      <UiField v-model="username" data-qa="employee-add-username" label="Username" autocomplete="username" :error="usernameError" />
+      <UiField
+        v-model="password"
+        data-qa="employee-add-password"
+        label="Password"
+        type="password"
+        autocomplete="new-password"
+        :hint="passwordHint"
+        :error="requiredErrors.password"
+      />
       <UiField v-model="hireDate" label="Hire date" type="date" :error="requiredErrors.hireDate" />
       <UiCheckboxGroup v-model="roles" :options="ROLE_OPTIONS" legend="Roles" :error="requiredErrors.roles" />
     </div>
@@ -116,7 +124,7 @@ async function submit() {
       <div class="flex flex-col gap-2">
         <p v-if="formError" role="alert" class="text-sm text-red-700">{{ formError }}</p>
         <div class="flex justify-end gap-2">
-          <UiButton size="lg" :loading="isRunning" @click="submit">Save employee</UiButton>
+          <UiButton data-qa="employee-add-submit" size="lg" :loading="isRunning" @click="submit">Save employee</UiButton>
         </div>
       </div>
     </template>

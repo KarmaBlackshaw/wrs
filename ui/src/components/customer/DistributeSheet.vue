@@ -20,7 +20,13 @@ const authStore = useAuthStore();
 const { me } = storeToRefs(authStore);
 const toast = useToast();
 const { run: runPreview, isRunning: isPreviewing, error: previewError } = useAction(previewDistribution, { inline: ["validation"] });
-const { run: runCommit, isRunning: isCommitting, error: commitError } = useAction(commitDistribution, { inline: ["validation"] });
+
+const {
+  run: runCommit,
+  isRunning: isCommitting,
+  isQueued: isCommitQueued,
+  error: commitError,
+} = useAction(commitDistribution, { inline: ["validation"], onQueued: () => (open.value = false) });
 
 const title = computed(() => `Distribute ${customerIds.length} customers`);
 
@@ -80,7 +86,7 @@ async function confirm() {
 
   await runCommit({ assignments: proposal.value.map(({ customerId, toRiderId }) => ({ customerId, riderId: toRiderId })) });
 
-  if (commitError.value != null) {
+  if (commitError.value != null || isCommitQueued.value) {
     return;
   }
 
@@ -115,14 +121,18 @@ async function confirm() {
         <template v-if="proposal == null">
           <p v-if="previewBlockReason != null" class="text-sm text-zinc-600">{{ previewBlockReason }}</p>
           <div class="flex justify-end gap-2">
-            <UiButton size="lg" :disabled="previewBlockReason != null" :loading="isPreviewing" @click="loadPreview">Preview split</UiButton>
+            <UiButton data-qa="customer-distribute-preview" size="lg" :disabled="previewBlockReason != null" :loading="isPreviewing" @click="loadPreview"
+              >Preview split</UiButton
+            >
           </div>
         </template>
         <template v-else>
           <p v-if="confirmBlockReason != null" class="text-sm text-zinc-600">{{ confirmBlockReason }}</p>
           <div class="flex justify-end gap-2">
             <UiButton variant="secondary" size="lg" :disabled="isCommitting" @click="backToRiders">Back</UiButton>
-            <UiButton size="lg" :disabled="confirmBlockReason != null" :loading="isCommitting" @click="confirm">Confirm</UiButton>
+            <UiButton data-qa="customer-distribute-confirm" size="lg" :disabled="confirmBlockReason != null" :loading="isCommitting" @click="confirm"
+              >Confirm</UiButton
+            >
           </div>
         </template>
       </div>

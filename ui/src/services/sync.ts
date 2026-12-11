@@ -9,3 +9,7 @@ export function pushOps(body: TSyncPushBody) {
 export function pullSnapshot(cursor?: string, signal?: AbortSignal) {
   return unwrap(supabase.rpc("pull_snapshot", { query: { cursor } }), signal);
 }
+
+export function getOfflineFunctions() {
+  return unwrap(supabase.rpc("get_offline_functions"));
+}

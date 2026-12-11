@@ -14,7 +14,11 @@ const emit = defineEmits<{
 const employeeStore = useEmployeeStore();
 const { riderOptions } = storeToRefs(employeeStore);
 const toast = useToast();
-const { run, isRunning, error } = useAction(updateCustomer, { inline: ["customer.duplicate_phone", "validation"] });
+
+const { run, isRunning, error } = useAction(updateCustomer, {
+  inline: ["customer.duplicate_phone", "validation"],
+  onQueued: () => (customer.value = undefined),
+});
 
 const isOpen = computed({
   get: () => customer.value != null,
@@ -122,6 +126,7 @@ async function submit() {
         <p v-if="blockReason != null" :id="reasonId" class="text-sm text-zinc-600">{{ blockReason }}</p>
         <div class="flex justify-end gap-2">
           <UiButton
+            data-qa="customer-edit-submit"
             size="lg"
             :disabled="blockReason != null"
             :aria-describedby="blockReason != null ? reasonId : undefined"

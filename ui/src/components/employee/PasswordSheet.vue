@@ -12,7 +12,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(setEmployeePassword, { inline: ["validation"] });
+const { run, isRunning, isQueued, error } = useAction(setEmployeePassword, { inline: ["validation"], onQueued: () => (employee.value = undefined) });
 
 const password = ref("");
 
@@ -38,7 +38,7 @@ async function submit() {
 
   await run({ id: employee.value.id, body: { password: password.value } });
 
-  if (error.value != null) {
+  if (error.value != null || isQueued.value) {
     return;
   }
 
@@ -51,7 +51,14 @@ async function submit() {
 <template>
   <UiBottomSheet v-model:open="isOpen" title="Reset password">
     <div class="flex flex-col gap-4">
-      <UiField v-model="password" label="New password" type="password" autocomplete="new-password" :hint="`At least ${PASSWORD_MIN_LENGTH} characters.`" />
+      <UiField
+        v-model="password"
+        data-qa="employee-password-input"
+        label="New password"
+        type="password"
+        autocomplete="new-password"
+        :hint="`At least ${PASSWORD_MIN_LENGTH} characters.`"
+      />
     </div>
 
     <template #footer>
@@ -59,7 +66,13 @@ async function submit() {
         <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <p v-if="!canSubmit" id="password-block-reason" class="text-sm text-zinc-600">Enter at least {{ PASSWORD_MIN_LENGTH }} characters to reset.</p>
         <div class="flex justify-end gap-2">
-          <UiButton size="lg" :disabled="!canSubmit" :loading="isRunning" :aria-describedby="canSubmit ? undefined : 'password-block-reason'" @click="submit"
+          <UiButton
+            data-qa="employee-password-submit"
+            size="lg"
+            :disabled="!canSubmit"
+            :loading="isRunning"
+            :aria-describedby="canSubmit ? undefined : 'password-block-reason'"
+            @click="submit"
             >Reset password</UiButton
           >
         </div>

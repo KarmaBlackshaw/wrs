@@ -14,7 +14,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createMaintenanceLog, { inline: ["validation"] });
+const { run, isRunning, isQueued, error } = useAction(createMaintenanceLog, { inline: ["validation"], onQueued: () => (item.value = undefined) });
 
 const open = computed({
   get: () => item.value != null,
@@ -60,7 +60,7 @@ async function submit() {
     meterLiters: meterLiters.value,
   });
 
-  if (error.value != null) {
+  if (error.value != null || isQueued.value) {
     return;
   }
 
@@ -75,7 +75,7 @@ async function submit() {
     <div class="flex flex-col gap-4">
       <p class="text-sm text-zinc-500">{{ item?.name }}</p>
       <UiField v-model="at" label="Replaced at" type="datetime-local" />
-      <UiNumberField v-model="meterLiters" label="Meter reading (liters)" :min="0" />
+      <UiNumberField v-model="meterLiters" data-qa="maintenance-log-meter" label="Meter reading (liters)" :min="0" />
     </div>
 
     <template #footer>
@@ -84,6 +84,7 @@ async function submit() {
         <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
           <UiButton
+            data-qa="maintenance-log-save"
             :disabled="blockReason != null"
             :loading="isRunning"
             :aria-describedby="blockReason != null ? 'maintenance-block-reason' : undefined"

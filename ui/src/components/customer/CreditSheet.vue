@@ -12,7 +12,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(setCustomerCredit, { inline: ["validation"] });
+const { run, isRunning, error } = useAction(setCustomerCredit, { inline: ["validation"], onQueued: () => (customer.value = undefined) });
 
 const isOpen = computed({
   get: () => customer.value != null,

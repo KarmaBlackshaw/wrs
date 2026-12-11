@@ -10,7 +10,7 @@ const { expected } = defineProps<{
 const emit = defineEmits<{ submit: [] }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(closeDrawer, { inline: ["drawer.not_open"] });
+const { run, isRunning, isQueued, error } = useAction(closeDrawer, { inline: ["drawer.not_open"], onQueued: () => (open.value = false) });
 
 const countedCash = ref(0);
 
@@ -29,7 +29,7 @@ watch(open, (isOpen) => {
 async function submit() {
   await run({ countedCash: countedCash.value });
 
-  if (error.value != null) {
+  if (error.value != null || isQueued.value) {
     return;
   }
 

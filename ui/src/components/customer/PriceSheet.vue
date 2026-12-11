@@ -16,7 +16,7 @@ const emit = defineEmits<{
 
 const toast = useToast();
 const productStore = useProductStore();
-const { run, isRunning, error } = useAction(setCustomerPrice, { inline: ["validation"] });
+const { run, isRunning, error } = useAction(setCustomerPrice, { inline: ["validation"], onQueued: () => (open.value = false) });
 
 const productId = ref<string | null>(null);
 const amount = ref<number>();

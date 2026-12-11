@@ -12,7 +12,14 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const saveAction = useAction(setPriceTier, { inline: ["validation"] });
+
+const saveAction = useAction(setPriceTier, {
+  inline: ["validation"],
+  onQueued: () => {
+    minQty.value = undefined;
+    amount.value = undefined;
+  },
+});
 const removeAction = useAction(removePriceTier);
 
 const {

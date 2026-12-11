@@ -55,7 +55,11 @@ const isRejectOpen = computed({
   },
 });
 
-const { run: runReject, isRunning: isRejecting, error: rejectError } = useAction(rejectLoan, { inline: ["approval.not_pending"] });
+const {
+  run: runReject,
+  isRunning: isRejecting,
+  error: rejectError,
+} = useAction(rejectLoan, { inline: ["approval.not_pending"], onQueued: () => (rejectTarget.value = undefined) });
 
 async function reject(reason: string) {
   const target = rejectTarget.value;

@@ -15,8 +15,20 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run: runSetting, isRunning: isSavingSetting, error: settingError } = useAction(createSetting, { inline: ["validation", "setting.not_set"] });
-const { run: runDeposit, isRunning: isSavingDeposit, error: depositError } = useAction(updateContainerType, { inline: ["validation"] });
+
+const {
+  run: runSetting,
+  isRunning: isSavingSetting,
+  isQueued: isSettingQueued,
+  error: settingError,
+} = useAction(createSetting, { inline: ["validation", "setting.not_set"], onQueued: () => (target.value = undefined) });
+
+const {
+  run: runDeposit,
+  isRunning: isSavingDeposit,
+  isQueued: isDepositQueued,
+  error: depositError,
+} = useAction(updateContainerType, { inline: ["validation"], onQueued: () => (target.value = undefined) });
 
 const reasonId = useId();
 
@@ -238,7 +250,7 @@ async function submit() {
 
     await runDeposit({ code: target.value.containerType.code, body: { depositAmount: money.value } });
 
-    if (depositError.value != null) {
+    if (depositError.value != null || isDepositQueued.value) {
       return;
     }
   } else {
@@ -248,7 +260,7 @@ async function submit() {
 
     await runSetting(settingWrite.value);
 
-    if (settingError.value != null) {
+    if (settingError.value != null || isSettingQueued.value) {
       return;
     }
   }
