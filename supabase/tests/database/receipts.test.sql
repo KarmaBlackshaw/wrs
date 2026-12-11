@@ -33,6 +33,25 @@ create temp table receipt_fx (
 insert into receipt_fx (label)
 values ('owner'), ('cashier'), ('photo_a'), ('photo_b'), ('photo_c'), ('photo_pdf'), ('ghost');
 
+create temp table receipt_run as
+select 'rx' || substr(md5(random()::text), 1, 8) as token;
+
+create function pg_temp.nm(base text)
+returns text
+language sql
+stable
+as $$
+  select base || ' ' || r.token from receipt_run r
+$$;
+
+create function pg_temp.q(filters jsonb)
+returns jsonb
+language sql
+stable
+as $$
+  select filters || jsonb_build_object('q', r.token) from receipt_run r
+$$;
+
 create function pg_temp.fx(fixture_label text)
 returns uuid
 language sql
@@ -67,8 +86,8 @@ values
   (pg_temp.fx('photo_pdf'), 'd.pdf', 'application/pdf', 1000, pg_temp.fx('owner'));
 
 create temp table receipt_ids (label text primary key, id uuid not null);
-grant all on receipt_ids, receipt_fx to authenticated, anon;
-grant execute on function pg_temp.error_code(text), pg_temp.fx(text) to authenticated, anon;
+grant all on receipt_ids, receipt_fx, receipt_run to authenticated, anon;
+grant execute on function pg_temp.error_code(text), pg_temp.fx(text), pg_temp.nm(text), pg_temp.q(jsonb) to authenticated, anon;
 
 select pg_temp.as_employee(pg_temp.fx('cashier'), 'cashier');
 
@@ -97,16 +116,16 @@ select is(
 select pg_temp.as_employee(pg_temp.fx('owner'), 'owner');
 
 insert into receipt_ids (label, id)
-select 'biz', (api.create_receipt_business('{"name":"  Refill Co  "}'::jsonb) ->> 'id')::uuid;
+select 'biz', (api.create_receipt_business(jsonb_build_object('name', '  ' || pg_temp.nm('Refill Co') || '  ')) ->> 'id')::uuid;
 
 select is(
-  (select b.name from public.receipt_businesses b where b.id = (select id from receipt_ids where label = 'biz')),
-  'Refill Co',
+  (select b.name::text from public.receipt_businesses b where b.id = (select id from receipt_ids where label = 'biz')),
+  pg_temp.nm('Refill Co'),
   'business names are trimmed'
 );
 
 select is(
-  pg_temp.error_code($$select api.create_receipt_business('{"name":"refill co"}'::jsonb)$$),
+  pg_temp.error_code(format($q$select api.create_receipt_business(jsonb_build_object('name', %L))$q$, lower(pg_temp.nm('Refill Co')))),
   '23505',
   'business names are unique ignoring case'
 );
@@ -118,13 +137,13 @@ select is(
 );
 
 insert into receipt_ids (label, id)
-select 'meals', (api.create_receipt_category('{"name":"Meals"}'::jsonb) ->> 'id')::uuid;
+select 'meals', (api.create_receipt_category(jsonb_build_object('name', pg_temp.nm('Meals'))) ->> 'id')::uuid;
 
 insert into receipt_ids (label, id)
-select 'lunch', (api.create_receipt_category(jsonb_build_object('name', 'Lunch', 'parentId', (select id from receipt_ids where label = 'meals'))) ->> 'id')::uuid;
+select 'lunch', (api.create_receipt_category(jsonb_build_object('name', pg_temp.nm('Lunch'), 'parentId', (select id from receipt_ids where label = 'meals'))) ->> 'id')::uuid;
 
 insert into receipt_ids (label, id)
-select 'fuel', (api.create_receipt_category('{"name":"Fuel"}'::jsonb) ->> 'id')::uuid;
+select 'fuel', (api.create_receipt_category(jsonb_build_object('name', pg_temp.nm('Fuel'))) ->> 'id')::uuid;
 
 select is(
   pg_temp.error_code(format($q$select api.create_receipt_category('{"name":"Deep","parentId":"%s"}'::jsonb)$q$, (select id from receipt_ids where label = 'lunch'))),
@@ -133,25 +152,25 @@ select is(
 );
 
 select is(
-  pg_temp.error_code(format($q$select api.create_receipt_category('{"name":"meals"}'::jsonb)$q$)),
+  pg_temp.error_code(format($q$select api.create_receipt_category(jsonb_build_object('name', %L))$q$, lower(pg_temp.nm('Meals')))),
   '23505',
   'top level category names are unique'
 );
 
 select is(
-  (select count(*)::int from public.receipt_categories where name = 'Lunch'),
+  (select count(*)::int from public.receipt_categories where name = pg_temp.nm('Lunch') and parent_id = (select id from receipt_ids where label = 'meals')),
   1,
   'a subcategory is stored under its parent'
 );
 
 insert into receipt_ids (label, id)
-select 'tag_a', (api.create_receipt_tag('{"name":"Reimbursable"}'::jsonb) ->> 'id')::uuid;
+select 'tag_a', (api.create_receipt_tag(jsonb_build_object('name', pg_temp.nm('Reimbursable'))) ->> 'id')::uuid;
 
 insert into receipt_ids (label, id)
-select 'tag_b', (api.create_receipt_tag('{"name":"Review"}'::jsonb) ->> 'id')::uuid;
+select 'tag_b', (api.create_receipt_tag(jsonb_build_object('name', pg_temp.nm('Review'))) ->> 'id')::uuid;
 
 select is(
-  pg_temp.error_code($$select api.create_receipt_tag('{"name":"REVIEW"}'::jsonb)$$),
+  pg_temp.error_code(format($q$select api.create_receipt_tag(jsonb_build_object('name', %L))$q$, upper(pg_temp.nm('Review')))),
   '23505',
   'tag names are unique ignoring case'
 );
@@ -162,7 +181,7 @@ select 'r1', (
     'fileId', pg_temp.fx('photo_a'),
     'businessId', (select id from receipt_ids where label = 'biz'),
     'categoryId', (select id from receipt_ids where label = 'lunch'),
-    'merchant', 'Jollibee',
+    'merchant', pg_temp.nm('Jollibee'),
     'date', '2026-03-10',
     'total', 45050,
     'tax', 4827,
@@ -176,7 +195,7 @@ select 'r2', (
   api.create_receipt(jsonb_build_object(
     'fileId', pg_temp.fx('photo_b'),
     'categoryId', (select id from receipt_ids where label = 'fuel'),
-    'merchant', 'Petron',
+    'merchant', pg_temp.nm('Petron'),
     'date', '2026-03-12',
     'total', 200000
   )) ->> 'id'
@@ -187,7 +206,7 @@ select 'r3', (
   api.create_receipt(jsonb_build_object(
     'fileId', pg_temp.fx('photo_c'),
     'businessId', (select id from receipt_ids where label = 'biz'),
-    'merchant', 'Hardware Depot',
+    'merchant', pg_temp.nm('Hardware Depot'),
     'date', '2026-04-02',
     'total', 120000,
     'tagIds', jsonb_build_array((select id from receipt_ids where label = 'tag_a'))
@@ -196,7 +215,7 @@ select 'r3', (
 
 select is(
   api.get_receipt((select id from receipt_ids where label = 'r1')) ->> 'categoryLabel',
-  'Meals › Lunch',
+  pg_temp.nm('Meals') || ' › ' || pg_temp.nm('Lunch'),
   'a receipt reports its category path'
 );
 
@@ -243,43 +262,43 @@ select is(
 );
 
 select is(
-  (api.list_receipts('{}'::jsonb) -> 'totals' ->> 'total')::int,
+  (api.list_receipts(pg_temp.q('{}')) -> 'totals' ->> 'total')::int,
   365050,
   'list totals sum every match'
 );
 
 select is(
-  (select jsonb_agg(i ->> 'merchant') from jsonb_array_elements(api.list_receipts('{}'::jsonb) -> 'items') i),
-  '["Hardware Depot","Petron","Jollibee"]'::jsonb,
+  (select jsonb_agg(i ->> 'merchant') from jsonb_array_elements(api.list_receipts(pg_temp.q('{}')) -> 'items') i),
+  jsonb_build_array(pg_temp.nm('Hardware Depot'), pg_temp.nm('Petron'), pg_temp.nm('Jollibee')),
   'receipts are listed newest first'
 );
 
 select is(
-  (api.list_receipts('{"scope":"personal"}'::jsonb) ->> 'total')::int,
+  (api.list_receipts(pg_temp.q('{"scope":"personal"}')) ->> 'total')::int,
   1,
   'the personal filter keeps only receipts without a business'
 );
 
 select is(
-  (api.list_receipts('{"scope":"business"}'::jsonb) ->> 'total')::int,
+  (api.list_receipts(pg_temp.q('{"scope":"business"}')) ->> 'total')::int,
   2,
   'the business filter keeps receipts with a business'
 );
 
 select is(
-  (api.list_receipts('{"from":"2026-03-11","to":"2026-03-31"}'::jsonb) ->> 'total')::int,
+  (api.list_receipts(pg_temp.q('{"from":"2026-03-11","to":"2026-03-31"}')) ->> 'total')::int,
   1,
   'the date range is inclusive'
 );
 
 select is(
-  (api.list_receipts(jsonb_build_object('categoryId', (select id from receipt_ids where label = 'meals'))) ->> 'total')::int,
+  (api.list_receipts(pg_temp.q(jsonb_build_object('categoryId', (select id from receipt_ids where label = 'meals')))) ->> 'total')::int,
   1,
   'filtering by a category includes its subcategories'
 );
 
 select is(
-  (api.list_receipts(jsonb_build_object('tagId', (select id from receipt_ids where label = 'tag_a'))) ->> 'total')::int,
+  (api.list_receipts(pg_temp.q(jsonb_build_object('tagId', (select id from receipt_ids where label = 'tag_a')))) ->> 'total')::int,
   2,
   'the tag filter keeps tagged receipts'
 );
@@ -291,20 +310,20 @@ select is(
 );
 
 select is(
-  (api.get_receipt_report('{"scope":"business"}'::jsonb) -> 'totals' ->> 'count')::int,
+  (api.get_receipt_report(pg_temp.q('{"scope":"business"}')) -> 'totals' ->> 'count')::int,
   2,
   'the report counts the filtered receipts'
 );
 
 select is(
-  (select jsonb_agg(i ->> 'merchant') from jsonb_array_elements(api.get_receipt_report('{}'::jsonb) -> 'items') i),
-  '["Jollibee","Petron","Hardware Depot"]'::jsonb,
+  (select jsonb_agg(i ->> 'merchant') from jsonb_array_elements(api.get_receipt_report(pg_temp.q('{}')) -> 'items') i),
+  jsonb_build_array(pg_temp.nm('Jollibee'), pg_temp.nm('Petron'), pg_temp.nm('Hardware Depot')),
   'the report lists receipts oldest first'
 );
 
 select is(
-  (select jsonb_agg(b ->> 'label' order by b ->> 'label') from jsonb_array_elements(api.get_receipt_report('{}'::jsonb) -> 'byBusiness') b),
-  '["Personal","Refill Co"]'::jsonb,
+  (select jsonb_agg(b ->> 'label' order by b ->> 'label') from jsonb_array_elements(api.get_receipt_report(pg_temp.q('{}')) -> 'byBusiness') b),
+  jsonb_build_array('Personal', pg_temp.nm('Refill Co')),
   'the report groups personal receipts apart from businesses'
 );
 
@@ -325,8 +344,8 @@ select is(
 );
 
 select is(
-  (select r.merchant from public.receipts r where r.id = (select id from receipt_ids where label = 'r2')),
-  'Petron',
+  (select r.merchant::text from public.receipts r where r.id = (select id from receipt_ids where label = 'r2')),
+  pg_temp.nm('Petron'),
   'an update leaves unnamed fields alone'
 );
 
@@ -381,7 +400,7 @@ select is(
 );
 
 select is(
-  (select count(*)::int from public.receipt_tag_links),
+  (select count(*)::int from public.receipt_tag_links l where l.receipt_id in (select id from receipt_ids where label in ('r1', 'r2', 'r3'))),
   2,
   'deleting a tag and a receipt removes their links'
 );
