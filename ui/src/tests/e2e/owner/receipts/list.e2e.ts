@@ -303,8 +303,8 @@ test.describe("Owner receipts list", () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(ROUTE);
 
-    await expect(page.getByTestId(`data-table-card-${JOLLIBEE.id}`)).toContainText("Jollibee Taytay");
-    await expect(page.getByTestId(`data-table-card-${JOLLIBEE.id}`)).toContainText("₱450.00");
+    await expect(page.getByTestId(`data-table-row-${JOLLIBEE.id}`)).toContainText("Jollibee Taytay");
+    await expect(page.getByTestId(`data-table-row-${JOLLIBEE.id}`)).toContainText("₱450.00");
 
     const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
 

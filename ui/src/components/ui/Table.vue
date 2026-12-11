@@ -85,7 +85,7 @@ function cellClass(key: string, row: T) {
             :key="column.key"
             :data-qa="`cell-${rowKey(row)}-${column.key}`"
             class="px-4 py-3.5 text-zinc-600 first:pl-5 last:pr-5"
-            :class="[column.align === 'right' ? 'text-right tabular-nums' : 'text-left', cellClass(column.key, row)]"
+            :class="[column.align === 'right' ? 'text-right tabular-nums' : 'max-w-xs text-left', cellClass(column.key, row)]"
           >
             <button
               v-if="clickable && column.key === columns[0]?.key"
