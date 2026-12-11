@@ -43,6 +43,10 @@ export const ROUTES = {
       INDEX: "/owner/customers",
       DETAIL: (customerId: string) => `/owner/customers/${customerId}`,
     },
+    RECEIVABLES: {
+      INDEX: "/owner/receivables",
+      DETAIL: (customerId: string) => `/owner/receivables/${customerId}`,
+    },
     CONTAINERS: {
       INDEX: "/owner/containers",
       MOVEMENTS: "/owner/containers/movements",

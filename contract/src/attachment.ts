@@ -15,6 +15,7 @@ export const attachmentRecordTypeSchema = z.enum([
   "employee",
   "purchase_order",
   "supplier",
+  "credit_adjustment",
 ]);
 
 export const attachmentSchema = z.object({

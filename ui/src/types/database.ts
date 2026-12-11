@@ -18,6 +18,7 @@ import type { TPayRun, TPayRunDetail, TPayslip } from "@wrs/contract/payroll";
 import type { TCustomerPrice, TCustomerPriceRemoved, TCustomerPricing, TCustomerTypeResult, TPriceTier, TPriceTierRemoved } from "@wrs/contract/pricing";
 import type { TPrice, TProduct } from "@wrs/contract/product";
 import type { TPurchaseOrder, TPurchaseOrderDetail } from "@wrs/contract/purchaseOrder";
+import type { TCreditAdjustment, TLedgerPage, TReceivablePage, TStatement } from "@wrs/contract/receivable";
 import type { TDashboard, TDigestDay, TReportSummary, TReportTable } from "@wrs/contract/report";
 import type { TSalesPage, TWalkInSale, TWalkInSaleQuote } from "@wrs/contract/sale";
 import type { TSettingEntry } from "@wrs/contract/setting";
@@ -47,6 +48,7 @@ export type TApiReturns = {
   create_attachment: TAttachment;
   create_consumable: TConsumable;
   create_counts: TContainerCount[];
+  create_credit_adjustment: TCreditAdjustment;
   create_customer: TCustomer;
   create_employee: TEmployee;
   create_expense: TExpense;
@@ -78,7 +80,9 @@ export type TApiReturns = {
   get_credit_aging: TCreditAging;
   get_current_drawer: TDrawerCurrent;
   get_customer: TCustomer;
+  get_customer_ledger: TLedgerPage;
   get_customer_pricing: TCustomerPricing;
+  get_customer_statement: TStatement;
   get_dashboard: TDashboard;
   get_employee: TEmployeeDetail;
   get_loan_schedule: TInstallment[];
@@ -116,6 +120,7 @@ export type TApiReturns = {
   list_product_prices: TPrice[];
   list_products: TProduct[];
   list_purchase_orders: TPage<TPurchaseOrder>;
+  list_receivables: TReceivablePage;
   list_report_summaries: TReportSummary[];
   list_sales: TSalesPage;
   list_settings: TSettingEntry[];
@@ -137,6 +142,7 @@ export type TApiReturns = {
   receive_trip: TTripDetail;
   recompute_pay_run: TPayRunDetail;
   reconcile_trip: TTripDetail;
+  record_receivable_payment: TPayment;
   reject_loan: TLoan;
   reject_void: TVoid;
   reject_waiver_request: TWaiverRequest;

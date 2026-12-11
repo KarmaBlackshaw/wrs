@@ -14,7 +14,8 @@ values
   ('product_usages'), ('stock_entries'), ('meter_readings'), ('maintenance_logs'), ('water_readings'),
   ('lab_tests'), ('files'), ('expense_categories'), ('expenses'), ('pay_runs'), ('pay_lines'),
   ('pay_line_adjustments'), ('loans'), ('installments'), ('voids'), ('void_refunds'),
-  ('approval_requests'), ('absences'), ('coverage_assignments'), ('client_ops'), ('sync_conflicts');
+  ('approval_requests'), ('absences'), ('coverage_assignments'), ('client_ops'), ('sync_conflicts'),
+  ('credit_adjustments');
 
 create temp table grants_expected_functions (schema_name text, function_name text, is_granted boolean);
 
@@ -68,8 +69,8 @@ $$;
 
 select is(
   (select count(*) from grants_expected_tables t where to_regclass('public.' || t.name) is not null),
-  43::bigint,
-  'all 43 public tables of the port exist (12 core + 16 ops + 15 expense/payroll)'
+  44::bigint,
+  'all 44 public tables of the port exist (12 core + 16 ops + 15 expense/payroll + 1 receivables)'
 );
 
 select is(

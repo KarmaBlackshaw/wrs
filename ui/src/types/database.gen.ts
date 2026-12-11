@@ -28,6 +28,7 @@ export type Database = {
       create_attachment: { Args: { body: Json }; Returns: Json };
       create_consumable: { Args: { body: Json }; Returns: Json };
       create_counts: { Args: { body: Json }; Returns: Json };
+      create_credit_adjustment: { Args: { body: Json }; Returns: Json };
       create_customer: { Args: { body: Json }; Returns: Json };
       create_employee: { Args: { body: Json }; Returns: Json };
       create_expense: { Args: { body: Json }; Returns: Json };
@@ -71,7 +72,12 @@ export type Database = {
       get_credit_aging: { Args: Record<PropertyKey, never>; Returns: Json };
       get_current_drawer: { Args: Record<PropertyKey, never>; Returns: Json };
       get_customer: { Args: { id: string }; Returns: Json };
+      get_customer_ledger: { Args: { id: string; query?: Json }; Returns: Json };
       get_customer_pricing: { Args: { customer_id: string }; Returns: Json };
+      get_customer_statement: {
+        Args: { id: string; query: Json };
+        Returns: Json;
+      };
       get_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
       get_employee: { Args: { id: string }; Returns: Json };
       get_loan_schedule: { Args: { id: string }; Returns: Json };
@@ -115,6 +121,7 @@ export type Database = {
       list_product_prices: { Args: { product_id: string }; Returns: Json };
       list_products: { Args: { query?: Json }; Returns: Json };
       list_purchase_orders: { Args: { query?: Json }; Returns: Json };
+      list_receivables: { Args: { query?: Json }; Returns: Json };
       list_report_summaries: { Args: { query?: Json }; Returns: Json };
       list_sales: { Args: { query?: Json }; Returns: Json };
       list_settings: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -139,6 +146,7 @@ export type Database = {
       receive_trip: { Args: { body: Json; id: string }; Returns: Json };
       recompute_pay_run: { Args: { id: string }; Returns: Json };
       reconcile_trip: { Args: { id: string }; Returns: Json };
+      record_receivable_payment: { Args: { body: Json }; Returns: Json };
       reject_loan: { Args: { body: Json; id: string }; Returns: Json };
       reject_void: { Args: { body: Json; id: string }; Returns: Json };
       reject_waiver_request: { Args: { body: Json; id: string }; Returns: Json };
