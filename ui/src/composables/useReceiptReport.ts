@@ -14,19 +14,24 @@ export function useReceiptReport({ open, filters }: { open: Ref<boolean>; filter
   const loaded = ref(0);
   const count = ref(0);
 
+  async function readPhoto(fileId: string) {
+    try {
+      const blob = await getFileBlob(fileId);
+      const photo = await readImage(blob);
+
+      return photo;
+    } catch {
+      return undefined;
+    }
+  }
+
   async function readPhotos(fileIds: string[]) {
     const photos: Record<string, TReceiptPhoto> = {};
 
     for (let start = 0; start < fileIds.length; start += RECEIPT_PHOTO_BATCH_SIZE) {
       const batch = fileIds.slice(start, start + RECEIPT_PHOTO_BATCH_SIZE);
 
-      const results = await Promise.all(
-        batch.map((fileId) =>
-          getFileBlob(fileId)
-            .then(readImage)
-            .catch(() => undefined)
-        )
-      );
+      const results = await Promise.all(batch.map(readPhoto));
 
       batch.forEach((fileId, index) => {
         const photo = results[index];

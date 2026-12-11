@@ -1,9 +1,11 @@
 import { RECEIPT_IMAGE_MAX_SIDE, RECEIPT_IMAGE_QUALITY } from "@/constants/receipt";
 
 export async function compressImage(file: File) {
-  const bitmap = await createImageBitmap(file).catch(() => undefined);
+  let bitmap: ImageBitmap;
 
-  if (bitmap == null) {
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
     return file;
   }
 

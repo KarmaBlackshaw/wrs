@@ -76,7 +76,13 @@ export function useReceiptDraft({
     await optionStore.load();
 
     if (current != null) {
-      previewBlob.value = await getFileBlob(current.fileId).catch(() => undefined);
+      try {
+        const blob = await getFileBlob(current.fileId);
+
+        previewBlob.value = blob;
+      } catch {
+        previewBlob.value = undefined;
+      }
     } else if (businessOptions.value.length === 0) {
       assign.value = "personal";
     }
