@@ -12,7 +12,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createEmployee, { inline: ["validation", "employee.duplicate_username"] });
+const { run, isRunning, error } = useAction(createEmployee, { inline: ["validation", "employee.duplicate_username"], onQueued: () => (open.value = false) });
 
 const passwordHint = `At least ${PASSWORD_MIN_LENGTH} characters`;
 

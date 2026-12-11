@@ -8,7 +8,7 @@ const consumable = defineModel<TConsumable>("consumable");
 const emit = defineEmits<{ submit: [] }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createStockEntry, { inline: ["validation"] });
+const { run, isRunning, error } = useAction(createStockEntry, { inline: ["validation"], onQueued: () => (consumable.value = undefined) });
 
 const restockPad = ref("");
 

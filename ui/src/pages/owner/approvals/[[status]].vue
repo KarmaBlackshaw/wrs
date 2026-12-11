@@ -60,7 +60,7 @@ const isReasonOpen = computed({
   },
 });
 
-const { run, isRunning, error: actionError } = useAction((call: () => Promise<unknown>) => call(), { inline: ["approval.not_pending"] });
+const { run, isRunning, isQueued, error: actionError } = useAction((call: () => Promise<unknown>) => call(), { inline: ["approval.not_pending"] });
 
 async function decide(call: () => Promise<unknown>, successMessage: string) {
   await run(call);
@@ -74,6 +74,10 @@ async function decide(call: () => Promise<unknown>, successMessage: string) {
 
   if (actionError.value != null) {
     return false;
+  }
+
+  if (isQueued.value) {
+    return true;
   }
 
   toast.show(successMessage);

@@ -17,7 +17,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createPayPlan, { inline: ["validation"] });
+const { run, isRunning, error } = useAction(createPayPlan, { inline: ["validation"], onQueued: () => (open.value = false) });
 
 const frequency = ref<TPayFrequency>("monthly");
 const rateBasis = ref<TRateBasis>("per_period");

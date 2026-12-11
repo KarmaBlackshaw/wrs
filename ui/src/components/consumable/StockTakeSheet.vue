@@ -10,7 +10,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createStockEntry, { inline: ["validation"] });
+const { run, isRunning, error } = useAction(createStockEntry, { inline: ["validation"], onQueued: () => (consumable.value = undefined) });
 
 const open = computed({
   get: () => consumable.value != null,

@@ -3,7 +3,6 @@ import type { Ref } from "vue";
 
 import { listConsumables } from "@/services/consumable";
 import { createExpense, updateExpense } from "@/services/expense";
-import { uploadFile } from "@/services/file";
 
 export function useExpenseDraft({
   open,
@@ -18,14 +17,21 @@ export function useExpenseDraft({
   const expenseCategoryStore = useExpenseCategoryStore();
   const { options: categoryOptions } = storeToRefs(expenseCategoryStore);
   const { data: consumables, reload: reloadConsumables } = useResource(listConsumables);
-  const { run: runUpload, isRunning: isUploading } = useAction(uploadFile);
-  const { run: runCreate, isRunning: isCreating, error: createError } = useAction(createExpense, { inline: ["reference.not_found", "validation"] });
+  const syncStore = useSyncStore();
+  const { run: runUpload, isRunning: isUploading } = useAction(syncStore.uploadFile);
+  const close = () => (open.value = false);
+
+  const {
+    run: runCreate,
+    isRunning: isCreating,
+    error: createError,
+  } = useAction(createExpense, { inline: ["reference.not_found", "validation"], onQueued: close });
 
   const {
     run: runUpdate,
     isRunning: isUpdating,
     error: updateError,
-  } = useAction(updateExpense, { inline: ["expense.session_closed", "reference.not_found", "validation"] });
+  } = useAction(updateExpense, { inline: ["expense.session_closed", "reference.not_found", "validation"], onQueued: close });
 
   const categoryId = ref<string>();
   const amount = ref<number>();

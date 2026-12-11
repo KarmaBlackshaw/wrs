@@ -8,7 +8,7 @@ const open = defineModel<boolean>("open", { default: false });
 const emit = defineEmits<{ submit: [movement: TContainerMovement] }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createMovement);
+const { run, isRunning, error } = useAction(createMovement, { onQueued: () => (open.value = false) });
 
 const MANUAL_TYPES: TMovementCreate["type"][] = ["damaged", "lost", "purchased", "retired"];
 const manualTypeOptions = MOVEMENT_TYPE_OPTIONS.filter(({ value }) => MANUAL_TYPES.some((type) => type === value));

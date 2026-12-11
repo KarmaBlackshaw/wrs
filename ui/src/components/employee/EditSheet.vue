@@ -11,7 +11,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(updateEmployee, { inline: ["validation", "employee.last_owner"] });
+const { run, isRunning, error } = useAction(updateEmployee, { inline: ["validation", "employee.last_owner"], onQueued: () => (employee.value = undefined) });
 
 const firstName = ref("");
 const lastName = ref("");

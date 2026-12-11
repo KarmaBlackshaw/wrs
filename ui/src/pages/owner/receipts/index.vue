@@ -63,7 +63,7 @@ async function deleteReceiptAndPhoto(id: string) {
   }
 }
 
-const { run: runDelete, error: deleteError } = useAction(deleteReceiptAndPhoto);
+const { run: runDelete, isQueued: isDeleteQueued, error: deleteError } = useAction(deleteReceiptAndPhoto);
 
 optionStore.load();
 
@@ -102,7 +102,7 @@ async function remove(row: TReceipt) {
 
   await runDelete(row.id);
 
-  if (deleteError.value == null) {
+  if (deleteError.value == null && !isDeleteQueued.value) {
     toast.show("Receipt deleted");
   }
 

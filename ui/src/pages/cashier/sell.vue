@@ -16,6 +16,7 @@ const EMPTY_LINE: TCartLine = { qty: 0, borrowed: 0, returned: 0 };
 
 const toast = useToast();
 const confirmDialog = useConfirm();
+const syncStore = useSyncStore();
 const productStore = useProductStore();
 const { products } = storeToRefs(productStore);
 
@@ -66,7 +67,7 @@ const quoteKey = computed(() => JSON.stringify(quoteBody.value));
 async function loadQuote(signal: AbortSignal) {
   quotedKey.value = quoteKey.value;
 
-  if (lines.value.length === 0) {
+  if (lines.value.length === 0 || !syncStore.isConnected) {
     return undefined;
   }
 
@@ -78,6 +79,7 @@ const { data: quote, isLoading: isQuoting, error: quoteError, reload: reloadQuot
 const {
   run: commit,
   isRunning: isCommitting,
+  isQueued: isCommitQueued,
   error: commitError,
 } = useAction(createWalkInSale, {
   inline: ["credit.not_enabled", "credit.over_limit", "deposit.required", "drawer.not_open", "price.changed", "container.station_short", "validation"],
@@ -93,8 +95,16 @@ const deposit = computed<TDepositSubBody | undefined>(() => {
 
 const isQuoteFresh = computed(() => !isQuoting.value && quotedKey.value === quoteKey.value);
 
+const isOffline = computed(() => !syncStore.isConnected);
+const isLending = computed(() => lines.value.some(({ borrowed }) => borrowed > 0));
+const isPricedOnSync = computed(() => isOffline.value && lines.value.length > 0 && !isLending.value);
+
 const alertMessage = computed(() => {
-  if (!isQuoteFresh.value) {
+  if (isOffline.value && isLending.value) {
+    return "Connect to lend containers. The deposit is worked out online.";
+  }
+
+  if (!isQuoteFresh.value || isOffline.value) {
     return undefined;
   }
 
@@ -105,7 +115,8 @@ const alertId = computed(() => (alertMessage.value ? "sale-alert" : undefined));
 
 const canConfirm = computed(
   () =>
-    lines.value.length > 0 && isQuoteFresh.value && quote.value != null && quoteError.value == null && quote.value.blockReason == null && !isCommitting.value
+    (isPricedOnSync.value && !isCommitting.value) ||
+    (lines.value.length > 0 && isQuoteFresh.value && quote.value != null && quoteError.value == null && quote.value.blockReason == null && !isCommitting.value)
 );
 
 const canRequestWaiver = computed(() => customer.value != null && !customer.value.depositWaived && (quote.value?.depositDue ?? 0) > 0);
@@ -143,19 +154,26 @@ async function requestWaiver() {
   }
 }
 
-async function confirmSale() {
-  if (!canConfirm.value || quote.value == null) {
-    return;
+function saleSummary() {
+  if (quote.value == null) {
+    const itemLines = lines.value.map(({ productId, qty }) => `${qty}× ${activeProducts.value.find(({ id }) => id === productId)?.name ?? ""}`);
+
+    return [...itemLines, "Prices are set when the sale syncs."].join("\n");
   }
 
   const { lines: quotedLines, amount, depositDue } = quote.value;
   const itemLines = quotedLines.map((line) => `${line.qty}× ${line.productName}: ${formatMoney(line.lineTotal)}`);
   const depositLines = depositDue > 0 ? [`Deposit: ${formatMoney(depositDue)}`] : [];
 
-  const isConfirmed = await confirmDialog.confirm({
-    title: "Confirm sale",
-    message: [...itemLines, ...depositLines, `Total: ${formatMoney(amount)}`].join("\n"),
-  });
+  return [...itemLines, ...depositLines, `Total: ${formatMoney(amount)}`].join("\n");
+}
+
+async function confirmSale() {
+  if (!canConfirm.value || (quote.value == null && !isPricedOnSync.value)) {
+    return;
+  }
+
+  const isConfirmed = await confirmDialog.confirm({ title: "Confirm sale", message: saleSummary() });
 
   if (!isConfirmed) {
     return;
@@ -169,7 +187,10 @@ async function confirmSale() {
     return;
   }
 
-  toast.show("Sale saved");
+  if (!isCommitQueued.value) {
+    toast.show("Sale saved");
+  }
+
   reset();
 }
 </script>
@@ -261,7 +282,8 @@ async function confirmSale() {
 
       <div class="flex items-center justify-between rounded-xl border border-zinc-200 bg-white p-4 shadow-xs">
         <span class="text-base font-medium text-zinc-700">Total</span>
-        <UiMoneyText data-qa="sell-total" :centavos="quote?.amount ?? 0" size="xl" />
+        <span v-if="isPricedOnSync" data-qa="sell-total-on-sync" class="text-sm text-zinc-500">Priced when it syncs</span>
+        <UiMoneyText v-else data-qa="sell-total" :centavos="quote?.amount ?? 0" size="xl" />
       </div>
 
       <div class="flex flex-col items-end gap-2">

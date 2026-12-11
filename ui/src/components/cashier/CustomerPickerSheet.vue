@@ -64,7 +64,17 @@ async function createWithGuard(body: TCustomerCreate) {
   }
 }
 
-const { run: add, isRunning: isAddingRunning, error: addError } = useAction(createWithGuard, { inline: ["customer.duplicate_phone"] });
+const {
+  run: add,
+  isRunning: isAddingRunning,
+  error: addError,
+} = useAction(createWithGuard, {
+  inline: ["customer.duplicate_phone"],
+  onQueued: () => {
+    reset();
+    open.value = false;
+  },
+});
 const { run: fetchExisting, isRunning: isFetchingExisting } = useAction(getCustomer);
 
 const existingId = computed(() => {

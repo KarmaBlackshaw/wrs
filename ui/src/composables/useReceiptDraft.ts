@@ -2,7 +2,7 @@ import type { TReceipt, TReceiptScan } from "@wrs/contract/receipt";
 import type { Ref } from "vue";
 
 import { createReceipt, scanReceipt, updateReceipt } from "@/services/receipt";
-import { getFileBlob, uploadFile } from "@/services/file";
+import { getFileBlob } from "@/services/file";
 import type { TReceiptAssign } from "@/types";
 
 export function useReceiptDraft({
@@ -17,7 +17,8 @@ export function useReceiptDraft({
   const toast = useToast();
   const optionStore = useReceiptOptionStore();
   const { businessOptions, categoryOptions, tagOptions } = storeToRefs(optionStore);
-  const { run: runUpload, isRunning: isUploading } = useAction(uploadFile);
+  const syncStore = useSyncStore();
+  const { run: runUpload, isRunning: isUploading } = useAction(syncStore.uploadFile);
 
   const {
     run: runScan,
@@ -31,14 +32,14 @@ export function useReceiptDraft({
     reset: resetCreate,
     isRunning: isCreating,
     error: createError,
-  } = useAction(createReceipt, { inline: ["reference.not_found", "validation"] });
+  } = useAction(createReceipt, { inline: ["reference.not_found", "validation"], onQueued: () => (open.value = false) });
 
   const {
     run: runUpdate,
     reset: resetUpdate,
     isRunning: isUpdating,
     error: updateError,
-  } = useAction(updateReceipt, { inline: ["reference.not_found", "validation"] });
+  } = useAction(updateReceipt, { inline: ["reference.not_found", "validation"], onQueued: () => (open.value = false) });
 
   const photo = ref<File>();
   const fileId = ref<string>();
@@ -143,6 +144,10 @@ export function useReceiptDraft({
     }
 
     fileId.value = uploaded.id;
+
+    if (syncStore.hasQueuedChanges || !syncStore.isConnected) {
+      return;
+    }
 
     const scan = await runScan(uploaded.id);
 

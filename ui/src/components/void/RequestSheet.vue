@@ -8,7 +8,7 @@ const target = defineModel<{ refType: Exclude<TVoidRefType, "payment">; refId: s
 const emit = defineEmits<{ submit: [void: TVoid] }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createVoid, { inline: ["void.already_voided"] });
+const { run, isRunning, error } = useAction(createVoid, { inline: ["void.already_voided"], onQueued: () => (target.value = undefined) });
 
 const draft = ref("");
 const hasSubmitted = ref(false);

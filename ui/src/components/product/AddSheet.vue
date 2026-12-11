@@ -11,7 +11,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createProduct, { inline: ["validation"] });
+const { run, isRunning, error } = useAction(createProduct, { inline: ["validation"], onQueued: () => (open.value = false) });
 
 const name = ref("");
 const kind = ref<TProductKind>("refill");

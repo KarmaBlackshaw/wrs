@@ -12,7 +12,11 @@ const emit = defineEmits<{
 const productStore = useProductStore();
 const { products } = storeToRefs(productStore);
 const toast = useToast();
-const { run, isRunning, error } = useAction(putConsumableUsages, { inline: ["validation", "reference.not_found"] });
+
+const { run, isRunning, error } = useAction(putConsumableUsages, {
+  inline: ["validation", "reference.not_found"],
+  onQueued: () => (consumable.value = undefined),
+});
 
 const open = computed({
   get: () => consumable.value != null,

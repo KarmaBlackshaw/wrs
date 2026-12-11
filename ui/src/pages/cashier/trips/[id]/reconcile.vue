@@ -14,7 +14,7 @@ const authStore = useAuthStore();
 const tripId = route.params.id;
 
 const { data: trip, isLoading, error: loadError, reload } = useResource((signal) => getTrip(tripId, signal));
-const { run, isRunning, error } = useAction(reconcileTrip);
+const { run, isRunning, isQueued, error } = useAction(reconcileTrip);
 
 const tripsHomeRoute = computed(() => (authStore.activeRole === "owner" ? ROUTES.OWNER.TRIPS : ROUTES.CASHIER.TRIPS.INDEX));
 
@@ -65,7 +65,10 @@ async function reconcile() {
     return;
   }
 
-  toast.show("Saved");
+  if (!isQueued.value) {
+    toast.show("Saved");
+  }
+
   router.push(tripsHomeRoute.value);
 }
 

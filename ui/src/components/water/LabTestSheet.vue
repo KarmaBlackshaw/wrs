@@ -2,7 +2,6 @@
 import type { TLabTest } from "@wrs/contract/water";
 
 import { createLabTest } from "@/services/labTest";
-import { uploadFile } from "@/services/file";
 
 const open = defineModel<boolean>("open", { default: false });
 
@@ -11,8 +10,9 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run: upload, isRunning: isUploading, error: uploadError } = useAction(uploadFile, { inline: ["validation"] });
-const { run: create, isRunning: isCreating, error: createError } = useAction(createLabTest, { inline: ["validation"] });
+const syncStore = useSyncStore();
+const { run: upload, isRunning: isUploading, error: uploadError } = useAction(syncStore.uploadFile, { inline: ["validation"] });
+const { run: create, isRunning: isCreating, error: createError } = useAction(createLabTest, { inline: ["validation"], onQueued: () => (open.value = false) });
 
 const type = ref("");
 const date = ref(todayIso());

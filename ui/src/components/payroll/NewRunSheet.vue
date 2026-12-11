@@ -9,7 +9,7 @@ const open = defineModel<boolean>("open", { default: false });
 const emit = defineEmits<{ submit: [run: TPayRun] }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createPayRun, { inline: ["payroll.overlap", "validation"] });
+const { run, isRunning, error } = useAction(createPayRun, { inline: ["payroll.overlap", "validation"], onQueued: () => (open.value = false) });
 
 const DATE_FORMAT = "YYYY-MM-DD";
 

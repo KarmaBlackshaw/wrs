@@ -10,7 +10,7 @@ const { runId } = defineProps<{ runId: string }>();
 const emit = defineEmits<{ submit: [] }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(updatePayLineDays, { inline: ["payroll.finalized", "validation"] });
+const { run, isRunning, error } = useAction(updatePayLineDays, { inline: ["payroll.finalized", "validation"], onQueued: () => (line.value = undefined) });
 
 const open = computed({
   get: () => line.value != null,

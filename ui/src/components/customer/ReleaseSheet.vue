@@ -12,8 +12,8 @@ const emit = defineEmits<{
 const employeeStore = useEmployeeStore();
 const { riderOptions } = storeToRefs(employeeStore);
 const toast = useToast();
-const release = useAction(releaseCustomer);
-const reassign = useAction(updateCustomer);
+const release = useAction(releaseCustomer, { onQueued: () => (customer.value = undefined) });
+const reassign = useAction(updateCustomer, { onQueued: () => (customer.value = undefined) });
 const reasonId = useId();
 
 const isOpen = computed({

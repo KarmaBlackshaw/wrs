@@ -14,7 +14,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createMaintenanceLog, { inline: ["validation"] });
+const { run, isRunning, error } = useAction(createMaintenanceLog, { inline: ["validation"], onQueued: () => (item.value = undefined) });
 
 const open = computed({
   get: () => item.value != null,

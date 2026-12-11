@@ -15,8 +15,18 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run: runSetting, isRunning: isSavingSetting, error: settingError } = useAction(createSetting, { inline: ["validation", "setting.not_set"] });
-const { run: runDeposit, isRunning: isSavingDeposit, error: depositError } = useAction(updateContainerType, { inline: ["validation"] });
+
+const {
+  run: runSetting,
+  isRunning: isSavingSetting,
+  error: settingError,
+} = useAction(createSetting, { inline: ["validation", "setting.not_set"], onQueued: () => (target.value = undefined) });
+
+const {
+  run: runDeposit,
+  isRunning: isSavingDeposit,
+  error: depositError,
+} = useAction(updateContainerType, { inline: ["validation"], onQueued: () => (target.value = undefined) });
 
 const reasonId = useId();
 

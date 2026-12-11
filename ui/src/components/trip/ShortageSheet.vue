@@ -9,7 +9,7 @@ const trip = defineModel<TTripDetail>("trip");
 const emit = defineEmits<{ submit: [] }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createShortage, { inline: ["validation", "conflict"] });
+const { run, isRunning, error } = useAction(createShortage, { inline: ["validation", "conflict"], onQueued: () => (trip.value = undefined) });
 
 const cash = ref(0);
 const containers = ref(0);

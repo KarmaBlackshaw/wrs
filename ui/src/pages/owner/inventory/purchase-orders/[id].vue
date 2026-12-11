@@ -51,9 +51,9 @@ async function confirmAndRun(
     return;
   }
 
-  await action();
+  const result = await action();
 
-  if (actionError() != null) {
+  if (actionError() != null || result == null) {
     reload();
 
     return;

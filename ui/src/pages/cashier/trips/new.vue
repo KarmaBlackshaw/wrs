@@ -30,7 +30,10 @@ const {
   error: holdingsError,
   reload: reloadHoldings,
 } = useResource((signal) => listHoldings({ locationKind: "station", pageSize: 100 }, signal));
-const { run, isRunning, error } = useAction(loadOutTrip, { inline: ["trip.open_exists", "container.station_short", "product.not_deliverable", "validation"] });
+
+const { run, isRunning, isQueued, error } = useAction(loadOutTrip, {
+  inline: ["trip.open_exists", "container.station_short", "product.not_deliverable", "validation"],
+});
 
 const riderId = ref<string>();
 const load = ref<Record<string, number>>({});
@@ -102,7 +105,10 @@ async function confirm() {
     return;
   }
 
-  toast.show("Trip loaded out");
+  if (!isQueued.value) {
+    toast.show("Trip loaded out");
+  }
+
   router.push(ROUTES.CASHIER.TRIPS.INDEX);
 }
 </script>

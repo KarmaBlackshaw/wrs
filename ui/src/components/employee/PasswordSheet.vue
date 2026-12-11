@@ -12,7 +12,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(setEmployeePassword, { inline: ["validation"] });
+const { run, isRunning, error } = useAction(setEmployeePassword, { inline: ["validation"], onQueued: () => (employee.value = undefined) });
 
 const password = ref("");
 

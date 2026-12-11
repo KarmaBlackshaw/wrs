@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { TLoan } from "@wrs/contract/loan";
 
-import { uploadFile } from "@/services/file";
 import { releaseLoan } from "@/services/loan";
 
 const loan = defineModel<TLoan>("loan");
@@ -9,7 +8,8 @@ const loan = defineModel<TLoan>("loan");
 const emit = defineEmits<{ submit: [loan: TLoan] }>();
 
 const toast = useToast();
-const { run: runUpload, isRunning: isUploading, error: uploadError } = useAction(uploadFile, { inline: ["validation"] });
+const syncStore = useSyncStore();
+const { run: runUpload, isRunning: isUploading, error: uploadError } = useAction(syncStore.uploadFile, { inline: ["validation"] });
 
 const {
   run: runRelease,
@@ -17,6 +17,7 @@ const {
   error: releaseError,
 } = useAction(releaseLoan, {
   inline: ["loan.authorization_required", "approval.not_pending"],
+  onQueued: () => (loan.value = undefined),
 });
 
 const releaseFile = ref<File>();

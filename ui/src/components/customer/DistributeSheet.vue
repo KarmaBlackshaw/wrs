@@ -20,7 +20,12 @@ const authStore = useAuthStore();
 const { me } = storeToRefs(authStore);
 const toast = useToast();
 const { run: runPreview, isRunning: isPreviewing, error: previewError } = useAction(previewDistribution, { inline: ["validation"] });
-const { run: runCommit, isRunning: isCommitting, error: commitError } = useAction(commitDistribution, { inline: ["validation"] });
+
+const {
+  run: runCommit,
+  isRunning: isCommitting,
+  error: commitError,
+} = useAction(commitDistribution, { inline: ["validation"], onQueued: () => (open.value = false) });
 
 const title = computed(() => `Distribute ${customerIds.length} customers`);
 

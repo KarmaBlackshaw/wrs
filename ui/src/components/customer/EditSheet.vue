@@ -14,7 +14,11 @@ const emit = defineEmits<{
 const employeeStore = useEmployeeStore();
 const { riderOptions } = storeToRefs(employeeStore);
 const toast = useToast();
-const { run, isRunning, error } = useAction(updateCustomer, { inline: ["customer.duplicate_phone", "validation"] });
+
+const { run, isRunning, error } = useAction(updateCustomer, {
+  inline: ["customer.duplicate_phone", "validation"],
+  onQueued: () => (customer.value = undefined),
+});
 
 const isOpen = computed({
   get: () => customer.value != null,

@@ -18,7 +18,7 @@ const DIRECTION_OPTIONS: TOption<TDirection>[] = [
 ];
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(addPayAdjustment, { inline: ["payroll.finalized", "validation"] });
+const { run, isRunning, error } = useAction(addPayAdjustment, { inline: ["payroll.finalized", "validation"], onQueued: () => (line.value = undefined) });
 
 const open = computed({
   get: () => line.value != null,
