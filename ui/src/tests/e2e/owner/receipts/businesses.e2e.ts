@@ -66,6 +66,23 @@ test.describe("Owner receipt businesses", () => {
     await expect(page.getByTestId(row(MAIN_STATION))).toBeVisible();
   });
 
+  test("a failed load still shows the error when Retry fails again", async ({ page, supa, qaGuard }) => {
+    qaGuard.expect({ kind: "http", status: 500, url: /\/rpc\/list_receipt_options/ });
+    supa.rpc("list_receipt_options", SERVER_ERROR);
+
+    await page.goto(ROUTE);
+
+    await expect(page.getByTestId("empty-state-description")).toHaveText(SERVER_ERROR_TEXT);
+
+    await page.getByTestId("data-table-retry").click();
+
+    await expect.poll(() => supa.calls("list_receipt_options").length).toBe(2);
+    await expect(page.getByTestId("empty-state-title")).toHaveText("Couldn't load");
+    await expect(page.getByTestId("empty-state-description")).toHaveText(SERVER_ERROR_TEXT);
+    await expect(page.getByTestId("data-table-retry")).toBeVisible();
+    await expect(page.getByTestId(row(MAIN_STATION))).toHaveCount(0);
+  });
+
   test("adding needs a name, sends it trimmed, closes the sheet and shows the new business", async ({ page, supa }) => {
     supa.rpc("create_receipt_business", "receipts/business-create");
 
