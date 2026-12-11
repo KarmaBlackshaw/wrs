@@ -19,6 +19,7 @@ export type Database = {
       approve_customer: { Args: { id: string }; Returns: Json };
       approve_void: { Args: { id: string }; Returns: Json };
       approve_waiver_request: { Args: { id: string }; Returns: Json };
+      authorize_receipt_scan: { Args: { body: Json }; Returns: Json };
       cancel_purchase_order: { Args: { id: string }; Returns: Json };
       close_drawer: { Args: { body: Json }; Returns: Json };
       close_purchase_order: { Args: { id: string }; Returns: Json };
@@ -46,6 +47,10 @@ export type Database = {
       create_price: { Args: { body: Json; product_id: string }; Returns: Json };
       create_product: { Args: { body: Json }; Returns: Json };
       create_purchase_order: { Args: { body: Json }; Returns: Json };
+      create_receipt: { Args: { body: Json }; Returns: Json };
+      create_receipt_business: { Args: { body: Json }; Returns: Json };
+      create_receipt_category: { Args: { body: Json }; Returns: Json };
+      create_receipt_tag: { Args: { body: Json }; Returns: Json };
       create_setting: { Args: { body: Json }; Returns: Json };
       create_shortage: { Args: { body: Json }; Returns: Json };
       create_stock_entry: { Args: { body: Json }; Returns: Json };
@@ -60,6 +65,10 @@ export type Database = {
       create_water_reading: { Args: { body: Json }; Returns: Json };
       delete_attachment: { Args: { id: string }; Returns: Json };
       delete_expense: { Args: { id: string }; Returns: Json };
+      delete_receipt: { Args: { id: string }; Returns: Json };
+      delete_receipt_business: { Args: { id: string }; Returns: undefined };
+      delete_receipt_category: { Args: { id: string }; Returns: undefined };
+      delete_receipt_tag: { Args: { id: string }; Returns: undefined };
       dismiss_pay_run_shortage: {
         Args: { body: Json; id: string; shortage_id: string };
         Returns: Json;
@@ -88,6 +97,8 @@ export type Database = {
       get_my_payslip: { Args: { run_id: string }; Returns: Json };
       get_pay_run: { Args: { id: string }; Returns: Json };
       get_purchase_order: { Args: { id: string }; Returns: Json };
+      get_receipt: { Args: { id: string }; Returns: Json };
+      get_receipt_report: { Args: { query?: Json }; Returns: Json };
       get_report: { Args: { query?: Json; slug: string }; Returns: Json };
       get_trip: { Args: { id: string }; Returns: Json };
       list_approvals: { Args: { query?: Json }; Returns: Json };
@@ -123,6 +134,8 @@ export type Database = {
       list_product_prices: { Args: { product_id: string }; Returns: Json };
       list_products: { Args: { query?: Json }; Returns: Json };
       list_purchase_orders: { Args: { query?: Json }; Returns: Json };
+      list_receipt_options: { Args: Record<PropertyKey, never>; Returns: Json };
+      list_receipts: { Args: { query?: Json }; Returns: Json };
       list_receivables: { Args: { query?: Json }; Returns: Json };
       list_report_summaries: { Args: { query?: Json }; Returns: Json };
       list_sales: { Args: { query?: Json }; Returns: Json };
@@ -200,6 +213,16 @@ export type Database = {
       };
       update_product: { Args: { body: Json; id: string }; Returns: Json };
       update_purchase_order: { Args: { body: Json; id: string }; Returns: Json };
+      update_receipt: { Args: { body: Json; id: string }; Returns: Json };
+      update_receipt_business: {
+        Args: { body: Json; id: string };
+        Returns: Json;
+      };
+      update_receipt_category: {
+        Args: { body: Json; id: string };
+        Returns: Json;
+      };
+      update_receipt_tag: { Args: { body: Json; id: string }; Returns: Json };
       update_supplier: { Args: { body: Json; id: string }; Returns: Json };
       void_sync_conflict: { Args: { body: Json; id: string }; Returns: Json };
     };

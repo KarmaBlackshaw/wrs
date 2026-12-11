@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import {
+  IconCamera,
+  IconCameraFill,
   IconClipboardText,
   IconClipboardTextFill,
   IconCube,
@@ -43,6 +45,7 @@ const items = [
   { label: "Containers", to: ROUTES.OWNER.CONTAINERS.INDEX, icon: IconCube, activeIcon: IconCubeFill },
   { label: "Inventory", to: ROUTES.OWNER.INVENTORY.INDEX, icon: IconPackage, activeIcon: IconPackageFill },
   { label: "Money", to: ROUTES.OWNER.MONEY.INDEX, icon: IconWallet, activeIcon: IconWalletFill },
+  { label: "Receipts", to: ROUTES.OWNER.RECEIPTS.INDEX, icon: IconCamera, activeIcon: IconCameraFill },
   { label: "People", to: ROUTES.OWNER.PEOPLE.INDEX, icon: IconIdentificationBadge, activeIcon: IconIdentificationBadgeFill },
   { label: "Reports", to: ROUTES.OWNER.REPORTS, icon: IconClipboardText, activeIcon: IconClipboardTextFill, children: reportTabs },
   { label: "Settings", to: ROUTES.OWNER.SETTINGS.INDEX, icon: IconGear, activeIcon: IconGearFill, children: OWNER_TABS.SETTINGS },

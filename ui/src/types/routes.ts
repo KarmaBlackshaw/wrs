@@ -68,6 +68,12 @@ export const ROUTES = {
       EXPENSES: "/owner/money/expenses",
       CASH_SESSIONS: "/owner/money/cash-sessions",
     },
+    RECEIPTS: {
+      INDEX: "/owner/receipts",
+      BUSINESSES: "/owner/receipts/businesses",
+      CATEGORIES: "/owner/receipts/categories",
+      TAGS: "/owner/receipts/tags",
+    },
     PEOPLE: {
       INDEX: "/owner/people",
       EMPLOYEE: (employeeId: string) => `/owner/people/employees/${employeeId}`,
@@ -123,6 +129,12 @@ export const OWNER_TABS = {
     { label: "Credit aging", to: ROUTES.OWNER.MONEY.INDEX },
     { label: "Expenses", to: ROUTES.OWNER.MONEY.EXPENSES },
     { label: "Cash sessions", to: ROUTES.OWNER.MONEY.CASH_SESSIONS },
+  ],
+  RECEIPTS: [
+    { label: "Receipts", to: ROUTES.OWNER.RECEIPTS.INDEX },
+    { label: "Businesses", to: ROUTES.OWNER.RECEIPTS.BUSINESSES },
+    { label: "Categories", to: ROUTES.OWNER.RECEIPTS.CATEGORIES },
+    { label: "Tags", to: ROUTES.OWNER.RECEIPTS.TAGS },
   ],
   PEOPLE: [
     { label: "Employees", to: ROUTES.OWNER.PEOPLE.INDEX },

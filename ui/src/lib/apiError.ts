@@ -23,6 +23,9 @@ const INVALID_REQUEST_CODES = new Set(["22P02", "22023", "23514", "23502", "2200
 const DUPLICATE_KEY: Partial<Record<string, TApiErrorInit>> = {
   employees_username_unique: { status: 409, code: "employee.duplicate_username", message: "An employee with this username already exists." },
   expense_categories_name_unique: { status: 409, code: "expense_category.duplicate_name", message: "An expense category with this name already exists." },
+  receipt_businesses_name_unique: { status: 409, code: "receipt.duplicate_name", message: "A business with this name already exists." },
+  receipt_categories_name_unique: { status: 409, code: "receipt.duplicate_name", message: "A category with this name already exists." },
+  receipt_tags_name_unique: { status: 409, code: "receipt.duplicate_name", message: "A tag with this name already exists." },
 };
 
 const DUPLICATE_RECORD: TApiErrorInit = { status: 409, code: "conflict", message: "This record already exists." };
