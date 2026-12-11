@@ -3,6 +3,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(24);
 
+do $$
+begin
+  perform pg_temp.use_own_seed_scope();
+end
+$$;
+
 create temp table ht_pre_trips as
 select t.id from public.trips t;
 
@@ -87,9 +93,9 @@ select is(
     where app.manila_date(t.loaded_at) = (seed.window(2))[3]
   ),
   jsonb_build_array(
-    jsonb_build_object('rider', seed.id(1, 3), 'status', 'open'),
-    jsonb_build_object('rider', seed.id(1, 4), 'status', 'returning'),
-    jsonb_build_object('rider', seed.id(1, 7), 'status', 'returned')
+    jsonb_build_object('rider', seed.scoped_id(1, 3), 'status', 'open'),
+    jsonb_build_object('rider', seed.scoped_id(1, 4), 'status', 'returning'),
+    jsonb_build_object('rider', seed.scoped_id(1, 7), 'status', 'returned')
   ),
   'today: slot 0 rider1 open, slot 1 rider2 returning, slot 2 multi returned (TODAY_STATUSES[slot]); riders in slot order id(1,3), id(1,4), id(1,7)'
 );
@@ -113,7 +119,7 @@ select is(
     select count(*)::int
     from ht_trips t
     where app.manila_date(t.loaded_at) < (seed.window(2))[3]
-      and not (t.status = 'reconciled' and t.created_by = seed.id(1, 2) and t.received_by = seed.id(1, 2) and t.reconciled_by = seed.id(1, 1))
+      and not (t.status = 'reconciled' and t.created_by = seed.scoped_id(1, 2) and t.received_by = seed.scoped_id(1, 2) and t.reconciled_by = seed.scoped_id(1, 1))
   ),
   0,
   'past days: every trip is reconciled, loaded and received by the cashier id(1,2) and reconciled by the owner id(1,1)'
@@ -135,7 +141,7 @@ select ok(
 );
 
 select is(
-  (select count(*)::int from ht_trips t where t.rider_id not in (seed.id(1, 3), seed.id(1, 4), seed.id(1, 7))),
+  (select count(*)::int from ht_trips t where t.rider_id not in (seed.scoped_id(1, 3), seed.scoped_id(1, 4), seed.scoped_id(1, 7))),
   0,
   'trips belong only to SEED_ACTOR rider1, rider2 and multi'
 );
@@ -177,14 +183,14 @@ select is(
       count(*) = 1
       and min(dl.product_id::text) = seed.id(4, 1)::text
       and min(dl.qty) between 1 and 3
-      and min(dl.unit_price) = app.price_at(seed.id(4, 1), d.created_at)
+      and min(dl.unit_price) = app.price_for(seed.id(4, 1), d.customer_id, min(dl.qty), d.created_at)
       and d.amount = min(dl.qty) * min(dl.unit_price)
       and min(dl.empties_collected) between 0 and min(dl.qty)
     )
     limit 1
   ),
   null,
-  'delivery worked example: one round-refill line, qty 1..3, unit price = price in effect at the delivery time, amount = qty * unit price, empties collected <= qty (qty 2 at price 3500 -> amount 7000)'
+  'delivery worked example: one round-refill line, qty 1..3, unit price = the customer''s price in effect at the delivery time, amount = qty * unit price, empties collected <= qty (qty 2 at price 3500 -> amount 7000)'
 );
 
 select is(
@@ -192,7 +198,7 @@ select is(
     select count(*)::int
     from public.deliveries d
     join ht_trips t on t.id = d.trip_id
-    where d.payment_type::text <> all (array['cash', 'e_wallet', 'credit']) or d.id::text not like '00000000-0000-4000-8000-0013________'
+    where d.payment_type::text <> all (array['cash', 'e_wallet', 'credit']) or d.id not between seed.scoped_id(13, 0) and seed.scoped_id(13, 99999999)
   ),
   0,
   'deliveries use only cash, e_wallet or credit and ids from the delivery group 13'
@@ -203,7 +209,7 @@ select is(
     select count(*)::int
     from public.client_ops o
     where o.id not in (select p.id from ht_pre_ops p)
-      and (o.status <> 'applied' or o.id::text not like '00000000-0000-4000-8000-0035________')
+      and (o.status <> 'applied' or o.id not between seed.scoped_id(35, 0) and seed.scoped_id(35, 99999999))
   ),
   0,
   'every sync op the hook sent was applied, with ids from the clientOp group 35'
@@ -256,7 +262,7 @@ select is(
   'loaded >= delivered (loaded = 3 * stops + 0..2, qty <= 3); received lines return full = loaded - delivered and empty = empties collected'
 );
 
-select seed.act(seed.id(1, 2), 'cashier', seed.at(current_date, '09:00'));
+select seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(current_date, '09:00'));
 
 select is(
   (
@@ -274,7 +280,7 @@ select is(
   (
     select count(*)::int
     from public.drawer_sessions s
-    where s.cashier_id = seed.id(1, 2) and s.closed_at is null
+    where s.cashier_id = seed.scoped_id(1, 2) and s.closed_at is null
       and s.id in (select t.received_drawer_session_id from ht_trips t where t.received_drawer_session_id is not null)
   ),
   (

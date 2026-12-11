@@ -3,6 +3,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(44);
 
+do $$
+begin
+  perform pg_temp.use_own_seed_scope();
+end
+$$;
+
 select is(
   (select jsonb_build_object('name', h.name, 'day', h.day_fn, 'after', h.after_fn) from seed.hooks h where h.idx = 14),
   jsonb_build_object('name', 'sync_conflict', 'day', null, 'after', 'seed.hook_sync_conflict_after(date[],date)'),
@@ -106,7 +112,7 @@ where s.id not in (select p.id from sc_pre_conflicts p);
 create temp table sc_trip as
 select t.id
 from public.trips t
-where t.id not in (select p.id from sc_pre_trips p) and t.rider_id = seed.id(1, 3) and t.status = 'open';
+where t.id not in (select p.id from sc_pre_trips p) and t.rider_id = seed.scoped_id(1, 3) and t.status = 'open';
 
 select is(
   (
@@ -114,8 +120,8 @@ select is(
     from sc_hist h
   ),
   jsonb_build_array(
-    jsonb_build_object('kind', 'payment.create', 'status', 'accepted', 'employee', seed.id(1, 3)),
-    jsonb_build_object('kind', 'delivery.create', 'status', 'pending', 'employee', seed.id(1, 3))
+    jsonb_build_object('kind', 'payment.create', 'status', 'accepted', 'employee', seed.scoped_id(1, 3)),
+    jsonb_build_object('kind', 'delivery.create', 'status', 'pending', 'employee', seed.scoped_id(1, 3))
   ),
   'hook 89: exactly two conflicts, both pushed by rider1 id(1,3): the over-balance payment at 11:00 (accepted by the owner at 11:30) and the over-limit delivery at 13:00 (left pending)'
 );
@@ -143,7 +149,7 @@ select is(
     'tripId', true,
     'amount', true,
     'method', 'cash',
-    'collectedBy', seed.id(1, 3),
+    'collectedBy', seed.scoped_id(1, 3),
     'voided', false
   ),
   'hook 89 payment: recorded in record mode on rider1''s open trip as a cash payment whose amount exceeds the balance, so the only code is payment.over_balance'
@@ -155,11 +161,11 @@ select is(
     from sc_hist h
     where h.op_kind = 'payment.create'
   ),
-  jsonb_build_array(seed.id(1, 1), seed.at((seed.window(2))[3], '11:30')::timestamptz(3), null),
+  jsonb_build_array(seed.scoped_id(1, 1), seed.at((seed.window(2))[3], '11:30')::timestamptz(3), null),
   'hook 89 accept: decided by the owner id(1,1) at today 11:30 Manila (clamped to the run time), no decision reason'
 );
 
-select seed.act(seed.id(1, 1), 'owner', seed.run_now());
+select seed.act(seed.scoped_id(1, 1), 'owner', seed.run_now());
 
 select is(
   (
@@ -204,7 +210,7 @@ select is(
       from public.customers c
       left join public.deliveries d on d.customer_id = c.id and d.trip_id = (select t.id from sc_trip t)
         and d.id not in (select h.ref_id from sc_hist h where h.op_kind = 'delivery.create')
-      where (c.rider_id = seed.id(1, 3) or c.rider_id is null) and c.status = 'active'
+      where (c.rider_id = seed.scoped_id(1, 3) or c.rider_id is null) and c.status = 'active' and seed.in_scope(c.id)
       order by d.id is not null, c.credit_enabled desc, c.id
     ))[1:2]
   ),

@@ -16,6 +16,7 @@ begin
     select t.id
     from public.trips t
     where t.status in ('returned', 'reconciled')
+      and seed.in_scope(t.rider_id)
       and t.loaded_at >= app.manila_day_start(p_day)
       and t.loaded_at < app.manila_day_start(p_day + 1)
     order by t.loaded_at, t.id
@@ -29,7 +30,7 @@ begin
 
   shortage_cash := seed.pick(9, array[0, 2000, 3500, 5000]);
 
-  perform seed.act(seed.id(1, 2), 'cashier', seed.at(p_day, '17:20'));
+  perform seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(p_day, '17:20'));
   perform app.record_shortage(jsonb_build_object(
     'source', 'trip',
     'refId', trip_id,

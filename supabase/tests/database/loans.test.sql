@@ -3,6 +3,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(81);
 
+do $$
+begin
+  perform pg_temp.use_own_seed_scope();
+end
+$$;
+
 create temp table ln_ids (
   label text primary key,
   id uuid not null default gen_random_uuid()
@@ -659,14 +665,14 @@ create temp table ln_pre_expenses as select x.id from public.expenses x;
 insert into storage.objects (bucket_id, name, owner_id, metadata)
 select
   'files',
-  seed.id(34, n)::text,
-  seed.id(1, 1)::text,
+  seed.scoped_id(34, n)::text,
+  seed.scoped_id(1, 1)::text,
   jsonb_build_object(
     'mimetype', 'application/pdf',
     'size', octet_length(convert_to(E'%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n', 'UTF8'))
   )
 from generate_series(3, 4) as n
-where not exists (select 1 from storage.objects o where o.bucket_id = 'files' and o.name = seed.id(34, n)::text);
+where not exists (select 1 from storage.objects o where o.bucket_id = 'files' and o.name = seed.scoped_id(34, n)::text);
 
 select lives_ok(
   $$select seed.run_history(2, array[11])$$,
@@ -682,11 +688,11 @@ select is(
     from ln_seeded s
   ),
   jsonb_build_array(
-    jsonb_build_array(seed.id(1, 2), 'advance', 100000, null, 'released', seed.id(1, 1), null),
-    jsonb_build_array(seed.id(1, 2), 'loan', 500000, 6, 'requested', null, null),
-    jsonb_build_array(seed.id(1, 3), 'advance', 150000, null, 'requested', null, null),
-    jsonb_build_array(seed.id(1, 4), 'loan', 300000, 3, 'released', seed.id(1, 1), null),
-    jsonb_build_array(seed.id(1, 7), 'advance', 250000, null, 'rejected', seed.id(1, 1), 'Already has an advance this pay period')
+    jsonb_build_array(seed.scoped_id(1, 2), 'advance', 100000, null, 'released', seed.scoped_id(1, 1), null),
+    jsonb_build_array(seed.scoped_id(1, 2), 'loan', 500000, 6, 'requested', null, null),
+    jsonb_build_array(seed.scoped_id(1, 3), 'advance', 150000, null, 'requested', null, null),
+    jsonb_build_array(seed.scoped_id(1, 4), 'loan', 300000, 3, 'released', seed.scoped_id(1, 1), null),
+    jsonb_build_array(seed.scoped_id(1, 7), 'advance', 250000, null, 'rejected', seed.scoped_id(1, 1), 'Already has an advance this pay period')
   ),
   'hook 80 requests the 5 TS loans: rider2 loan released, cashier advance released, multi advance rejected, rider1 advance and cashier 6-month loan pending'
 );
@@ -699,8 +705,8 @@ select is(
     join storage.objects o on o.bucket_id = 'files' and o.name = f.id::text
   ),
   jsonb_build_array(
-    jsonb_build_array(seed.id(1, 4), seed.id(34, 3), 'IOU Ramil Bautista.pdf', true, true, seed.id(1, 1)),
-    jsonb_build_array(seed.id(1, 2), seed.id(34, 4), 'IOU Ligaya Santos.pdf', true, true, seed.id(1, 1))
+    jsonb_build_array(seed.scoped_id(1, 4), seed.scoped_id(34, 3), 'IOU Ramil Bautista.pdf', true, true, seed.scoped_id(1, 1)),
+    jsonb_build_array(seed.scoped_id(1, 2), seed.scoped_id(34, 4), 'IOU Ligaya Santos.pdf', true, true, seed.scoped_id(1, 1))
   ),
   'each released seed loan carries an owner-uploaded IOU file (fixed ids 34/3 and 34/4 after the two lab-report files) whose mime and size come from its storage object'
 );
@@ -712,10 +718,10 @@ select is(
     join public.installments i on i.loan_id = s.id
   ),
   jsonb_build_array(
-    jsonb_build_array(seed.id(1, 2), 1, 0, 100000, false),
-    jsonb_build_array(seed.id(1, 4), 1, ((seed.window(2))[1] + interval '1 month')::date - (seed.window(2))[1], 100000, false),
-    jsonb_build_array(seed.id(1, 4), 2, ((seed.window(2))[1] + interval '2 months')::date - (seed.window(2))[1], 100000, false),
-    jsonb_build_array(seed.id(1, 4), 3, ((seed.window(2))[1] + interval '3 months')::date - (seed.window(2))[1], 100000, false)
+    jsonb_build_array(seed.scoped_id(1, 2), 1, 0, 100000, false),
+    jsonb_build_array(seed.scoped_id(1, 4), 1, ((seed.window(2))[1] + interval '1 month')::date - (seed.window(2))[1], 100000, false),
+    jsonb_build_array(seed.scoped_id(1, 4), 2, ((seed.window(2))[1] + interval '2 months')::date - (seed.window(2))[1], 100000, false),
+    jsonb_build_array(seed.scoped_id(1, 4), 3, ((seed.window(2))[1] + interval '3 months')::date - (seed.window(2))[1], 100000, false)
   ),
   'released seed loans get dated schedules: on a 2-day window every past date clamps to the first day, the advance is due that day, the 300000 x 3 loan pays 100000 a month'
 );
@@ -727,8 +733,8 @@ select is(
     where x.id not in (select p.id from ln_pre_expenses p)
   ),
   jsonb_build_array(
-    jsonb_build_array('Advance — Ligaya Santos', 100000, seed.id(8, 7), seed.id(1, 1), 'owner'),
-    jsonb_build_array('Loan — Ramil Bautista', 300000, seed.id(8, 7), seed.id(1, 1), 'owner')
+    jsonb_build_array('Advance — Ligaya Santos', 100000, seed.id(8, 7), seed.scoped_id(1, 1), 'owner'),
+    jsonb_build_array('Loan — Ramil Bautista', 300000, seed.id(8, 7), seed.scoped_id(1, 1), 'owner')
   ),
   'each seed release books an owner expense in "Loans and advances" for the principal'
 );

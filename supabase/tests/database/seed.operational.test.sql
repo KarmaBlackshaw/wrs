@@ -3,6 +3,15 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(16);
 
+create temp view seeded_customers as
+select
+  c.*,
+  (select o.rider_id from public.customer_ownerships as o where o.customer_id = c.id and o.event = 'created') as seeded_rider_id,
+  c.deposit_waived and not exists (
+    select 1 from public.approval_requests as a where a.kind = 'waiver' and a.customer_id = c.id and a.status = 'approved'
+  ) as seeded_deposit_waived
+from public.customers as c;
+
 select is(
   (
     select jsonb_agg(c.id order by c.id)
@@ -16,10 +25,10 @@ select is(
 select is(
   (
     select jsonb_agg(
-      jsonb_build_object('name', c.first_name || ' ' || c.last_name, 'phone', c.phone, 'rider', c.rider_id, 'credit', c.credit_enabled, 'limit', c.credit_limit, 'waived', c.deposit_waived)
+      jsonb_build_object('name', c.first_name || ' ' || c.last_name, 'phone', c.phone, 'rider', c.seeded_rider_id, 'credit', c.credit_enabled, 'limit', c.credit_limit, 'waived', c.seeded_deposit_waived)
       order by c.id
     )
-    from public.customers as c
+    from pg_temp.seeded_customers as c
     where c.id in (seed.id(3, 1), seed.id(3, 2), seed.id(3, 8), seed.id(3, 13), seed.id(3, 15))
   ),
   '[
@@ -45,7 +54,7 @@ select is(
 );
 
 select is(
-  (select count(*)::int from public.customers where id between seed.id(3, 1) and seed.id(3, 15) and deposit_waived),
+  (select count(*)::int from pg_temp.seeded_customers where id between seed.id(3, 1) and seed.id(3, 15) and seeded_deposit_waived),
   3,
   'customers: deposit_waived on entries 3, 8, 13 = 3 rows'
 );

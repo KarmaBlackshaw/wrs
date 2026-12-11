@@ -7,7 +7,7 @@ declare
   body jsonb := jsonb_build_object('employeeId', p_employee_id, 'from', p_from, 'to', p_to);
   proposal jsonb;
 begin
-  perform seed.act(seed.id(1, 1), 'owner', seed.at(p_from, '06:30'));
+  perform seed.act(seed.scoped_id(1, 1), 'owner', seed.at(p_from, '06:30'));
 
   proposal := app.preview_absence(body);
 
@@ -41,10 +41,10 @@ begin
   limit 1;
 
   if past_sunday is not null then
-    perform seed.hook_absences_create(seed.id(1, 3), past_sunday, past_sunday);
+    perform seed.hook_absences_create(seed.scoped_id(1, 3), past_sunday, past_sunday);
   end if;
 
-  perform seed.hook_absences_create(seed.id(1, 4), p_today, p_today + 1);
+  perform seed.hook_absences_create(seed.scoped_id(1, 4), p_today, p_today + 1);
 end;
 $$;
 

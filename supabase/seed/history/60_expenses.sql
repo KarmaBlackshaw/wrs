@@ -7,7 +7,7 @@ declare
   day_index int := coalesce(array_position(seed.window(), p_day), 0) - 1;
   drawer_option int;
 begin
-  perform seed.act(seed.id(1, 1), 'owner', seed.at(p_day, '12:00'));
+  perform seed.act(seed.scoped_id(1, 1), 'owner', seed.at(p_day, '12:00'));
 
   if day_index % 15 = 1 then
     perform app.create_expense(jsonb_build_object('categoryId', seed.id(8, 8), 'amount', 15000 * 100, 'note', 'Monthly rent'));
@@ -37,7 +37,7 @@ begin
     perform app.create_expense(jsonb_build_object('categoryId', seed.id(8, 5), 'amount', seed.between(7, 300, 1500) * 100, 'note', 'Pump repair'));
   end if;
 
-  perform seed.act(seed.id(1, 2), 'cashier', seed.at(p_day, '11:00'));
+  perform seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(p_day, '11:00'));
 
   if day_index = 20 then
     perform app.create_expense(jsonb_build_object('categoryId', seed.id(8, 1), 'amount', 480 * 100, 'consumableId', seed.id(5, 7), 'qty', 2, 'note', 'Sanitizer'));
