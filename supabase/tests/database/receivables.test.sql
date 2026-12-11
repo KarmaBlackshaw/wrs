@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(52);
+select plan(54);
 
 create temp table rc_ids (
   label text primary key,
@@ -50,6 +50,20 @@ begin
 
   perform pg_temp.as_postgres();
 
+  return result;
+end;
+$$;
+
+create function pg_temp.attach_access(persona text, active_role text, record_id uuid)
+returns text
+language plpgsql
+as $$
+declare
+  result text;
+begin
+  perform pg_temp.as_employee(pg_temp.did(attach_access.persona), attach_access.active_role);
+  result := app.attachment_record_access('credit_adjustment', attach_access.record_id);
+  perform pg_temp.as_postgres();
   return result;
 end;
 $$;
@@ -535,6 +549,9 @@ select ok(
   ),
   'receivable app functions are security definer and api wrappers are security invoker, all with an empty search_path'
 );
+
+select is(pg_temp.attach_access('boss', 'owner', pg_temp.did('a_up')), 'edit', 'attachments: the owner can attach files to a credit adjustment');
+select is(pg_temp.attach_access('cash', 'cashier', pg_temp.did('a_up')), 'none', 'attachments: a cashier has no access to a credit adjustment');
 
 select * from finish();
 rollback;

@@ -4,7 +4,7 @@ import type { TLedgerEntry } from "@wrs/contract/receivable";
 import { IconNotebook } from "@/components";
 import { getCustomerLedger } from "@/services/receivable";
 import { ACTION_GRID_CLASS } from "@/constants/layout";
-import { ROUTES, type TTableColumn } from "@/types";
+import { ROUTES, type TAttachmentSheetTarget, type TRowAction, type TTableColumn } from "@/types";
 
 const BUCKETS = ["current", "7", "15", "30+"] as const;
 
@@ -24,6 +24,7 @@ const rows = computed(() => data.value?.items ?? []);
 const isPaymentOpen = ref(false);
 const isAdjustmentOpen = ref(false);
 const isStatementOpen = ref(false);
+const attachmentTarget = ref<TAttachmentSheetTarget>();
 
 const columns: TTableColumn[] = [
   { key: "occurredAt", label: "Date" },
@@ -39,6 +40,20 @@ const kindTone = { charge: "warn", payment: "ok", adjustment: "neutral" } as con
 
 function entryTone({ kind }: TLedgerEntry) {
   return kindTone[kind];
+}
+
+function entryActions(entry: TLedgerEntry): TRowAction[] {
+  return [
+    {
+      label: "Attachments",
+      onSelect: () =>
+        (attachmentTarget.value = {
+          recordType: LEDGER_ATTACHMENT_RECORD_TYPE[entry.refType],
+          recordId: entry.id,
+          title: `${LEDGER_KIND_LABEL[entry.kind]} attachments`,
+        }),
+    },
+  ];
 }
 </script>
 
@@ -88,6 +103,7 @@ function entryTone({ kind }: TLedgerEntry) {
       :columns
       :rows
       :row-key="(row) => row.id"
+      :row-actions="entryActions"
       :total="data?.total"
       :is-loading="isLoading"
       :error="error?.message"
@@ -123,5 +139,6 @@ function entryTone({ kind }: TLedgerEntry) {
     <ReceivablePaymentSheet v-model:open="isPaymentOpen" :customer-id="summary.customerId" :balance="summary.creditBalance" @submit="reload" />
     <ReceivableAdjustmentSheet v-model:open="isAdjustmentOpen" :customer-id="summary.customerId" :balance="summary.creditBalance" @submit="reload" />
     <ReceivableStatementSheet v-model:open="isStatementOpen" :customer-id="summary.customerId" />
+    <AttachmentSheet v-model:target="attachmentTarget" />
   </div>
 </template>

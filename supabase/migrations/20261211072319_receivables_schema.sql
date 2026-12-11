@@ -26,6 +26,9 @@ create policy credit_adjustments_select on public.credit_adjustments
     (select app.has_role('owner'))
   );
 
+insert into public.attachment_record_types (record_type, record_table, view_roles, edit_roles, owner_column, self_can_edit)
+values ('credit_adjustment', 'credit_adjustments', array['owner']::public.role[], array['owner']::public.role[], null, false);
+
 create or replace function app.credit_fifo(as_of timestamptz default null)
 returns table (customer_id uuid, ref_type text, ref_id uuid, created_at timestamptz, amount integer, unpaid bigint)
 language sql
