@@ -30,7 +30,10 @@ function readDate(value: unknown, today: string) {
 
   const parsed = new Date(`${value}T00:00:00Z`);
 
-  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
+  if (
+    Number.isNaN(parsed.getTime()) ||
+    parsed.toISOString().slice(0, 10) !== value
+  ) {
     return null;
   }
 
@@ -38,7 +41,8 @@ function readDate(value: unknown, today: string) {
 }
 
 function readCentavos(value: unknown) {
-  const pesos = typeof value === "string" ? Number(value.replace(/[^\d.-]/g, "")) : value;
+  const pesos =
+    typeof value === "string" ? Number(value.replace(/[^\d.-]/g, "")) : value;
 
   if (typeof pesos !== "number" || !Number.isFinite(pesos)) {
     return null;
