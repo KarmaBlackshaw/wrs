@@ -95,7 +95,7 @@ Deno.serve(async (request) => {
     return fail(
       503,
       "receipt.scan_unavailable",
-      "Receipt scanning isn't set up. Enter the details by hand.",
+      "Receipt scanning isn't set up.",
     );
   }
 
@@ -121,7 +121,7 @@ Deno.serve(async (request) => {
     return fail(
       503,
       "receipt.scan_unavailable",
-      "The scanner didn't respond. Enter the details by hand.",
+      "The scanner didn't respond.",
     );
   }
 
@@ -134,7 +134,7 @@ Deno.serve(async (request) => {
     return fail(
       422,
       "receipt.unreadable",
-      "Couldn't read this receipt. Enter the details by hand.",
+      "Couldn't read this receipt.",
     );
   }
 
