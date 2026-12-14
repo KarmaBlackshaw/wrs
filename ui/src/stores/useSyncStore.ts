@@ -43,7 +43,7 @@ export const useSyncStore = defineStore("sync", () => {
   const isReachable = ref(true);
   const revision = ref(0);
 
-  const isRider = computed(() => auth.activeRole === "rider");
+  const isRider = computed(() => auth.activeWorkspace === "rider");
   const isConnected = computed(() => isOnline.value && isReachable.value);
   const pending = computed(() => outbox.value.filter(({ settledAt }) => settledAt == null));
   const hasQueuedChanges = computed(() => pending.value.some(({ state }) => state !== "failed"));
@@ -297,7 +297,7 @@ export const useSyncStore = defineStore("sync", () => {
     const db = await openOfflineDb();
 
     await db.put("files", { id, blob: file });
-    await enqueue({ kind: "rpc.call", payload: { fn: "create_file", args: { body: { id, originalName: file.name } }, role: auth.activeRole } });
+    await enqueue({ kind: "rpc.call", payload: { fn: "create_file", args: { body: { id, originalName: file.name } }, workspace: auth.activeWorkspace } });
   }
 
   async function sendFile({ id, file }: { id: string; file: File }) {

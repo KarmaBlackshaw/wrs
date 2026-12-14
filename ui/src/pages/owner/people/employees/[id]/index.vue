@@ -13,7 +13,10 @@ const canManageRoles = computed(() => authStore.hasPermission("staff.roles"));
 const canManagePayroll = computed(() => authStore.hasPermission("payroll.manage"));
 
 const { data: employee, isLoading, error, reload } = useResource((signal) => getEmployee(route.params.id, signal), { watch: () => route.params.id });
-const { data: access } = useResource((signal) => getEmployeeAccess(route.params.id, signal), { watch: () => route.params.id });
+
+const { data: access } = useResource((signal) => (canManageRoles.value ? getEmployeeAccess(route.params.id, signal) : Promise.resolve(undefined)), {
+  watch: [() => route.params.id, canManageRoles],
+});
 
 const backTo = ref<string>(ROUTES.OWNER.PEOPLE.INDEX);
 

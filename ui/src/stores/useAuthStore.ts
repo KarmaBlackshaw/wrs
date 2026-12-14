@@ -5,7 +5,7 @@ import type { TPermission } from "@wrs/contract/permission";
 
 import { AUTH_STATE_KEY } from "@/constants/auth";
 import { WORKSPACE_NAV } from "@/constants/workspace";
-import { ROUTES } from "@/types";
+import { ROUTES, WORKSPACE_HOME } from "@/types";
 import { router } from "@/lib/router";
 import { ApiError } from "@/lib/apiError";
 import { getMe, getSession, login as loginRequest, onAuthStateChange, signOut } from "@/services/auth";
@@ -54,6 +54,12 @@ export const useAuthStore = defineStore(
     const homeRoute = computed(() => {
       if (activeWorkspace.value == null) {
         return ROUTES.LOGIN;
+      }
+
+      const defaultHome = WORKSPACE_HOME[activeWorkspace.value];
+
+      if (canOpen(defaultHome)) {
+        return defaultHome;
       }
 
       const firstLink = WORKSPACE_NAV[activeWorkspace.value].flatMap((item) => item.links).find((link) => canOpen(link.to));

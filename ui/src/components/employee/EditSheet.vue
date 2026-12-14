@@ -2,7 +2,6 @@
 import type { TEmployee } from "@wrs/contract/employee";
 
 import { updateEmployee } from "@/services/employee";
-import { ROLE_OPTIONS, type TRole } from "@/types";
 
 const employee = defineModel<TEmployee>("employee");
 
@@ -18,7 +17,6 @@ const lastName = ref("");
 const phone = ref("");
 const hireDate = ref("");
 const isActive = ref(true);
-const roles = ref<TRole[]>([]);
 const hasAttempted = ref(false);
 
 const isOpen = computed({
@@ -40,7 +38,6 @@ watch(employee, (current) => {
   phone.value = current.phone ?? "";
   hireDate.value = current.hireDate;
   isActive.value = current.active;
-  roles.value = [...current.roles];
   hasAttempted.value = false;
 });
 
@@ -53,7 +50,6 @@ const requiredErrors = computed(() => {
     firstName: firstName.value.trim() ? undefined : "First name is required",
     lastName: lastName.value.trim() ? undefined : "Last name is required",
     hireDate: hireDate.value ? undefined : "Hire date is required",
-    roles: roles.value.length > 0 ? undefined : "Pick at least one role",
   };
 });
 
@@ -74,7 +70,6 @@ async function submit() {
       firstName: firstName.value.trim(),
       lastName: lastName.value.trim(),
       phone: phone.value.trim(),
-      roles: roles.value,
       active: isActive.value,
       hireDate: hireDate.value,
     },
@@ -97,7 +92,6 @@ async function submit() {
       <UiField v-model="lastName" label="Last name" :error="requiredErrors.lastName" />
       <UiField v-model="phone" label="Phone" type="tel" />
       <UiField v-model="hireDate" label="Hire date" type="date" :error="requiredErrors.hireDate" />
-      <UiCheckboxGroup v-model="roles" :options="ROLE_OPTIONS" legend="Roles" :error="requiredErrors.roles" />
       <UiCheckbox v-model="isActive" label="Active" />
     </div>
 
