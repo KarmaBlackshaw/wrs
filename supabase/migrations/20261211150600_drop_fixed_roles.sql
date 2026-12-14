@@ -1,6 +1,6 @@
+drop table public.employee_roles;
 drop function app.require_role(variadic public.role[]);
 drop function app.has_role(public.role);
-drop table public.employee_roles;
 
 do $$
 declare

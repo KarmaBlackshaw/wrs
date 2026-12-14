@@ -51,6 +51,7 @@ export type Database = {
       create_receipt_business: { Args: { body: Json }; Returns: Json };
       create_receipt_category: { Args: { body: Json }; Returns: Json };
       create_receipt_tag: { Args: { body: Json }; Returns: Json };
+      create_role: { Args: { body: Json }; Returns: Json };
       create_setting: { Args: { body: Json }; Returns: Json };
       create_shortage: { Args: { body: Json }; Returns: Json };
       create_stock_entry: { Args: { body: Json }; Returns: Json };
@@ -69,6 +70,7 @@ export type Database = {
       delete_receipt_business: { Args: { id: string }; Returns: undefined };
       delete_receipt_category: { Args: { id: string }; Returns: undefined };
       delete_receipt_tag: { Args: { id: string }; Returns: undefined };
+      delete_role: { Args: { id: string }; Returns: undefined };
       dismiss_pay_run_shortage: {
         Args: { body: Json; id: string; shortage_id: string };
         Returns: Json;
@@ -91,6 +93,7 @@ export type Database = {
       get_daily_sales_report: { Args: { query?: Json }; Returns: Json };
       get_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
       get_employee: { Args: { id: string }; Returns: Json };
+      get_employee_access: { Args: { id: string }; Returns: Json };
       get_loan_schedule: { Args: { id: string }; Returns: Json };
       get_me: { Args: Record<PropertyKey, never>; Returns: Json };
       get_me_summary: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -101,6 +104,7 @@ export type Database = {
       get_receipt: { Args: { id: string }; Returns: Json };
       get_receipt_report: { Args: { query?: Json }; Returns: Json };
       get_report: { Args: { query?: Json; slug: string }; Returns: Json };
+      get_role: { Args: { id: string }; Returns: Json };
       get_trip: { Args: { id: string }; Returns: Json };
       list_approvals: { Args: { query?: Json }; Returns: Json };
       list_attachments: { Args: { query?: Json }; Returns: Json };
@@ -139,6 +143,8 @@ export type Database = {
       list_receipts: { Args: { query?: Json }; Returns: Json };
       list_receivables: { Args: { query?: Json }; Returns: Json };
       list_report_summaries: { Args: { query?: Json }; Returns: Json };
+      list_role_options: { Args: Record<PropertyKey, never>; Returns: Json };
+      list_roles: { Args: { query?: Json }; Returns: Json };
       list_sales: { Args: { query?: Json }; Returns: Json };
       list_settings: { Args: Record<PropertyKey, never>; Returns: Json };
       list_stock_entries: { Args: { query?: Json }; Returns: Json };
@@ -192,6 +198,7 @@ export type Database = {
         Args: { body: Json; customer_id: string };
         Returns: Json;
       };
+      set_employee_access: { Args: { body: Json; id: string }; Returns: Json };
       set_employee_password: {
         Args: { body: Json; id: string };
         Returns: undefined;
@@ -224,6 +231,7 @@ export type Database = {
         Returns: Json;
       };
       update_receipt_tag: { Args: { body: Json; id: string }; Returns: Json };
+      update_role: { Args: { body: Json; id: string }; Returns: Json };
       update_supplier: { Args: { body: Json; id: string }; Returns: Json };
       void_sync_conflict: { Args: { body: Json; id: string }; Returns: Json };
     };
