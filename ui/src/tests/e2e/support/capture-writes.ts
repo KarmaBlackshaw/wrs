@@ -104,10 +104,10 @@ function toQuery(writes: TWriteCapture[]) {
 
   const calls = writes.map(
     (write) =>
-      `${quote(write.fixture)}, pg_temp.e2e_call(${quote(write.user)}, ${quote(write.workspace ?? E2E_USERS[write.user])}, ${quote(toCall(write))}, ${status}::jsonb)`
+      `(${quote(write.fixture)}, pg_temp.e2e_call(${quote(write.user)}, ${quote(write.workspace ?? E2E_USERS[write.user])}, ${quote(toCall(write))}, ${status}::jsonb))`
   );
 
-  return `${PRELUDE}select jsonb_build_object(${calls.join(",\n  ")}) as fixtures;\nrollback;\n`;
+  return `${PRELUDE}select jsonb_object_agg(k, v) as fixtures from (values\n  ${calls.join(",\n  ")}\n) as t(k, v);\nrollback;\n`;
 }
 
 async function loadWrites() {

@@ -10,8 +10,11 @@ const REQUESTED_LOAN = "f3db37e0-b2e5-4d70-92d0-fede4a7de301";
 const OTHER_REQUESTED_LOAN = "c4eb1085-ee3f-43ae-98a7-e7a38ca8c9e1";
 const SHORTAGE = "00000000-0000-4000-8000-00aa00000001";
 
+const WASHER_ROLE = "00000000-0000-4000-a000-000000000004";
+
 function mockEmployees(supa: TSupabaseMock) {
   supa.rpc("list_employees", "employees/list");
+  supa.rpc("list_role_options", "roles/options");
 }
 
 async function openEmployees({ page }: TQueuedCtx) {
@@ -50,7 +53,8 @@ export const PEOPLE_CASES: TQueuedCase[] = [
       await page.getByTestId("employee-add-last-name").fill("Employee");
       await page.getByTestId("employee-add-username").fill("test.offline");
       await page.getByTestId("employee-add-password").fill("offline-pass-1");
-      await page.getByTestId("checkbox-group-option-washer").filter({ visible: true }).click();
+      await page.getByTestId("employee-add-role").click();
+      await page.getByTestId(`select-option-${WASHER_ROLE}`).filter({ visible: true }).click();
       await page.getByTestId("employee-add-submit").click();
     },
     after: async ({ page }) => {
@@ -89,6 +93,7 @@ export const PEOPLE_CASES: TQueuedCase[] = [
     fns: ["create_pay_plan"],
     mock: (supa) => {
       supa.rpc("get_employee", "employees/detail");
+      supa.rpc("get_employee_access", "employees/access");
       supa.rpc("list_attachments", "attachments/employee-detail");
     },
     open: async ({ page }) => {

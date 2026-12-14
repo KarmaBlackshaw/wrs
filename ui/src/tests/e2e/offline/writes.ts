@@ -10,7 +10,7 @@ function createSupplier({ opId, name }: { opId: string; name: string }) {
     payload: {
       fn: "create_supplier",
       args: { body: { name, contactName: null, phone: null, email: null, terms: null, active: true } },
-      role: "owner" as const,
+      workspace: "owner" as const,
     },
   };
 }

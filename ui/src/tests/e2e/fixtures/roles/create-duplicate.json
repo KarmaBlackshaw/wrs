@@ -1,0 +1,9 @@
+{
+  "status": 409,
+  "body": {
+    "code": "role.duplicate_name",
+    "details": "{\"field\": \"name\"}",
+    "hint": null,
+    "message": "A role with this name already exists."
+  }
+}

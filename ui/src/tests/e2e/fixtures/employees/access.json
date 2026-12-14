@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "role": {
+      "id": "00000000-0000-4000-a000-000000000003",
+      "name": "Rider"
+    },
+    "grants": [],
+    "removals": [],
+    "employeeId": "00000000-0000-4000-8000-000100000004",
+    "permissions": ["trips.drive"],
+    "employeeName": "Ramil Bautista",
+    "rolePermissions": ["trips.drive"]
+  }
+}

@@ -9,8 +9,11 @@
       "allowance": 5,
       "remaining": 3
     },
+    "role": {
+      "id": "00000000-0000-4000-a000-000000000003",
+      "name": "Rider"
+    },
     "phone": "09204567890",
-    "roles": ["rider"],
     "active": true,
     "absences": [
       {
@@ -29,7 +32,7 @@
     "username": "rider2",
     "createdAt": "2026-12-10T08:35:09.682Z",
     "firstName": "Ramil",
-    "updatedAt": "2026-12-10T08:35:09.682Z",
+    "updatedAt": "2026-12-11T17:23:11.563Z",
     "currentPlan": {
       "id": "00000000-0000-4000-8000-000200000004",
       "quota": 100,

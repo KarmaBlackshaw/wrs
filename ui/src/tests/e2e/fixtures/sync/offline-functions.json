@@ -1,5 +1,6 @@
 {
   "status": 200,
+  "headers": {},
   "body": {
     "reads": [
       "authorize_receipt_scan",
@@ -13,6 +14,7 @@
       "get_daily_sales_report",
       "get_dashboard",
       "get_employee",
+      "get_employee_access",
       "get_loan_schedule",
       "get_me",
       "get_me_summary",
@@ -23,6 +25,7 @@
       "get_receipt",
       "get_receipt_report",
       "get_report",
+      "get_role",
       "get_trip",
       "list_approvals",
       "list_attachments",
@@ -55,6 +58,8 @@
       "list_receipts",
       "list_receivables",
       "list_report_summaries",
+      "list_role_options",
+      "list_roles",
       "list_sales",
       "list_settings",
       "list_stock_entries",
@@ -103,6 +108,7 @@
       "create_receipt_business",
       "create_receipt_category",
       "create_receipt_tag",
+      "create_role",
       "create_setting",
       "create_shortage",
       "create_stock_entry",
@@ -118,6 +124,7 @@
       "delete_receipt_business",
       "delete_receipt_category",
       "delete_receipt_tag",
+      "delete_role",
       "dismiss_pay_run_shortage",
       "exclude_pay_run_shortage",
       "finalize_pay_run",
@@ -142,6 +149,7 @@
       "set_customer_deposit_waiver",
       "set_customer_price",
       "set_customer_type",
+      "set_employee_access",
       "set_employee_password",
       "set_price_tier",
       "update_consumable",
@@ -156,6 +164,7 @@
       "update_receipt_business",
       "update_receipt_category",
       "update_receipt_tag",
+      "update_role",
       "update_supplier",
       "void_sync_conflict"
     ]

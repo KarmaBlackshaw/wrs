@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "id": "00000000-0000-4000-a000-000000000002",
+    "name": "Cashier",
+    "createdAt": "2026-12-11T17:23:11.563Z",
+    "isBuiltin": true,
+    "updatedAt": "2026-12-11T17:23:11.563Z",
+    "permissions": ["sales.counter", "trips.dispatch", "inventory.stock", "inventory.logs", "expenses.record", "receivables.collect"],
+    "employeeCount": 2,
+    "permissionCount": 6
+  }
+}

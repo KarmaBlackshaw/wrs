@@ -1,0 +1,15 @@
+{
+  "status": 200,
+  "body": {
+    "employeeId": "00000000-0000-4000-8000-000100000004",
+    "employeeName": "Ramil Bautista",
+    "grants": ["inventory.logs"],
+    "permissions": ["trips.drive", "inventory.logs"],
+    "removals": [],
+    "role": {
+      "id": "00000000-0000-4000-a000-000000000003",
+      "name": "Rider"
+    },
+    "rolePermissions": ["trips.drive"]
+  }
+}

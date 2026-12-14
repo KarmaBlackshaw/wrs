@@ -2,11 +2,16 @@
   "status": 200,
   "body": {
     "id": "00000000-0000-4000-8000-000100000003",
+    "role": {
+      "id": "00000000-0000-4000-a000-000000000003",
+      "name": "Rider"
+    },
     "phone": "09193456789",
-    "roles": ["rider"],
     "lastName": "Cruz",
     "username": "rider1",
-    "firstName": "Mario"
+    "firstName": "Mario",
+    "workspaces": ["rider"],
+    "permissions": ["trips.drive"]
   },
-  "capturedAt": "2026-12-10T22:33:07.255Z"
+  "capturedAt": "2026-12-11T17:46:03.936Z"
 }
