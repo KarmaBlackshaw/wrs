@@ -53,6 +53,11 @@ export const ROUTES = {
       CONSUMABLES: "/owner/inventory/consumables",
       MAINTENANCE: "/owner/inventory/maintenance",
       WATER_QUALITY: "/owner/inventory/water-quality",
+      SUPPLIERS: "/owner/inventory/suppliers",
+      PURCHASE_ORDERS: {
+        INDEX: "/owner/inventory/purchase-orders",
+        DETAIL: (purchaseOrderId: string) => `/owner/inventory/purchase-orders/${purchaseOrderId}`,
+      },
     },
     MONEY: {
       INDEX: "/owner/money",
@@ -105,6 +110,8 @@ export const OWNER_TABS = {
     { label: "Consumables", to: ROUTES.OWNER.INVENTORY.CONSUMABLES },
     { label: "Maintenance", to: ROUTES.OWNER.INVENTORY.MAINTENANCE },
     { label: "Water quality", to: ROUTES.OWNER.INVENTORY.WATER_QUALITY },
+    { label: "Suppliers", to: ROUTES.OWNER.INVENTORY.SUPPLIERS },
+    { label: "Purchase orders", to: ROUTES.OWNER.INVENTORY.PURCHASE_ORDERS.INDEX },
   ],
   MONEY: [
     { label: "Credit aging", to: ROUTES.OWNER.MONEY.INDEX },

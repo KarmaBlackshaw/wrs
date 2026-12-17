@@ -16,10 +16,12 @@ import type { TPayment } from "@wrs/contract/payment";
 import type { TPayRun, TPayRunDetail, TPayslip } from "@wrs/contract/payroll";
 import type { TCustomerPrice, TCustomerPriceRemoved, TCustomerPricing, TCustomerTypeResult, TPriceTier, TPriceTierRemoved } from "@wrs/contract/pricing";
 import type { TPrice, TProduct } from "@wrs/contract/product";
+import type { TPurchaseOrder, TPurchaseOrderDetail } from "@wrs/contract/purchaseOrder";
 import type { TDashboard, TDigestDay, TReportSummary, TReportTable } from "@wrs/contract/report";
 import type { TSalesPage, TWalkInSale, TWalkInSaleQuote } from "@wrs/contract/sale";
 import type { TSettingEntry } from "@wrs/contract/setting";
 import type { TShortage } from "@wrs/contract/shortage";
+import type { TSupplier, TSupplierOption } from "@wrs/contract/supplier";
 import type { TSyncConflict, TSyncPushResult, TSyncSnapshot } from "@wrs/contract/sync";
 import type { TDelivery, TTrip, TTripDetail } from "@wrs/contract/trip";
 import type { TVoid } from "@wrs/contract/void";
@@ -35,7 +37,9 @@ export type TApiReturns = {
   approve_customer: TCustomer;
   approve_void: TVoid;
   approve_waiver_request: TWaiverRequest;
+  cancel_purchase_order: TPurchaseOrderDetail;
   close_drawer: TDrawerSession;
+  close_purchase_order: TPurchaseOrderDetail;
   commit_container_return: TContainerReturnQuote;
   commit_distribution: null;
   create_absence: TAbsence;
@@ -54,10 +58,12 @@ export type TApiReturns = {
   create_payment: TPayment;
   create_price: TPrice;
   create_product: TProduct;
+  create_purchase_order: TPurchaseOrderDetail;
   create_setting: TSettingEntry;
   create_variation: TProduct;
   create_shortage: TShortage;
   create_stock_entry: TStockEntry;
+  create_supplier: TSupplier;
   create_void: TVoid;
   create_waiver_request: TWaiverRequest;
   create_walk_in_sale: TWalkInSale;
@@ -77,6 +83,7 @@ export type TApiReturns = {
   get_me_summary: TMeSummary;
   get_my_payslip: TPayslip;
   get_pay_run: TPayRunDetail;
+  get_purchase_order: TPurchaseOrderDetail;
   get_report: TReportTable;
   get_trip: TTripDetail;
   list_approvals: TPage<TApproval>;
@@ -104,10 +111,13 @@ export type TApiReturns = {
   list_price_tiers: TPriceTier[];
   list_product_prices: TPrice[];
   list_products: TProduct[];
+  list_purchase_orders: TPage<TPurchaseOrder>;
   list_report_summaries: TReportSummary[];
   list_sales: TSalesPage;
   list_settings: TSettingEntry[];
   list_stock_entries: TPage<TStockEntry>;
+  list_supplier_options: TSupplierOption[];
+  list_suppliers: TPage<TSupplier>;
   list_trips: TPage<TTrip>;
   list_water_readings: TPage<TWaterReading>;
   load_out_trip: TTripDetail;
@@ -119,6 +129,7 @@ export type TApiReturns = {
   put_consumable_usages: TConsumable;
   quote_container_return: TContainerReturnQuote;
   quote_walk_in_sale: TWalkInSaleQuote;
+  receive_purchase_order: TPurchaseOrderDetail;
   receive_trip: TTripDetail;
   recompute_pay_run: TPayRunDetail;
   reconcile_trip: TTripDetail;
@@ -131,6 +142,7 @@ export type TApiReturns = {
   remove_price_tier: TPriceTierRemoved;
   report_csv: string;
   request_loan: TLoan;
+  send_purchase_order: TPurchaseOrderDetail;
   set_customer_credit: TCustomer;
   set_customer_deposit_waiver: TCustomer;
   set_customer_price: TCustomerPrice;
@@ -144,6 +156,8 @@ export type TApiReturns = {
   update_expense: TExpense;
   update_pay_line_days: TPayRunDetail;
   update_product: TProduct;
+  update_purchase_order: TPurchaseOrderDetail;
+  update_supplier: TSupplier;
   void_sync_conflict: TSyncConflict;
 };
 

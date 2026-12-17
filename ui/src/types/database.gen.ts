@@ -19,7 +19,9 @@ export type Database = {
       approve_customer: { Args: { id: string }; Returns: Json };
       approve_void: { Args: { id: string }; Returns: Json };
       approve_waiver_request: { Args: { id: string }; Returns: Json };
+      cancel_purchase_order: { Args: { id: string }; Returns: Json };
       close_drawer: { Args: { body: Json }; Returns: Json };
+      close_purchase_order: { Args: { id: string }; Returns: Json };
       commit_container_return: { Args: { body: Json }; Returns: Json };
       commit_distribution: { Args: { body: Json }; Returns: undefined };
       create_absence: { Args: { body: Json }; Returns: Json };
@@ -41,9 +43,11 @@ export type Database = {
       create_payment: { Args: { body: Json }; Returns: Json };
       create_price: { Args: { body: Json; product_id: string }; Returns: Json };
       create_product: { Args: { body: Json }; Returns: Json };
+      create_purchase_order: { Args: { body: Json }; Returns: Json };
       create_setting: { Args: { body: Json }; Returns: Json };
       create_shortage: { Args: { body: Json }; Returns: Json };
       create_stock_entry: { Args: { body: Json }; Returns: Json };
+      create_supplier: { Args: { body: Json }; Returns: Json };
       create_variation: {
         Args: { body: Json; product_id: string };
         Returns: Json;
@@ -73,6 +77,7 @@ export type Database = {
       get_me_summary: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_payslip: { Args: { run_id: string }; Returns: Json };
       get_pay_run: { Args: { id: string }; Returns: Json };
+      get_purchase_order: { Args: { id: string }; Returns: Json };
       get_report: { Args: { query?: Json; slug: string }; Returns: Json };
       get_trip: { Args: { id: string }; Returns: Json };
       list_approvals: { Args: { query?: Json }; Returns: Json };
@@ -106,10 +111,13 @@ export type Database = {
       list_price_tiers: { Args: { product_id: string }; Returns: Json };
       list_product_prices: { Args: { product_id: string }; Returns: Json };
       list_products: { Args: { query?: Json }; Returns: Json };
+      list_purchase_orders: { Args: { query?: Json }; Returns: Json };
       list_report_summaries: { Args: { query?: Json }; Returns: Json };
       list_sales: { Args: { query?: Json }; Returns: Json };
       list_settings: { Args: Record<PropertyKey, never>; Returns: Json };
       list_stock_entries: { Args: { query?: Json }; Returns: Json };
+      list_supplier_options: { Args: Record<PropertyKey, never>; Returns: Json };
+      list_suppliers: { Args: { query?: Json }; Returns: Json };
       list_trips: { Args: { query?: Json }; Returns: Json };
       list_water_readings: { Args: { query?: Json }; Returns: Json };
       load_out_trip: { Args: { body: Json }; Returns: Json };
@@ -121,6 +129,10 @@ export type Database = {
       put_consumable_usages: { Args: { body: Json; id: string }; Returns: Json };
       quote_container_return: { Args: { body: Json }; Returns: Json };
       quote_walk_in_sale: { Args: { body: Json }; Returns: Json };
+      receive_purchase_order: {
+        Args: { body: Json; id: string };
+        Returns: Json;
+      };
       receive_trip: { Args: { body: Json; id: string }; Returns: Json };
       recompute_pay_run: { Args: { id: string }; Returns: Json };
       reconcile_trip: { Args: { id: string }; Returns: Json };
@@ -139,6 +151,7 @@ export type Database = {
       };
       report_csv: { Args: { query?: Json; slug: string }; Returns: string };
       request_loan: { Args: { body: Json }; Returns: Json };
+      send_purchase_order: { Args: { id: string }; Returns: Json };
       set_customer_credit: { Args: { body: Json; id: string }; Returns: Json };
       set_customer_deposit_waiver: {
         Args: { body: Json; id: string };
@@ -173,6 +186,8 @@ export type Database = {
         Returns: Json;
       };
       update_product: { Args: { body: Json; id: string }; Returns: Json };
+      update_purchase_order: { Args: { body: Json; id: string }; Returns: Json };
+      update_supplier: { Args: { body: Json; id: string }; Returns: Json };
       void_sync_conflict: { Args: { body: Json; id: string }; Returns: Json };
     };
     Enums: {
