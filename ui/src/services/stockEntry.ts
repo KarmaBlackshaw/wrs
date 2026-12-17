@@ -1,12 +1,11 @@
-import type { TPage } from "@wrs/contract/common";
-import type { TStockEntry, TStockEntryBody, TStockEntryListQuery } from "@wrs/contract/consumable";
+import type { TStockEntryBody, TStockEntryListQuery } from "@wrs/contract/consumable";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listStockEntries(query: TStockEntryListQuery, signal?: AbortSignal) {
-  return http.get<TPage<TStockEntry>>("/stock-entries", { params: query, signal });
+  return unwrap(supabase.rpc("list_stock_entries", { query }), signal);
 }
 
 export function createStockEntry(body: TStockEntryBody) {
-  return http.post<TStockEntry>("/stock-entries", body);
+  return unwrap(supabase.rpc("create_stock_entry", { body }));
 }

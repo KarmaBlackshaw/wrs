@@ -1,4 +1,4 @@
-import { ApiError } from "@/lib/http";
+import { ApiError } from "@/lib/apiError";
 import { getFileBlob } from "@/services/file";
 
 const REVOKE_DELAY_MS = 60_000;
@@ -45,9 +45,10 @@ export function useFileDownload() {
     }
   }
 
-  async function download(fetchFile: () => Promise<Blob>, filename: string) {
+  async function download({ fetchContent, filename, type }: { fetchContent: () => Promise<Blob | string>; filename: string; type: string }) {
     try {
-      const blob = await fetchFile();
+      const content = await fetchContent();
+      const blob = typeof content === "string" ? new Blob([content], { type }) : content;
 
       clickDownload(toObjectUrl(blob), filename);
     } catch (caught) {

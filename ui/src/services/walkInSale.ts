@@ -1,11 +1,11 @@
-import type { TWalkInSale, TWalkInSaleBody, TWalkInSaleQuote, TWalkInSaleQuoteBody } from "@wrs/contract/sale";
+import type { TWalkInSaleBody, TWalkInSaleQuoteBody } from "@wrs/contract/sale";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function quoteWalkInSale(body: TWalkInSaleQuoteBody, signal?: AbortSignal) {
-  return http.post<TWalkInSaleQuote>("/walk-in-sales/quote", body, { signal });
+  return unwrap(supabase.rpc("quote_walk_in_sale", { body }), signal);
 }
 
 export function createWalkInSale(body: TWalkInSaleBody) {
-  return http.post<TWalkInSale>("/walk-in-sales", body);
+  return unwrap(supabase.rpc("create_walk_in_sale", { body }));
 }

@@ -1,20 +1,19 @@
-import type { TPage } from "@wrs/contract/common";
-import type { TDrawerCloseBody, TDrawerCurrent, TDrawerOpenBody, TDrawerSession, TDrawerSessionListQuery } from "@wrs/contract/drawer";
+import type { TDrawerCloseBody, TDrawerOpenBody, TDrawerSessionListQuery } from "@wrs/contract/drawer";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function getCurrentDrawer(signal?: AbortSignal) {
-  return http.get<TDrawerCurrent>("/drawer-sessions/current", { signal });
+  return unwrap(supabase.rpc("get_current_drawer"), signal);
 }
 
 export function openDrawer(body: TDrawerOpenBody) {
-  return http.post<TDrawerSession>("/drawer-sessions", body);
+  return unwrap(supabase.rpc("open_drawer", { body }));
 }
 
 export function closeDrawer(body: TDrawerCloseBody) {
-  return http.post<TDrawerSession>("/drawer-sessions/current/close", body);
+  return unwrap(supabase.rpc("close_drawer", { body }));
 }
 
 export function listDrawerSessions(query: TDrawerSessionListQuery, signal?: AbortSignal) {
-  return http.get<TPage<TDrawerSession>>("/drawer-sessions", { params: query, signal });
+  return unwrap(supabase.rpc("list_drawer_sessions", { query }), signal);
 }

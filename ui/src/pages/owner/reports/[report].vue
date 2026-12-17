@@ -72,7 +72,7 @@ async function exportCsv() {
   const filename = `${[reportSlug, start, end].filter((part) => part != null).join("_")}.csv`;
 
   isExporting.value = true;
-  await fileDownload.download(() => getReportCsv(reportSlug, range.value), filename);
+  await fileDownload.download({ fetchContent: () => getReportCsv(reportSlug, range.value), filename, type: "text/csv" });
   isExporting.value = false;
 }
 </script>

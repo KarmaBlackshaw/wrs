@@ -1,7 +1,7 @@
-import type { TSalesListQuery, TSalesPage } from "@wrs/contract/sale";
+import type { TSalesListQuery } from "@wrs/contract/sale";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listSales(query: TSalesListQuery, signal?: AbortSignal) {
-  return http.get<TSalesPage>("/sales", { params: query, signal });
+  return unwrap(supabase.rpc("list_sales", { query }), signal);
 }

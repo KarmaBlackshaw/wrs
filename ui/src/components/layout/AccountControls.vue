@@ -16,8 +16,10 @@ const activeRole = computed({
   },
 });
 
-function logout() {
-  if (authStore.logout()) {
+async function logout() {
+  const isLoggedOut = await authStore.logout();
+
+  if (isLoggedOut) {
     router.push(ROUTES.LOGIN);
   }
 }

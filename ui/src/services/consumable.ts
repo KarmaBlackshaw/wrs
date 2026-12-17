@@ -1,19 +1,19 @@
-import type { TConsumable, TConsumableCreate, TConsumableUpdate, TUsagesPutBody } from "@wrs/contract/consumable";
+import type { TConsumableCreate, TConsumableUpdate, TUsagesPutBody } from "@wrs/contract/consumable";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listConsumables(signal?: AbortSignal) {
-  return http.get<TConsumable[]>("/consumables", { signal });
+  return unwrap(supabase.rpc("list_consumables"), signal);
 }
 
 export function createConsumable(body: TConsumableCreate) {
-  return http.post<TConsumable>("/consumables", body);
+  return unwrap(supabase.rpc("create_consumable", { body }));
 }
 
 export function updateConsumable({ id, body }: { id: string; body: TConsumableUpdate }) {
-  return http.patch<TConsumable>(`/consumables/${id}`, body);
+  return unwrap(supabase.rpc("update_consumable", { id, body }));
 }
 
 export function putConsumableUsages({ id, body }: { id: string; body: TUsagesPutBody }) {
-  return http.put<TConsumable>(`/consumables/${id}/usages`, body);
+  return unwrap(supabase.rpc("put_consumable_usages", { id, body }));
 }

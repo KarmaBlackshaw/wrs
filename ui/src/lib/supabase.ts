@@ -1,0 +1,113 @@
+import { createClient, isAuthRetryableFetchError, type AuthError, type PostgrestSingleResponse } from "@supabase/supabase-js";
+import { START_LOCATION } from "vue-router";
+
+import { ROUTES, type TDatabase } from "@/types";
+import { router } from "@/lib/router";
+import { toApiError } from "@/lib/apiError";
+import { AUTH_STORAGE_KEY } from "@/constants/auth";
+
+const REQUEST_TIMEOUT_MS = 15_000;
+
+const RPC_PATH = "/rest/v1/rpc/";
+
+const REST_PATH = "/rest/v1/";
+
+type TRequest<T> = PromiseLike<PostgrestSingleResponse<T>> & { abortSignal(signal: AbortSignal): PromiseLike<PostgrestSingleResponse<T>> };
+
+const { VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY } = import.meta.env;
+
+function readUrl(input: RequestInfo | URL) {
+  if (input instanceof Request) {
+    return input.url;
+  }
+
+  return input.toString();
+}
+
+function fetchWithActiveRole(input: RequestInfo | URL, init: RequestInit = {}) {
+  const url = readUrl(input);
+
+  if (!url.includes(REST_PATH)) {
+    return fetch(input, init);
+  }
+
+  const headers = new Headers(init.headers);
+  const { activeRole } = useAuthStore();
+
+  if (url.includes(RPC_PATH) && activeRole != null) {
+    headers.set("x-active-role", activeRole);
+  }
+
+  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  const signal = init.signal != null ? AbortSignal.any([init.signal, timeout]) : timeout;
+
+  return fetch(input, { ...init, headers, signal });
+}
+
+export const supabase = createClient<TDatabase, "api">(VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, {
+  db: { schema: "api" },
+  auth: { storageKey: AUTH_STORAGE_KEY },
+  global: { fetch: fetchWithActiveRole },
+});
+
+async function forceLogout() {
+  const { error } = await supabase.auth.getUser();
+
+  if (error != null && isAuthRetryableFetchError(error)) {
+    return toApiError({ error, status: 0 });
+  }
+
+  const authStore = useAuthStore();
+  const currentRoute = router.currentRoute.value;
+
+  await authStore.logout({ isForced: true });
+
+  if (currentRoute !== START_LOCATION && currentRoute.path !== ROUTES.LOGIN) {
+    await router.push({ path: ROUTES.LOGIN, query: { redirect: currentRoute.fullPath } });
+  }
+
+  return undefined;
+}
+
+async function raise({ error, status }: { error: unknown; status: number }): Promise<never> {
+  const apiError = toApiError({ error, status });
+
+  if (apiError.status === 401 && apiError.code === "unauthorized") {
+    const networkError = await forceLogout();
+
+    throw networkError ?? apiError;
+  }
+
+  throw apiError;
+}
+
+export async function unwrap<T>(request: TRequest<T>, signal?: AbortSignal) {
+  const pending = signal != null ? request.abortSignal(signal) : request;
+  const { data, error, status } = await pending;
+
+  if (error != null) {
+    return raise({ error, status });
+  }
+
+  return data;
+}
+
+export async function unwrapStorage<T>(request: PromiseLike<{ data: T; error: null } | { data: null; error: Error }>) {
+  const { data, error } = await request;
+
+  if (error != null || data == null) {
+    return raise({ error, status: 0 });
+  }
+
+  return data;
+}
+
+export async function unwrapAuth<T>(request: PromiseLike<{ data: T; error: null } | { data: unknown; error: AuthError }>) {
+  const { data, error } = await request;
+
+  if (error != null) {
+    throw toApiError({ error, status: error.status ?? 0 });
+  }
+
+  return data;
+}

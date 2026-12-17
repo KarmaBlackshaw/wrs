@@ -1,7 +1,5 @@
-import type { TDashboard } from "@wrs/contract/report";
-
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function getDashboard(signal?: AbortSignal) {
-  return http.get<TDashboard>("/dashboard", { signal });
+  return unwrap(supabase.rpc("get_dashboard"), signal);
 }

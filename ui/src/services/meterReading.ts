@@ -1,12 +1,11 @@
-import type { TPage } from "@wrs/contract/common";
-import type { TMeterReading, TMeterReadingBody, TMeterReadingListQuery } from "@wrs/contract/maintenance";
+import type { TMeterReadingBody, TMeterReadingListQuery } from "@wrs/contract/maintenance";
 
-import { http } from "@/lib/http";
+import { supabase, unwrap } from "@/lib/supabase";
 
 export function listMeterReadings(query: TMeterReadingListQuery, signal?: AbortSignal) {
-  return http.get<TPage<TMeterReading>>("/meter-readings", { params: query, signal });
+  return unwrap(supabase.rpc("list_meter_readings", { query }), signal);
 }
 
 export function createMeterReading(body: TMeterReadingBody) {
-  return http.post<TMeterReading>("/meter-readings", body);
+  return unwrap(supabase.rpc("create_meter_reading", { body }));
 }
