@@ -207,13 +207,13 @@ where f.id in (select i.id from att_ids i where i.label like 'file\_%');
 
 select is(
   (select count(*) from public.attachment_record_types),
-  12::bigint,
-  'registry holds the 12 attachable record types'
+  13::bigint,
+  'registry holds the 13 attachable record types'
 );
 
 select is(
   (select count(*) from public.attachment_record_types t where app.attachment_record_access(t.record_type, gen_random_uuid()) = 'none'),
-  12::bigint,
+  13::bigint,
   'every registry row compiles its lookup and returns none for an unknown record (postgres, no roles)'
 );
 

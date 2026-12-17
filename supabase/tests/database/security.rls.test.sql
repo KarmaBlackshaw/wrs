@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(474);
+select plan(485);
 
 create temp table rls_ids (
   label text primary key,
@@ -89,6 +89,7 @@ insert into rls_matrix (table_name, rule, owner, cashier, rider, washer, helper,
   ('meter_readings', 'O, C, W, H', 'row', 'row', '', 'row', 'row', '', ''),
   ('water_readings', 'O, C, W, H', 'row', 'row', '', 'row', 'row', '', ''),
   ('maintenance_logs', 'O', 'row', '', '', '', '', '', ''),
+  ('credit_adjustments', 'O', 'row', '', '', '', '', '', ''),
   ('lab_tests', 'O', 'row', '', '', '', '', '', ''),
   ('expenses', 'O; self (paid_by)', 'rider,rider_b', '', 'rider', '', '', '', ''),
   ('pay_runs', 'O; self via own pay_lines', 'rider,rider_b', '', 'rider', '', '', '', ''),
@@ -244,6 +245,9 @@ values (pg_temp.rid('water_readings.row'), 8.5, timestamptz '2026-01-05 07:00:00
 insert into public.maintenance_logs (id, consumable_id, at, meter_liters, logged_by)
 values (pg_temp.rid('maintenance_logs.row'), pg_temp.rid('consumables.row'), timestamptz '2026-01-05 07:30:00+08', 1200, pg_temp.rid('owner'));
 
+insert into public.credit_adjustments (id, customer_id, amount, reason, created_by)
+values (pg_temp.rid('credit_adjustments.row'), pg_temp.rid('customers.row'), 100, 'Matrix adjustment', pg_temp.rid('owner'));
+
 insert into public.files (id, original_name, mime, size, uploaded_by)
 select pg_temp.rid('files.' || s.label), 'matrix.png', 'image/png', 10, pg_temp.rid(s.label)
 from rls_selves s;
@@ -317,7 +321,7 @@ select t.table_name, 'row', jsonb_build_object('id', pg_temp.rid(t.table_name ||
 from (values
   ('customers'), ('products'), ('walk_in_sales'), ('deposit_entries'), ('container_movements'),
   ('container_counts'), ('consumables'), ('stock_entries'), ('expense_categories'),
-  ('meter_readings'), ('water_readings'), ('maintenance_logs'), ('lab_tests')
+  ('meter_readings'), ('water_readings'), ('maintenance_logs'), ('lab_tests'), ('credit_adjustments')
 ) as t (table_name);
 
 insert into rls_rows (table_name, label, row_key)
@@ -346,8 +350,8 @@ insert into rls_rows (table_name, label, row_key) values
 
 select is(
   (select count(*) from pg_class c join rls_matrix m on c.oid = ('public.' || m.table_name)::regclass where c.relrowsecurity and (select count(*) from rls_rows r where r.table_name = m.table_name) > 0),
-  43::bigint,
-  'all 43 matrix tables have row level security enabled and at least one fixture row'
+  44::bigint,
+  'all 44 matrix tables have row level security enabled and at least one fixture row'
 );
 
 select is(

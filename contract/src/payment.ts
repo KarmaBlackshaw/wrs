@@ -2,7 +2,7 @@ import { z } from "zod";
 import { idSchema, isoDateTimeSchema, moneySchema, pageQuerySchema } from "./common.ts";
 
 export const paymentMethodSchema = z.enum(["cash", "e_wallet"]);
-export const paymentSourceSchema = z.enum(["trip", "drawer"]);
+export const paymentSourceSchema = z.enum(["trip", "drawer", "owner"]);
 
 export const paymentSchema = z.object({
   id: idSchema,

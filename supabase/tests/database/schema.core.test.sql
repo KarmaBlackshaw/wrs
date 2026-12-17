@@ -113,7 +113,7 @@ select enum_has_labels('public', 'pay_plan_rate_basis', array['per_day', 'per_pe
 select enum_has_labels('public', 'customer_status', array['pending', 'active'], 'customer_status');
 select enum_has_labels('public', 'product_kind', array['refill', 'container', 'bottled', 'other'], 'product_kind');
 select enum_has_labels('public', 'trip_status', array['open', 'returning', 'returned', 'reconciled'], 'trip_status = api_wiring TRIP_STATUSES');
-select enum_has_labels('public', 'cash_source', array['trip', 'drawer'], 'cash_source shared by payments.source and shortages.source');
+select enum_has_labels('public', 'cash_source', array['trip', 'drawer', 'owner'], 'cash_source shared by payments.source and shortages.source, with owner appended by receivables');
 select enum_has_labels('public', 'deposit_entry_kind', array['collected', 'refunded', 'forfeited', 'waived'], 'deposit_entry_kind');
 select enum_has_labels('public', 'container_movement_type', array['purchased', 'to_rider', 'to_customer', 'collected', 'returned', 'damaged', 'lost', 'retired', 'filled'], 'container_movement_type with filled appended by container_filled');
 select enum_has_labels('public', 'consumable_kind', array['per_unit', 'maintenance', 'general'], 'consumable_kind');
