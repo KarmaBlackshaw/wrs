@@ -33,7 +33,7 @@ as $$
   select jsonb_build_object(
     'sqlstate', 'PGRST',
     'body', jsonb_build_object('code', code, 'message', message, 'details', null, 'hint', null),
-    'detail', jsonb_build_object('status', status)
+    'detail', jsonb_build_object('status', status, 'headers', jsonb_build_object())
   )
 $$;
 
