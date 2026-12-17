@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creditBlock } from "../../../rules/creditBlock.ts";
+import { creditBlock } from "../../../src/rules/creditBlock.ts";
 
 const CASES = [
   { name: "credit off, limit set", creditEnabled: false, creditBalance: 0, creditLimit: 500, amount: 1, expected: "credit.not_enabled" },

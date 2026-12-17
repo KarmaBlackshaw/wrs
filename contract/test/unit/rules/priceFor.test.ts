@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { TCustomerType } from "../../../pricing.ts";
-import { priceFor } from "../../../rules/priceFor.ts";
+import type { TCustomerType } from "../../../src/pricing.ts";
+import { priceFor } from "../../../src/rules/priceFor.ts";
 
 const AT = "2030-06-15T00:00:00.000Z";
 const BASE = [{ amount: 3500, effectiveFrom: "2030-01-01T00:00:00.000Z" }];

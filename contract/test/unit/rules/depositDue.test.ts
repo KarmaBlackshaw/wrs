@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { depositDue } from "../../../rules/depositDue.ts";
+import { depositDue } from "../../../src/rules/depositDue.ts";
 
 const CONTAINER_TYPES = [
   { code: "round", depositAmount: 50 },

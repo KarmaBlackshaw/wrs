@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueStatus } from "../../../rules/dueStatus.ts";
+import { dueStatus } from "../../../src/rules/dueStatus.ts";
 
 const TODAY = "2030-06-15";
 

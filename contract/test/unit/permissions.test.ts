@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { permissionAreaSchema, permissionSchema, type TPermission } from "../../permission.ts";
-import { PERMISSION_IMPLIES } from "../../rules/permissions.ts";
+import { permissionAreaSchema, permissionSchema, type TPermission } from "../../src/permission.ts";
+import { PERMISSION_IMPLIES } from "../../src/rules/permissions.ts";
 
 describe("permission catalog", () => {
   it("contains 28 unique permission codes", () => {

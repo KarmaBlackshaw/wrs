@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { customerCreateSchema } from "../../../customer.ts";
-import { DELIVERY_INTERVAL_DAYS } from "../../../rules/customerLimits.ts";
+import { customerCreateSchema } from "../../../src/customer.ts";
+import { DELIVERY_INTERVAL_DAYS } from "../../../src/rules/customerLimits.ts";
 
 const CASES = [
   { name: "0 is below the minimum", deliveryIntervalDays: 0, isValid: false },
