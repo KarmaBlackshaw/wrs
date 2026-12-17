@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(50);
+select plan(51);
 
 select has_schema('seed', 'schema seed exists');
 
@@ -197,7 +197,7 @@ create or replace function seed.hook_alpha_after(p_dates date[], p_today date)
 returns void
 language sql
 as $$
-  insert into pg_temp.hook_log (entry) values (format('alpha-after %s %s %s', cardinality(p_dates), p_dates[1], p_today));
+  insert into pg_temp.hook_log (entry) values (format('alpha-after %s %s %s %s', cardinality(p_dates), p_dates[1], p_today, cardinality(seed.window())));
 $$;
 
 create or replace function seed.hook_beta_day(p_day date, p_is_today boolean, p_session_id uuid)
@@ -229,11 +229,12 @@ select is(
     'open 2026-12-10',
     'alpha 2026-12-10 t 10',
     'beta 2026-12-10 t 10',
-    'alpha-after 2 2026-12-09 2026-12-10'
+    'alpha-after 2 2026-12-09 2026-12-10 2'
   ],
-  'run_history(1): per date open, hooks in idx order with the session, close unless today; then after hooks once with (dates, today)'
+  'run_history(1): per date open, hooks in idx order with the session, close unless today; then after hooks once with (dates, today); window() inside the run follows p_days'
 );
 select is(seed.rand(0) * 4294967296, 1144304738::float8, 'run_history resets every stream like fresh mulberry32 instances');
+select is(current_setting('wrs.seed_days'), '', 'run_history(1) sets wrs.seed_days for its hooks (window() inside sees 2 dates) and restores the prior value afterwards');
 
 delete from pg_temp.hook_log where seq > 0;
 select lives_ok('select seed.run_history(1, array[2])', 'run_history(1, [2]) runs only hook 2');

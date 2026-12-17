@@ -115,16 +115,15 @@ function findViolations({ path, sql }: TSource): string[] {
 }
 
 function toVersions(payload: unknown): Set<string> {
-  if (
-    typeof payload !== "object" ||
-    payload == null ||
-    !("rows" in payload) ||
-    !Array.isArray(payload.rows)
-  ) {
-    refuse("unexpected schema_migrations response");
-  }
+  const rows: unknown[] = Array.isArray(payload)
+    ? payload
+    : typeof payload === "object" &&
+        payload != null &&
+        "rows" in payload &&
+        Array.isArray(payload.rows)
+      ? payload.rows
+      : refuse("unexpected schema_migrations response");
 
-  const rows: unknown[] = payload.rows;
   const versions = new Set<string>();
 
   for (const row of rows) {
