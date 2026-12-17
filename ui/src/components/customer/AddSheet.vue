@@ -199,14 +199,15 @@ async function submit() {
   <UiBottomSheet v-model:open="open" title="Add customer">
     <div class="flex flex-col gap-4">
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <UiField v-model="firstNameDraft" label="First name" autocomplete="off" />
-        <UiField v-model="lastNameDraft" label="Last name" autocomplete="off" />
+        <UiField v-model="firstNameDraft" data-qa="customer-add-first-name" label="First name" autocomplete="off" />
+        <UiField v-model="lastNameDraft" data-qa="customer-add-last-name" label="Last name" autocomplete="off" />
       </div>
-      <UiField v-model="phoneDraft" label="Phone" type="tel" :error="phoneErrorMessage" />
-      <UiField v-model="addressDraft" label="Address" hint="Free text, landmarks welcome" />
-      <UiSelect v-if="!isRiderMode" v-model="riderDraft" label="Rider" :options="riderOptions" placeholder="No rider" />
+      <UiField v-model="phoneDraft" data-qa="customer-add-phone" label="Phone" type="tel" :error="phoneErrorMessage" />
+      <UiField v-model="addressDraft" data-qa="customer-add-address" label="Address" hint="Free text, landmarks welcome" />
+      <UiSelect v-if="!isRiderMode" v-model="riderDraft" data-qa="customer-add-rider" label="Rider" :options="riderOptions" placeholder="No rider" />
       <UiNumberField
         v-model="intervalDraft"
+        data-qa="customer-add-interval"
         :label="intervalLabel"
         :required="isRiderMode"
         :min="DELIVERY_INTERVAL_DAYS.min"
@@ -217,13 +218,25 @@ async function submit() {
 
     <template #footer>
       <div class="flex flex-col gap-2">
-        <p v-if="formErrorMessage != null" role="alert" class="text-sm text-red-700">{{ formErrorMessage }}</p>
+        <p v-if="formErrorMessage != null" data-qa="customer-add-error" role="alert" class="text-sm text-red-700">{{ formErrorMessage }}</p>
         <p v-if="duplicatePhoneCustomerId != null" class="text-sm text-red-700">
-          <RouterLink :to="ROUTES.OWNER.CUSTOMERS.DETAIL(duplicatePhoneCustomerId)" class="font-medium text-red-800 underline">View customer</RouterLink>
+          <RouterLink
+            :to="ROUTES.OWNER.CUSTOMERS.DETAIL(duplicatePhoneCustomerId)"
+            data-qa="customer-add-view-duplicate"
+            class="font-medium text-red-800 underline"
+            >View customer</RouterLink
+          >
         </p>
-        <p v-if="saveBlockReason != null" :id="saveBlockReasonId" class="text-sm text-zinc-600">{{ saveBlockReason }}</p>
+        <p v-if="saveBlockReason != null" data-qa="customer-add-block-reason" :id="saveBlockReasonId" class="text-sm text-zinc-600">{{ saveBlockReason }}</p>
         <div class="flex justify-end gap-2">
-          <UiButton size="lg" :disabled="saveBlockReason != null" :aria-describedby="saveDescribedBy" :loading="isSaving" @click="submit">
+          <UiButton
+            data-qa="customer-add-submit"
+            size="lg"
+            :disabled="saveBlockReason != null"
+            :aria-describedby="saveDescribedBy"
+            :loading="isSaving"
+            @click="submit"
+          >
             Save customer
           </UiButton>
         </div>

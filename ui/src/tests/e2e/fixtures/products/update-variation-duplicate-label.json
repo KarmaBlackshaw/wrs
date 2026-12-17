@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "code": "validation",
+    "details": "{\"field\": \"variationLabel\"}",
+    "hint": null,
+    "message": "This product already has a variation with that label."
+  }
+}

@@ -4,7 +4,7 @@ language plpgsql
 set search_path = ''
 as $$
 declare
-  customer_ids uuid[] := array(select c.id from public.customers c order by c.id);
+  customer_ids uuid[] := array(select c.id from public.customers c where seed.in_scope(c.id) order by c.id);
   sale_count int;
   times int[] := '{}';
   sale_time int;
@@ -33,7 +33,7 @@ begin
   times := array(select t from unnest(times) as t order by t);
 
   foreach sale_time in array times loop
-    perform seed.act(seed.id(1, 2), 'cashier', seed.at(p_day, seed.clock(sale_time)));
+    perform seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(p_day, seed.clock(sale_time)));
     customer_id := null;
 
     if seed.rand(2) < 0.35 then

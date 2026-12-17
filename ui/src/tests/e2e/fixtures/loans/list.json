@@ -1,0 +1,152 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "f3db37e0-b2e5-4d70-92d0-fede4a7de301",
+        "type": "advance",
+        "method": null,
+        "status": "requested",
+        "balance": 150000,
+        "preview": {
+          "installment": 150000,
+          "totalInterest": 0
+        },
+        "ratePct": 0,
+        "createdAt": "2026-12-10T21:27:07.695Z",
+        "decidedAt": null,
+        "principal": 150000,
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "employeeId": "00000000-0000-4000-8000-000100000003",
+        "releasedAt": null,
+        "termMonths": null,
+        "approvedById": null,
+        "employeeName": "Mario Cruz",
+        "approvedByName": null,
+        "decisionReason": null,
+        "nextInstallment": null,
+        "authorizationFileId": null
+      },
+      {
+        "id": "c4eb1085-ee3f-43ae-98a7-e7a38ca8c9e1",
+        "type": "loan",
+        "method": "flat",
+        "status": "requested",
+        "balance": 500000,
+        "preview": {
+          "installment": 93333,
+          "totalInterest": 60000
+        },
+        "ratePct": 2,
+        "createdAt": "2026-12-10T21:27:07.695Z",
+        "decidedAt": null,
+        "principal": 500000,
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "employeeId": "00000000-0000-4000-8000-000100000002",
+        "releasedAt": null,
+        "termMonths": 6,
+        "approvedById": null,
+        "employeeName": "Ligaya Santos",
+        "approvedByName": null,
+        "decisionReason": null,
+        "nextInstallment": null,
+        "authorizationFileId": null
+      },
+      {
+        "id": "34a5aebe-419d-4508-bc76-cd6664458d5d",
+        "type": "advance",
+        "method": null,
+        "status": "released",
+        "balance": 100000,
+        "preview": {
+          "installment": 100000,
+          "totalInterest": 0
+        },
+        "ratePct": 0,
+        "createdAt": "2026-12-03T00:30:00.000Z",
+        "decidedAt": "2026-12-04T02:00:00.000Z",
+        "principal": 100000,
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "employeeId": "00000000-0000-4000-8000-000100000002",
+        "releasedAt": "2026-12-04T02:00:00.000Z",
+        "termMonths": null,
+        "approvedById": "00000000-0000-4000-8000-000100000001",
+        "employeeName": "Ligaya Santos",
+        "approvedByName": "Demo Owner",
+        "decisionReason": null,
+        "nextInstallment": {
+          "due": "2026-12-04",
+          "seq": 1,
+          "paid": false,
+          "loanId": "34a5aebe-419d-4508-bc76-cd6664458d5d",
+          "payRunId": null,
+          "interestPart": 0,
+          "principalPart": 100000
+        },
+        "authorizationFileId": "00000000-0000-4000-8000-003400000004"
+      },
+      {
+        "id": "f4c44617-1eb2-45bd-9ca8-a0cde11b2b4c",
+        "type": "advance",
+        "method": null,
+        "status": "rejected",
+        "balance": 250000,
+        "preview": {
+          "installment": 250000,
+          "totalInterest": 0
+        },
+        "ratePct": 0,
+        "createdAt": "2026-11-29T00:30:00.000Z",
+        "decidedAt": "2026-11-30T02:00:00.000Z",
+        "principal": 250000,
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "employeeId": "00000000-0000-4000-8000-000100000007",
+        "releasedAt": null,
+        "termMonths": null,
+        "approvedById": "00000000-0000-4000-8000-000100000001",
+        "employeeName": "Corazon Villanueva",
+        "approvedByName": "Demo Owner",
+        "decisionReason": "Already has an advance this pay period",
+        "nextInstallment": null,
+        "authorizationFileId": null
+      },
+      {
+        "id": "9065b1ce-f87c-4787-877f-47d8808666ed",
+        "type": "loan",
+        "method": "flat",
+        "status": "released",
+        "balance": 300000,
+        "preview": {
+          "installment": 106000,
+          "totalInterest": 18000
+        },
+        "ratePct": 2,
+        "createdAt": "2026-11-21T00:30:00.000Z",
+        "decidedAt": "2026-11-22T02:00:00.000Z",
+        "principal": 300000,
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "employeeId": "00000000-0000-4000-8000-000100000004",
+        "releasedAt": "2026-11-22T02:00:00.000Z",
+        "termMonths": 3,
+        "approvedById": "00000000-0000-4000-8000-000100000001",
+        "employeeName": "Ramil Bautista",
+        "approvedByName": "Demo Owner",
+        "decisionReason": null,
+        "nextInstallment": {
+          "due": "2026-12-22",
+          "seq": 1,
+          "paid": false,
+          "loanId": "9065b1ce-f87c-4787-877f-47d8808666ed",
+          "payRunId": null,
+          "interestPart": 6000,
+          "principalPart": 100000
+        },
+        "authorizationFileId": "00000000-0000-4000-8000-003400000003"
+      }
+    ],
+    "total": 5,
+    "pageSize": 25
+  }
+}

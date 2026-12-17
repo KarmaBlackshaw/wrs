@@ -14,13 +14,13 @@ as $$
 declare
   sale jsonb;
 begin
-  perform seed.act(seed.id(1, 2), 'cashier', seed.at(p_day, '10:30'));
+  perform seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(p_day, '10:30'));
   sale := app.record_sale(jsonb_build_object(
-    'lines', jsonb_build_array(jsonb_build_object('productId', seed.id(4, 5), 'qty', 40, 'borrowed', 0, 'returned', 0)),
+    'lines', jsonb_build_array(jsonb_build_object('productId', seed.id(4, 5), 'qty', 50, 'borrowed', 0, 'returned', 0)),
     'paymentType', 'cash'
   ));
 
-  perform seed.act(seed.id(1, 2), 'cashier', seed.at(p_day, '10:45'));
+  perform seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(p_day, '10:45'));
 
   return app.request_void('walk_in_sale', (sale ->> 'id')::uuid, seed.hook_voids_reason());
 end;
@@ -44,7 +44,7 @@ begin
 
   if days_ago = 2 then
     pending := seed.hook_voids_pending_bulk(p_day);
-    perform seed.act(seed.id(1, 1), 'owner', seed.at(p_day, '18:30'));
+    perform seed.act(seed.scoped_id(1, 1), 'owner', seed.at(p_day, '18:30'));
     perform app.reject_void((pending ->> 'id')::uuid, jsonb_build_object('reason', 'The sale went through, keep it'));
 
     return;
@@ -52,7 +52,7 @@ begin
 
   if days_ago = 9 then
     pending := seed.hook_voids_pending_bulk(p_day);
-    perform seed.act(seed.id(1, 1), 'owner', seed.at(p_day, '18:30'));
+    perform seed.act(seed.scoped_id(1, 1), 'owner', seed.at(p_day, '18:30'));
     perform app.apply_void((pending ->> 'id')::uuid);
 
     return;
@@ -69,7 +69,7 @@ begin
   limit 1;
 
   if sale_id is not null then
-    perform seed.act(seed.id(1, 2), 'cashier', seed.at(p_day, '18:00'));
+    perform seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(p_day, '18:00'));
     perform app.request_void('walk_in_sale', sale_id, seed.hook_voids_reason());
   end if;
 end;

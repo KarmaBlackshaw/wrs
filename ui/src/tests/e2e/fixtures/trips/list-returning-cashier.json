@@ -1,0 +1,33 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "c5d12325-bebc-4937-8cee-f27eccc315ba",
+        "status": "returning",
+        "endedAt": "2026-12-10T21:27:07.694Z",
+        "riderId": "00000000-0000-4000-8000-000100000004",
+        "loadedAt": "2026-12-10T21:27:07.695Z",
+        "createdAt": "2026-12-10T21:27:07.695Z",
+        "createdBy": "00000000-0000-4000-8000-000100000002",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "receivedBy": null,
+        "returnedAt": null,
+        "cashRemitted": null,
+        "cashVariance": null,
+        "expectedCash": 14000,
+        "reconciledAt": null,
+        "reconciledBy": null,
+        "createdByName": "Ligaya Santos",
+        "receivedByName": null,
+        "reconciledByName": null,
+        "receivedDrawerSessionId": null
+      }
+    ],
+    "total": 1,
+    "pageSize": 20
+  }
+}

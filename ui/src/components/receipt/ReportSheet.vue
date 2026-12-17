@@ -13,7 +13,7 @@ const sizeLabel = computed(() => (file.value ? `${(file.value.size / 1024 / 1024
 </script>
 
 <template>
-  <UiBottomSheet v-model:open="open" title="Receipt report">
+  <UiBottomSheet v-model:open="open" data-qa="receipt-report-sheet" title="Receipt report">
     <div class="flex flex-col gap-3">
       <p v-if="isBuilding" data-qa="receipt-report-status" class="text-sm text-zinc-600">
         Building the PDF<template v-if="count > 0">, {{ loaded }} of {{ count }} photos</template>…

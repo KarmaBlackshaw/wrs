@@ -1,0 +1,68 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "rows": [
+      {
+        "item": "Sediment filter",
+        "status": "Due soon",
+        "daysSince": 17,
+        "litersSince": 17000,
+        "lastReplaced": "2026-11-24T10:30:00.000Z"
+      },
+      {
+        "item": "Carbon filter",
+        "status": "Overdue",
+        "daysSince": 42,
+        "litersSince": 42000,
+        "lastReplaced": "2026-10-30T10:30:00.000Z"
+      },
+      {
+        "item": "RO membrane",
+        "status": "OK",
+        "daysSince": 44,
+        "litersSince": 44000,
+        "lastReplaced": "2026-10-28T10:30:00.000Z"
+      },
+      {
+        "item": "UV lamp",
+        "status": "OK",
+        "daysSince": 45,
+        "litersSince": 45000,
+        "lastReplaced": "2026-10-27T10:30:00.000Z"
+      }
+    ],
+    "columns": [
+      {
+        "key": "item",
+        "align": "left",
+        "label": "Item",
+        "format": "text"
+      },
+      {
+        "key": "lastReplaced",
+        "align": "left",
+        "label": "Last replaced",
+        "format": "datetime"
+      },
+      {
+        "key": "litersSince",
+        "align": "right",
+        "label": "Liters since",
+        "format": "number"
+      },
+      {
+        "key": "daysSince",
+        "align": "right",
+        "label": "Days since",
+        "format": "number"
+      },
+      {
+        "key": "status",
+        "align": "left",
+        "label": "Status",
+        "format": "text"
+      }
+    ]
+  }
+}

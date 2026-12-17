@@ -178,13 +178,13 @@ function leaveText({ paidLeaveDays, unpaidLeaveDays, delivered }: TPayLine) {
           <UiButton variant="secondary" :loading="isRecomputing" data-qa="payroll-run-recompute" @click="recompute">Recompute</UiButton>
           <UiButton variant="danger" :loading="isFinalizing" data-qa="payroll-run-finalize" @click="finalize">Finalize run</UiButton>
         </div>
-        <UiStatusPill v-else :tone="PAY_RUN_STATUS_TONE[data.status]">{{ PAY_RUN_STATUS_LABEL[data.status] }}</UiStatusPill>
+        <UiStatusPill v-else data-qa="payroll-status" :tone="PAY_RUN_STATUS_TONE[data.status]">{{ PAY_RUN_STATUS_LABEL[data.status] }}</UiStatusPill>
       </template>
     </UiPageHeader>
 
     <p class="text-sm text-zinc-500">Payroll runs require an online connection to create, adjust or finalize.</p>
 
-    <p v-if="data != null && !isDraft" class="rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600">
+    <p v-if="data != null && !isDraft" data-qa="payroll-finalized-note" class="rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600">
       This run is finalized and read-only<template v-if="data.finalizedByName != null"> (by {{ data.finalizedByName }})</template>. Corrections go in the next
       run as adjustments.
     </p>
@@ -249,7 +249,7 @@ function leaveText({ paidLeaveDays, unpaidLeaveDays, delivered }: TPayLine) {
         <div class="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-sm font-medium text-zinc-700">
           <span>Gross <UiMoneyText :centavos="data.grossTotal" size="sm" /></span>
           <span>Deductions <UiMoneyText :centavos="data.deductionsTotal" size="sm" tone="danger" /></span>
-          <span>Net <UiMoneyText :centavos="data.netTotal" /></span>
+          <span>Net <UiMoneyText data-qa="payroll-net-total" :centavos="data.netTotal" /></span>
         </div>
       </template>
     </UiDataTable>

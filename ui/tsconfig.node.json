@@ -1,6 +1,6 @@
 {
   "extends": "@tsconfig/node24/tsconfig.json",
-  "include": ["vite.config.*", "eslint.config.*", "plugins/**/*"],
+  "include": ["vite.config.*", "eslint.config.*", "playwright.config.ts", "plugins/**/*"],
   "compilerOptions": {
     "module": "preserve",
     "moduleResolution": "bundler",

@@ -1,0 +1,9 @@
+{
+  "status": 409,
+  "body": {
+    "code": "approval.not_pending",
+    "details": "{\"status\": \"approved\"}",
+    "hint": null,
+    "message": "This request has already been decided."
+  }
+}

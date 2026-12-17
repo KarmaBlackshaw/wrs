@@ -1,0 +1,125 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "date": "2026-11-12",
+    "totals": {
+      "units": 39,
+      "amount": 139000,
+      "transactions": 21
+    },
+    "byRider": [
+      {
+        "name": "Mario Cruz",
+        "units": 10,
+        "amount": 35000,
+        "employeeId": "00000000-0000-4000-8000-000100000003",
+        "transactions": 4
+      },
+      {
+        "name": "Ramil Bautista",
+        "units": 6,
+        "amount": 21000,
+        "employeeId": "00000000-0000-4000-8000-000100000004",
+        "transactions": 3
+      },
+      {
+        "name": "Corazon Villanueva",
+        "units": 3,
+        "amount": 10500,
+        "employeeId": "00000000-0000-4000-8000-000100000007",
+        "transactions": 3
+      }
+    ],
+    "byCashier": [
+      {
+        "name": "Ligaya Santos",
+        "units": 20,
+        "amount": 72500,
+        "employeeId": "00000000-0000-4000-8000-000100000002",
+        "transactions": 11
+      }
+    ],
+    "byChannel": [
+      {
+        "units": 20,
+        "amount": 72500,
+        "channel": "walk_in",
+        "transactions": 11
+      },
+      {
+        "units": 19,
+        "amount": 66500,
+        "channel": "delivery",
+        "transactions": 10
+      }
+    ],
+    "byPayment": [
+      {
+        "amount": 73500,
+        "paymentType": "cash",
+        "transactions": 12
+      },
+      {
+        "amount": 55000,
+        "paymentType": "e_wallet",
+        "transactions": 7
+      },
+      {
+        "amount": 10500,
+        "paymentType": "credit",
+        "transactions": 2
+      }
+    ],
+    "byProduct": [
+      {
+        "qty": 26,
+        "name": "Round Container Refill",
+        "amount": 91000,
+        "parentId": null,
+        "productId": "00000000-0000-4000-8000-000400000001",
+        "walkInQty": 7,
+        "deliveryQty": 19,
+        "walkInAmount": 24500,
+        "deliveryAmount": 66500,
+        "variationLabel": null
+      },
+      {
+        "qty": 6,
+        "name": "Ice, per bag",
+        "amount": 30000,
+        "parentId": null,
+        "productId": "00000000-0000-4000-8000-000400000006",
+        "walkInQty": 6,
+        "deliveryQty": 0,
+        "walkInAmount": 30000,
+        "deliveryAmount": 0,
+        "variationLabel": null
+      },
+      {
+        "qty": 5,
+        "name": "Slim Container Refill",
+        "amount": 15000,
+        "parentId": null,
+        "productId": "00000000-0000-4000-8000-000400000002",
+        "walkInQty": 5,
+        "deliveryQty": 0,
+        "walkInAmount": 15000,
+        "deliveryAmount": 0,
+        "variationLabel": null
+      },
+      {
+        "qty": 2,
+        "name": "Bottled Water 500mL",
+        "amount": 3000,
+        "parentId": null,
+        "productId": "00000000-0000-4000-8000-000400000005",
+        "walkInQty": 2,
+        "deliveryQty": 0,
+        "walkInAmount": 3000,
+        "deliveryAmount": 0,
+        "variationLabel": null
+      }
+    ]
+  }
+}

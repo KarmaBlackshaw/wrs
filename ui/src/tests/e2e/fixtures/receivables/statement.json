@@ -1,0 +1,259 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "to": "2026-11-30",
+    "from": "2026-11-01",
+    "aging": [
+      {
+        "total": 3500,
+        "bucket": "current"
+      },
+      {
+        "total": 0,
+        "bucket": "7"
+      },
+      {
+        "total": 0,
+        "bucket": "15"
+      },
+      {
+        "total": 0,
+        "bucket": "30+"
+      }
+    ],
+    "entries": [
+      {
+        "id": "00000000-0000-4000-8000-001600000005",
+        "kind": "payment",
+        "charge": 0,
+        "credit": 7000,
+        "balance": 0,
+        "refType": "payment",
+        "occurredAt": "2026-11-02T01:10:00.000Z",
+        "description": "Payment (cash)"
+      },
+      {
+        "id": "0979c196-5f1a-4bbb-ac7d-a0278b925fc0",
+        "kind": "charge",
+        "charge": 7000,
+        "credit": 0,
+        "balance": 7000,
+        "refType": "walk_in_sale",
+        "occurredAt": "2026-11-02T01:42:00.000Z",
+        "description": "Walk-in sale: 2 x Round Container Refill"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000064",
+        "kind": "charge",
+        "charge": 3500,
+        "credit": 0,
+        "balance": 10500,
+        "refType": "delivery",
+        "occurredAt": "2026-11-05T01:10:00.000Z",
+        "description": "Delivery: 1 x Round Container Refill"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000071",
+        "kind": "charge",
+        "charge": 7000,
+        "credit": 0,
+        "balance": 17500,
+        "refType": "delivery",
+        "occurredAt": "2026-11-06T01:10:00.000Z",
+        "description": "Delivery: 2 x Round Container Refill"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001600000010",
+        "kind": "payment",
+        "charge": 0,
+        "credit": 17500,
+        "balance": 0,
+        "refType": "payment",
+        "occurredAt": "2026-11-07T01:10:00.000Z",
+        "description": "Payment (cash)"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001600000011",
+        "kind": "payment",
+        "charge": 0,
+        "credit": 3500,
+        "balance": -3500,
+        "refType": "payment",
+        "occurredAt": "2026-11-07T03:15:00.000Z",
+        "description": "Payment (cash)"
+      },
+      {
+        "id": "4467f2c5-14d2-42ad-bca2-ab0cee5e6b05",
+        "kind": "charge",
+        "charge": 3500,
+        "credit": 0,
+        "balance": 0,
+        "refType": "walk_in_sale",
+        "occurredAt": "2026-11-07T07:37:00.000Z",
+        "description": "Walk-in sale: 1 x Round Container Refill"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001600000013",
+        "kind": "payment",
+        "charge": 0,
+        "credit": 7000,
+        "balance": -7000,
+        "refType": "payment",
+        "occurredAt": "2026-11-09T06:42:00.000Z",
+        "description": "Payment (e-wallet)"
+      },
+      {
+        "id": "88fc0976-4157-4c05-9a78-c410d7532954",
+        "kind": "charge",
+        "charge": 7000,
+        "credit": 0,
+        "balance": 0,
+        "refType": "walk_in_sale",
+        "occurredAt": "2026-11-09T08:46:00.000Z",
+        "description": "Walk-in sale: 2 x Round Container Refill"
+      },
+      {
+        "id": "e2e04d02-cccd-4289-8bdb-8e629daae9b7",
+        "kind": "charge",
+        "charge": 3500,
+        "credit": 0,
+        "balance": 3500,
+        "refType": "walk_in_sale",
+        "occurredAt": "2026-11-11T04:29:00.000Z",
+        "description": "Walk-in sale: 1 x Round Container Refill"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001600000016",
+        "kind": "payment",
+        "charge": 0,
+        "credit": 10500,
+        "balance": -7000,
+        "refType": "payment",
+        "occurredAt": "2026-11-12T02:04:00.000Z",
+        "description": "Payment (e-wallet)"
+      },
+      {
+        "id": "a027ba46-f4ad-452e-8902-1e7e0ba0afec",
+        "kind": "charge",
+        "charge": 7000,
+        "credit": 0,
+        "balance": 0,
+        "refType": "walk_in_sale",
+        "occurredAt": "2026-11-12T04:16:00.000Z",
+        "description": "Walk-in sale: 2 x Round Container Refill"
+      },
+      {
+        "id": "ad396c8b-bb01-4008-9fe7-109949d94f3c",
+        "kind": "charge",
+        "charge": 7000,
+        "credit": 0,
+        "balance": 7000,
+        "refType": "walk_in_sale",
+        "occurredAt": "2026-11-16T04:21:00.000Z",
+        "description": "Walk-in sale: 2 x Round Container Refill"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000144",
+        "kind": "charge",
+        "charge": 10500,
+        "credit": 0,
+        "balance": 17500,
+        "refType": "delivery",
+        "occurredAt": "2026-11-17T01:10:00.000Z",
+        "description": "Delivery: 3 x Round Container Refill"
+      },
+      {
+        "id": "d034b5c3-05b8-47e5-8c5e-c46eabaa1650",
+        "kind": "charge",
+        "charge": 3500,
+        "credit": 0,
+        "balance": 21000,
+        "refType": "walk_in_sale",
+        "occurredAt": "2026-11-18T01:07:00.000Z",
+        "description": "Walk-in sale: 1 x Round Container Refill"
+      },
+      {
+        "id": "7096be2c-b543-4c87-b517-09307eab935d",
+        "kind": "charge",
+        "charge": 3500,
+        "credit": 0,
+        "balance": 24500,
+        "refType": "walk_in_sale",
+        "occurredAt": "2026-11-18T08:01:00.000Z",
+        "description": "Walk-in sale: 1 x Round Container Refill"
+      },
+      {
+        "id": "ac0b5663-49d1-4ea7-b7b2-94efb9c4b372",
+        "kind": "charge",
+        "charge": 7000,
+        "credit": 0,
+        "balance": 31500,
+        "refType": "walk_in_sale",
+        "occurredAt": "2026-11-20T00:36:00.000Z",
+        "description": "Walk-in sale: 2 x Round Container Refill"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000171",
+        "kind": "charge",
+        "charge": 10500,
+        "credit": 0,
+        "balance": 42000,
+        "refType": "delivery",
+        "occurredAt": "2026-11-20T01:10:00.000Z",
+        "description": "Delivery: 3 x Round Container Refill"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001600000021",
+        "kind": "payment",
+        "charge": 0,
+        "credit": 42000,
+        "balance": 0,
+        "refType": "payment",
+        "occurredAt": "2026-11-20T05:47:00.000Z",
+        "description": "Payment (cash)"
+      },
+      {
+        "id": "00000000-0000-4000-8000-001600000023",
+        "kind": "payment",
+        "charge": 0,
+        "credit": 7000,
+        "balance": -7000,
+        "refType": "payment",
+        "occurredAt": "2026-11-21T03:06:00.000Z",
+        "description": "Payment (cash)"
+      },
+      {
+        "id": "cd75997c-ff75-44cc-a2e6-c4594d360109",
+        "kind": "charge",
+        "charge": 7000,
+        "credit": 0,
+        "balance": 0,
+        "refType": "walk_in_sale",
+        "occurredAt": "2026-11-21T07:33:00.000Z",
+        "description": "Walk-in sale: 2 x Round Container Refill"
+      },
+      {
+        "id": "2005115d-9b8d-45fc-84de-476b5717d0e8",
+        "kind": "charge",
+        "charge": 3500,
+        "credit": 0,
+        "balance": 3500,
+        "refType": "walk_in_sale",
+        "occurredAt": "2026-11-30T04:28:00.000Z",
+        "description": "Walk-in sale: 1 x Round Container Refill"
+      }
+    ],
+    "customer": {
+      "name": "Mang Tomas Villaruel",
+      "phone": "09170000002",
+      "customerId": "00000000-0000-4000-8000-000300000002",
+      "creditLimit": 200000
+    },
+    "generatedAt": "2026-12-11T03:40:26.506Z",
+    "totalCharges": 91000,
+    "totalCredits": 94500,
+    "closingBalance": 3500,
+    "openingBalance": 7000
+  }
+}

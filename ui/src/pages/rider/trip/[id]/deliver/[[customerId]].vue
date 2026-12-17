@@ -252,13 +252,18 @@ async function confirmDelivery() {
   <div class="flex flex-col gap-4">
     <UiPageHeader title="Log delivery" :subtitle="customerName" :back="backTo" />
 
-    <UiEmptyState v-if="!isHydrated" title="Loading" description="Reading your saved trip." />
+    <UiEmptyState v-if="!isHydrated" data-qa="deliver-empty" title="Loading" description="Reading your saved trip." />
 
-    <UiEmptyState v-else-if="!hasSnapshot" title="No route on this device" description="Connect to the internet once to download your trip and customers." />
+    <UiEmptyState
+      v-else-if="!hasSnapshot"
+      data-qa="deliver-empty"
+      title="No route on this device"
+      description="Connect to the internet once to download your trip and customers."
+    />
 
-    <UiEmptyState v-else-if="openTrip == null" title="No open trip" description="Ask the cashier to load out your trip." />
+    <UiEmptyState v-else-if="openTrip == null" data-qa="deliver-empty" title="No open trip" description="Ask the cashier to load out your trip." />
 
-    <UiEmptyState v-else-if="isTripEnded" title="Trip ended" description="Deliveries are locked after you end the trip.">
+    <UiEmptyState v-else-if="isTripEnded" data-qa="deliver-empty" title="Trip ended" description="Deliveries are locked after you end the trip.">
       <template #action>
         <UiButton variant="secondary" :to="ROUTES.RIDER.INDEX">Back to trip</UiButton>
       </template>
@@ -266,34 +271,44 @@ async function confirmDelivery() {
 
     <RiderCustomerList v-else-if="customerId == null" :get-to="pickCustomer" />
 
-    <UiEmptyState v-else-if="customer == null" title="Customer not on this device" description="Sync when online, or choose another customer.">
+    <UiEmptyState
+      v-else-if="customer == null"
+      data-qa="deliver-empty"
+      title="Customer not on this device"
+      description="Sync when online, or choose another customer."
+    >
       <template #action>
         <UiButton variant="secondary" :to="chooseCustomerTo">Choose customer</UiButton>
       </template>
     </UiEmptyState>
 
     <template v-else-if="isAlreadyDelivered">
-      <UiEmptyState title="Already delivered" :description="alreadyDeliveredDescription">
+      <UiEmptyState data-qa="deliver-empty" title="Already delivered" :description="alreadyDeliveredDescription">
         <template #action>
-          <UiButton variant="secondary" @click="isPaymentSheetOpen = true">Collect payment</UiButton>
+          <UiButton data-qa="deliver-collect-payment" variant="secondary" @click="isPaymentSheetOpen = true">Collect payment</UiButton>
         </template>
       </UiEmptyState>
       <DeliveryPaymentSheet v-model:open="isPaymentSheetOpen" :customer-id="customer.id" :trip-id="openTrip.id" />
     </template>
 
-    <UiEmptyState v-else-if="isNothingLeft" title="Nothing left to deliver" description="Everything on this trip is out. End the trip to return." />
+    <UiEmptyState
+      v-else-if="isNothingLeft"
+      data-qa="deliver-empty"
+      title="Nothing left to deliver"
+      description="Everything on this trip is out. End the trip to return."
+    />
 
     <template v-else>
       <UiCard title="Customer">
         <div class="flex flex-col gap-1">
-          <p class="text-lg font-semibold text-zinc-900">{{ customerName }}</p>
-          <p class="text-base text-zinc-500">{{ customer.address }}</p>
+          <p data-qa="deliver-customer-name" class="text-lg font-semibold text-zinc-900">{{ customerName }}</p>
+          <p data-qa="deliver-customer-address" class="text-base text-zinc-500">{{ customer.address }}</p>
           <a :href="`tel:${customer.phone}`" class="text-base font-medium text-brand-600">{{ customer.phone }}</a>
         </div>
         <dl class="mt-3 flex flex-col gap-1 text-sm text-zinc-500">
           <div class="flex items-center justify-between gap-3">
             <dt>Credit balance</dt>
-            <dd><UiMoneyText :centavos="customer.creditBalance" size="sm" :tone="balanceTone" /></dd>
+            <dd><UiMoneyText data-qa="deliver-credit-balance" :centavos="customer.creditBalance" size="sm" :tone="balanceTone" /></dd>
           </div>
           <div class="flex items-center justify-between gap-3">
             <dt>Credit limit</dt>
@@ -320,44 +335,65 @@ async function confirmDelivery() {
           <div v-for="row in rows" :key="row.draft.productId" class="flex flex-col gap-3 border-b border-zinc-100 pb-4 last:border-b-0 last:pb-0">
             <div class="flex items-baseline justify-between gap-3">
               <p class="text-base font-semibold text-zinc-900">{{ row.line.productName }}</p>
-              <p class="text-sm text-zinc-500">{{ row.line.remaining }} left · {{ formatMoney(row.unitPrice) }} each</p>
+              <p :data-qa="`deliver-line-remaining-${row.draft.productId}`" class="text-sm text-zinc-500">
+                {{ row.line.remaining }} left · {{ formatMoney(row.unitPrice) }} each
+              </p>
             </div>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <UiStepper v-model="row.draft.qty" label="Delivered (full)" :min="0" :max="row.line.remaining" />
-              <UiStepper v-if="row.containerType != null" v-model="row.draft.emptiesCollected" label="Empties collected" :min="0" />
+              <UiStepper v-model="row.draft.qty" :data-qa="`deliver-qty-${row.draft.productId}`" label="Delivered (full)" :min="0" :max="row.line.remaining" />
+              <UiStepper
+                v-if="row.containerType != null"
+                v-model="row.draft.emptiesCollected"
+                :data-qa="`deliver-empties-${row.draft.productId}`"
+                label="Empties collected"
+                :min="0"
+              />
             </div>
           </div>
         </div>
       </UiCard>
 
       <UiCard title="Amount">
-        <UiMoneyText :centavos="amount" size="xl" />
+        <UiMoneyText data-qa="deliver-amount" :centavos="amount" size="xl" />
       </UiCard>
 
       <UiCard title="Payment">
-        <UiSegmentedControl v-model="paymentType" :options="PAYMENT_OPTIONS" />
+        <UiSegmentedControl v-model="paymentType" data-qa="deliver-payment" :options="PAYMENT_OPTIONS" />
       </UiCard>
 
       <UiCard v-if="depositDueTotal > 0" title="Container deposit">
         <div class="flex flex-col gap-3">
           <p class="flex items-center justify-between gap-3 text-base text-zinc-700">
             Deposit due
-            <UiMoneyText :centavos="depositDueTotal" size="sm" />
+            <UiMoneyText data-qa="deliver-deposit-due" :centavos="depositDueTotal" size="sm" />
           </p>
-          <p v-if="depositCollected >= depositDueTotal" class="flex items-center justify-between gap-3 text-sm font-medium text-emerald-700">
+          <p
+            v-if="depositCollected >= depositDueTotal"
+            data-qa="deliver-deposit-collected"
+            class="flex items-center justify-between gap-3 text-sm font-medium text-emerald-700"
+          >
             Deposit collected
             <UiMoneyText :centavos="depositCollected" size="sm" tone="ok" />
           </p>
           <div class="flex flex-wrap justify-end gap-2">
-            <UiButton v-if="canRequestWaiver" variant="ghost" @click="requestWaiver">Request waiver</UiButton>
-            <UiButton variant="secondary" @click="isDepositSheetOpen = true">Collect deposit</UiButton>
+            <UiButton v-if="canRequestWaiver" data-qa="deliver-request-waiver" variant="ghost" @click="requestWaiver">Request waiver</UiButton>
+            <UiButton data-qa="deliver-collect-deposit" variant="secondary" @click="isDepositSheetOpen = true">Collect deposit</UiButton>
           </div>
         </div>
       </UiCard>
 
       <div class="flex flex-col gap-2">
-        <p v-if="blockReason != null" :id="blockReasonId" role="alert" class="text-sm font-medium text-red-700">{{ blockReason }}</p>
-        <UiButton size="lg" :disabled="blockReason != null" :aria-describedby="confirmDescribedBy" :loading="isSaving" @click="confirmDelivery">
+        <p v-if="blockReason != null" data-qa="deliver-block-reason" :id="blockReasonId" role="alert" class="text-sm font-medium text-red-700">
+          {{ blockReason }}
+        </p>
+        <UiButton
+          data-qa="deliver-confirm"
+          size="lg"
+          :disabled="blockReason != null"
+          :aria-describedby="confirmDescribedBy"
+          :loading="isSaving"
+          @click="confirmDelivery"
+        >
           Confirm delivery
         </UiButton>
       </div>

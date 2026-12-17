@@ -34,10 +34,15 @@ const {
 </script>
 
 <template>
-  <UiBottomSheet v-model:open="open" :title="isEditing ? 'Edit receipt' : 'Scan receipt'">
+  <UiBottomSheet v-model:open="open" data-qa="receipt-sheet" :title="isEditing ? 'Edit receipt' : 'Scan receipt'">
     <div class="flex flex-col gap-4">
       <UiFileInput v-if="!isEditing" v-model="photo" data-qa="receipt-sheet-photo" label="Receipt photo" accept="image/*" />
-      <img v-if="previewUrl" :src="previewUrl" class="max-h-56 w-full rounded-lg border border-zinc-200 bg-zinc-50 object-contain" />
+      <img
+        v-if="previewUrl"
+        :src="previewUrl"
+        data-qa="receipt-sheet-preview"
+        class="max-h-56 w-full rounded-lg border border-zinc-200 bg-zinc-50 object-contain"
+      />
       <p v-if="isScanning" data-qa="receipt-sheet-scan-status" class="text-sm text-zinc-600">Reading the receipt…</p>
       <p v-else-if="hasScanned" data-qa="receipt-sheet-scan-status" class="text-sm text-emerald-700">Read from the photo. Check the details before saving.</p>
       <p v-else-if="scanError" data-qa="receipt-sheet-scan-status" class="text-sm text-amber-700">{{ scanError.message }} Fill in the details yourself.</p>
@@ -51,7 +56,7 @@ const {
 
       <div class="flex flex-col gap-1.5">
         <span class="text-sm font-medium text-zinc-700">Belongs to</span>
-        <UiSegmentedControl v-model="assign" :options="RECEIPT_ASSIGN_OPTIONS" label="Belongs to" />
+        <UiSegmentedControl v-model="assign" data-qa="receipt-sheet-assign" :options="RECEIPT_ASSIGN_OPTIONS" label="Belongs to" />
       </div>
       <UiSelect
         v-if="assign === 'business'"

@@ -26,6 +26,7 @@ function close() {
     :class="value ? 'bg-brand-50 text-brand-800 ring-1 ring-brand-600/20 ring-inset' : 'border border-dashed border-zinc-300 text-zinc-600 hover:bg-zinc-50'"
   >
     <button
+      :data-qa="`filter-chip-${label.toLowerCase()}`"
       type="button"
       aria-haspopup="dialog"
       :aria-expanded="open"
@@ -42,6 +43,7 @@ function close() {
     </button>
     <button
       v-if="value"
+      :data-qa="`filter-chip-clear-${label.toLowerCase()}`"
       type="button"
       :aria-label="`Clear ${label} filter`"
       class="-ml-1 flex size-6 items-center justify-center rounded-full hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-brand-600"
@@ -53,6 +55,7 @@ function close() {
   <div
     popover="manual"
     :id="id"
+    :data-qa="`filter-panel-${label.toLowerCase()}`"
     ref="panel"
     role="dialog"
     :aria-labelledby="titleId"

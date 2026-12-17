@@ -80,7 +80,7 @@ async function submit() {
   <UiBottomSheet v-model:open="isOpen" title="Edit product">
     <div class="flex flex-col gap-4">
       <UiField v-if="isVariation" v-model="variationLabel" label="Variation label" data-qa="product-edit-variation-label" />
-      <UiField v-else v-model="name" label="Product name" />
+      <UiField v-else v-model="name" label="Product name" data-qa="product-edit-name" />
       <UiSelect v-model="kind" label="Kind" :options="PRODUCT_KIND_OPTIONS" />
       <UiSelect v-if="needsContainerType" v-model="containerType" label="Container type" :options="CONTAINER_TYPE_OPTIONS" />
       <UiCheckbox v-model="isActive" label="Active" />
@@ -88,13 +88,14 @@ async function submit() {
 
     <template #footer>
       <div class="flex flex-col gap-2">
-        <p v-if="blockReason != null" id="edit-product-block-reason" class="text-sm text-zinc-600">{{ blockReason }}</p>
-        <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
+        <p v-if="blockReason != null" id="edit-product-block-reason" class="text-sm text-zinc-600" data-qa="product-edit-block-reason">{{ blockReason }}</p>
+        <p v-if="error != null" role="alert" class="text-sm text-red-700" data-qa="product-edit-error">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
           <UiButton
             size="lg"
             :disabled="blockReason != null"
             :loading="isRunning"
+            data-qa="product-edit-save"
             :aria-describedby="blockReason != null ? 'edit-product-block-reason' : undefined"
             @click="submit"
             >Save changes</UiButton

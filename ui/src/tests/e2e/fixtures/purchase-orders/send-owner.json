@@ -1,0 +1,52 @@
+{
+  "status": 200,
+  "body": {
+    "closedAt": null,
+    "createdAt": "2026-10-25T16:00:00.000Z",
+    "createdBy": "00000000-0000-4000-8000-000100000001",
+    "createdByName": "Demo Owner",
+    "expectedOn": "2026-11-10",
+    "id": "00000000-0000-4000-8000-003700000002",
+    "lineCount": 2,
+    "lines": [
+      {
+        "consumableId": "00000000-0000-4000-8000-000500000003",
+        "id": "00000000-0000-4000-8000-003800000004",
+        "isStocked": true,
+        "itemName": "Sediment filter",
+        "lineTotal": 340000,
+        "position": 1,
+        "productId": null,
+        "qty": 4,
+        "receivedQty": 0,
+        "remainingQty": 4,
+        "unit": "pc",
+        "unitCost": 85000
+      },
+      {
+        "consumableId": "00000000-0000-4000-8000-000500000004",
+        "id": "00000000-0000-4000-8000-003800000005",
+        "isStocked": true,
+        "itemName": "Carbon filter",
+        "lineTotal": 440000,
+        "position": 2,
+        "productId": null,
+        "qty": 2,
+        "receivedQty": 0,
+        "remainingQty": 2,
+        "unit": "pc",
+        "unitCost": 220000
+      }
+    ],
+    "notes": "Quarterly filter replacement",
+    "number": "PO-0002",
+    "orderedAt": "2026-12-11T03:35:16.933Z",
+    "receipts": [],
+    "receivedTotal": 0,
+    "status": "ordered",
+    "supplierId": "00000000-0000-4000-8000-003600000002",
+    "supplierName": "FilterWorks Supply",
+    "total": 780000,
+    "updatedAt": "2026-12-11T03:35:16.933Z"
+  }
+}

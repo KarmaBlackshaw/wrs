@@ -18,9 +18,27 @@ export function useReceiptDraft({
   const optionStore = useReceiptOptionStore();
   const { businessOptions, categoryOptions, tagOptions } = storeToRefs(optionStore);
   const { run: runUpload, isRunning: isUploading } = useAction(uploadFile);
-  const { run: runScan, isRunning: isScanning, error: scanError } = useAction(scanReceipt, { inline: ["receipt.scan_unavailable", "receipt.unreadable"] });
-  const { run: runCreate, isRunning: isCreating, error: createError } = useAction(createReceipt, { inline: ["reference.not_found", "validation"] });
-  const { run: runUpdate, isRunning: isUpdating, error: updateError } = useAction(updateReceipt, { inline: ["reference.not_found", "validation"] });
+
+  const {
+    run: runScan,
+    reset: resetScan,
+    isRunning: isScanning,
+    error: scanError,
+  } = useAction(scanReceipt, { inline: ["receipt.scan_unavailable", "receipt.unreadable"] });
+
+  const {
+    run: runCreate,
+    reset: resetCreate,
+    isRunning: isCreating,
+    error: createError,
+  } = useAction(createReceipt, { inline: ["reference.not_found", "validation"] });
+
+  const {
+    run: runUpdate,
+    reset: resetUpdate,
+    isRunning: isUpdating,
+    error: updateError,
+  } = useAction(updateReceipt, { inline: ["reference.not_found", "validation"] });
 
   const photo = ref<File>();
   const fileId = ref<string>();
@@ -59,6 +77,9 @@ export function useReceiptDraft({
 
     const current = receipt.value;
 
+    resetScan();
+    resetCreate();
+    resetUpdate();
     photo.value = undefined;
     previewBlob.value = undefined;
     hasScanned.value = false;

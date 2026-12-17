@@ -1,0 +1,8 @@
+{
+  "status": 200,
+  "body": {
+    "customerType": "wholesale",
+    "minQty": 1,
+    "productId": "00000000-0000-4000-8000-000400000001"
+  }
+}

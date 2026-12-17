@@ -1,0 +1,9 @@
+{
+  "status": 404,
+  "body": {
+    "code": "not_found",
+    "details": null,
+    "hint": null,
+    "message": "Not found."
+  }
+}

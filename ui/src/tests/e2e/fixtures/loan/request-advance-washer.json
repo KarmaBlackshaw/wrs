@@ -1,0 +1,28 @@
+{
+  "status": 200,
+  "body": {
+    "approvedById": null,
+    "approvedByName": null,
+    "authorizationFileId": null,
+    "balance": 50000,
+    "createdAt": "2026-12-10T22:34:44.243Z",
+    "decidedAt": null,
+    "decisionReason": null,
+    "employeeId": "00000000-0000-4000-8000-000100000005",
+    "employeeName": "Boyet Reyes",
+    "id": "88edde16-90c7-4179-b38e-2e672c2135ed",
+    "method": null,
+    "nextInstallment": null,
+    "preview": {
+      "installment": 50000,
+      "totalInterest": 0
+    },
+    "principal": 50000,
+    "ratePct": 0,
+    "releasedAt": null,
+    "status": "requested",
+    "termMonths": null,
+    "type": "advance",
+    "updatedAt": "2026-12-10T22:34:44.243Z"
+  }
+}

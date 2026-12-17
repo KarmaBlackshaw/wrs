@@ -1,0 +1,10 @@
+{
+  "status": 404,
+  "headers": {},
+  "body": {
+    "code": "payroll.run_not_finalized",
+    "details": null,
+    "hint": null,
+    "message": "The payslip is available once the run is finalized."
+  }
+}

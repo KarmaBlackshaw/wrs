@@ -1,0 +1,37 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "48ee2d20-736c-4b14-a186-b4b9d36a7432",
+        "date": "2026-11-26",
+        "type": "Physical-chemical",
+        "fileId": "00000000-0000-4000-8000-003400000002",
+        "result": "Within standards",
+        "nextDue": "2027-02-09",
+        "createdAt": "2026-11-26T02:00:00.000Z",
+        "createdBy": "00000000-0000-4000-8000-000100000001",
+        "dueStatus": "not_due",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "createdByName": "Demo Owner"
+      },
+      {
+        "id": "085db9fc-9c90-47d5-8a0b-ea7b7ced8520",
+        "date": "2026-10-29",
+        "type": "Bacteriological (coliform)",
+        "fileId": "00000000-0000-4000-8000-003400000001",
+        "result": "Negative, safe to drink",
+        "nextDue": "2026-12-16",
+        "createdAt": "2026-10-29T02:00:00.000Z",
+        "createdBy": "00000000-0000-4000-8000-000100000001",
+        "dueStatus": "due",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "createdByName": "Demo Owner"
+      }
+    ],
+    "total": 2,
+    "pageSize": 20
+  }
+}

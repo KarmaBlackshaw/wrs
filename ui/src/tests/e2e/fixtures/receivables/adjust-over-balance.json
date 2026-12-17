@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "code": "payment.over_balance",
+    "details": "{\"amount\": -28001, \"customerId\": \"00000000-0000-4000-8000-000300000002\", \"creditBalance\": 28000}",
+    "hint": null,
+    "message": "Adjustment is more than the customer owes."
+  }
+}

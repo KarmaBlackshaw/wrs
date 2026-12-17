@@ -33,7 +33,7 @@ const {
   remove: deleteReceiptBusiness,
 });
 
-const { isLoading, error } = useResource(() => optionStore.reload());
+const { isLoading, error, reload } = useResource(() => optionStore.reload());
 
 function rowActions(row: TReceiptBusiness): TRowAction[] {
   return [
@@ -56,7 +56,7 @@ function rowActions(row: TReceiptBusiness): TRowAction[] {
       :row-key="(row) => row.id"
       :row-label="(row) => row.name"
       :row-actions="rowActions"
-      @retry="optionStore.reload"
+      @retry="reload"
     >
       <template #actions>
         <UiButton data-qa="owner-receipt-businesses-add" @click="openAdd()">Add business</UiButton>

@@ -50,7 +50,7 @@ const toneIcons = {
         class="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border border-zinc-200 bg-white py-3 pr-2 pl-4 text-sm font-medium text-zinc-900 shadow-lg"
       >
         <component :is="toneIcons[toast.tone].icon" class="size-5 shrink-0" :class="toneIcons[toast.tone].class" />
-        <span class="flex-1">{{ toast.message }}</span>
+        <span data-qa="toast-message" class="flex-1">{{ toast.message }}</span>
         <button
           type="button"
           aria-label="Dismiss"

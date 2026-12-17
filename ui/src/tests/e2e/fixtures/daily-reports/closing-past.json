@@ -1,0 +1,106 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "date": "2026-11-12",
+    "station": {
+      "sessions": 1,
+      "variance": -3000,
+      "cashWalkIns": 52500,
+      "collections": {
+        "cash": 0,
+        "count": 2,
+        "total": 31500,
+        "eWallet": 31500
+      },
+      "countedCash": 292500,
+      "openingCash": 200000,
+      "voidRefunds": 0,
+      "walkInSales": {
+        "cash": 52500,
+        "count": 11,
+        "total": 72500,
+        "credit": 7000,
+        "eWallet": 13000
+      },
+      "cashDeposits": 0,
+      "cashPayments": 0,
+      "containersIn": 39,
+      "expectedCash": 295500,
+      "openSessions": 0,
+      "containersOut": 38,
+      "deliverySales": {
+        "cash": 21000,
+        "count": 10,
+        "total": 66500,
+        "credit": 3500,
+        "eWallet": 42000
+      },
+      "ownerExpenses": 1500000,
+      "depositRefunds": 20000,
+      "drawerExpenses": 0,
+      "ownerCollections": {
+        "cash": 0,
+        "count": 0,
+        "total": 0,
+        "eWallet": 0
+      },
+      "riderRemittances": 63000
+    },
+    "sessions": [
+      {
+        "id": "73d7a372-010d-4fba-8c01-0d1b2832cfde",
+        "closedAt": "2026-11-12T11:00:00.000Z",
+        "openedAt": "2026-11-11T23:00:00.000Z",
+        "variance": -3000,
+        "cashierId": "00000000-0000-4000-8000-000100000002",
+        "cashWalkIns": 52500,
+        "cashierName": "Ligaya Santos",
+        "collections": {
+          "cash": 0,
+          "count": 2,
+          "total": 31500,
+          "eWallet": 31500
+        },
+        "countedCash": 292500,
+        "openingCash": 200000,
+        "voidRefunds": 0,
+        "walkInSales": {
+          "cash": 52500,
+          "count": 11,
+          "total": 72500,
+          "credit": 7000,
+          "eWallet": 13000
+        },
+        "cashDeposits": 0,
+        "cashPayments": 0,
+        "containersIn": 39,
+        "expectedCash": 295500,
+        "containersOut": 38,
+        "depositRefunds": 20000,
+        "drawerExpenses": 0,
+        "riderRemittances": 63000
+      }
+    ],
+    "containers": [
+      {
+        "in": 39,
+        "out": 38,
+        "closingFull": 5,
+        "openingFull": 3,
+        "closingEmpty": 151,
+        "openingEmpty": 152,
+        "containerType": "round"
+      },
+      {
+        "in": 0,
+        "out": 0,
+        "closingFull": 0,
+        "openingFull": 0,
+        "closingEmpty": 80,
+        "openingEmpty": 80,
+        "containerType": "slim"
+      }
+    ]
+  }
+}

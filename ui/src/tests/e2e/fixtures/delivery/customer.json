@@ -1,0 +1,451 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-001300000286",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "63eca0a0-4b06-4747-bea0-dc25e9d15c71",
+        "voidedAt": null,
+        "createdAt": "2026-12-09T03:00:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "cash",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000279",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "a2f7514b-70d2-47bd-9afe-c638e9d2ff5c",
+        "voidedAt": null,
+        "createdAt": "2026-12-08T03:00:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "cash",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000261",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 2
+          }
+        ],
+        "amount": 7000,
+        "tripId": "f441825d-46ef-48f5-9de2-dd5b6f752723",
+        "voidedAt": null,
+        "createdAt": "2026-12-05T01:40:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "cash",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000250",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 2
+          }
+        ],
+        "amount": 7000,
+        "tripId": "801be0e7-7214-4470-aa1c-0dac9bffbc91",
+        "voidedAt": null,
+        "createdAt": "2026-12-03T02:20:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "e_wallet",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000245",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "e429134a-f744-41bc-a0df-c6e89cbd99b0",
+        "voidedAt": null,
+        "createdAt": "2026-12-02T02:20:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "cash",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000239",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 3
+          }
+        ],
+        "amount": 10500,
+        "tripId": "42eb2c15-f7a5-4df1-81d8-85297ce38c70",
+        "voidedAt": null,
+        "createdAt": "2026-12-01T02:20:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "e_wallet",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000230",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 3
+          }
+        ],
+        "amount": 10500,
+        "tripId": "190eda1e-f1f5-4c80-84e2-6d6b0ce60ab0",
+        "voidedAt": null,
+        "createdAt": "2026-11-30T03:00:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "e_wallet",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000220",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 2
+          }
+        ],
+        "amount": 7000,
+        "tripId": "69ed3d3b-47e4-40cb-9756-3eb0f4aa7a1b",
+        "voidedAt": null,
+        "createdAt": "2026-11-28T02:20:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "e_wallet",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000213",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "5e6b84c9-57f9-4bbd-a3f0-7c88d7c88fbe",
+        "voidedAt": null,
+        "createdAt": "2026-11-27T03:00:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "cash",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000189",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 3
+          }
+        ],
+        "amount": 10500,
+        "tripId": "06956372-b499-469e-b6c1-4121b8535178",
+        "voidedAt": null,
+        "createdAt": "2026-11-24T02:20:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "e_wallet",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000180",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "c94119be-a907-4331-9a13-62c001b86573",
+        "voidedAt": null,
+        "createdAt": "2026-11-23T01:40:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "e_wallet",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000170",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 2
+          }
+        ],
+        "amount": 7000,
+        "tripId": "81914d0b-8306-49eb-800a-fa2beefa364f",
+        "voidedAt": null,
+        "createdAt": "2026-11-20T02:20:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "e_wallet",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000160",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "1af1b9d4-5550-4df0-b46a-e50f1a97b483",
+        "voidedAt": null,
+        "createdAt": "2026-11-19T03:00:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "cash",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000149",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 3
+          }
+        ],
+        "amount": 10500,
+        "tripId": "258ebb57-7539-4bbc-b89d-72a99cd77675",
+        "voidedAt": null,
+        "createdAt": "2026-11-18T02:20:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "e_wallet",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000143",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 3
+          }
+        ],
+        "amount": 10500,
+        "tripId": "5fe20e62-2ed2-4ce6-936e-2269daf1ba62",
+        "voidedAt": null,
+        "createdAt": "2026-11-17T03:00:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "cash",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000126",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 2
+          }
+        ],
+        "amount": 7000,
+        "tripId": "0fdc8ad4-39ab-4838-9ae2-1ecc1379a1c7",
+        "voidedAt": null,
+        "createdAt": "2026-11-14T02:20:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "e_wallet",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000112",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 3
+          }
+        ],
+        "amount": 10500,
+        "tripId": "9b0a58ed-334c-40cc-9ba8-5aa2e8475efe",
+        "voidedAt": null,
+        "createdAt": "2026-11-12T03:00:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "e_wallet",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000103",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 3
+          }
+        ],
+        "amount": 10500,
+        "tripId": "33a118e2-b268-40af-b1c2-fc0968e238a2",
+        "voidedAt": null,
+        "createdAt": "2026-11-11T02:20:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "e_wallet",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000096",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 3
+          }
+        ],
+        "amount": 10500,
+        "tripId": "d4e08fb1-c4d8-4d70-9799-40adeedcf414",
+        "voidedAt": null,
+        "createdAt": "2026-11-10T03:00:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "cash",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000088",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 2
+          }
+        ],
+        "amount": 10500,
+        "tripId": "37843183-dfe1-481b-90c2-0787c8be4808",
+        "voidedAt": null,
+        "createdAt": "2026-11-09T03:00:00.000Z",
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "paymentType": "e_wallet",
+        "customerName": "Teresita Navarro",
+        "depositCollected": 20000
+      }
+    ],
+    "total": 20,
+    "pageSize": 25
+  }
+}

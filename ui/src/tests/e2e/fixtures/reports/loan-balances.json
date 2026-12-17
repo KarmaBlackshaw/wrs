@@ -1,0 +1,54 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "rows": [
+      {
+        "type": "Advance",
+        "status": "Released",
+        "balance": 100000,
+        "employee": "Ligaya Santos",
+        "principal": 100000
+      },
+      {
+        "type": "Loan",
+        "status": "Released",
+        "balance": 300000,
+        "employee": "Ramil Bautista",
+        "principal": 300000
+      }
+    ],
+    "columns": [
+      {
+        "key": "employee",
+        "align": "left",
+        "label": "Employee",
+        "format": "text"
+      },
+      {
+        "key": "type",
+        "align": "left",
+        "label": "Type",
+        "format": "text"
+      },
+      {
+        "key": "principal",
+        "align": "right",
+        "label": "Principal",
+        "format": "money"
+      },
+      {
+        "key": "status",
+        "align": "left",
+        "label": "Status",
+        "format": "text"
+      },
+      {
+        "key": "balance",
+        "align": "right",
+        "label": "Balance",
+        "format": "money"
+      }
+    ]
+  }
+}

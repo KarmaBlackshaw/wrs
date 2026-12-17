@@ -27,6 +27,7 @@ function increment() {
     <span v-if="label" class="text-sm font-medium text-zinc-700">{{ label }}</span>
     <div class="flex items-center gap-3">
       <button
+        data-qa="stepper-decrement"
         type="button"
         :disabled="model <= min"
         :aria-label="`Decrease ${label ?? 'value'}`"
@@ -35,8 +36,9 @@ function increment() {
       >
         <IconMinus class="size-4" />
       </button>
-      <span class="min-w-12 text-center text-xl font-semibold text-zinc-900 tabular-nums">{{ model }}</span>
+      <span data-qa="stepper-value" class="min-w-12 text-center text-xl font-semibold text-zinc-900 tabular-nums">{{ model }}</span>
       <button
+        data-qa="stepper-increment"
         type="button"
         :disabled="model >= max"
         :aria-label="`Increase ${label ?? 'value'}`"

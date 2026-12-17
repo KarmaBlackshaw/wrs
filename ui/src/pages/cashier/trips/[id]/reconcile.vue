@@ -75,23 +75,23 @@ function deliveryActions(delivery: TDelivery): TRowAction[] {
 </script>
 
 <template>
-  <UiEmptyState v-if="loadError != null" title="Couldn't load" :description="loadError.message">
+  <UiEmptyState v-if="loadError != null" data-qa="trip-reconcile-error" title="Couldn't load" :description="loadError.message">
     <template #action>
-      <UiButton variant="secondary" @click="reload">Retry</UiButton>
+      <UiButton data-qa="trip-reconcile-retry" variant="secondary" @click="reload">Retry</UiButton>
     </template>
   </UiEmptyState>
 
   <div v-else-if="trip != null" class="flex flex-col gap-4">
     <UiPageHeader title="Reconcile trip" :subtitle="`Loaded ${formatDateTime(trip.loadedAt)}`" :back="tripsHomeRoute">
       <template #actions>
-        <UiStatusPill :tone="TRIP_STATUS_TONE[trip.status]">{{ TRIP_STATUS_LABEL[trip.status] }}</UiStatusPill>
-        <UiButton v-if="isReconcilable" :loading="isRunning" @click="reconcile">Reconcile</UiButton>
+        <UiStatusPill data-qa="trip-reconcile-status" :tone="TRIP_STATUS_TONE[trip.status]">{{ TRIP_STATUS_LABEL[trip.status] }}</UiStatusPill>
+        <UiButton v-if="isReconcilable" data-qa="trip-reconcile-submit" :loading="isRunning" @click="reconcile">Reconcile</UiButton>
       </template>
     </UiPageHeader>
 
-    <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
+    <p v-if="error != null" data-qa="trip-reconcile-alert" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
 
-    <UiDataTable :columns="productColumns" :rows="trip.lines" :row-key="(row) => row.productId">
+    <UiDataTable data-qa="trip-reconcile-products" :columns="productColumns" :rows="trip.lines" :row-key="(row) => row.productId">
       <template #cell-full="{ row }">
         <UiVariancePill v-if="row.varianceFull != null" :value="row.varianceFull" />
       </template>
@@ -102,12 +102,19 @@ function deliveryActions(delivery: TDelivery): TRowAction[] {
 
     <UiCard title="Cash">
       <div class="flex items-center justify-between">
-        <span class="text-sm text-zinc-500">Expected <UiMoneyText :centavos="trip.expectedCash" size="sm" /></span>
-        <UiVariancePill v-if="trip.cashVariance != null" :value="trip.cashVariance" is-money />
+        <span class="text-sm text-zinc-500">Expected <UiMoneyText data-qa="trip-reconcile-expected-cash" :centavos="trip.expectedCash" size="sm" /></span>
+        <UiVariancePill v-if="trip.cashVariance != null" data-qa="trip-reconcile-cash-variance" :value="trip.cashVariance" is-money />
       </div>
     </UiCard>
 
-    <UiDataTable :row-actions="deliveryActions" title="Deliveries" :columns="deliveryColumns" :rows="trip.deliveries" :row-key="(row) => row.id">
+    <UiDataTable
+      data-qa="trip-reconcile-deliveries"
+      :row-actions="deliveryActions"
+      title="Deliveries"
+      :columns="deliveryColumns"
+      :rows="trip.deliveries"
+      :row-key="(row) => row.id"
+    >
       <template #cell-products="{ row }">{{ productsText(row) }}</template>
       <template #cell-payment="{ row }">{{ PAYMENT_LABEL[row.paymentType] }}</template>
       <template #cell-amount="{ row }">
@@ -118,7 +125,7 @@ function deliveryActions(delivery: TDelivery): TRowAction[] {
       </template>
     </UiDataTable>
 
-    <UiButton v-if="canRecordShortage" variant="secondary" @click="shortageTrip = trip">Record shortage</UiButton>
+    <UiButton v-if="canRecordShortage" data-qa="trip-reconcile-record-shortage" variant="secondary" @click="shortageTrip = trip">Record shortage</UiButton>
 
     <TripShortageSheet v-model:trip="shortageTrip" @submit="reload" />
 

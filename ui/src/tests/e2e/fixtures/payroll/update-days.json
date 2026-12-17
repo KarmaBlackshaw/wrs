@@ -1,0 +1,100 @@
+{
+  "status": 200,
+  "body": {
+    "createdAt": "2026-12-10T21:27:07.694Z",
+    "deductionsTotal": 38000,
+    "finalizedAt": null,
+    "finalizedById": null,
+    "finalizedByName": null,
+    "frequency": "daily",
+    "grossTotal": 1760000,
+    "id": "807226d5-305a-42ca-afcf-817e832dcbca",
+    "lines": [
+      {
+        "adjustments": [],
+        "adjustmentsTotal": 0,
+        "base": 825000,
+        "carriedOver": 0,
+        "creditHeld": 108500,
+        "creditPayback": 0,
+        "creditRecovered": 77500,
+        "daysWorked": 14,
+        "daysWorkedOverride": 14,
+        "deductions": [
+          {
+            "amount": 31000,
+            "kind": "credit",
+            "note": "Unpaid rider credit",
+            "refId": null
+          }
+        ],
+        "deductionsTotal": 31000,
+        "delivered": 115,
+        "employeeId": "00000000-0000-4000-8000-000100000004",
+        "employeeName": "Ramil Bautista",
+        "gross": 825000,
+        "incentive": 0,
+        "net": 794000,
+        "paidLeaveDays": 1,
+        "runId": "807226d5-305a-42ca-afcf-817e832dcbca",
+        "unpaidLeaveDays": 0
+      },
+      {
+        "adjustments": [],
+        "adjustmentsTotal": 0,
+        "base": 715000,
+        "carriedOver": 0,
+        "creditHeld": 7000,
+        "creditPayback": 0,
+        "creditRecovered": 0,
+        "daysWorked": 13,
+        "daysWorkedOverride": null,
+        "deductions": [
+          {
+            "amount": 7000,
+            "kind": "credit",
+            "note": "Unpaid rider credit",
+            "refId": null
+          }
+        ],
+        "deductionsTotal": 7000,
+        "delivered": 75,
+        "employeeId": "00000000-0000-4000-8000-000100000003",
+        "employeeName": "Mario Cruz",
+        "gross": 715000,
+        "incentive": 0,
+        "net": 708000,
+        "paidLeaveDays": 0,
+        "runId": "807226d5-305a-42ca-afcf-817e832dcbca",
+        "unpaidLeaveDays": 0
+      },
+      {
+        "adjustments": [],
+        "adjustmentsTotal": 0,
+        "base": 220000,
+        "carriedOver": 0,
+        "creditHeld": 0,
+        "creditPayback": 0,
+        "creditRecovered": 0,
+        "daysWorked": 4,
+        "daysWorkedOverride": null,
+        "deductions": [],
+        "deductionsTotal": 0,
+        "delivered": 17,
+        "employeeId": "00000000-0000-4000-8000-000100000007",
+        "employeeName": "Corazon Villanueva",
+        "gross": 220000,
+        "incentive": 0,
+        "net": 220000,
+        "paidLeaveDays": 0,
+        "runId": "807226d5-305a-42ca-afcf-817e832dcbca",
+        "unpaidLeaveDays": 0
+      }
+    ],
+    "netTotal": 1722000,
+    "periodEnd": "2026-12-11",
+    "periodStart": "2026-11-26",
+    "status": "draft",
+    "updatedAt": "2026-12-10T21:27:07.695Z"
+  }
+}

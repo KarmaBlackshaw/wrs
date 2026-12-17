@@ -55,7 +55,9 @@ function submit() {
       <div class="flex flex-col gap-2">
         <p v-if="saveBlockReason != null" :id="saveBlockReasonId" class="text-sm text-zinc-600">{{ saveBlockReason }}</p>
         <div class="flex justify-end gap-2">
-          <UiButton size="lg" :disabled="saveBlockReason != null" :aria-describedby="saveDescribedBy" @click="submit">Collect deposit</UiButton>
+          <UiButton data-qa="deposit-sheet-submit" size="lg" :disabled="saveBlockReason != null" :aria-describedby="saveDescribedBy" @click="submit"
+            >Collect deposit</UiButton
+          >
         </div>
       </div>
     </template>

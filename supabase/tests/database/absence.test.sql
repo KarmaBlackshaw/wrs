@@ -3,6 +3,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(73);
 
+do $$
+begin
+  perform pg_temp.use_own_seed_scope();
+end
+$$;
+
 create temp table ab_ids (
   label text primary key,
   id uuid not null default gen_random_uuid()
@@ -188,7 +194,7 @@ create temp view ab_due as
 select c.id
 from public.customers c
 join app.customer_balances_v b on b.customer_id = c.id
-where c.rider_id = seed.id(1, 4)
+where c.rider_id = seed.scoped_id(1, 4)
   and (b.next_due_on is null or b.next_due_on <= (select h.day + 1 from ab_hook_today h));
 
 select lives_ok(
@@ -210,7 +216,7 @@ select is(
 
 select is(
   (select jsonb_build_array(n.employee_id, n."from", n."to", n.created_by, n.created_at = seed.at(n."from", '06:30')::timestamptz(3)) from ab_new n),
-  jsonb_build_array(seed.id(1, 4), (select h.day from ab_hook_today h), (select h.day + 1 from ab_hook_today h), seed.id(1, 1), true),
+  jsonb_build_array(seed.scoped_id(1, 4), (select h.day from ab_hook_today h), (select h.day + 1 from ab_hook_today h), seed.scoped_id(1, 1), true),
   'the absence is SEED_ACTOR.rider2 from today to today + 1 (addDays(today, 1)), created by SEED_ACTOR.owner at 06:30 Manila of its first day (clamped to run time like seed.at, stored at the column''s ms precision)'
 );
 
@@ -224,7 +230,7 @@ select is(
   (
     select count(*)::int
     from ab_new_coverage ca
-    where ca.covering_rider_id = seed.id(1, 4)
+    where ca.covering_rider_id = seed.scoped_id(1, 4)
       or not exists (select 1 from public.employee_roles er where er.employee_id = ca.covering_rider_id and er.role = 'rider')
       or not exists (select 1 from public.employees e where e.id = ca.covering_rider_id and e.active)
   ),
@@ -233,7 +239,7 @@ select is(
 );
 
 select is(
-  (select count(*)::int from ab_new_coverage ca join public.customers c on c.id = ca.customer_id where c.rider_id is distinct from seed.id(1, 4)),
+  (select count(*)::int from ab_new_coverage ca join public.customers c on c.id = ca.customer_id where c.rider_id is distinct from seed.scoped_id(1, 4)),
   0,
   'every covered customer belongs to the absent rider'
 );
@@ -256,8 +262,8 @@ select is(
     where a.id not in (select p.id from ab_pre_direct p)
   ),
   jsonb_build_array(
-    jsonb_build_array(seed.id(1, 3), date '2030-06-09', date '2030-06-09', seed.id(1, 1)),
-    jsonb_build_array(seed.id(1, 4), date '2030-06-13', date '2030-06-14', seed.id(1, 1))
+    jsonb_build_array(seed.scoped_id(1, 3), date '2030-06-09', date '2030-06-09', seed.scoped_id(1, 1)),
+    jsonb_build_array(seed.scoped_id(1, 4), date '2030-06-13', date '2030-06-14', seed.scoped_id(1, 1))
   ),
   'dates.slice(0, -3).findLast(isSunday) picks 2030-06-09 (not 2030-06-02): rider1 absent that Sunday, then rider2 from today to today + 1'
 );
@@ -265,15 +271,24 @@ select is(
 select is(
   (
     select jsonb_build_array(
-      count(*)::int = (select count(*)::int from public.customers c where c.rider_id = seed.id(1, 3)),
+      count(*)::int = (select count(*)::int from public.customers c where c.rider_id = seed.scoped_id(1, 3)),
       array_agg(distinct ca.covering_rider_id)
     )
     from public.coverage_assignments ca
     join public.absences a on a.id = ca.absence_id
-    where a.employee_id = seed.id(1, 3) and a."from" = date '2030-06-09'
+    where a.employee_id = seed.scoped_id(1, 3) and a."from" = date '2030-06-09'
   ),
-  jsonb_build_array(true, jsonb_build_array(seed.id(1, 1))),
-  'on Sunday 2030-06-09 every seeded rider rests (rest_weekday 0) so the owner, who has no pay plan, covers all of rider1''s due customers'
+  jsonb_build_array(
+    true,
+    (
+      select jsonb_agg(o.employee_id order by o.employee_id)
+      from public.employee_roles o
+      join public.employee_roles r on r.employee_id = o.employee_id and r.role = 'rider'
+      join public.employees e on e.id = o.employee_id and e.active
+      where o.role = 'owner'
+    )
+  ),
+  'on Sunday 2030-06-09 every seeded rider rests (rest_weekday 0) so only the owners holding the rider role (no Sunday rest day: the scope''s owner and the hosted one) cover all of rider1''s due customers'
 );
 
 select lives_ok(
@@ -285,13 +300,13 @@ select lives_ok(
 );
 
 select is(
-  (select count(*)::int from public.absences a where a.employee_id = seed.id(1, 3) and a."from" in (date '2030-06-02', date '2030-06-09')),
+  (select count(*)::int from public.absences a where a.employee_id = seed.scoped_id(1, 3) and a."from" in (date '2030-06-02', date '2030-06-09')),
   1,
   'a Sunday inside the last 3 dates is skipped: rider1 still has the single 2030-06-09 absence and none on 2030-06-02'
 );
 
 select is(
-  (select count(*)::int from public.absences a where a.employee_id = seed.id(1, 4) and a."from" = date '2030-06-20' and a."to" = date '2030-06-21'),
+  (select count(*)::int from public.absences a where a.employee_id = seed.scoped_id(1, 4) and a."from" = date '2030-06-20' and a."to" = date '2030-06-21'),
   1,
   'rider2 is absent from today (2030-06-20) to today + 1 on every run'
 );

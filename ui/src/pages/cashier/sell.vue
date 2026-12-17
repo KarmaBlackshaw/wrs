@@ -178,25 +178,41 @@ async function confirmSale() {
   <div class="mx-auto flex w-full max-w-xl flex-col gap-4">
     <UiPageHeader title="Walk-in sale" />
 
-    <UiEmptyState v-if="drawerError != null" title="Couldn't load" :description="drawerError.message">
+    <UiEmptyState v-if="drawerError != null" data-qa="sell-error" title="Couldn't load" :description="drawerError.message">
       <template #action>
-        <UiButton variant="secondary" @click="reloadDrawer">Retry</UiButton>
+        <UiButton data-qa="sell-retry" variant="secondary" @click="reloadDrawer">Retry</UiButton>
       </template>
     </UiEmptyState>
 
-    <UiEmptyState v-else-if="drawer === null" title="Open the drawer to sell" description="Sales are recorded against your open drawer session.">
+    <UiEmptyState
+      v-else-if="drawer === null"
+      data-qa="sell-drawer-closed"
+      title="Open the drawer to sell"
+      description="Sales are recorded against your open drawer session."
+    >
       <template #action>
-        <UiButton :to="ROUTES.CASHIER.INDEX">Go to drawer</UiButton>
+        <UiButton data-qa="sell-go-drawer" :to="ROUTES.CASHIER.INDEX">Go to drawer</UiButton>
       </template>
     </UiEmptyState>
 
     <template v-else-if="drawer != null">
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div v-for="product in activeProducts" :key="product.id" class="flex flex-col gap-2 rounded-xl border border-zinc-200 bg-white p-3 shadow-xs">
+        <div
+          v-for="product in activeProducts"
+          :key="product.id"
+          :data-qa="`sell-product-${product.id}`"
+          class="flex flex-col gap-2 rounded-xl border border-zinc-200 bg-white p-3 shadow-xs"
+        >
           <span class="text-base font-medium text-zinc-900">{{ product.name }}</span>
-          <UiMoneyText v-if="product.currentPrice != null" :centavos="product.currentPrice" tone="muted" />
+          <UiMoneyText v-if="product.currentPrice != null" :data-qa="`sell-price-${product.id}`" :centavos="product.currentPrice" tone="muted" />
           <span v-else class="text-sm text-zinc-500">No price set</span>
-          <UiStepper :model-value="lineFor(product.id).qty" :min="0" :max="99" @update:model-value="(qty) => setLine(product.id, { qty })" />
+          <UiStepper
+            :data-qa="`sell-qty-${product.id}`"
+            :model-value="lineFor(product.id).qty"
+            :min="0"
+            :max="99"
+            @update:model-value="(qty) => setLine(product.id, { qty })"
+          />
         </div>
       </div>
 
@@ -206,6 +222,7 @@ async function confirmSale() {
             <span class="text-sm font-medium text-zinc-900">{{ product.name }}</span>
             <div class="flex flex-wrap gap-6">
               <UiStepper
+                :data-qa="`sell-borrowed-${product.id}`"
                 label="Borrowed"
                 :model-value="lineFor(product.id).borrowed"
                 :min="0"
@@ -213,6 +230,7 @@ async function confirmSale() {
                 @update:model-value="(borrowed) => setLine(product.id, { borrowed })"
               />
               <UiStepper
+                :data-qa="`sell-returned-${product.id}`"
                 label="Returned"
                 :model-value="lineFor(product.id).returned"
                 :min="0"
@@ -222,33 +240,35 @@ async function confirmSale() {
             </div>
           </div>
           <template v-if="quote != null && quote.depositDue > 0">
-            <p class="text-sm text-zinc-500">Deposit due: <UiMoneyText :centavos="quote.depositDue" size="sm" /></p>
-            <UiSegmentedControl v-model="depositMethod" label="Deposit paid by" :options="PAYMENT_METHOD_OPTIONS" />
+            <p class="text-sm text-zinc-500">Deposit due: <UiMoneyText data-qa="sell-deposit-due" :centavos="quote.depositDue" size="sm" /></p>
+            <UiSegmentedControl v-model="depositMethod" data-qa="sell-deposit-method" label="Deposit paid by" :options="PAYMENT_METHOD_OPTIONS" />
           </template>
         </div>
       </UiCard>
 
-      <CustomerSelectedCard v-if="customer" title="Customer" :customer @change="customerSheetOpen = true">
+      <CustomerSelectedCard v-if="customer" data-qa="sell-customer" title="Customer" :customer @change="customerSheetOpen = true">
         <div v-if="canRequestWaiver" class="mt-3 flex justify-end">
-          <UiButton variant="secondary" :loading="isRequestingWaiver" @click="requestWaiver">Request deposit waiver</UiButton>
+          <UiButton data-qa="sell-request-waiver" variant="secondary" :loading="isRequestingWaiver" @click="requestWaiver">Request deposit waiver</UiButton>
         </div>
       </CustomerSelectedCard>
       <UiCard v-else title="Customer">
-        <UiButton variant="secondary" @click="customerSheetOpen = true">Select customer</UiButton>
+        <UiButton data-qa="sell-select-customer" variant="secondary" @click="customerSheetOpen = true">Select customer</UiButton>
       </UiCard>
 
       <UiCard title="Payment">
-        <UiSegmentedControl v-model="paymentType" :options="PAYMENT_OPTIONS" />
+        <UiSegmentedControl v-model="paymentType" data-qa="sell-payment" :options="PAYMENT_OPTIONS" />
       </UiCard>
 
       <div class="flex items-center justify-between rounded-xl border border-zinc-200 bg-white p-4 shadow-xs">
         <span class="text-base font-medium text-zinc-700">Total</span>
-        <UiMoneyText :centavos="quote?.amount ?? 0" size="xl" />
+        <UiMoneyText data-qa="sell-total" :centavos="quote?.amount ?? 0" size="xl" />
       </div>
 
       <div class="flex flex-col items-end gap-2">
-        <p v-if="alertMessage" id="sale-alert" role="alert" class="text-sm font-medium text-red-700">{{ alertMessage }}</p>
-        <UiButton :disabled="!canConfirm" :loading="isCommitting" :aria-describedby="alertId" @click="confirmSale">Confirm sale</UiButton>
+        <p v-if="alertMessage" id="sale-alert" data-qa="sell-alert" role="alert" class="text-sm font-medium text-red-700">{{ alertMessage }}</p>
+        <UiButton data-qa="sell-confirm" :disabled="!canConfirm" :loading="isCommitting" :aria-describedby="alertId" @click="confirmSale"
+          >Confirm sale</UiButton
+        >
       </div>
 
       <CashierCustomerPickerSheet v-model:open="customerSheetOpen" @select="onSelectCustomer" />

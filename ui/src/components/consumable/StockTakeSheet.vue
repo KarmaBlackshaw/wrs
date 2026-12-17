@@ -63,19 +63,20 @@ async function submit() {
 </script>
 
 <template>
-  <UiBottomSheet v-model:open="open" title="Stock-take">
+  <UiBottomSheet v-model:open="open" data-qa="stock-take-sheet" title="Stock-take">
     <div class="flex flex-col gap-4">
       <p class="text-sm text-zinc-500">{{ consumable?.name }}, on hand: {{ consumable?.onHand }}</p>
-      <UiNumberField v-model="countedQty" label="Counted quantity" :min="0" :is-integer="false" />
-      <UiTextarea v-model="reason" label="Reason" :rows="2" />
+      <UiNumberField v-model="countedQty" data-qa="stock-take-counted" label="Counted quantity" :min="0" :is-integer="false" />
+      <UiTextarea v-model="reason" data-qa="stock-take-reason" label="Reason" :rows="2" />
     </div>
 
     <template #footer>
       <div class="flex flex-col gap-2">
-        <p v-if="blockReason != null" id="stock-take-block-reason" class="text-sm text-zinc-600">{{ blockReason }}</p>
-        <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
+        <p v-if="blockReason != null" id="stock-take-block-reason" data-qa="stock-take-block-reason" class="text-sm text-zinc-600">{{ blockReason }}</p>
+        <p v-if="error != null" data-qa="stock-take-error" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
           <UiButton
+            data-qa="stock-take-submit"
             :disabled="blockReason != null"
             :loading="isRunning"
             :aria-describedby="blockReason != null ? 'stock-take-block-reason' : undefined"

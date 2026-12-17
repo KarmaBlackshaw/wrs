@@ -1,0 +1,31 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "session": {
+      "id": "7e16f6df-f92c-4f3f-96b8-1db4e5a63aa5",
+      "closedAt": null,
+      "openedAt": "2026-12-10T21:27:07.695Z",
+      "variance": null,
+      "cashierId": "00000000-0000-4000-8000-000100000002",
+      "createdAt": "2026-12-10T21:27:07.695Z",
+      "updatedAt": "2026-12-10T21:27:07.695Z",
+      "cashierName": "Ligaya Santos",
+      "countedCash": null,
+      "openingCash": 200000,
+      "expectedCash": 335600
+    },
+    "expenses": [],
+    "breakdown": {
+      "opening": 200000,
+      "expected": 335600,
+      "cashWalkIns": 114000,
+      "voidRefunds": 0,
+      "cashDeposits": 0,
+      "cashPayments": 31100,
+      "depositRefunds": 20000,
+      "drawerExpenses": 0,
+      "riderRemittances": 10500
+    }
+  }
+}

@@ -3,3 +3,4 @@ components.d.ts
 typed-router.d.ts
 auto-import.json
 package-lock.json
+src/tests/e2e/support/qa-support.mjs

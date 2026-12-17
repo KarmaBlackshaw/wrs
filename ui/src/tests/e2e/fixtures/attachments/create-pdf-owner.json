@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "body": {
+    "canRemove": true,
+    "createdAt": "2026-12-11T03:35:16.933Z",
+    "createdBy": "00000000-0000-4000-8000-000100000001",
+    "createdByName": "Demo Owner",
+    "fileId": "00000000-0000-4000-8000-003400000002",
+    "id": "0d0d285d-a57b-4744-a71e-c65bc670f5ae",
+    "mime": "application/pdf",
+    "originalName": "Physical-chemical.pdf",
+    "recordId": "00000000-0000-4000-8000-003700000001",
+    "recordType": "purchase_order",
+    "size": 193
+  }
+}

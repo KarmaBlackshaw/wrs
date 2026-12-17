@@ -1,0 +1,9 @@
+{
+  "status": 409,
+  "body": {
+    "code": "purchase_order.invalid_status",
+    "details": "{\"status\": \"draft\"}",
+    "hint": null,
+    "message": "Only an ordered purchase order can be received."
+  }
+}

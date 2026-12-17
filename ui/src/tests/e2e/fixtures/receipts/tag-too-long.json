@@ -1,0 +1,9 @@
+{
+  "status": 400,
+  "body": {
+    "code": "validation",
+    "details": "{\"field\": \"name\"}",
+    "hint": null,
+    "message": "Some fields are invalid."
+  }
+}

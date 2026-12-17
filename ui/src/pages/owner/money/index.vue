@@ -26,7 +26,7 @@ function openCustomer({ id }: TCustomer) {
   <UiPanel title="Money" :icon="IconWallet" :tabs="OWNER_TABS.MONEY">
     <template #actions>
       <span class="text-sm text-zinc-500">Total outstanding credit</span>
-      <UiMoneyText v-if="data != null" :centavos="data.grandTotal" size="lg" :tone="totalTone" />
+      <UiMoneyText v-if="data != null" data-qa="credit-aging-total" :centavos="data.grandTotal" size="lg" :tone="totalTone" />
     </template>
 
     <UiEmptyState v-if="error" title="Couldn't load" :description="error.message">

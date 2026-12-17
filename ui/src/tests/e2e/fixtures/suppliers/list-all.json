@@ -1,0 +1,44 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-003600000001",
+        "name": "AquaPack Trading",
+        "email": "user-a3f04104@example.test",
+        "phone": "09175550101",
+        "terms": "Net 30",
+        "active": true,
+        "createdAt": "2026-10-25T16:00:00.000Z",
+        "updatedAt": "2026-10-25T16:00:00.000Z",
+        "contactName": "Rhea Mendoza"
+      },
+      {
+        "id": "00000000-0000-4000-8000-003600000003",
+        "name": "Bluewave Plastics",
+        "email": null,
+        "phone": "09175550103",
+        "terms": "Net 15",
+        "active": false,
+        "createdAt": "2026-10-25T16:00:00.000Z",
+        "updatedAt": "2026-10-25T16:00:00.000Z",
+        "contactName": "Liza Ocampo"
+      },
+      {
+        "id": "00000000-0000-4000-8000-003600000002",
+        "name": "FilterWorks Supply",
+        "email": "user-35e2e1ec@example.test",
+        "phone": "09175550102",
+        "terms": "Cash on delivery",
+        "active": true,
+        "createdAt": "2026-10-25T16:00:00.000Z",
+        "updatedAt": "2026-10-25T16:00:00.000Z",
+        "contactName": "Jun Aquino"
+      }
+    ],
+    "total": 3,
+    "pageSize": 25
+  }
+}

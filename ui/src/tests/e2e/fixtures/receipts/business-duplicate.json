@@ -1,0 +1,9 @@
+{
+  "status": 409,
+  "body": {
+    "code": "23505",
+    "details": "Key (lower(name::text))=(main refilling station) already exists.",
+    "hint": null,
+    "message": "duplicate key value violates unique constraint \"receipt_businesses_name_unique\""
+  }
+}

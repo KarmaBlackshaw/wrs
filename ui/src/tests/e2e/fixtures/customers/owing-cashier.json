@@ -1,0 +1,171 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-000300000014",
+        "phone": "09170000014",
+        "status": "active",
+        "address": "40 Anahaw St., Brgy. San Juan, Taytay, Rizal",
+        "riderId": "00000000-0000-4000-8000-000100000004",
+        "coverage": {
+          "from": "2026-12-11",
+          "until": "2026-12-12",
+          "coveringRiderId": "00000000-0000-4000-8000-000100000007",
+          "coveringRiderName": "Corazon Villanueva"
+        },
+        "lastName": "Pascual",
+        "createdAt": "2026-10-24T16:00:00.000Z",
+        "dueStatus": "due",
+        "firstName": "Rogelio",
+        "nextDueOn": null,
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "heldByType": {
+          "slim": 0,
+          "round": 3
+        },
+        "agingBucket": "current",
+        "creditLimit": 200000,
+        "creditBalance": 42000,
+        "creditEnabled": true,
+        "depositOnFile": 60000,
+        "depositWaived": false,
+        "containersHeld": 3,
+        "lastDeliveredAt": "2026-12-10T21:27:07.694Z",
+        "creditLimitOverride": 200000,
+        "deliveryIntervalDays": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000300000006",
+        "phone": "09170000006",
+        "status": "active",
+        "address": "56 Bonifacio St., Brgy. Santa Ana, Taytay, Rizal",
+        "riderId": "00000000-0000-4000-8000-000100000004",
+        "coverage": {
+          "from": "2026-12-11",
+          "until": "2026-12-12",
+          "coveringRiderId": "00000000-0000-4000-8000-000100000001",
+          "coveringRiderName": "Demo Owner"
+        },
+        "lastName": "Torres",
+        "createdAt": "2026-10-24T16:00:00.000Z",
+        "dueStatus": "due",
+        "firstName": "Bienvenido",
+        "nextDueOn": null,
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-10-24T16:00:00.000Z",
+        "heldByType": {
+          "slim": 0,
+          "round": 3
+        },
+        "agingBucket": "current",
+        "creditLimit": 100000,
+        "creditBalance": 6500,
+        "creditEnabled": true,
+        "depositOnFile": 60000,
+        "depositWaived": false,
+        "containersHeld": 3,
+        "lastDeliveredAt": "2026-12-10T21:27:07.694Z",
+        "creditLimitOverride": 100000,
+        "deliveryIntervalDays": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000300000005",
+        "phone": "09170000005",
+        "status": "active",
+        "address": "9 Rizal Ave., Brgy. San Juan, Taytay, Rizal",
+        "riderId": "00000000-0000-4000-8000-000100000003",
+        "coverage": null,
+        "lastName": "Manalo",
+        "createdAt": "2026-10-24T16:00:00.000Z",
+        "dueStatus": "due",
+        "firstName": "Estrella",
+        "nextDueOn": null,
+        "riderName": "Mario Cruz",
+        "updatedAt": "2026-10-24T16:00:00.000Z",
+        "heldByType": {
+          "slim": 0,
+          "round": 3
+        },
+        "agingBucket": "current",
+        "creditLimit": 50000,
+        "creditBalance": 7000,
+        "creditEnabled": false,
+        "depositOnFile": 60000,
+        "depositWaived": false,
+        "containersHeld": 3,
+        "lastDeliveredAt": "2026-12-10T21:27:07.694Z",
+        "creditLimitOverride": null,
+        "deliveryIntervalDays": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000300000004",
+        "phone": "09170000004",
+        "status": "active",
+        "address": "23 Kalachuchi St., Brgy. Muzon, San Mateo, Rizal",
+        "riderId": "00000000-0000-4000-8000-000100000001",
+        "coverage": null,
+        "lastName": "Gonzales",
+        "createdAt": "2026-10-24T16:00:00.000Z",
+        "dueStatus": "due",
+        "firstName": "Renato",
+        "nextDueOn": null,
+        "riderName": "Demo Owner",
+        "updatedAt": "2026-10-24T16:00:00.000Z",
+        "heldByType": {
+          "slim": 0,
+          "round": 2
+        },
+        "agingBucket": "current",
+        "creditLimit": 150000,
+        "creditBalance": 14000,
+        "creditEnabled": true,
+        "depositOnFile": 40000,
+        "depositWaived": false,
+        "containersHeld": 2,
+        "lastDeliveredAt": null,
+        "creditLimitOverride": 150000,
+        "deliveryIntervalDays": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000300000002",
+        "phone": "09170000002",
+        "status": "active",
+        "address": "45 Mabini St., Brgy. Poblacion, Cainta, Rizal",
+        "riderId": "00000000-0000-4000-8000-000100000004",
+        "coverage": {
+          "from": "2026-12-11",
+          "until": "2026-12-12",
+          "coveringRiderId": "00000000-0000-4000-8000-000100000003",
+          "coveringRiderName": "Mario Cruz"
+        },
+        "lastName": "Villaruel",
+        "createdAt": "2026-10-24T16:00:00.000Z",
+        "dueStatus": "due",
+        "firstName": "Mang Tomas",
+        "nextDueOn": null,
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-10-24T16:00:00.000Z",
+        "heldByType": {
+          "slim": 0,
+          "round": 2
+        },
+        "agingBucket": "7",
+        "creditLimit": 200000,
+        "creditBalance": 28000,
+        "creditEnabled": true,
+        "depositOnFile": 40000,
+        "depositWaived": false,
+        "containersHeld": 2,
+        "lastDeliveredAt": "2026-12-10T01:10:00.000Z",
+        "creditLimitOverride": 200000,
+        "deliveryIntervalDays": null
+      }
+    ],
+    "total": 5,
+    "pageSize": 20
+  }
+}

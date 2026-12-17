@@ -1,0 +1,76 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "rows": [
+      {
+        "item": "Cap (pc)",
+        "onHand": 1863,
+        "status": "OK",
+        "reorderLevel": 200
+      },
+      {
+        "item": "Seal (pc)",
+        "onHand": 663,
+        "status": "OK",
+        "reorderLevel": 200
+      },
+      {
+        "item": "Sediment filter (pc)",
+        "onHand": 3,
+        "status": "Reorder soon",
+        "reorderLevel": 2
+      },
+      {
+        "item": "Carbon filter (pc)",
+        "onHand": 2,
+        "status": "OK",
+        "reorderLevel": 1
+      },
+      {
+        "item": "RO membrane (pc)",
+        "onHand": 2,
+        "status": "OK",
+        "reorderLevel": 1
+      },
+      {
+        "item": "UV lamp (pc)",
+        "onHand": 2,
+        "status": "OK",
+        "reorderLevel": 1
+      },
+      {
+        "item": "Sanitizer (L)",
+        "onHand": 8,
+        "status": "OK",
+        "reorderLevel": 2
+      }
+    ],
+    "columns": [
+      {
+        "key": "item",
+        "align": "left",
+        "label": "Item",
+        "format": "text"
+      },
+      {
+        "key": "onHand",
+        "align": "right",
+        "label": "On hand",
+        "format": "number"
+      },
+      {
+        "key": "reorderLevel",
+        "align": "right",
+        "label": "Reorder level",
+        "format": "number"
+      },
+      {
+        "key": "status",
+        "align": "left",
+        "label": "Status",
+        "format": "text"
+      }
+    ]
+  }
+}

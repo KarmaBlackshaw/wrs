@@ -46,7 +46,7 @@ begin
 
   customer := app.get_customer(p_customer_id);
   qty := seed.between(1, 1, 3);
-  unit_price := coalesce(app.price_at(seed.id(4, 1), app.now()), 0);
+  unit_price := coalesce(app.price_for(seed.id(4, 1), p_customer_id, qty, app.now()), 0);
   amount := qty * unit_price;
   empties_collected := least(coalesce((customer -> 'heldByType' ->> 'round')::int, 0), qty);
   borrowed := qty - empties_collected;
@@ -124,7 +124,7 @@ begin
   for customer in
     select c.id, c.rider_id
     from public.customers c
-    where c.rider_id = trip_rider or c.rider_id is null
+    where (c.rider_id = trip_rider or c.rider_id is null) and seed.in_scope(c.id)
     order by c.id
   loop
     if first_customer_id is null then
@@ -144,7 +144,7 @@ begin
 
   loaded := cardinality(stops) * 3 + seed.between(1, 0, 2);
 
-  perform seed.act(seed.id(1, 2), 'cashier', seed.at(p_day, seed.clock(7 * 60 + 30 + slot * 15)));
+  perform seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(p_day, seed.clock(7 * 60 + 30 + slot * 15)));
   trip_id := (app.load_out_trip(jsonb_build_object(
     'riderId', trip_rider,
     'lines', jsonb_build_array(jsonb_build_object('productId', seed.id(4, 1), 'loaded', loaded))
@@ -165,7 +165,7 @@ begin
     return;
   end if;
 
-  perform seed.act(seed.id(1, 2), 'cashier', seed.at(p_day, seed.clock(16 * 60 + slot * 15)));
+  perform seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(p_day, seed.clock(16 * 60 + slot * 15)));
   detail := app.get_trip_detail(trip_id);
 
   perform app.receive_trip(trip_id, jsonb_build_object(
@@ -180,7 +180,7 @@ begin
   ));
 
   if trip_status = 'reconciled' then
-    perform seed.act(seed.id(1, 1), 'owner', seed.at(p_day, seed.clock(17 * 60 + 30 + slot * 10)));
+    perform seed.act(seed.scoped_id(1, 1), 'owner', seed.at(p_day, seed.clock(17 * 60 + 30 + slot * 10)));
     perform app.reconcile_trip(trip_id);
   end if;
 end;
@@ -192,7 +192,7 @@ language plpgsql
 set search_path = ''
 as $$
 declare
-  riders uuid[] := array[seed.id(1, 3), seed.id(1, 4)];
+  riders uuid[] := array[seed.scoped_id(1, 3), seed.scoped_id(1, 4)];
   today_statuses text[] := array['open', 'returning', 'returned'];
 begin
   if extract(dow from p_day) = 0 and not p_is_today then
@@ -200,9 +200,9 @@ begin
   end if;
 
   if p_is_today then
-    riders := riders || seed.id(1, 7);
+    riders := riders || seed.scoped_id(1, 7);
   elsif seed.rand(1) < 0.5 then
-    riders := riders || seed.id(1, 7);
+    riders := riders || seed.scoped_id(1, 7);
   end if;
 
   for slot in 0..cardinality(riders) - 1 loop

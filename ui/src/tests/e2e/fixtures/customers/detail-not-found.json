@@ -1,0 +1,10 @@
+{
+  "status": 404,
+  "headers": {},
+  "body": {
+    "code": "not_found",
+    "details": null,
+    "hint": null,
+    "message": "Customer not found."
+  }
+}

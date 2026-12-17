@@ -1,0 +1,26 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-001600000042",
+        "amount": 10000,
+        "byName": "Mario Cruz",
+        "method": "cash",
+        "source": "trip",
+        "tripId": "b7ffaabe-10c2-4f47-b2bc-ea28e051e3d8",
+        "voidedAt": null,
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000015",
+        "collectedBy": "00000000-0000-4000-8000-000100000003",
+        "customerName": "Teresita Navarro",
+        "drawerSessionId": null
+      }
+    ],
+    "total": 1,
+    "pageSize": 25
+  }
+}

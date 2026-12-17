@@ -16,8 +16,8 @@ const { bare = false } = defineProps<{
       <div v-if="title || $slots.actions" class="flex flex-wrap items-center justify-between gap-3">
         <div v-if="title" class="flex min-w-0 items-center gap-2.5">
           <component :is="icon" v-if="icon" class="size-5 text-zinc-700" />
-          <h2 class="text-xl font-medium text-zinc-900">{{ title }}</h2>
-          <span v-if="count != null" class="rounded border border-zinc-200 bg-zinc-100 px-1.5 text-xs font-medium text-zinc-600">
+          <h2 data-qa="panel-title" class="text-xl font-medium text-zinc-900">{{ title }}</h2>
+          <span v-if="count != null" data-qa="panel-count" class="rounded border border-zinc-200 bg-zinc-100 px-1.5 text-xs font-medium text-zinc-600">
             {{ count }} {{ count === 1 ? "record" : "records" }}
           </span>
         </div>

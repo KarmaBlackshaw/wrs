@@ -52,15 +52,15 @@ const isEmpty = computed(() => rows.value.length === 0 && conflictRows.value.len
     <UiEmptyState v-if="isEmpty" title="All caught up" description="Nothing is waiting to sync." />
     <ul v-else class="divide-y divide-zinc-200">
       <li v-for="row in rows" :key="row.opId" class="py-3">
-        <p class="text-sm font-medium text-zinc-900">{{ row.label }}</p>
-        <p class="text-sm" :class="row.isFailed ? 'text-red-700' : 'text-zinc-500'">{{ row.detail }}</p>
+        <p data-qa="sync-op-label" class="text-sm font-medium text-zinc-900">{{ row.label }}</p>
+        <p data-qa="sync-op-detail" class="text-sm" :class="row.isFailed ? 'text-red-700' : 'text-zinc-500'">{{ row.detail }}</p>
       </li>
       <li v-for="row in conflictRows" :key="row.opId" class="flex items-start justify-between gap-3 py-3">
         <div class="min-w-0">
-          <p class="text-sm font-medium text-zinc-900">{{ row.label }}</p>
-          <p class="text-sm text-amber-800">{{ row.detail }}</p>
+          <p data-qa="sync-conflict-label" class="text-sm font-medium text-zinc-900">{{ row.label }}</p>
+          <p data-qa="sync-conflict-detail" class="text-sm text-amber-800">{{ row.detail }}</p>
         </div>
-        <UiButton variant="secondary" size="sm" @click="syncStore.dismissConflict(row.opId)">Dismiss</UiButton>
+        <UiButton data-qa="sync-conflict-dismiss" variant="secondary" size="sm" @click="syncStore.dismissConflict(row.opId)">Dismiss</UiButton>
       </li>
     </ul>
   </UiBottomSheet>

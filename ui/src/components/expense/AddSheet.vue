@@ -28,8 +28,8 @@ const {
 <template>
   <UiBottomSheet v-model:open="open" :title="isEditing ? 'Edit expense' : 'Add expense'">
     <div class="flex flex-col gap-4">
-      <UiSelect v-model="categoryId" label="Category" :options="categoryOptions" />
-      <UiMoneyField v-model="amount" label="Amount" :disabled="isLocked" />
+      <UiSelect v-model="categoryId" data-qa="expense-category" label="Category" :options="categoryOptions" />
+      <UiMoneyField v-model="amount" data-qa="expense-amount" label="Amount" :disabled="isLocked" />
       <UiSelect
         v-model="consumableId"
         label="Restock consumable (optional)"
@@ -48,7 +48,7 @@ const {
         :disabled="isLocked"
       />
       <p v-if="isLocked" class="text-sm text-amber-700">Locked: the drawer session is closed</p>
-      <UiField v-model="note" label="Note" hint="Optional" />
+      <UiField v-model="note" data-qa="expense-note" label="Note" hint="Optional" />
       <UiFileInput v-model="receipt" label="Receipt photo" accept="image/*" capture="environment" />
       <div v-if="expense != null" class="flex flex-col gap-2 border-t border-zinc-200 pt-4">
         <h3 class="text-sm font-medium text-zinc-700">Attachments</h3>
@@ -58,8 +58,8 @@ const {
 
     <template #footer>
       <div class="flex items-center justify-end gap-2">
-        <p v-if="error" role="alert" class="mr-auto text-sm text-red-700">{{ error.message }}</p>
-        <UiButton :disabled="!canSubmit" :loading="isRunning" @click="save">Save expense</UiButton>
+        <p v-if="error" data-qa="expense-error" role="alert" class="mr-auto text-sm text-red-700">{{ error.message }}</p>
+        <UiButton data-qa="expense-save" :disabled="!canSubmit" :loading="isRunning" @click="save">Save expense</UiButton>
       </div>
     </template>
   </UiBottomSheet>

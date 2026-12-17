@@ -85,7 +85,7 @@ function barHeight(tds: number) {
               <div class="w-full rounded-t" :class="reading.isOutOfRange ? 'bg-red-500' : 'bg-brand-500'" :style="{ height: barHeight(reading.tds) }"></div>
             </div>
           </div>
-          <p class="mt-2 text-sm text-zinc-500">{{ chartCaption }}</p>
+          <p data-qa="water-chart-caption" class="mt-2 text-sm text-zinc-500">{{ chartCaption }}</p>
         </div>
       </UiPanelSection>
 
@@ -113,7 +113,7 @@ function barHeight(tds: number) {
 
       <UiPanelSection title="Lab tests">
         <template #actions>
-          <UiButton @click="isAddOpen = true">Add lab test</UiButton>
+          <UiButton data-qa="water-lab-test-add" @click="isAddOpen = true">Add lab test</UiButton>
         </template>
         <UiDataTable
           bare
@@ -131,7 +131,7 @@ function barHeight(tds: number) {
             <UiStatusPill v-if="row.dueStatus != null" :tone="LAB_TEST_DUE_TONE[row.dueStatus]">{{ LAB_TEST_DUE_LABEL[row.dueStatus] }}</UiStatusPill>
           </template>
           <template #cell-file="{ row }">
-            <UiButton variant="ghost" size="sm" @click="fileDownload.open(row.fileId)">View lab result</UiButton>
+            <UiButton :data-qa="`water-lab-test-file-${row.id}`" variant="ghost" size="sm" @click="fileDownload.open(row.fileId)">View lab result</UiButton>
           </template>
           <template #empty>
             <UiEmptyState title="No lab tests yet" description="Add the first lab test to start tracking due dates." />

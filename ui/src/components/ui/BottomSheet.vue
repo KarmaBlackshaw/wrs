@@ -51,7 +51,7 @@ function onBackdropClick(event: MouseEvent) {
   >
     <div class="flex max-h-[85dvh] flex-col">
       <header v-if="title" class="flex items-center justify-between border-b border-zinc-200 py-3 pr-2 pl-5">
-        <h2 :id="titleId" class="text-base font-semibold text-zinc-900">{{ title }}</h2>
+        <h2 :id="titleId" data-qa="bottom-sheet-title" class="text-base font-semibold text-zinc-900">{{ title }}</h2>
         <button
           type="button"
           aria-label="Close"

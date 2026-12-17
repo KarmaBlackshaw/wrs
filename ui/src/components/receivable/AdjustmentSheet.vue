@@ -97,12 +97,12 @@ async function submit() {
         :error="amountError"
       />
       <UiTextarea v-model="reasonDraft" data-qa="receivable-adjustment-reason" label="Reason" />
-      <p v-if="error != null" class="text-sm text-red-700">{{ error.message }}</p>
+      <p v-if="error != null" class="text-sm text-red-700" data-qa="receivable-adjustment-error">{{ error.message }}</p>
     </div>
 
     <template #footer>
       <div class="flex flex-col gap-2">
-        <p v-if="blockReason != null" class="text-sm text-zinc-600">{{ blockReason }}</p>
+        <p v-if="blockReason != null" class="text-sm text-zinc-600" data-qa="receivable-adjustment-block-reason">{{ blockReason }}</p>
         <div class="flex justify-end gap-2">
           <UiButton data-qa="receivable-adjustment-submit" size="lg" :disabled="blockReason != null" :loading="isRunning" @click="submit"
             >Save adjustment</UiButton

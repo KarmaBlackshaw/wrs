@@ -1,0 +1,46 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": [
+    {
+      "name": "Sediment filter",
+      "status": "due",
+      "daysSince": 17,
+      "litersSince": 17000,
+      "consumableId": "00000000-0000-4000-8000-000500000003",
+      "intervalDays": 30,
+      "intervalLiters": 20000,
+      "lastReplacedAt": "2026-11-24T10:30:00.000Z"
+    },
+    {
+      "name": "Carbon filter",
+      "status": "overdue",
+      "daysSince": 42,
+      "litersSince": 42000,
+      "consumableId": "00000000-0000-4000-8000-000500000004",
+      "intervalDays": 90,
+      "intervalLiters": 40000,
+      "lastReplacedAt": "2026-10-30T10:30:00.000Z"
+    },
+    {
+      "name": "RO membrane",
+      "status": "ok",
+      "daysSince": 44,
+      "litersSince": 44000,
+      "consumableId": "00000000-0000-4000-8000-000500000005",
+      "intervalDays": 730,
+      "intervalLiters": 400000,
+      "lastReplacedAt": "2026-10-28T10:30:00.000Z"
+    },
+    {
+      "name": "UV lamp",
+      "status": "ok",
+      "daysSince": 45,
+      "litersSince": 45000,
+      "consumableId": "00000000-0000-4000-8000-000500000006",
+      "intervalDays": 365,
+      "intervalLiters": null,
+      "lastReplacedAt": "2026-10-27T10:30:00.000Z"
+    }
+  ]
+}

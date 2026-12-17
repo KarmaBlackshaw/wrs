@@ -90,31 +90,37 @@ function printPdf() {
     </div>
     <template v-else>
       <div data-qa="daily-closing-station" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" :class="{ 'opacity-60': isLoading }">
-        <UiStatCard label="Opening cash" :hint="`${report.station.sessions} drawer sessions, ${report.station.openSessions} still open`">
+        <UiStatCard
+          data-qa="daily-closing-opening-cash"
+          label="Opening cash"
+          :hint="`${report.station.sessions} drawer sessions, ${report.station.openSessions} still open`"
+        >
           <UiMoneyText :centavos="report.station.openingCash" size="lg" />
         </UiStatCard>
-        <UiStatCard label="Walk-in sales" :hint="`Cash ${formatMoney(report.station.walkInSales.cash)}`">
+        <UiStatCard data-qa="daily-closing-walk-in-sales" label="Walk-in sales" :hint="`Cash ${formatMoney(report.station.walkInSales.cash)}`">
           <UiMoneyText :centavos="report.station.walkInSales.total" size="lg" />
         </UiStatCard>
-        <UiStatCard label="Delivery sales" :hint="`Cash ${formatMoney(report.station.deliverySales.cash)}`">
+        <UiStatCard data-qa="daily-closing-delivery-sales" label="Delivery sales" :hint="`Cash ${formatMoney(report.station.deliverySales.cash)}`">
           <UiMoneyText :centavos="report.station.deliverySales.total" size="lg" />
         </UiStatCard>
         <UiStatCard
+          data-qa="daily-closing-collections"
           label="Collections"
           :hint="`${report.station.collections.count} payments, outside the drawer ${formatMoney(report.station.ownerCollections.total)}`"
         >
           <UiMoneyText :centavos="report.station.collections.total" size="lg" />
         </UiStatCard>
-        <UiStatCard label="Drawer expenses" :hint="`Owner expenses ${formatMoney(report.station.ownerExpenses)}`">
+        <UiStatCard data-qa="daily-closing-drawer-expenses" label="Drawer expenses" :hint="`Owner expenses ${formatMoney(report.station.ownerExpenses)}`">
           <UiMoneyText :centavos="report.station.drawerExpenses" size="lg" />
         </UiStatCard>
-        <UiStatCard label="Expected cash">
+        <UiStatCard data-qa="daily-closing-expected-cash" label="Expected cash">
           <UiMoneyText :centavos="report.station.expectedCash" size="lg" />
         </UiStatCard>
-        <UiStatCard label="Counted cash" hint="Closed sessions">
+        <UiStatCard data-qa="daily-closing-counted-cash" label="Counted cash" hint="Closed sessions">
           <UiMoneyText :centavos="report.station.countedCash" size="lg" />
         </UiStatCard>
         <UiStatCard
+          data-qa="daily-closing-variance"
           label="Variance"
           :tone="report.station.variance === 0 ? 'default' : 'warn'"
           :hint="`Containers out ${report.station.containersOut}, in ${report.station.containersIn}`"
@@ -124,6 +130,7 @@ function printPdf() {
       </div>
 
       <UiDataTable
+        data-qa="daily-closing-sessions"
         title="Drawer sessions"
         :icon="IconCashRegister"
         :columns="sessionColumns"
@@ -153,6 +160,7 @@ function printPdf() {
       </UiDataTable>
 
       <UiDataTable
+        data-qa="daily-closing-containers"
         title="Containers"
         :icon="IconPackage"
         :columns="containerColumns"

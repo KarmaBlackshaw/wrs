@@ -18,11 +18,11 @@ begin
       else seed.between(5, 2, 8)
     end;
 
-    perform seed.act(seed.id(1, 2), 'cashier', seed.at(p_day, reading_time));
+    perform seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(p_day, reading_time));
     perform app.create_water_reading(jsonb_build_object('tds', tds, 'ph', seed.between(5, 65, 75)::numeric / 10));
   end loop;
 
-  perform seed.act(seed.id(1, 2), 'cashier', seed.at(p_day, '18:00'));
+  perform seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(p_day, '18:00'));
   perform app.log_meter_reading(meter_start + liters_per_day * (day_index + 1));
 end;
 $$;

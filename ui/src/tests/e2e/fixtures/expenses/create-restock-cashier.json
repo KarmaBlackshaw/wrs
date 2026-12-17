@@ -1,0 +1,24 @@
+{
+  "status": 200,
+  "body": {
+    "amount": 20000,
+    "categoryId": "00000000-0000-4000-8000-000800000001",
+    "categoryName": "Consumables",
+    "consumableId": "00000000-0000-4000-8000-000500000001",
+    "createdAt": "2026-12-10T22:39:58.732Z",
+    "date": "2026-12-11",
+    "deletedAt": null,
+    "deletedBy": null,
+    "drawerSessionId": "7e16f6df-f92c-4f3f-96b8-1db4e5a63aa5",
+    "id": "e79ee30b-d3b6-40fc-8ffe-ee03e8892f6e",
+    "note": null,
+    "paidBy": "00000000-0000-4000-8000-000100000002",
+    "paidByName": "Ligaya Santos",
+    "qty": 100,
+    "receiptFileId": null,
+    "refId": null,
+    "refType": null,
+    "source": "drawer",
+    "updatedAt": "2026-12-10T22:39:58.732Z"
+  }
+}

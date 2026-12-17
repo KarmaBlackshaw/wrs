@@ -1,0 +1,71 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "d9fb8339-31aa-4d60-bf69-cd0abd7341ca",
+        "date": "2026-12-10",
+        "full": 1,
+        "empty": 153,
+        "createdAt": "2026-12-10T10:30:00.000Z",
+        "createdBy": "00000000-0000-4000-8000-000100000002",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "expectedFull": 1,
+        "varianceFull": 0,
+        "containerType": "round",
+        "countedByName": "Ligaya Santos",
+        "expectedEmpty": 153,
+        "varianceEmpty": 0
+      },
+      {
+        "id": "27633b9e-e4c2-494f-a7f4-0d051ac7d746",
+        "date": "2026-12-10",
+        "full": 0,
+        "empty": 80,
+        "createdAt": "2026-12-10T10:30:00.000Z",
+        "createdBy": "00000000-0000-4000-8000-000100000002",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "containerType": "slim",
+        "countedByName": "Ligaya Santos",
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      },
+      {
+        "id": "4f655243-9386-485d-8d15-5e8858d5c58b",
+        "date": "2026-12-09",
+        "full": 1,
+        "empty": 153,
+        "createdAt": "2026-12-09T10:30:00.000Z",
+        "createdBy": "00000000-0000-4000-8000-000100000002",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "expectedFull": 1,
+        "varianceFull": 0,
+        "containerType": "round",
+        "countedByName": "Ligaya Santos",
+        "expectedEmpty": 153,
+        "varianceEmpty": 0
+      },
+      {
+        "id": "7156afd2-029c-4d6d-8676-7f3a393dfbe4",
+        "date": "2026-12-09",
+        "full": 0,
+        "empty": 80,
+        "createdAt": "2026-12-09T10:30:00.000Z",
+        "createdBy": "00000000-0000-4000-8000-000100000002",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "expectedFull": 0,
+        "varianceFull": 0,
+        "containerType": "slim",
+        "countedByName": "Ligaya Santos",
+        "expectedEmpty": 80,
+        "varianceEmpty": 0
+      }
+    ],
+    "total": 4,
+    "pageSize": 20
+  }
+}

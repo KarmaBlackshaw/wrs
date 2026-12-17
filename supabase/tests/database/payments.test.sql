@@ -3,6 +3,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(133);
 
+do $$
+begin
+  perform pg_temp.use_own_seed_scope();
+end
+$$;
+
 create temp table pm_ids (
   label text primary key,
   id uuid not null default gen_random_uuid()
@@ -163,15 +169,15 @@ select ok(
   (
     select coalesce(
       bool_and(
-        h.collected_by = seed.id(1, 2)
+        h.collected_by = seed.scoped_id(1, 2)
         and h.source = 'drawer'
         and h.trip_id is null
         and h.voided_at is null
         and h.method in ('cash', 'e_wallet')
         and h.amount >= 1
-        and h.id::text like '00000000-0000-4000-8000-0016%'
+        and h.id between seed.scoped_id(16, 0) and seed.scoped_id(16, 99999999)
         and exists (select 1 from public.customers c where c.id = h.customer_id and c.credit_enabled)
-        and exists (select 1 from public.drawer_sessions s where s.id = h.drawer_session_id and s.cashier_id = seed.id(1, 2))
+        and exists (select 1 from public.drawer_sessions s where s.id = h.drawer_session_id and s.cashier_id = seed.scoped_id(1, 2))
       ),
       true
     )
@@ -891,10 +897,10 @@ select is(
     'created_at', to_jsonb(seed.at((seed.window(2))[1], '13:52')),
     'customer_id', pg_temp.did('hk'),
     'amount', 1300,
-    'collected_by', seed.id(1, 2),
+    'collected_by', seed.scoped_id(1, 2),
     'source', 'drawer',
     'trip_id', null,
-    'drawer_session_id', (select s.id from public.drawer_sessions s where s.cashier_id = seed.id(1, 2) and s.closed_at is null),
+    'drawer_session_id', (select s.id from public.drawer_sessions s where s.cashier_id = seed.scoped_id(1, 2) and s.closed_at is null),
     'method', 'e_wallet',
     'voided_at', null
   ),
@@ -903,7 +909,7 @@ select is(
 
 select is(
   (select f.id from pm_hook_full f),
-  seed.id(seed.id_group('payment'), (select c.n from seed.counters c where c.group_id = seed.id_group('payment'))),
+  seed.scoped_id(seed.id_group('payment'), (select c.n from seed.counters c where c.group_id = seed.id_group('payment'))),
   'hook day: the payment id comes from nextId(ID_GROUP.payment), i.e. seed.next_id(16)'
 );
 

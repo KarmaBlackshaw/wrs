@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "headers": {},
+  "body": {
+    "code": "validation",
+    "details": "{\"field\": \"to\"}",
+    "hint": null,
+    "message": "Some fields are invalid."
+  }
+}

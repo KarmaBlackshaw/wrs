@@ -1,0 +1,40 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "cea12c0f-527e-4e97-8c48-68b26ada25bc",
+        "phone": "09171234567",
+        "status": "pending",
+        "address": "22 Sampaguita St., Brgy. San Juan, Taytay, Rizal",
+        "riderId": null,
+        "coverage": null,
+        "lastName": "Manalo",
+        "createdAt": "2026-12-10T21:27:07.695Z",
+        "dueStatus": "due",
+        "firstName": "Estrella",
+        "nextDueOn": null,
+        "riderName": null,
+        "updatedAt": "2026-12-10T22:39:27.457Z",
+        "heldByType": {
+          "slim": 0,
+          "round": 0
+        },
+        "agingBucket": null,
+        "creditLimit": 50000,
+        "creditBalance": 0,
+        "creditEnabled": false,
+        "depositOnFile": 0,
+        "depositWaived": false,
+        "containersHeld": 0,
+        "lastDeliveredAt": null,
+        "creditLimitOverride": null,
+        "deliveryIntervalDays": null
+      }
+    ],
+    "total": 1,
+    "pageSize": 25
+  }
+}

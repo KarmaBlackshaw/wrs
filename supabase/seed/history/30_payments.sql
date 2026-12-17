@@ -11,10 +11,10 @@ begin
   for customer_id in
     select c.id
     from public.customers c
-    where c.credit_enabled
+    where c.credit_enabled and seed.in_scope(c.id)
     order by c.id
   loop
-    perform seed.act(seed.id(1, 2), 'cashier', seed.at(p_day, seed.clock(seed.between(3, 10 * 60, 17 * 60))));
+    perform seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(p_day, seed.clock(seed.between(3, 10 * 60, 17 * 60))));
     owed := (app.get_customer(customer_id) ->> 'creditBalance')::bigint;
 
     if owed > 0 and seed.rand(3) < 0.2 then

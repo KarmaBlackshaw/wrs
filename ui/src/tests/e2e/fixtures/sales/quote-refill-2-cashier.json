@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "lines": [
+      {
+        "qty": 2,
+        "borrowed": 0,
+        "returned": 0,
+        "lineTotal": 7000,
+        "productId": "00000000-0000-4000-8000-000400000001",
+        "unitPrice": 3500,
+        "productName": "Round Container Refill"
+      }
+    ],
+    "amount": 7000,
+    "depositDue": 0,
+    "blockReason": null,
+    "depositLines": []
+  }
+}

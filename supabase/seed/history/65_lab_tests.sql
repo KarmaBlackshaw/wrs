@@ -18,8 +18,8 @@ begin
   loop
     continue when test.test_date is null;
 
-    perform seed.act(seed.id(1, 1), 'owner', seed.at(test.test_date, '10:00'));
-    uploaded := app.create_file(jsonb_build_object('id', seed.id(34, test.file_n), 'originalName', test.type || '.pdf'));
+    perform seed.act(seed.scoped_id(1, 1), 'owner', seed.at(test.test_date, '10:00'));
+    uploaded := app.create_file(jsonb_build_object('id', seed.scoped_id(34, test.file_n), 'originalName', test.type || '.pdf'));
 
     perform app.create_lab_test(jsonb_build_object(
       'type', test.type,

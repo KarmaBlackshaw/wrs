@@ -3,6 +3,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(90);
 
+do $$
+begin
+  perform pg_temp.use_own_seed_scope();
+end
+$$;
+
 create temp table sh_ids (
   label text primary key,
   id uuid not null default gen_random_uuid()

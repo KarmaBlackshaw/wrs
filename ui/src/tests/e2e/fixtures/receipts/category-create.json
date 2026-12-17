@@ -1,0 +1,9 @@
+{
+  "status": 200,
+  "body": {
+    "id": "06fb0543-c081-4666-b164-fb7a52b0e05c",
+    "name": "[TEST] Rent",
+    "parentId": null,
+    "receiptCount": 0
+  }
+}

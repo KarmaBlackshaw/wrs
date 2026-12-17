@@ -59,7 +59,7 @@ function consumableActions(consumable: TConsumable): TRowAction[] {
       @retry="reload"
     >
       <template #actions>
-        <UiButton @click="isAddOpen = true">Add consumable</UiButton>
+        <UiButton data-qa="consumables-add" @click="isAddOpen = true">Add consumable</UiButton>
       </template>
       <template #cell-name="{ row }">{{ row.name }}</template>
       <template #cell-kind="{ row }">{{ CONSUMABLE_KIND_LABEL[row.kind] }}</template>

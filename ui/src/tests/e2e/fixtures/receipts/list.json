@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [],
+    "total": 0,
+    "totals": {
+      "tax": 0,
+      "total": 0
+    },
+    "pageSize": 20
+  }
+}

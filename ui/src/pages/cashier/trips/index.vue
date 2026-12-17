@@ -33,6 +33,7 @@ function tripActions({ id, status }: TTrip): TRowAction[] {
 <template>
   <div class="flex flex-col gap-4">
     <UiDataTable
+      data-qa="trips-table"
       title="Trips"
       :icon="IconTruck"
       :columns="columns"
@@ -67,7 +68,7 @@ function tripActions({ id, status }: TTrip): TRowAction[] {
         <span v-else class="text-zinc-400">-</span>
       </template>
       <template #empty>
-        <UiEmptyState title="No trips yet" description="Start a new load-out to send a rider out." />
+        <UiEmptyState data-qa="trips-empty" title="No trips yet" description="Start a new load-out to send a rider out." />
       </template>
       <template #footer>
         <UiPagination v-if="data != null" v-model:page="page" :total="data.total" :page-size="pageSize" @clamp="clampTo" />

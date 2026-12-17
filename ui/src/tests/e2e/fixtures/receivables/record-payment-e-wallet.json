@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "body": {
+    "amount": 5000,
+    "byName": "Demo Owner",
+    "collectedBy": "00000000-0000-4000-8000-000100000001",
+    "createdAt": "2026-12-11T03:38:07.839Z",
+    "customerId": "00000000-0000-4000-8000-000300000002",
+    "customerName": "Mang Tomas Villaruel",
+    "drawerSessionId": null,
+    "id": "00000000-0000-4000-8000-00e2e0000101",
+    "method": "e_wallet",
+    "source": "owner",
+    "tripId": null,
+    "updatedAt": "2026-12-11T03:38:07.839Z",
+    "voidedAt": null
+  }
+}

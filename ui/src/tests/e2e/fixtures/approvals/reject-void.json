@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "body": {
+    "amount": 60000,
+    "approvedById": "00000000-0000-4000-8000-000100000001",
+    "approvedByName": "Demo Owner",
+    "createdAt": "2026-12-10T21:27:07.695Z",
+    "decidedAt": "2026-12-10T22:35:53.607Z",
+    "decisionReason": "Sale was correct",
+    "id": "7b8d83a4-dbb9-4703-983c-c5eb8e5ade0e",
+    "reason": "Entered twice by mistake",
+    "refId": "4f8c964e-aa5e-458f-8356-363574701146",
+    "refType": "walk_in_sale",
+    "refund": null,
+    "requestedById": "00000000-0000-4000-8000-000100000002",
+    "requestedByName": "Ligaya Santos",
+    "status": "rejected",
+    "summary": "Walk-in · 40× Bottled Water 500mL",
+    "updatedAt": "2026-12-10T22:35:53.607Z"
+  }
+}

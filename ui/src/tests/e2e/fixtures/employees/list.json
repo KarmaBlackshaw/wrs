@@ -1,0 +1,95 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-000100000004",
+        "phone": "09204567890",
+        "roles": ["rider"],
+        "active": true,
+        "hireDate": "2025-08-15",
+        "lastName": "Bautista",
+        "username": "rider2",
+        "createdAt": "2026-12-10T08:35:09.682Z",
+        "firstName": "Ramil",
+        "updatedAt": "2026-12-10T08:35:09.682Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000100000003",
+        "phone": "09193456789",
+        "roles": ["rider"],
+        "active": true,
+        "hireDate": "2025-06-01",
+        "lastName": "Cruz",
+        "username": "rider1",
+        "createdAt": "2026-12-10T08:35:09.682Z",
+        "firstName": "Mario",
+        "updatedAt": "2026-12-10T08:35:09.682Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000100000006",
+        "phone": "09226789012",
+        "roles": ["helper"],
+        "active": true,
+        "hireDate": "2025-11-03",
+        "lastName": "Dela Cruz",
+        "username": "helper",
+        "createdAt": "2026-12-10T08:35:09.682Z",
+        "firstName": "Fernando",
+        "updatedAt": "2026-12-10T08:35:09.682Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000100000001",
+        "phone": "09171234567",
+        "roles": ["owner", "cashier", "rider", "washer", "helper"],
+        "active": true,
+        "hireDate": "2025-06-01",
+        "lastName": "Owner",
+        "username": "owner",
+        "createdAt": "2026-12-10T08:35:09.682Z",
+        "firstName": "Demo",
+        "updatedAt": "2026-12-10T08:35:09.682Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000100000005",
+        "phone": "09215678901",
+        "roles": ["washer"],
+        "active": true,
+        "hireDate": "2025-09-01",
+        "lastName": "Reyes",
+        "username": "washer",
+        "createdAt": "2026-12-10T08:35:09.682Z",
+        "firstName": "Boyet",
+        "updatedAt": "2026-12-10T08:35:09.682Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000100000002",
+        "phone": "09182345678",
+        "roles": ["cashier"],
+        "active": true,
+        "hireDate": "2025-06-01",
+        "lastName": "Santos",
+        "username": "cashier",
+        "createdAt": "2026-12-10T08:35:09.682Z",
+        "firstName": "Ligaya",
+        "updatedAt": "2026-12-10T08:35:09.682Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000100000007",
+        "phone": "09237890123",
+        "roles": ["cashier", "rider"],
+        "active": true,
+        "hireDate": "2026-06-15",
+        "lastName": "Villanueva",
+        "username": "multi",
+        "createdAt": "2026-12-10T08:35:09.682Z",
+        "firstName": "Corazon",
+        "updatedAt": "2026-12-10T08:35:09.682Z"
+      }
+    ],
+    "total": 7,
+    "pageSize": 20
+  }
+}

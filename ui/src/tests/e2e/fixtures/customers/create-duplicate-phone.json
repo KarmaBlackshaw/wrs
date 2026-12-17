@@ -1,0 +1,9 @@
+{
+  "status": 409,
+  "body": {
+    "code": "customer.duplicate_phone",
+    "details": "{\"customerId\": \"00000000-0000-4000-8000-000300000015\"}",
+    "hint": null,
+    "message": "A customer with this phone number already exists."
+  }
+}

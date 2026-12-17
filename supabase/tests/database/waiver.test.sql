@@ -3,6 +3,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(64);
 
+do $$
+begin
+  perform pg_temp.use_own_seed_scope();
+end
+$$;
+
 create temp table ww_ids (
   label text primary key,
   id uuid not null default gen_random_uuid()
@@ -664,13 +670,13 @@ select is(
 create temp table ww_cand (kind text primary key, id uuid not null);
 
 insert into ww_cand (kind, id)
-select 'approved', c.id from public.customers c where c.rider_id = seed.id(1, 3) and not c.deposit_waived order by c.id limit 1;
+select 'approved', c.id from public.customers c where c.rider_id = seed.scoped_id(1, 3) and not c.deposit_waived order by c.id limit 1;
 
 insert into ww_cand (kind, id)
-select 'pending', c.id from public.customers c where c.rider_id = seed.id(1, 4) and not c.deposit_waived order by c.id limit 1;
+select 'pending', c.id from public.customers c where c.rider_id = seed.scoped_id(1, 4) and not c.deposit_waived order by c.id limit 1;
 
 insert into public.container_movements (id, type, container_type, qty, "full", from_location, to_location, rider_id, customer_id, created_by)
-select gen_random_uuid(), 'to_customer', 'ww_pgtap_a', 2, true, 'rider', 'customer', seed.id(1, 3), k.id, seed.id(1, 3)
+select gen_random_uuid(), 'to_customer', 'ww_pgtap_a', 2, true, 'rider', 'customer', seed.scoped_id(1, 3), k.id, seed.scoped_id(1, 3)
 from ww_cand k
 where k.kind = 'approved';
 
@@ -701,7 +707,7 @@ select is(
     from public.approval_requests a
     join ww_cand k on k.id = a.customer_id and k.kind = 'approved'
   ),
-  jsonb_build_array(jsonb_build_object('status', 'approved', 'requestedBy', seed.id(1, 3), 'decidedBy', seed.id(1, 1))),
+  jsonb_build_array(jsonb_build_object('status', 'approved', 'requestedBy', seed.scoped_id(1, 3), 'decidedBy', seed.scoped_id(1, 1))),
   'hook 88: rider1 requests and the owner approves a waiver for the first unwaived rider1 customer'
 );
 
@@ -711,7 +717,7 @@ select is(
     from public.approval_requests a
     join ww_cand k on k.id = a.customer_id and k.kind = 'pending'
   ),
-  jsonb_build_array(jsonb_build_object('status', 'pending', 'requestedBy', seed.id(1, 4), 'decidedBy', null)),
+  jsonb_build_array(jsonb_build_object('status', 'pending', 'requestedBy', seed.scoped_id(1, 4), 'decidedBy', null)),
   'hook 88: rider2 has one pending waiver request for the first unwaived rider2 customer'
 );
 
@@ -739,7 +745,7 @@ select is(
 );
 
 select is(
-  (select count(*) from public.customers c where c.first_name = 'Estrella' and c.last_name = 'Manalo' and c.phone = '09171234567' and c.address = '22 Sampaguita St., Brgy. San Juan, Taytay, Rizal'),
+  (select count(*) from public.customers c where c.first_name = 'Estrella' and c.last_name = 'Manalo' and c.phone = seed.scoped_phone('09171234567') and c.address = '22 Sampaguita St., Brgy. San Juan, Taytay, Rizal'),
   1::bigint,
   'hook 88: the cashier creates customer Estrella Manalo (phone 09171234567) despite the existing name'
 );

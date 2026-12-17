@@ -16,11 +16,11 @@ onMounted(() => {
 
 <template>
   <UiDialog :open :title @update:open="emit('settle', false)">
-    <p class="whitespace-pre-line">{{ message }}</p>
+    <p data-qa="confirm-dialog-message" class="whitespace-pre-line">{{ message }}</p>
 
     <template #footer>
-      <UiButton variant="secondary" @click="emit('settle', false)">Cancel</UiButton>
-      <UiButton :variant @click="emit('settle', true)">{{ confirmLabel }}</UiButton>
+      <UiButton data-qa="confirm-dialog-cancel" variant="secondary" @click="emit('settle', false)">Cancel</UiButton>
+      <UiButton data-qa="confirm-dialog-confirm" :variant @click="emit('settle', true)">{{ confirmLabel }}</UiButton>
     </template>
   </UiDialog>
 </template>

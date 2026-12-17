@@ -33,7 +33,7 @@ const {
   remove: deleteReceiptCategory,
 });
 
-const { isLoading, error } = useResource(() => optionStore.reload());
+const { isLoading, error, reload } = useResource(() => optionStore.reload());
 
 const rows = computed<TCategoryRow[]>(() =>
   options.value.categories.flatMap(({ id, name, receiptCount, children }) => [
@@ -69,7 +69,7 @@ function rowActions(row: TCategoryRow): TRowAction[] {
       :row-key="(row) => row.id"
       :row-label="(row) => row.name"
       :row-actions="rowActions"
-      @retry="optionStore.reload"
+      @retry="reload"
     >
       <template #actions>
         <UiButton data-qa="owner-receipt-categories-add" @click="openAdd()">Add category</UiButton>

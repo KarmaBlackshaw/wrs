@@ -263,7 +263,7 @@ async function submit() {
   <UiBottomSheet v-model:open="isOpen" title="Edit setting">
     <div class="flex flex-col gap-4">
       <UiMoneyField v-if="kind === 'money'" v-model="money" :label />
-      <UiNumberField v-else-if="kind === 'number'" v-model="numberValue" :label :hint="unit" v-bind="numberBounds" />
+      <UiNumberField v-else-if="kind === 'number'" v-model="numberValue" data-qa="setting-number" :label :hint="unit" v-bind="numberBounds" />
       <UiSelect v-else-if="entry?.key === 'pay.frequency'" v-model="payFrequency" :label :options="PAY_FREQUENCY_OPTIONS" />
       <UiSelect v-else-if="entry?.key === 'loan.interestMethod'" v-model="loanMethod" :label :options="LOAN_METHOD_OPTIONS" />
       <fieldset v-else-if="kind === 'range'" class="flex flex-col gap-2">
@@ -283,10 +283,12 @@ async function submit() {
 
     <template #footer>
       <div class="flex flex-col gap-2">
-        <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
-        <p v-if="blockReason != null" :id="reasonId" class="text-sm text-zinc-600">{{ blockReason }}</p>
+        <p v-if="error != null" data-qa="setting-error" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
+        <p v-if="blockReason != null" :id="reasonId" data-qa="setting-block-reason" class="text-sm text-zinc-600">{{ blockReason }}</p>
         <div class="flex justify-end gap-2">
-          <UiButton size="lg" :disabled="blockReason != null" :aria-describedby="describedBy" :loading="isRunning" @click="submit">Save</UiButton>
+          <UiButton data-qa="setting-save" size="lg" :disabled="blockReason != null" :aria-describedby="describedBy" :loading="isRunning" @click="submit"
+            >Save</UiButton
+          >
         </div>
       </div>
     </template>

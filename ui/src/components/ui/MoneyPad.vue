@@ -15,8 +15,8 @@ const digits = computed({
 
 <template>
   <div class="flex flex-col gap-4">
-    <p class="text-center"><UiMoneyText :centavos="model" size="xl" /></p>
-    <UiButton v-if="suggestion" variant="ghost" @click="model = suggestion">Use {{ formatMoney(suggestion) }}</UiButton>
+    <p class="text-center"><UiMoneyText data-qa="money-pad-value" :centavos="model" size="xl" /></p>
+    <UiButton v-if="suggestion" data-qa="money-pad-suggestion" variant="ghost" @click="model = suggestion">Use {{ formatMoney(suggestion) }}</UiButton>
     <UiNumberPad v-model="digits" />
   </div>
 </template>

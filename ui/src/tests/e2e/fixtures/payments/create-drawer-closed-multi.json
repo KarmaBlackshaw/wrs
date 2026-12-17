@@ -1,0 +1,9 @@
+{
+  "status": 409,
+  "body": {
+    "code": "drawer.not_open",
+    "details": null,
+    "hint": null,
+    "message": "Open your drawer first."
+  }
+}

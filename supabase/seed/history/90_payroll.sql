@@ -31,7 +31,7 @@ begin
         raise exception 'history window too short for payroll periods';
       end if;
 
-      perform seed.act(seed.id(1, 1), 'owner', seed.at(period.period_end, '20:00'));
+      perform seed.act(seed.scoped_id(1, 1), 'owner', seed.at(period.period_end, '20:00'));
 
       created := app.create_pay_run(
         jsonb_build_object(

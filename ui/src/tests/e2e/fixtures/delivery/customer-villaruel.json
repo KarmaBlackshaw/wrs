@@ -1,0 +1,561 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-001300000297",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 3
+          }
+        ],
+        "amount": 10500,
+        "tripId": "ebf38e75-db8e-4e3e-a2fb-0c62121535db",
+        "voidedAt": null,
+        "createdAt": "2026-12-10T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "cash",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000287",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 3
+          }
+        ],
+        "amount": 10500,
+        "tripId": "488ed552-3b71-45fd-9dc8-8cbcc4fde0ce",
+        "voidedAt": null,
+        "createdAt": "2026-12-09T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "e_wallet",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000272",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 2
+          }
+        ],
+        "amount": 7000,
+        "tripId": "9df9ca77-e77c-4723-8c12-92d7c847ef56",
+        "voidedAt": null,
+        "createdAt": "2026-12-07T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "credit",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000262",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 2
+          }
+        ],
+        "amount": 7000,
+        "tripId": "1dbc1eca-366f-4c6a-a911-fdf1db48ecd9",
+        "voidedAt": null,
+        "createdAt": "2026-12-05T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "credit",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000231",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "498c0a14-82e4-4fe2-af90-46b19aee6139",
+        "voidedAt": null,
+        "createdAt": "2026-11-30T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "cash",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000221",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 2
+          }
+        ],
+        "amount": 7000,
+        "tripId": "860d2f72-71ca-4833-a489-0f44111acff8",
+        "voidedAt": null,
+        "createdAt": "2026-11-28T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "e_wallet",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000214",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 2
+          }
+        ],
+        "amount": 7000,
+        "tripId": "c7f0c118-b41a-4047-a033-6fb2dca70f45",
+        "voidedAt": null,
+        "createdAt": "2026-11-27T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "cash",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000203",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 2
+          }
+        ],
+        "amount": 7000,
+        "tripId": "605e7bea-522e-4c1e-9d52-a7e82a8ac703",
+        "voidedAt": null,
+        "createdAt": "2026-11-26T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "cash",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000197",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "5c7705c8-29ca-4084-a209-f71ad0f48189",
+        "voidedAt": null,
+        "createdAt": "2026-11-25T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "cash",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000181",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "ab3a12fd-2dd7-4778-a499-aec6b56ba5a2",
+        "voidedAt": null,
+        "createdAt": "2026-11-23T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "cash",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000171",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 2
+          }
+        ],
+        "amount": 10500,
+        "tripId": "b5cbc210-319a-44f9-9e54-ef07db76af80",
+        "voidedAt": null,
+        "createdAt": "2026-11-20T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "credit",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 20000
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000161",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "a27fce73-f7b4-44ec-a169-dfab4b604bbb",
+        "voidedAt": null,
+        "createdAt": "2026-11-19T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "cash",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000144",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 3
+          }
+        ],
+        "amount": 10500,
+        "tripId": "55ece10a-673a-4caa-b5ad-ee29c7a68903",
+        "voidedAt": null,
+        "createdAt": "2026-11-17T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "credit",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000120",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 3
+          }
+        ],
+        "amount": 10500,
+        "tripId": "3f730f80-3c59-4b3f-94a5-d52f94979408",
+        "voidedAt": null,
+        "createdAt": "2026-11-13T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "cash",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000097",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 2
+          }
+        ],
+        "amount": 7000,
+        "tripId": "216f43d4-f77b-4064-8282-45ef7e2bf93d",
+        "voidedAt": null,
+        "createdAt": "2026-11-10T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "cash",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000089",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 2
+          }
+        ],
+        "amount": 7000,
+        "tripId": "b478ac21-59b3-405d-8dd2-e369734987ad",
+        "voidedAt": null,
+        "createdAt": "2026-11-09T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "e_wallet",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000079",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "8ebc5bba-8c99-4596-bf70-2f7ee47ec35e",
+        "voidedAt": null,
+        "createdAt": "2026-11-07T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "cash",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000071",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 2
+          }
+        ],
+        "amount": 7000,
+        "tripId": "9699a0ea-6218-4c9e-82c7-393f853863f3",
+        "voidedAt": null,
+        "createdAt": "2026-11-06T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "credit",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000064",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "7bb46bdf-18ef-4550-af24-cb29ffbd3780",
+        "voidedAt": null,
+        "createdAt": "2026-11-05T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "credit",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000040",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "e56f470b-5bb0-4fd1-a2c3-fa52af94343f",
+        "voidedAt": null,
+        "createdAt": "2026-11-02T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "e_wallet",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000032",
+        "lines": [
+          {
+            "qty": 2,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 2
+          }
+        ],
+        "amount": 7000,
+        "tripId": "d37ab617-5f65-4887-b392-d5549a2799c9",
+        "voidedAt": null,
+        "createdAt": "2026-10-31T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "credit",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000021",
+        "lines": [
+          {
+            "qty": 3,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 10500,
+        "tripId": "47411010-12b1-438c-be62-ca9f0ebe4a31",
+        "voidedAt": null,
+        "createdAt": "2026-10-30T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "e_wallet",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 40000
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000015",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "29bae4c8-ff43-4196-8315-eb326bee85df",
+        "voidedAt": null,
+        "createdAt": "2026-10-29T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "cash",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000009",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "ea1bfe50-31d4-4605-9b3b-76e16edafb9d",
+        "voidedAt": null,
+        "createdAt": "2026-10-28T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "cash",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000003",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 0
+          }
+        ],
+        "amount": 3500,
+        "tripId": "c5b1dd0b-6bd2-4849-b5a4-71db2a937d8d",
+        "voidedAt": null,
+        "createdAt": "2026-10-27T01:10:00.000Z",
+        "riderName": "Ramil Bautista",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "paymentType": "credit",
+        "customerName": "Mang Tomas Villaruel",
+        "depositCollected": 20000
+      }
+    ],
+    "total": 25,
+    "pageSize": 25
+  }
+}

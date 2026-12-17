@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "prices": [
+      {
+        "amount": 2800,
+        "productId": "00000000-0000-4000-8000-000400000002",
+        "customerId": "00000000-0000-4000-8000-000300000002",
+        "productName": "Slim Container Refill",
+        "effectiveFrom": "2025-12-31T16:00:00.000Z"
+      }
+    ],
+    "customerType": "retail"
+  }
+}

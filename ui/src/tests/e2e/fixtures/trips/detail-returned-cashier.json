@@ -1,0 +1,111 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "id": "cfde2a9c-f1f0-44f6-91c3-f6e8076f84d4",
+    "lines": [
+      {
+        "loaded": 10,
+        "delivered": 3,
+        "productId": "00000000-0000-4000-8000-000400000001",
+        "remaining": 7,
+        "unitPrice": 3500,
+        "productName": "Round Container Refill",
+        "expectedFull": 7,
+        "returnedFull": 7,
+        "varianceFull": 0,
+        "returnedEmpty": 3,
+        "varianceEmpty": 0,
+        "emptiesCollected": 3
+      }
+    ],
+    "status": "returned",
+    "endedAt": "2026-12-10T21:27:07.694Z",
+    "riderId": "00000000-0000-4000-8000-000100000007",
+    "loadedAt": "2026-12-10T21:27:07.695Z",
+    "createdAt": "2026-12-10T21:27:07.695Z",
+    "createdBy": "00000000-0000-4000-8000-000100000002",
+    "riderName": "Corazon Villanueva",
+    "updatedAt": "2026-12-10T21:27:07.695Z",
+    "deliveries": [
+      {
+        "id": "00000000-0000-4000-8000-001300000310",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "cfde2a9c-f1f0-44f6-91c3-f6e8076f84d4",
+        "voidedAt": null,
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "riderName": "Corazon Villanueva",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000003",
+        "paymentType": "cash",
+        "customerName": "Nenita Ocampo",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000311",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "cfde2a9c-f1f0-44f6-91c3-f6e8076f84d4",
+        "voidedAt": null,
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "riderName": "Corazon Villanueva",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000007",
+        "paymentType": "cash",
+        "customerName": "Corazon Ferrer",
+        "depositCollected": 0
+      },
+      {
+        "id": "00000000-0000-4000-8000-001300000312",
+        "lines": [
+          {
+            "qty": 1,
+            "productId": "00000000-0000-4000-8000-000400000001",
+            "unitPrice": 3500,
+            "productName": "Round Container Refill",
+            "emptiesCollected": 1
+          }
+        ],
+        "amount": 3500,
+        "tripId": "cfde2a9c-f1f0-44f6-91c3-f6e8076f84d4",
+        "voidedAt": null,
+        "createdAt": "2026-12-10T21:27:07.694Z",
+        "riderName": "Corazon Villanueva",
+        "updatedAt": "2026-12-10T21:27:07.695Z",
+        "customerId": "00000000-0000-4000-8000-000300000011",
+        "paymentType": "cash",
+        "customerName": "Josefina Ramos",
+        "depositCollected": 0
+      }
+    ],
+    "receivedBy": "00000000-0000-4000-8000-000100000002",
+    "returnedAt": "2026-12-10T21:27:07.695Z",
+    "hasShortage": true,
+    "cashRemitted": 10500,
+    "cashVariance": 0,
+    "expectedCash": 10500,
+    "reconciledAt": null,
+    "reconciledBy": null,
+    "createdByName": "Ligaya Santos",
+    "receivedByName": "Ligaya Santos",
+    "reconciledByName": null,
+    "receivedDrawerSessionId": "7e16f6df-f92c-4f3f-96b8-1db4e5a63aa5"
+  }
+}

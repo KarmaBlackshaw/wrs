@@ -1,0 +1,28 @@
+{
+  "status": 200,
+  "body": {
+    "approvedById": "00000000-0000-4000-8000-000100000001",
+    "approvedByName": "Demo Owner",
+    "authorizationFileId": null,
+    "balance": 150000,
+    "createdAt": "2026-12-10T21:27:07.695Z",
+    "decidedAt": "2026-12-10T22:44:46.075Z",
+    "decisionReason": "Not this month",
+    "employeeId": "00000000-0000-4000-8000-000100000003",
+    "employeeName": "Mario Cruz",
+    "id": "f3db37e0-b2e5-4d70-92d0-fede4a7de301",
+    "method": null,
+    "nextInstallment": null,
+    "preview": {
+      "installment": 150000,
+      "totalInterest": 0
+    },
+    "principal": 150000,
+    "ratePct": 0,
+    "releasedAt": null,
+    "status": "rejected",
+    "termMonths": null,
+    "type": "advance",
+    "updatedAt": "2026-12-10T22:44:46.075Z"
+  }
+}

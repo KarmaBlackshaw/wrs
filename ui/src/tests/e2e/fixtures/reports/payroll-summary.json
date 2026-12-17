@@ -1,0 +1,102 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "rows": [
+      {
+        "net": 38000,
+        "base": 38000,
+        "period": "2026-11-11 - 2026-11-25",
+        "employee": "Fernando Dela Cruz",
+        "incentive": 0,
+        "deductions": 0
+      },
+      {
+        "net": 1500000,
+        "base": 1500000,
+        "period": "2026-11-11 - 2026-11-25",
+        "employee": "Demo Owner",
+        "incentive": 0,
+        "deductions": 0
+      },
+      {
+        "net": 40000,
+        "base": 40000,
+        "period": "2026-11-11 - 2026-11-25",
+        "employee": "Boyet Reyes",
+        "incentive": 0,
+        "deductions": 0
+      },
+      {
+        "net": 31500,
+        "base": 45000,
+        "period": "2026-11-11 - 2026-11-25",
+        "employee": "Ligaya Santos",
+        "incentive": 0,
+        "deductions": 13500
+      },
+      {
+        "net": 743000,
+        "base": 715000,
+        "period": "2026-11-11 - 2026-11-25",
+        "employee": "Ramil Bautista",
+        "incentive": 0,
+        "deductions": 0
+      },
+      {
+        "net": 715000,
+        "base": 715000,
+        "period": "2026-11-11 - 2026-11-25",
+        "employee": "Mario Cruz",
+        "incentive": 0,
+        "deductions": 0
+      },
+      {
+        "net": 275000,
+        "base": 275000,
+        "period": "2026-11-11 - 2026-11-25",
+        "employee": "Corazon Villanueva",
+        "incentive": 0,
+        "deductions": 0
+      }
+    ],
+    "columns": [
+      {
+        "key": "period",
+        "align": "left",
+        "label": "Period",
+        "format": "text"
+      },
+      {
+        "key": "employee",
+        "align": "left",
+        "label": "Employee",
+        "format": "text"
+      },
+      {
+        "key": "base",
+        "align": "right",
+        "label": "Base",
+        "format": "money"
+      },
+      {
+        "key": "incentive",
+        "align": "right",
+        "label": "Incentive",
+        "format": "money"
+      },
+      {
+        "key": "deductions",
+        "align": "right",
+        "label": "Deductions",
+        "format": "money"
+      },
+      {
+        "key": "net",
+        "align": "right",
+        "label": "Net",
+        "format": "money"
+      }
+    ]
+  }
+}

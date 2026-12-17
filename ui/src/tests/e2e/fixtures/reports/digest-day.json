@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": [
+    {
+      "date": "2026-12-11",
+      "expenses": 0,
+      "salesCash": 155500,
+      "variances": 0,
+      "collections": 41100,
+      "salesCredit": 35000,
+      "lowStockCount": 0,
+      "testsDueCount": 1,
+      "maintenanceDueCount": 2
+    }
+  ]
+}

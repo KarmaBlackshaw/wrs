@@ -48,7 +48,7 @@ function runLabel({ periodStart, periodEnd }: TPayRun) {
       @retry="reload"
     >
       <template #actions>
-        <UiButton @click="isAddOpen = true">New run</UiButton>
+        <UiButton data-qa="payroll-new-run" @click="isAddOpen = true">New run</UiButton>
       </template>
       <template #cell-period="{ row }">
         <span class="block">{{ formatPeriod(row.periodStart, row.periodEnd) }}</span>

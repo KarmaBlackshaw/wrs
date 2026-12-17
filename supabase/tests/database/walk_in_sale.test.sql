@@ -3,6 +3,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(129);
 
+do $$
+begin
+  perform pg_temp.use_own_seed_scope();
+end
+$$;
+
 create temp table ws_ids (
   label text primary key,
   id uuid not null default gen_random_uuid()
@@ -190,7 +196,7 @@ select ok(
 select ok(
   (
     select bool_and(
-      ds.cashier_id = seed.id(1, 2)
+      ds.cashier_id = seed.scoped_id(1, 2)
       and exists (select 1 from public.walk_in_sale_lines l where l.sale_id = h.id)
       and h.amount = (select sum(l.qty * l.unit_price) from public.walk_in_sale_lines l where l.sale_id = h.id)
     )

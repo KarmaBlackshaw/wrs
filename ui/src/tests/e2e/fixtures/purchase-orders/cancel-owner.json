@@ -1,0 +1,66 @@
+{
+  "status": 200,
+  "body": {
+    "closedAt": "2026-12-11T03:35:16.933Z",
+    "createdAt": "2026-10-25T16:00:00.000Z",
+    "createdBy": "00000000-0000-4000-8000-000100000001",
+    "createdByName": "Demo Owner",
+    "expectedOn": "2026-11-03",
+    "id": "00000000-0000-4000-8000-003700000001",
+    "lineCount": 3,
+    "lines": [
+      {
+        "consumableId": "00000000-0000-4000-8000-000500000001",
+        "id": "00000000-0000-4000-8000-003800000001",
+        "isStocked": true,
+        "itemName": "Cap",
+        "lineTotal": 300000,
+        "position": 1,
+        "productId": null,
+        "qty": 1000,
+        "receivedQty": 0,
+        "remainingQty": 1000,
+        "unit": "pc",
+        "unitCost": 300
+      },
+      {
+        "consumableId": "00000000-0000-4000-8000-000500000002",
+        "id": "00000000-0000-4000-8000-003800000002",
+        "isStocked": true,
+        "itemName": "Seal",
+        "lineTotal": 150000,
+        "position": 2,
+        "productId": null,
+        "qty": 1000,
+        "receivedQty": 0,
+        "remainingQty": 1000,
+        "unit": "pc",
+        "unitCost": 150
+      },
+      {
+        "consumableId": null,
+        "id": "00000000-0000-4000-8000-003800000003",
+        "isStocked": true,
+        "itemName": "Round Container (new)",
+        "lineTotal": 360000,
+        "position": 3,
+        "productId": "00000000-0000-4000-8000-000400000003",
+        "qty": 20,
+        "receivedQty": 0,
+        "remainingQty": 20,
+        "unit": "pc",
+        "unitCost": 18000
+      }
+    ],
+    "notes": "Cap and seal restock",
+    "number": "PO-0001",
+    "orderedAt": "2026-10-25T16:00:00.000Z",
+    "receipts": [],
+    "receivedTotal": 0,
+    "status": "cancelled",
+    "supplierId": "00000000-0000-4000-8000-003600000001",
+    "supplierName": "AquaPack Trading",
+    "total": 810000,
+    "updatedAt": "2026-12-11T03:35:16.933Z"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "full": 4,
+        "empty": 126,
+        "label": "Station",
+        "locationId": null,
+        "locationKind": "station",
+        "containerType": "round"
+      },
+      {
+        "full": 0,
+        "empty": 80,
+        "label": "Station",
+        "locationId": null,
+        "locationKind": "station",
+        "containerType": "slim"
+      }
+    ],
+    "total": 2,
+    "pageSize": 100
+  }
+}

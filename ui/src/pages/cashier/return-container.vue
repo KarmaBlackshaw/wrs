@@ -69,37 +69,53 @@ async function confirm() {
   <div class="mx-auto flex w-full max-w-xl flex-col gap-4">
     <UiPageHeader title="Return container" />
 
-    <UiEmptyState v-if="drawerError != null" title="Couldn't load" :description="drawerError.message">
+    <UiEmptyState v-if="drawerError != null" data-qa="return-error" title="Couldn't load" :description="drawerError.message">
       <template #action>
-        <UiButton variant="secondary" @click="reloadDrawer">Retry</UiButton>
+        <UiButton data-qa="return-retry" variant="secondary" @click="reloadDrawer">Retry</UiButton>
       </template>
     </UiEmptyState>
 
-    <UiEmptyState v-else-if="drawer === null" title="Open the drawer to return containers" description="Returns are recorded against your open drawer session.">
+    <UiEmptyState
+      v-else-if="drawer === null"
+      data-qa="return-drawer-closed"
+      title="Open the drawer to return containers"
+      description="Returns are recorded against your open drawer session."
+    >
       <template #action>
-        <UiButton :to="ROUTES.CASHIER.INDEX">Go to drawer</UiButton>
+        <UiButton data-qa="return-go-drawer" :to="ROUTES.CASHIER.INDEX">Go to drawer</UiButton>
       </template>
     </UiEmptyState>
 
-    <UiEmptyState v-else-if="drawer != null && !customer" title="No customer selected" description="Search for a customer to record their container return.">
+    <UiEmptyState
+      v-else-if="drawer != null && !customer"
+      data-qa="return-no-customer"
+      title="No customer selected"
+      description="Search for a customer to record their container return."
+    >
       <template #action>
-        <UiButton @click="customerSheetOpen = true">Select customer</UiButton>
+        <UiButton data-qa="return-select-customer" @click="customerSheetOpen = true">Select customer</UiButton>
       </template>
     </UiEmptyState>
 
     <template v-else-if="customer != null">
-      <CustomerSelectedCard :customer @change="customerSheetOpen = true" />
+      <CustomerSelectedCard data-qa="return-customer" :customer @change="customerSheetOpen = true" />
 
-      <UiEmptyState v-if="holdings.length === 0" title="No containers on file" description="This customer has no recorded container holdings.">
+      <UiEmptyState
+        v-if="holdings.length === 0"
+        data-qa="return-no-holdings"
+        title="No containers on file"
+        description="This customer has no recorded container holdings."
+      >
         <template #action>
-          <UiButton variant="secondary" @click="customerSheetOpen = true">Pick another customer</UiButton>
+          <UiButton data-qa="return-pick-another" variant="secondary" @click="customerSheetOpen = true">Pick another customer</UiButton>
         </template>
       </UiEmptyState>
 
       <template v-else>
-        <UiCard v-for="holding in holdings" :key="holding.type" :title="cardTitle(holding.type)">
+        <UiCard v-for="holding in holdings" :key="holding.type" :data-qa="`return-holding-${holding.type}`" :title="cardTitle(holding.type)">
           <p class="text-sm text-zinc-500">Holding: {{ holding.held }}</p>
           <UiStepper
+            :data-qa="`return-qty-${holding.type}`"
             class="mt-2"
             :model-value="returned[holding.type] ?? 0"
             :min="0"
@@ -110,14 +126,14 @@ async function confirm() {
 
         <div class="flex items-center justify-between rounded-xl border border-zinc-200 bg-white p-4 shadow-xs">
           <span class="text-base font-medium text-zinc-700">Deposit refund</span>
-          <span v-if="quoteError != null" class="text-sm text-red-600" role="alert">{{ quoteError.message }}</span>
-          <UiMoneyText v-else :centavos="quote?.refund ?? 0" size="lg" />
+          <span v-if="quoteError != null" data-qa="return-quote-error" class="text-sm text-red-600" role="alert">{{ quoteError.message }}</span>
+          <UiMoneyText v-else data-qa="return-refund" :centavos="quote?.refund ?? 0" size="lg" />
         </div>
 
-        <p v-if="error" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
+        <p v-if="error" data-qa="return-alert" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
 
         <div class="flex justify-end">
-          <UiButton :disabled="!canConfirm || quoteError != null" :loading="isRunning" @click="confirm">Confirm return</UiButton>
+          <UiButton data-qa="return-submit" :disabled="!canConfirm || quoteError != null" :loading="isRunning" @click="confirm">Confirm return</UiButton>
         </div>
       </template>
     </template>

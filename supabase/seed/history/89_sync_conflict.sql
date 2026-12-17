@@ -28,7 +28,7 @@ language plpgsql
 set search_path = ''
 as $$
 declare
-  rider uuid := seed.id(1, 3);
+  rider uuid := seed.scoped_id(1, 3);
   open_trip_id uuid;
   customer_ids uuid[];
   undelivered_id uuid;
@@ -55,7 +55,7 @@ begin
     select c.id
     from public.customers c
     left join public.deliveries d on d.customer_id = c.id and d.trip_id = open_trip_id
-    where (c.rider_id = rider or c.rider_id is null) and c.status = 'active'
+    where (c.rider_id = rider or c.rider_id is null) and c.status = 'active' and seed.in_scope(c.id)
     order by d.id is not null, c.credit_enabled desc, c.id
   );
 
@@ -76,7 +76,7 @@ begin
     'tripId', open_trip_id
   ));
 
-  perform seed.act(seed.id(1, 1), 'owner', seed.at(p_today, '11:30'));
+  perform seed.act(seed.scoped_id(1, 1), 'owner', seed.at(p_today, '11:30'));
   perform app.accept_sync_conflict(conflict_id);
 
   perform seed.act(rider, 'rider', seed.at(p_today, '13:00'));

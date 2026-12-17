@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "code": "purchase_order.over_receipt",
+    "details": "{\"field\": \"lines\", \"index\": 0, \"remaining\": 1000.000}",
+    "hint": null,
+    "message": "Only 1000 left to receive on this line."
+  }
+}

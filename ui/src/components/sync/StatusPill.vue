@@ -28,6 +28,7 @@ const pill = computed<{ copy: string; tone: TTone }>(() => {
 
 <template>
   <button
+    data-qa="sync-status"
     type="button"
     class="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
     :aria-label="`Sync status: ${pill.copy}. Open pending items`"

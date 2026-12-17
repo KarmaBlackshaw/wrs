@@ -59,6 +59,9 @@ export default defineConfig({
       },
     }),
   ],
+  server: {
+    watch: { ignored: ["**/src/tests/**"] },
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "body": {
+    "cashierId": "00000000-0000-4000-8000-000100000007",
+    "cashierName": "Corazon Villanueva",
+    "closedAt": null,
+    "countedCash": null,
+    "createdAt": "2026-12-10T22:39:58.732Z",
+    "expectedCash": 50000,
+    "id": "c60e8657-556d-4153-8d91-ec6350601f90",
+    "openedAt": "2026-12-10T22:39:58.732Z",
+    "openingCash": 50000,
+    "updatedAt": "2026-12-10T22:39:58.732Z",
+    "variance": null
+  }
+}

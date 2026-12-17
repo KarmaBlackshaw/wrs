@@ -6,7 +6,7 @@ as $$
 declare
   session jsonb;
 begin
-  perform seed.act(seed.id(1, 2), 'cashier', seed.at(p_day, '07:00'));
+  perform seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(p_day, '07:00'));
   session := app.open_drawer(jsonb_build_object('openingCash', 200000));
 
   return (session ->> 'id')::uuid;
@@ -22,7 +22,7 @@ declare
   expected bigint;
   shortfall integer := 0;
 begin
-  perform seed.act(seed.id(1, 2), 'cashier', seed.at(p_day, '19:00'));
+  perform seed.act(seed.scoped_id(1, 2), 'cashier', seed.at(p_day, '19:00'));
   expected := (app.drawer_breakdown(p_session_id) ->> 'expected')::bigint;
 
   if seed.rand(0) < 0.15 then

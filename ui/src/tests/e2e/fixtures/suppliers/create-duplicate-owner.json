@@ -1,0 +1,9 @@
+{
+  "status": 409,
+  "body": {
+    "code": "supplier.duplicate_name",
+    "details": "{\"field\": \"name\"}",
+    "hint": null,
+    "message": "A supplier with this name already exists."
+  }
+}

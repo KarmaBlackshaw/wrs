@@ -1,0 +1,35 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "containerType": "round",
+      "countedByName": "Ligaya Santos",
+      "createdAt": "2026-12-10T22:39:58.732Z",
+      "createdBy": "00000000-0000-4000-8000-000100000002",
+      "date": "2026-12-11",
+      "empty": 126,
+      "expectedEmpty": 126,
+      "expectedFull": 4,
+      "full": 5,
+      "id": "2629e7d1-9fa4-4e85-9917-6d45f1c3eed3",
+      "updatedAt": "2026-12-10T22:39:58.732Z",
+      "varianceEmpty": 0,
+      "varianceFull": 1
+    },
+    {
+      "containerType": "slim",
+      "countedByName": "Ligaya Santos",
+      "createdAt": "2026-12-10T22:39:58.732Z",
+      "createdBy": "00000000-0000-4000-8000-000100000002",
+      "date": "2026-12-11",
+      "empty": 80,
+      "expectedEmpty": 80,
+      "expectedFull": 0,
+      "full": 0,
+      "id": "04baf24d-5c1e-49b9-9aa1-c74d82648037",
+      "updatedAt": "2026-12-10T22:39:58.732Z",
+      "varianceEmpty": 0,
+      "varianceFull": 0
+    }
+  ]
+}

@@ -87,23 +87,23 @@ async function back() {
     </div>
 
     <div class="flex flex-col gap-1">
-      <h1 ref="roleHeading" tabindex="-1" class="text-2xl font-semibold tracking-tight outline-none">{{ title }}</h1>
+      <h1 ref="roleHeading" data-qa="login-title" tabindex="-1" class="text-2xl font-semibold tracking-tight outline-none">{{ title }}</h1>
       <p class="text-sm text-zinc-500">{{ subtitle }}</p>
     </div>
 
     <form v-if="!isPickingRole" class="flex flex-col gap-4" @submit.prevent="submit">
-      <UiField v-model="username" label="Username" autocomplete="username" autocapitalize="none" spellcheck="false" />
-      <UiField v-model="password" label="Password" type="password" autocomplete="current-password" />
-      <p v-if="!isOnline" role="status" class="text-sm text-amber-700">Connect to log in</p>
-      <p v-if="errorMessage" role="alert" class="text-sm text-red-700">{{ errorMessage }}</p>
-      <UiButton type="submit" size="lg" block :loading="isSubmitting" :disabled="!isOnline">Log in</UiButton>
+      <UiField v-model="username" data-qa="login-username" label="Username" autocomplete="username" autocapitalize="none" spellcheck="false" />
+      <UiField v-model="password" data-qa="login-password" label="Password" type="password" autocomplete="current-password" />
+      <p v-if="!isOnline" data-qa="login-offline" role="status" class="text-sm text-amber-700">Connect to log in</p>
+      <p v-if="errorMessage" data-qa="login-error" role="alert" class="text-sm text-red-700">{{ errorMessage }}</p>
+      <UiButton data-qa="login-submit" type="submit" size="lg" block :loading="isSubmitting" :disabled="!isOnline">Log in</UiButton>
     </form>
 
     <div v-else-if="authStore.me" class="flex flex-col gap-3">
-      <UiButton v-for="role in authStore.me.roles" :key="role" block @click="pickRole(role)">
+      <UiButton v-for="role in authStore.me.roles" :key="role" :data-qa="`login-role-${role}`" block @click="pickRole(role)">
         {{ ROLE_LABEL[role] }}
       </UiButton>
-      <UiButton variant="ghost" block @click="back">
+      <UiButton data-qa="login-back" variant="ghost" block @click="back">
         <IconArrowLeft class="size-5" />
         Back
       </UiButton>

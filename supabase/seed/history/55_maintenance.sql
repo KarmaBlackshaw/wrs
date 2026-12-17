@@ -19,7 +19,7 @@ begin
   end;
 
   foreach replaced_id in array replaced_ids loop
-    perform seed.act(seed.id(1, 1), 'owner', seed.at(p_day, '18:30'));
+    perform seed.act(seed.scoped_id(1, 1), 'owner', seed.at(p_day, '18:30'));
     perform app.log_replacement(replaced_id, app.now(), coalesce(app.latest_meter_reading(), 0));
   end loop;
 end;

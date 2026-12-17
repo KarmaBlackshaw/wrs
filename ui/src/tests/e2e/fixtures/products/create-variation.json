@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "body": {
+    "active": true,
+    "containerType": null,
+    "createdAt": "2026-12-11T03:35:28.195Z",
+    "currentPrice": 2000,
+    "id": "351492a4-a5b5-480a-bd6e-3e2ad4a2ed0c",
+    "kind": "bottled",
+    "name": "Bottled Water 500mL - 2L",
+    "parentId": "00000000-0000-4000-8000-000400000005",
+    "upcomingPrices": [],
+    "updatedAt": "2026-12-11T03:35:28.195Z",
+    "variationLabel": "2L"
+  }
+}

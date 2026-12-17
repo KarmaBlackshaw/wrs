@@ -23,9 +23,14 @@ alter table seed.hooks
   alter column day_fn type text,
   alter column after_fn type text;
 
+create table if not exists seed.scope_excluded (
+  id uuid primary key
+);
+
 alter table seed.prng enable row level security;
 alter table seed.counters enable row level security;
 alter table seed.hooks enable row level security;
+alter table seed.scope_excluded enable row level security;
 
 create or replace function seed.id("group" int, n int)
 returns uuid
@@ -38,6 +43,54 @@ as $$
     lpad("group"::text, greatest(4, length("group"::text)), '0'),
     lpad(n::text, greatest(8, length(n::text)), '0')
   )::uuid
+$$;
+
+create or replace function seed.scope()
+returns text
+language sql
+stable
+set search_path = ''
+as $$
+  select nullif(current_setting('wrs.seed_scope', true), '')
+$$;
+
+create or replace function seed.scoped(id uuid)
+returns uuid
+language sql
+stable
+set search_path = ''
+as $$
+  select case
+    when seed.scope() is null then scoped.id
+    else overlay(scoped.id::text placing seed.scope() from 1 for 8)::uuid
+  end
+$$;
+
+create or replace function seed.scoped_id("group" int, n int)
+returns uuid
+language sql
+stable
+set search_path = ''
+as $$
+  select seed.scoped(seed.id(scoped_id."group", scoped_id.n))
+$$;
+
+create or replace function seed.scoped_phone(phone text)
+returns text
+language sql
+stable
+set search_path = ''
+as $$
+  select case when seed.scope() is null then scoped_phone.phone else scoped_phone.phone || '-' || seed.scope() end
+$$;
+
+create or replace function seed.in_scope(id uuid)
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select seed.scope() is null or not exists (select 1 from seed.scope_excluded as e where e.id = in_scope.id)
 $$;
 
 create or replace function seed.id_group(name text)
@@ -153,7 +206,7 @@ as $$
   insert into seed.counters as c (group_id, n)
   values (next_id."group", 1)
   on conflict (group_id) do update set n = c.n + 1
-  returning seed.id(c.group_id, c.n)
+  returning seed.scoped_id(c.group_id, c.n)
 $$;
 
 create or replace function seed.between(idx int, lo int, hi int)

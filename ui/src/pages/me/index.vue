@@ -38,15 +38,16 @@ function hasBalance({ status }: TLoan) {
   <div class="flex flex-col gap-4">
     <UiPageHeader title="Me" :subtitle="authStore.meName">
       <template #actions>
-        <UiButton @click="isSheetOpen = true">Request advance or loan</UiButton>
+        <UiButton data-qa="me-request-loan" @click="isSheetOpen = true">Request advance or loan</UiButton>
       </template>
     </UiPageHeader>
 
-    <UiStatCard v-if="data != null" label="Paid time off" :hint="`${data.pto.used} of ${data.pto.allowance} days used in ${data.pto.year}`">
+    <UiStatCard v-if="data != null" data-qa="me-pto" label="Paid time off" :hint="`${data.pto.used} of ${data.pto.allowance} days used in ${data.pto.year}`">
       {{ data.pto.remaining }} days left
     </UiStatCard>
 
     <UiDataTable
+      data-qa="payslips-table"
       clickable
       title="Payslips"
       :columns="payslipColumns"
@@ -67,6 +68,7 @@ function hasBalance({ status }: TLoan) {
     </UiDataTable>
 
     <UiDataTable
+      data-qa="loans-table"
       title="Loans and advances"
       :columns="loanColumns"
       :rows="loans"

@@ -64,7 +64,16 @@ const rules = {
 
 export default tseslint.config(
   {
-    ignores: ["**/dist/**", "**/node_modules/**", "**/coverage/**", "auto-imports.d.ts", "components.d.ts", "typed-router.d.ts", "auto-import.json"],
+    ignores: [
+      "**/dist/**",
+      "**/node_modules/**",
+      "**/coverage/**",
+      "auto-imports.d.ts",
+      "components.d.ts",
+      "typed-router.d.ts",
+      "auto-import.json",
+      "src/tests/e2e/support/qa-support.mjs",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

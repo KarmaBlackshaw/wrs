@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "at": "2026-12-10T22:34:44.242Z",
+    "createdAt": "2026-12-10T22:34:44.242Z",
+    "id": "27a604f1-a1dc-49dd-8dbc-43bbdf17c42b",
+    "isOutOfRange": false,
+    "loggedBy": "00000000-0000-4000-8000-000100000005",
+    "loggedByName": "Boyet Reyes",
+    "ph": 7.2,
+    "tds": 8,
+    "updatedAt": "2026-12-10T22:34:44.243Z"
+  }
+}

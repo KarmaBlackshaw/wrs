@@ -1,0 +1,48 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "access_token": "[redacted]",
+    "token_type": "[redacted]",
+    "expires_in": 604800,
+    "expires_at": 1797546502,
+    "refresh_token": "[redacted]",
+    "user": {
+      "id": "00000000-0000-4000-8000-000100000002",
+      "aud": "authenticated",
+      "role": "authenticated",
+      "email": "user-ffa33bf9@example.test",
+      "email_confirmed_at": "2026-12-10T08:35:09.682281Z",
+      "phone": "",
+      "confirmed_at": "2026-12-10T08:35:09.682281Z",
+      "last_sign_in_at": "2026-12-10T22:28:22.856476778Z",
+      "app_metadata": {
+        "provider": "email",
+        "providers": ["email"]
+      },
+      "user_metadata": {},
+      "identities": [
+        {
+          "identity_id": "bc464c1a-50ec-446a-ab55-6c0d10dcc58e",
+          "id": "00000000-0000-4000-8000-000100000002",
+          "user_id": "00000000-0000-4000-8000-000100000002",
+          "identity_data": {
+            "email": "user-ffa33bf9@example.test",
+            "email_verified": true,
+            "phone_verified": false,
+            "sub": "00000000-0000-4000-8000-000100000002"
+          },
+          "provider": "email",
+          "last_sign_in_at": "2026-12-10T08:35:09.682281Z",
+          "created_at": "2026-12-10T08:35:09.682281Z",
+          "updated_at": "2026-12-10T08:35:09.682281Z",
+          "email": "user-ffa33bf9@example.test"
+        }
+      ],
+      "created_at": "2026-12-10T08:35:09.682281Z",
+      "updated_at": "2026-12-10T22:28:22.884239Z",
+      "is_anonymous": false
+    },
+    "weak_password": null
+  }
+}

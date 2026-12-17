@@ -1,0 +1,30 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "net": 40000,
+    "base": 40000,
+    "gross": 40000,
+    "runId": "b5e30c05-4c51-4fb1-b5a3-991ea2eb2929",
+    "delivered": 0,
+    "frequency": "semi_monthly",
+    "incentive": 0,
+    "periodEnd": "2026-11-25",
+    "creditHeld": 0,
+    "daysWorked": 13,
+    "deductions": [],
+    "employeeId": "00000000-0000-4000-8000-000100000005",
+    "adjustments": [],
+    "carriedOver": 0,
+    "finalizedAt": "2026-11-25T12:00:00.000Z",
+    "periodStart": "2026-11-11",
+    "employeeName": "Boyet Reyes",
+    "creditPayback": 0,
+    "paidLeaveDays": 0,
+    "creditRecovered": 0,
+    "deductionsTotal": 0,
+    "unpaidLeaveDays": 0,
+    "adjustmentsTotal": 0,
+    "daysWorkedOverride": null
+  }
+}

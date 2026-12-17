@@ -72,24 +72,25 @@ async function submit() {
 </script>
 
 <template>
-  <UiBottomSheet v-model:open="open" title="Log reading">
+  <UiBottomSheet v-model:open="open" data-qa="reading-sheet" title="Log reading">
     <div class="flex flex-col gap-4">
       <div>
         <p class="mb-1.5 text-sm font-medium text-zinc-700">TDS (ppm)</p>
-        <UiNumberPad v-model="tdsInput" />
+        <UiNumberPad v-model="tdsInput" data-qa="reading-tds-pad" />
       </div>
-      <UiNumberField v-model="ph" label="pH (optional)" :min="0" :max="14" :step="0.1" :is-integer="false" />
+      <UiNumberField v-model="ph" data-qa="reading-ph" label="pH (optional)" :min="0" :max="14" :step="0.1" :is-integer="false" />
       <div>
         <p class="mb-1.5 text-sm font-medium text-zinc-700">Meter liters (optional)</p>
-        <UiNumberPad v-model="meterInput" />
+        <UiNumberPad v-model="meterInput" data-qa="reading-meter-pad" />
       </div>
     </div>
     <template #footer>
       <div class="flex flex-col gap-2">
-        <p v-if="blockReason != null" id="reading-block-reason" class="text-sm text-zinc-600">{{ blockReason }}</p>
-        <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
+        <p v-if="blockReason != null" id="reading-block-reason" data-qa="reading-block-reason" class="text-sm text-zinc-600">{{ blockReason }}</p>
+        <p v-if="error != null" data-qa="reading-error" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
           <UiButton
+            data-qa="reading-save"
             size="lg"
             :disabled="blockReason != null"
             :loading="isRunning"

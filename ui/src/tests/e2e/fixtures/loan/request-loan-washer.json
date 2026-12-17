@@ -1,0 +1,28 @@
+{
+  "status": 200,
+  "body": {
+    "approvedById": null,
+    "approvedByName": null,
+    "authorizationFileId": null,
+    "balance": 100000,
+    "createdAt": "2026-12-10T22:39:14.932Z",
+    "decidedAt": null,
+    "decisionReason": null,
+    "employeeId": "00000000-0000-4000-8000-000100000005",
+    "employeeName": "Boyet Reyes",
+    "id": "594f5b76-2fe4-4675-9686-68c6a8d6183b",
+    "method": "flat",
+    "nextInstallment": null,
+    "preview": {
+      "installment": 27000,
+      "totalInterest": 8000
+    },
+    "principal": 100000,
+    "ratePct": 2,
+    "releasedAt": null,
+    "status": "requested",
+    "termMonths": 4,
+    "type": "loan",
+    "updatedAt": "2026-12-10T22:39:14.932Z"
+  }
+}

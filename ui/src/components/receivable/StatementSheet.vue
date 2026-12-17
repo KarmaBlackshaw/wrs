@@ -93,7 +93,7 @@ async function share() {
     <div v-if="statement == null" class="flex flex-col gap-4">
       <UiField v-model="from" data-qa="receivable-statement-from" label="From" type="date" />
       <UiField v-model="to" data-qa="receivable-statement-to" label="To" type="date" />
-      <p v-if="error != null" class="text-sm text-red-700">{{ error.message }}</p>
+      <p v-if="error != null" class="text-sm text-red-700" data-qa="receivable-statement-error">{{ error.message }}</p>
     </div>
 
     <div v-else data-qa="receivable-statement-preview" class="flex flex-col gap-4">
@@ -130,7 +130,7 @@ async function share() {
 
     <template #footer>
       <div class="flex flex-col gap-2">
-        <p v-if="blockReason != null && statement == null" class="text-sm text-zinc-600">{{ blockReason }}</p>
+        <p v-if="blockReason != null && statement == null" class="text-sm text-zinc-600" data-qa="receivable-statement-block-reason">{{ blockReason }}</p>
         <div v-if="statement == null" class="flex justify-end gap-2">
           <UiButton data-qa="receivable-statement-generate" size="lg" :disabled="blockReason != null" :loading="isRunning" @click="submit">Generate</UiButton>
         </div>

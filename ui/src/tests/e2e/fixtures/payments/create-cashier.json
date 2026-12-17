@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "body": {
+    "amount": 10000,
+    "byName": "Ligaya Santos",
+    "collectedBy": "00000000-0000-4000-8000-000100000002",
+    "createdAt": "2026-12-10T22:39:58.732Z",
+    "customerId": "00000000-0000-4000-8000-000300000014",
+    "customerName": "Rogelio Pascual",
+    "drawerSessionId": "7e16f6df-f92c-4f3f-96b8-1db4e5a63aa5",
+    "id": "42705147-dd49-4498-9854-828d63b2aaf8",
+    "method": "cash",
+    "source": "drawer",
+    "tripId": null,
+    "updatedAt": "2026-12-10T22:39:58.732Z",
+    "voidedAt": null
+  }
+}

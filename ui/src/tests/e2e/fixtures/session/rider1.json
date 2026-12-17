@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "body": {
+    "id": "00000000-0000-4000-8000-000100000003",
+    "phone": "09193456789",
+    "roles": ["rider"],
+    "lastName": "Cruz",
+    "username": "rider1",
+    "firstName": "Mario"
+  },
+  "capturedAt": "2026-12-10T22:33:07.255Z"
+}

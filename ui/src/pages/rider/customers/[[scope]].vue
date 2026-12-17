@@ -22,7 +22,7 @@ function deliverTo(customer: TCustomer) {
   <div class="flex flex-col gap-4">
     <template v-if="isHydrated && !trip">
       <UiPageHeader title="Customers" />
-      <UiEmptyState title="No open trip" description="Open a trip from your cashier before delivering to a customer." />
+      <UiEmptyState data-qa="customers-empty" title="No open trip" description="Open a trip from your cashier before delivering to a customer." />
     </template>
 
     <RiderCustomerList v-else :scope="scope" :get-to="deliverTo" />

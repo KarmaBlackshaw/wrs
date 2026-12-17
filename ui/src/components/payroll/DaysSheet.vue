@@ -52,14 +52,14 @@ async function submit() {
   <UiBottomSheet v-model:open="open" title="Days worked">
     <div class="flex flex-col gap-4">
       <p class="text-sm text-zinc-500">{{ line?.employeeName }}</p>
-      <UiNumberField v-model="daysWorked" label="Days worked" :min="0" required />
+      <UiNumberField v-model="daysWorked" data-qa="payroll-days-input" label="Days worked" :min="0" required />
     </div>
 
     <template #footer>
       <div class="flex flex-col gap-2">
-        <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
+        <p v-if="error != null" data-qa="payroll-days-error" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
-          <UiButton :disabled="!canSubmit" :loading="isRunning" @click="submit">Save days</UiButton>
+          <UiButton data-qa="payroll-days-save" :disabled="!canSubmit" :loading="isRunning" @click="submit">Save days</UiButton>
         </div>
       </div>
     </template>

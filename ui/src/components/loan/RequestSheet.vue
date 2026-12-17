@@ -50,20 +50,20 @@ async function submit() {
 </script>
 
 <template>
-  <UiBottomSheet v-model:open="open" title="Request advance or loan">
+  <UiBottomSheet v-model:open="open" data-qa="loan-sheet" title="Request advance or loan">
     <div class="flex flex-col gap-4">
       <UiSegmentedControl v-model="requestType" :options="LOAN_TYPE_OPTIONS" />
       <div>
         <p class="mb-1.5 text-sm font-medium text-zinc-700">Amount</p>
-        <UiMoneyPad v-model="amount" />
+        <UiMoneyPad v-model="amount" data-qa="loan-amount-pad" />
       </div>
-      <UiStepper v-if="requestType === 'loan'" v-model="termMonths" label="Term (months)" :min="1" :max="24" />
+      <UiStepper v-if="requestType === 'loan'" v-model="termMonths" data-qa="loan-term" label="Term (months)" :min="1" :max="24" />
     </div>
     <template #footer>
       <div class="flex flex-col gap-2">
-        <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
+        <p v-if="error != null" data-qa="loan-error" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
-          <UiButton :disabled="!canSubmit" :loading="isRunning" @click="submit">Submit request</UiButton>
+          <UiButton data-qa="loan-submit" :disabled="!canSubmit" :loading="isRunning" @click="submit">Submit request</UiButton>
         </div>
       </div>
     </template>

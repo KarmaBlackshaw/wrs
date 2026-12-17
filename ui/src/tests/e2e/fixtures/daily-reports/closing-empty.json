@@ -1,0 +1,72 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "date": "2026-01-01",
+    "station": {
+      "sessions": 0,
+      "variance": 0,
+      "cashWalkIns": 0,
+      "collections": {
+        "cash": 0,
+        "count": 0,
+        "total": 0,
+        "eWallet": 0
+      },
+      "countedCash": 0,
+      "openingCash": 0,
+      "voidRefunds": 0,
+      "walkInSales": {
+        "cash": 0,
+        "count": 0,
+        "total": 0,
+        "credit": 0,
+        "eWallet": 0
+      },
+      "cashDeposits": 0,
+      "cashPayments": 0,
+      "containersIn": 0,
+      "expectedCash": 0,
+      "openSessions": 0,
+      "containersOut": 0,
+      "deliverySales": {
+        "cash": 0,
+        "count": 0,
+        "total": 0,
+        "credit": 0,
+        "eWallet": 0
+      },
+      "ownerExpenses": 0,
+      "depositRefunds": 0,
+      "drawerExpenses": 0,
+      "ownerCollections": {
+        "cash": 0,
+        "count": 0,
+        "total": 0,
+        "eWallet": 0
+      },
+      "riderRemittances": 0
+    },
+    "sessions": [],
+    "containers": [
+      {
+        "in": 0,
+        "out": 0,
+        "closingFull": 0,
+        "openingFull": 0,
+        "closingEmpty": 0,
+        "openingEmpty": 0,
+        "containerType": "round"
+      },
+      {
+        "in": 0,
+        "out": 0,
+        "closingFull": 0,
+        "openingFull": 0,
+        "closingEmpty": 0,
+        "openingEmpty": 0,
+        "containerType": "slim"
+      }
+    ]
+  }
+}

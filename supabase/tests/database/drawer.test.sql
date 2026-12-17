@@ -3,6 +3,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(47);
 
+do $$
+begin
+  perform pg_temp.use_own_seed_scope();
+end
+$$;
+
 create temp table drawer_ids (
   label text primary key,
   id uuid not null default gen_random_uuid()
@@ -577,7 +583,7 @@ select is(
     join public.drawer_sessions s on s.id = d.session_id
     where d.day = date '2026-01-10'
   ),
-  jsonb_build_array('2026-01-09T23:00:00.000Z', '2026-01-10T11:00:00.000Z', 200000, seed.id(1, 2)),
+  jsonb_build_array('2026-01-09T23:00:00.000Z', '2026-01-10T11:00:00.000Z', 200000, seed.scoped_id(1, 2)),
   'seed day 2026-01-10: SEED_ACTOR.cashier opens at 07:00 Manila (23:00Z prior day) with 200000 and closes at 19:00 Manila (11:00Z)'
 );
 

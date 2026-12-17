@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "body": {
+    "code": "validation",
+    "details": "{\"held\": 3, \"field\": \"lines\", \"containerType\": \"round\"}",
+    "hint": null,
+    "message": "Customer holds only 3 round container(s)."
+  }
+}

@@ -72,7 +72,7 @@ async function submit() {
 <template>
   <UiBottomSheet v-model:open="open" title="Collect payment">
     <div class="flex flex-col gap-4">
-      <p v-if="customer != null" class="text-base text-zinc-700">
+      <p v-if="customer != null" data-qa="payment-sheet-balance" class="text-base text-zinc-700">
         Credit balance for {{ fullName(customer) }}
         <UiMoneyText :centavos="balance" size="sm" tone="warn" />
       </p>
@@ -81,9 +81,16 @@ async function submit() {
     </div>
     <template #footer>
       <div class="flex flex-col gap-2">
-        <p v-if="saveBlockReason != null" :id="saveBlockReasonId" class="text-sm text-zinc-600">{{ saveBlockReason }}</p>
+        <p v-if="saveBlockReason != null" data-qa="payment-sheet-block-reason" :id="saveBlockReasonId" class="text-sm text-zinc-600">{{ saveBlockReason }}</p>
         <div class="flex justify-end gap-2">
-          <UiButton size="lg" :disabled="saveBlockReason != null" :aria-describedby="saveDescribedBy" :loading="isSaving" @click="submit">
+          <UiButton
+            data-qa="payment-sheet-submit"
+            size="lg"
+            :disabled="saveBlockReason != null"
+            :aria-describedby="saveDescribedBy"
+            :loading="isSaving"
+            @click="submit"
+          >
             Record payment
           </UiButton>
         </div>

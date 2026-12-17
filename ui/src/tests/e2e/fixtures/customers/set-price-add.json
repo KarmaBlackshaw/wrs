@@ -1,0 +1,10 @@
+{
+  "status": 200,
+  "body": {
+    "amount": 3300,
+    "customerId": "00000000-0000-4000-8000-000300000002",
+    "effectiveFrom": "2026-12-11T03:35:28.195Z",
+    "productId": "00000000-0000-4000-8000-000400000001",
+    "productName": "Round Container Refill"
+  }
+}

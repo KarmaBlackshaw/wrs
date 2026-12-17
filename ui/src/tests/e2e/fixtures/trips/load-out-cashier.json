@@ -1,0 +1,43 @@
+{
+  "status": 200,
+  "body": {
+    "cashRemitted": null,
+    "cashVariance": null,
+    "createdAt": "2026-12-10T22:39:58.732Z",
+    "createdBy": "00000000-0000-4000-8000-000100000002",
+    "createdByName": "Ligaya Santos",
+    "deliveries": [],
+    "endedAt": null,
+    "expectedCash": 0,
+    "hasShortage": false,
+    "id": "0504e0ea-7d9d-46ff-965b-11c04084717f",
+    "lines": [
+      {
+        "delivered": 0,
+        "emptiesCollected": 0,
+        "expectedFull": 5,
+        "loaded": 5,
+        "productId": "00000000-0000-4000-8000-000400000001",
+        "productName": "Round Container Refill",
+        "remaining": 5,
+        "returnedEmpty": null,
+        "returnedFull": null,
+        "unitPrice": 3500,
+        "varianceEmpty": null,
+        "varianceFull": null
+      }
+    ],
+    "loadedAt": "2026-12-10T22:39:58.732Z",
+    "receivedBy": null,
+    "receivedByName": null,
+    "receivedDrawerSessionId": null,
+    "reconciledAt": null,
+    "reconciledBy": null,
+    "reconciledByName": null,
+    "returnedAt": null,
+    "riderId": "00000000-0000-4000-8000-000100000007",
+    "riderName": "Corazon Villanueva",
+    "status": "open",
+    "updatedAt": "2026-12-10T22:39:58.732Z"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "status": 200,
+  "body": {
+    "amount": 12550,
+    "categoryId": "00000000-0000-4000-8000-000800000001",
+    "categoryName": "Consumables",
+    "consumableId": null,
+    "createdAt": "2026-12-10T22:44:46.075Z",
+    "date": "2026-12-11",
+    "deletedAt": null,
+    "deletedBy": null,
+    "drawerSessionId": null,
+    "id": "ebb67605-fc2d-41ef-baf8-3407250a7ade",
+    "note": "[TEST] e2e expense",
+    "paidBy": "00000000-0000-4000-8000-000100000001",
+    "paidByName": "Demo Owner",
+    "qty": null,
+    "receiptFileId": null,
+    "refId": null,
+    "refType": null,
+    "source": "owner",
+    "updatedAt": "2026-12-10T22:44:46.075Z"
+  }
+}

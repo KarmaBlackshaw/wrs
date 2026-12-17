@@ -1,0 +1,9 @@
+{
+  "status": 200,
+  "body": {
+    "id": "b09ca3de-d213-4941-96ff-5bca550c8260",
+    "name": "[TEST] Snacks",
+    "parentId": "00000000-0000-4000-8000-500200000001",
+    "receiptCount": 0
+  }
+}

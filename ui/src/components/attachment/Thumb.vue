@@ -23,7 +23,7 @@ const { url } = useFilePreview(
       class="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-500 hover:border-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
       @click="emit('open')"
     >
-      <img v-if="url != null" :src="url" :alt="attachment.originalName" class="size-full object-cover" />
+      <img v-if="url != null" data-qa="attachment-thumb-image" :src="url" :alt="attachment.originalName" class="size-full object-cover" />
       <IconFilePdf v-else-if="attachment.mime === 'application/pdf'" class="size-8" />
       <IconFile v-else class="size-8" />
     </button>

@@ -3,6 +3,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(45);
 
+do $$
+begin
+  perform pg_temp.use_own_seed_scope();
+end
+$$;
+
 create temp table pr_ids (
   label text primary key,
   id uuid not null default gen_random_uuid()
@@ -391,6 +397,7 @@ select is(
 do $$
 begin
   perform set_config('wrs.now', '', true);
+  perform pg_temp.clear_pay_runs(array['daily', 'semi_monthly']::public.pay_frequency[]);
   perform seed.run_history(2, array[15]);
   perform pg_temp.as_postgres();
 end;

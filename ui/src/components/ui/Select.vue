@@ -133,6 +133,7 @@ watch(activeIndex, (index) => panel.value?.querySelector(`#${CSS.escape(optionId
         :id="optionId(index)"
         :key="option.value ?? ''"
         role="option"
+        :data-qa="`select-option-${option.value ?? 'none'}`"
         :aria-selected="option.value === model"
         class="flex cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-2 text-sm text-zinc-800"
         :class="index === activeIndex ? 'bg-zinc-100' : ''"

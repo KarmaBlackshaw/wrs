@@ -1,0 +1,100 @@
+{
+  "status": 200,
+  "body": {
+    "closedAt": "2026-12-11T03:35:16.933Z",
+    "createdAt": "2026-10-25T16:00:00.000Z",
+    "createdBy": "00000000-0000-4000-8000-000100000001",
+    "createdByName": "Demo Owner",
+    "expectedOn": "2026-11-03",
+    "id": "00000000-0000-4000-8000-003700000001",
+    "lineCount": 3,
+    "lines": [
+      {
+        "consumableId": "00000000-0000-4000-8000-000500000001",
+        "id": "00000000-0000-4000-8000-003800000001",
+        "isStocked": true,
+        "itemName": "Cap",
+        "lineTotal": 300000,
+        "position": 1,
+        "productId": null,
+        "qty": 1000,
+        "receivedQty": 1000,
+        "remainingQty": 0,
+        "unit": "pc",
+        "unitCost": 300
+      },
+      {
+        "consumableId": "00000000-0000-4000-8000-000500000002",
+        "id": "00000000-0000-4000-8000-003800000002",
+        "isStocked": true,
+        "itemName": "Seal",
+        "lineTotal": 150000,
+        "position": 2,
+        "productId": null,
+        "qty": 1000,
+        "receivedQty": 1000,
+        "remainingQty": 0,
+        "unit": "pc",
+        "unitCost": 150
+      },
+      {
+        "consumableId": null,
+        "id": "00000000-0000-4000-8000-003800000003",
+        "isStocked": true,
+        "itemName": "Round Container (new)",
+        "lineTotal": 360000,
+        "position": 3,
+        "productId": "00000000-0000-4000-8000-000400000003",
+        "qty": 20,
+        "receivedQty": 20,
+        "remainingQty": 0,
+        "unit": "pc",
+        "unitCost": 18000
+      }
+    ],
+    "notes": "Cap and seal restock",
+    "number": "PO-0001",
+    "orderedAt": "2026-10-25T16:00:00.000Z",
+    "receipts": [
+      {
+        "createdAt": "2026-12-11T03:35:16.933Z",
+        "id": "2fc36887-d919-46e9-b1f2-6628045daffe",
+        "lines": [
+          {
+            "id": "925ab997-c399-4674-addb-a6e805da62c2",
+            "itemName": "Cap",
+            "purchaseOrderLineId": "00000000-0000-4000-8000-003800000001",
+            "qty": 1000,
+            "total": 300000,
+            "unitCost": 300
+          },
+          {
+            "id": "77876997-11b0-40a6-8f0d-ac907813fc43",
+            "itemName": "Seal",
+            "purchaseOrderLineId": "00000000-0000-4000-8000-003800000002",
+            "qty": 1000,
+            "total": 150000,
+            "unitCost": 150
+          },
+          {
+            "id": "f77b2125-3436-43d6-949a-52095b5f3b6c",
+            "itemName": "Round Container (new)",
+            "purchaseOrderLineId": "00000000-0000-4000-8000-003800000003",
+            "qty": 20,
+            "total": 360000,
+            "unitCost": 18000
+          }
+        ],
+        "notes": null,
+        "receivedBy": "00000000-0000-4000-8000-000100000001",
+        "receivedByName": "Demo Owner"
+      }
+    ],
+    "receivedTotal": 810000,
+    "status": "received",
+    "supplierId": "00000000-0000-4000-8000-003600000001",
+    "supplierName": "AquaPack Trading",
+    "total": 810000,
+    "updatedAt": "2026-12-11T03:35:16.933Z"
+  }
+}
