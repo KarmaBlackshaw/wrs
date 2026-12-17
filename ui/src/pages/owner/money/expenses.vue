@@ -5,7 +5,7 @@ import { IconWallet } from "@/components";
 import { FILTER_FIELDS_CLASS } from "@/constants/layout";
 import { deleteExpense, listExpenses } from "@/services/expense";
 import { listConsumables } from "@/services/consumable";
-import { OWNER_TABS, type TRowAction, type TTableColumn } from "@/types";
+import { OWNER_TABS, type TAttachmentSheetTarget, type TRowAction, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Expenses" } });
 
@@ -62,6 +62,7 @@ const categoryFilterOptions = computed(() => [{ value: "", label: "All categorie
 
 const isSheetOpen = ref(false);
 const editing = ref<TExpense>();
+const attachmentTarget = ref<TAttachmentSheetTarget>();
 
 function openAdd() {
   editing.value = undefined;
@@ -96,6 +97,7 @@ async function remove(row: TExpense) {
 function rowActions(row: TExpense): TRowAction[] {
   const actions: TRowAction[] = [
     { label: "Edit", onSelect: () => openEdit(row) },
+    { label: "Attachments", onSelect: () => (attachmentTarget.value = { recordType: "expense", recordId: row.id, title: `${row.categoryName} attachments` }) },
     { label: "Delete", variant: "danger", onSelect: () => remove(row) },
   ];
 
@@ -153,5 +155,7 @@ function rowActions(row: TExpense): TRowAction[] {
     </UiDataTable>
 
     <ExpenseAddSheet v-model:open="isSheetOpen" v-model:expense="editing" @submit="reload" />
+
+    <AttachmentSheet v-model:target="attachmentTarget" />
   </div>
 </template>

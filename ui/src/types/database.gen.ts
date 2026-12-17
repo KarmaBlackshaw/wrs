@@ -25,6 +25,7 @@ export type Database = {
       commit_container_return: { Args: { body: Json }; Returns: Json };
       commit_distribution: { Args: { body: Json }; Returns: undefined };
       create_absence: { Args: { body: Json }; Returns: Json };
+      create_attachment: { Args: { body: Json }; Returns: Json };
       create_consumable: { Args: { body: Json }; Returns: Json };
       create_counts: { Args: { body: Json }; Returns: Json };
       create_customer: { Args: { body: Json }; Returns: Json };
@@ -56,6 +57,7 @@ export type Database = {
       create_waiver_request: { Args: { body: Json }; Returns: Json };
       create_walk_in_sale: { Args: { body: Json }; Returns: Json };
       create_water_reading: { Args: { body: Json }; Returns: Json };
+      delete_attachment: { Args: { id: string }; Returns: Json };
       delete_expense: { Args: { id: string }; Returns: Json };
       dismiss_pay_run_shortage: {
         Args: { body: Json; id: string; shortage_id: string };
@@ -81,6 +83,7 @@ export type Database = {
       get_report: { Args: { query?: Json; slug: string }; Returns: Json };
       get_trip: { Args: { id: string }; Returns: Json };
       list_approvals: { Args: { query?: Json }; Returns: Json };
+      list_attachments: { Args: { query?: Json }; Returns: Json };
       list_consumables: { Args: Record<PropertyKey, never>; Returns: Json };
       list_container_types: { Args: Record<PropertyKey, never>; Returns: Json };
       list_counts: { Args: { query?: Json }; Returns: Json };

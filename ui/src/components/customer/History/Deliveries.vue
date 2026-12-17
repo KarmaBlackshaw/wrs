@@ -2,7 +2,7 @@
 import type { TDelivery } from "@wrs/contract/trip";
 
 import { listDeliveries } from "@/services/delivery";
-import type { TTableColumn } from "@/types";
+import type { TAttachmentSheetTarget, TRowAction, TTableColumn } from "@/types";
 
 const { customerId } = defineProps<{ customerId: string }>();
 
@@ -20,6 +20,17 @@ const columns: TTableColumn[] = [
   { key: "status", label: "Status" },
 ];
 
+const attachmentTarget = ref<TAttachmentSheetTarget>();
+
+function deliveryActions(row: TDelivery): TRowAction[] {
+  return [
+    {
+      label: "Attachments",
+      onSelect: () => (attachmentTarget.value = { recordType: "delivery", recordId: row.id, title: `Delivery ${formatDateTime(row.createdAt)} attachments` }),
+    },
+  ];
+}
+
 function productsLabel(row: TDelivery) {
   return row.lines.map(({ qty, productName }) => `${qty} × ${productName}`).join(", ");
 }
@@ -31,6 +42,7 @@ function productsLabel(row: TDelivery) {
     :columns="columns"
     :rows="rows"
     :row-key="(row) => row.id"
+    :row-actions="deliveryActions"
     :total="data?.total"
     :is-loading="isLoading"
     :error="error?.message"
@@ -51,4 +63,6 @@ function productsLabel(row: TDelivery) {
       <UiPagination v-model:page="page" :total="data.total" :page-size="data.pageSize" @clamp="clampTo" />
     </template>
   </UiDataTable>
+
+  <AttachmentSheet v-model:target="attachmentTarget" />
 </template>

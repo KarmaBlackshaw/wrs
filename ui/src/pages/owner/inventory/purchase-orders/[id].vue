@@ -193,6 +193,10 @@ function openReceive() {
       </ul>
     </UiSection>
 
+    <UiSection v-if="data != null" title="Attachments">
+      <AttachmentPanel record-type="purchase_order" :record-id="data.id" />
+    </UiSection>
+
     <PurchaseOrderFormSheet v-model:open="isEditOpen" :purchase-order="data" @submit="reload" />
     <PurchaseOrderReceiveSheet v-model:purchase-order="receiving" @submit="reload" />
   </div>

@@ -3,7 +3,7 @@ import type { TTrip } from "@wrs/contract/trip";
 
 import { IconTruck } from "@/components";
 import { FILTER_FIELDS_CLASS } from "@/constants/layout";
-import { ROUTES, type TTableColumn } from "@/types";
+import { ROUTES, type TAttachmentSheetTarget, type TRowAction, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Trips" } });
 
@@ -20,6 +20,17 @@ const columns: TTableColumn[] = [
 function openTrip({ id }: TTrip) {
   router.push(ROUTES.CASHIER.TRIPS.RECONCILE(id));
 }
+
+const attachmentTarget = ref<TAttachmentSheetTarget>();
+
+function tripActions(row: TTrip): TRowAction[] {
+  return [
+    {
+      label: "Attachments",
+      onSelect: () => (attachmentTarget.value = { recordType: "trip", recordId: row.id, title: `${row.riderName} trip attachments` }),
+    },
+  ];
+}
 </script>
 
 <template>
@@ -34,6 +45,7 @@ function openTrip({ id }: TTrip) {
       :is-loading="isLoading"
       :error="error?.message"
       :row-key="(row) => row.id"
+      :row-actions="tripActions"
       @row-click="openTrip"
       @retry="reload"
     >
@@ -70,5 +82,7 @@ function openTrip({ id }: TTrip) {
         <UiPagination v-if="data != null" v-model:page="page" :total="data.total" :page-size="pageSize" @clamp="clampTo" />
       </template>
     </UiDataTable>
+
+    <AttachmentSheet v-model:target="attachmentTarget" />
   </div>
 </template>

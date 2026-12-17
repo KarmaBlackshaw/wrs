@@ -4,7 +4,7 @@ import type { TMaintenanceItem } from "@wrs/contract/maintenance";
 import { IconPackage } from "@/components";
 import { listMaintenance } from "@/services/maintenance";
 import { listMeterReadings } from "@/services/meterReading";
-import { MAINTENANCE_STATUS_LABEL, MAINTENANCE_STATUS_TONE, OWNER_TABS, type TRowAction } from "@/types";
+import { MAINTENANCE_STATUS_LABEL, MAINTENANCE_STATUS_TONE, OWNER_TABS, type TAttachmentSheetTarget, type TRowAction } from "@/types";
 
 definePage({ meta: { title: "Maintenance" } });
 
@@ -21,9 +21,16 @@ const columns = [
 ];
 
 const logSheetItem = ref<TMaintenanceItem>();
+const attachmentTarget = ref<TAttachmentSheetTarget>();
 
 function maintenanceActions(item: TMaintenanceItem): TRowAction[] {
-  return [{ label: "Log replacement", onSelect: () => (logSheetItem.value = item) }];
+  return [
+    { label: "Log replacement", onSelect: () => (logSheetItem.value = item) },
+    {
+      label: "Attachments",
+      onSelect: () => (attachmentTarget.value = { recordType: "consumable", recordId: item.consumableId, title: `${item.name} attachments` }),
+    },
+  ];
 }
 
 function reload() {
@@ -61,5 +68,7 @@ function reload() {
     </UiDataTable>
 
     <MaintenanceLogSheet v-model:item="logSheetItem" :latest-meter-liters="latestMeterLiters" @submit="reload" />
+
+    <AttachmentSheet v-model:target="attachmentTarget" />
   </div>
 </template>

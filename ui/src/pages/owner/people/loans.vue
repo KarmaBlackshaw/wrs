@@ -3,7 +3,7 @@ import type { TLoan, TLoanStatus } from "@wrs/contract/loan";
 
 import { IconIdentificationBadge } from "@/components";
 import { listLoans, rejectLoan } from "@/services/loan";
-import { type TOption, type TRowAction, type TTableColumn, OWNER_TABS } from "@/types";
+import { type TAttachmentSheetTarget, type TOption, type TRowAction, type TTableColumn, OWNER_TABS } from "@/types";
 
 type TStatusFilter = "all" | TLoanStatus;
 
@@ -43,6 +43,7 @@ const statusLabel = computed(() => (status.value === "all" ? undefined : LOAN_ST
 
 const scheduleLoan = ref<TLoan>();
 const releaseLoan = ref<TLoan>();
+const attachmentTarget = ref<TAttachmentSheetTarget>();
 const rejectTarget = ref<TLoan>();
 
 const isRejectOpen = computed({
@@ -93,6 +94,11 @@ function loanActions(loan: TLoan) {
   if (loan.status === "released" || loan.status === "paid") {
     actions.push({ label: "Schedule", onSelect: () => (scheduleLoan.value = loan) });
   }
+
+  actions.push({
+    label: "Attachments",
+    onSelect: () => (attachmentTarget.value = { recordType: "loan", recordId: loan.id, title: `${loan.employeeName} loan attachments` }),
+  });
 
   const { authorizationFileId } = loan;
 
@@ -145,6 +151,8 @@ function loanActions(loan: TLoan) {
     </UiDataTable>
 
     <LoanScheduleSheet v-model:loan="scheduleLoan" />
+
+    <AttachmentSheet v-model:target="attachmentTarget" />
 
     <LoanReleaseSheet v-model:loan="releaseLoan" @submit="reload" />
 
