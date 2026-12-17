@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { listMovements } from "@/services/container";
+import type { TTableColumn } from "@/types";
 
 const { customerId } = defineProps<{ customerId: string }>();
 
@@ -8,11 +9,11 @@ const { page, clampTo, data, rows, isLoading, error, reload } = useCustomerHisto
   { customerId: () => customerId, pageKey: "movementsPage" }
 );
 
-const columns = [
+const columns: TTableColumn[] = [
   { key: "date", label: "Date" },
-  { key: "type", label: "Type" },
+  { key: "type", label: "Type", card: "title" },
   { key: "container", label: "Container" },
-  { key: "qty", label: "Qty" },
+  { key: "qty", label: "Qty", card: "aside" },
   { key: "route", label: "From → To" },
   { key: "by", label: "By" },
 ];

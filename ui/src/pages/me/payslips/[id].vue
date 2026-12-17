@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { getMyPayslip } from "@/services/me";
-import { ROUTES } from "@/types";
+import { ROUTES, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Payslip" } });
 
@@ -10,9 +10,9 @@ const runId = computed(() => String(route.params.id));
 
 const { data: payslip, error, reload } = useResource((signal) => getMyPayslip(runId.value, signal), { watch: [runId] });
 
-const deductionColumns = [
+const deductionColumns: TTableColumn[] = [
   { key: "kind", label: "Deduction" },
-  { key: "amount", label: "Amount", align: "right" as const },
+  { key: "amount", label: "Amount", align: "right", card: "aside" },
 ];
 
 const subtitle = computed(() => (payslip.value ? formatPeriod(payslip.value.periodStart, payslip.value.periodEnd) : undefined));

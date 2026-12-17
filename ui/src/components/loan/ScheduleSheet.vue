@@ -2,6 +2,7 @@
 import type { TLoan } from "@wrs/contract/loan";
 
 import { getLoanSchedule } from "@/services/loan";
+import type { TTableColumn } from "@/types";
 
 const loan = defineModel<TLoan>("loan");
 
@@ -21,9 +22,9 @@ const isOpen = computed({
   },
 });
 
-const columns = [
+const columns: TTableColumn[] = [
   { key: "seq", label: "Installment" },
-  { key: "amount", label: "Amount", align: "right" as const },
+  { key: "amount", label: "Amount", align: "right", card: "aside" },
   { key: "status", label: "Status" },
 ];
 </script>

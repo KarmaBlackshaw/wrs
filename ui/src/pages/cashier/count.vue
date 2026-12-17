@@ -66,7 +66,7 @@ async function submit() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div class="mx-auto flex w-full max-w-xl flex-col gap-4">
     <UiPageHeader title="Daily count" subtitle="Count round and slim containers against expected station holdings.">
       <template #actions>
         <UiButton :loading="isRunning" :disabled="holdings == null" @click="submit">Submit count</UiButton>
@@ -82,7 +82,7 @@ async function submit() {
     <template v-else-if="holdings != null">
       <UiCard v-for="type in types" :key="type.code" :title="CONTAINER_TYPE_LABEL[type.code]">
         <p class="text-sm text-zinc-500">Expected {{ expectedOf(type.code, "full") }} full, {{ expectedOf(type.code, "empty") }} empty</p>
-        <div class="mt-3 grid grid-cols-2 gap-3">
+        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <UiStepper
               label="Full counted"

@@ -27,16 +27,10 @@ const groupKeys: Record<string, TSettingKey[]> = {
 
 const title = computed(() => OWNER_TABS.SETTINGS.find((tab) => tab.to === route.path)?.label ?? "Settings");
 
-const isWide = useMediaQuery("(min-width: 640px)");
-
-const columns = computed(() =>
-  isWide.value
-    ? [
-        { key: "setting", label: "Setting" },
-        { key: "value", label: "Value" },
-      ]
-    : [{ key: "setting", label: "Setting" }]
-);
+const columns = [
+  { key: "setting", label: "Setting" },
+  { key: "value", label: "Value" },
+];
 
 function scheduledHint({ key, history }: TSettingEntry) {
   const today = todayIso();
@@ -114,16 +108,7 @@ function rowActions({ target }: TSettingRow): TRowAction[] {
       :error="error?.message"
       @retry="reload"
     >
-      <template #cell-setting="{ row }">
-        <div class="flex max-w-40 flex-col whitespace-normal sm:max-w-none">
-          <span>{{ row.label }}</span>
-          <div class="flex flex-col sm:hidden">
-            <span v-if="row.display != null" class="text-zinc-700">{{ row.display }}</span>
-            <UiStatusPill v-else tone="warn" class="self-start">Not set</UiStatusPill>
-            <span v-if="row.scheduled != null" class="text-xs text-zinc-500">{{ row.scheduled }}</span>
-          </div>
-        </div>
-      </template>
+      <template #cell-setting="{ row }">{{ row.label }}</template>
       <template #cell-value="{ row }">
         <div v-if="row.display != null" class="flex flex-col">
           <span class="text-zinc-700">{{ row.display }}</span>

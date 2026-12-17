@@ -3,7 +3,7 @@ import type { TLoan, TLoanStatus } from "@wrs/contract/loan";
 
 import { IconIdentificationBadge } from "@/components";
 import { listLoans, rejectLoan } from "@/services/loan";
-import { type TOption, type TRowAction, OWNER_TABS } from "@/types";
+import { type TOption, type TRowAction, type TTableColumn, OWNER_TABS } from "@/types";
 
 type TStatusFilter = "all" | TLoanStatus;
 
@@ -25,10 +25,10 @@ const { data, isLoading, error, reload } = useResource((signal) => listLoans(que
 
 const rows = computed(() => data.value?.items ?? []);
 
-const columns = [
+const columns: TTableColumn[] = [
   { key: "employeeName", label: "Employee" },
   { key: "status", label: "Status" },
-  { key: "balance", label: "Balance", align: "right" as const },
+  { key: "balance", label: "Balance", align: "right", card: "aside" },
 ];
 
 const statusOptions: TOption<TStatusFilter>[] = [
@@ -83,21 +83,21 @@ function loanActions(loan: TLoan) {
   const actions: TRowAction[] = [];
 
   if (loan.status === "requested") {
-    actions.push({ label: "Release", variant: "primary", onSelect: () => (releaseLoan.value = loan) });
+    actions.push({ label: "Release", onSelect: () => (releaseLoan.value = loan) });
   }
 
   if (loan.status === "requested") {
-    actions.push({ label: "Reject", variant: "ghost", onSelect: () => (rejectTarget.value = loan) });
+    actions.push({ label: "Reject", onSelect: () => (rejectTarget.value = loan) });
   }
 
   if (loan.status === "released" || loan.status === "paid") {
-    actions.push({ label: "Schedule", variant: "ghost", onSelect: () => (scheduleLoan.value = loan) });
+    actions.push({ label: "Schedule", onSelect: () => (scheduleLoan.value = loan) });
   }
 
   const { authorizationFileId } = loan;
 
   if (authorizationFileId != null) {
-    actions.push({ label: "View IOU photo", variant: "ghost", onSelect: () => fileDownload.open(authorizationFileId) });
+    actions.push({ label: "View IOU photo", onSelect: () => fileDownload.open(authorizationFileId) });
   }
 
   return actions;

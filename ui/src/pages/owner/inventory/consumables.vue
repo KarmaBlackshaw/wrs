@@ -7,18 +7,12 @@ import { OWNER_TABS, type TRowAction } from "@/types";
 
 definePage({ meta: { title: "Consumables" } });
 
-const isWide = useMediaQuery("(min-width: 640px)");
-
-const columns = computed(() =>
-  isWide.value
-    ? [
-        { key: "name", label: "Consumable" },
-        { key: "kind", label: "Kind" },
-        { key: "onHand", label: "On hand", align: "right" as const },
-        { key: "status", label: "Status" },
-      ]
-    : [{ key: "name", label: "Consumable" }]
-);
+const columns = [
+  { key: "name", label: "Consumable" },
+  { key: "kind", label: "Kind" },
+  { key: "onHand", label: "On hand", align: "right" as const },
+  { key: "status", label: "Status" },
+];
 
 const { data, isLoading, error, reload } = useResource((signal) => listConsumables(signal));
 
@@ -67,13 +61,7 @@ function consumableActions(consumable: TConsumable): TRowAction[] {
       <template #actions>
         <UiButton @click="isAddOpen = true">Add consumable</UiButton>
       </template>
-      <template #cell-name="{ row }">
-        <span class="block">{{ row.name }}</span>
-        <span v-if="!isWide" class="mt-1 flex items-center gap-2 text-sm text-zinc-500">
-          {{ row.onHand }} {{ row.unit }}
-          <UiStatusPill :tone="STOCK_STATUS_TONE[row.stockStatus]">{{ STOCK_STATUS_LABEL[row.stockStatus] }}</UiStatusPill>
-        </span>
-      </template>
+      <template #cell-name="{ row }">{{ row.name }}</template>
       <template #cell-kind="{ row }">{{ CONSUMABLE_KIND_LABEL[row.kind] }}</template>
       <template #cell-onHand="{ row }">{{ row.onHand }} {{ row.unit }}</template>
       <template #cell-status="{ row }">

@@ -2,6 +2,7 @@
 import type { TTrip } from "@wrs/contract/trip";
 
 import { IconTruck } from "@/components";
+import { FILTER_FIELDS_CLASS } from "@/constants/layout";
 import { ROUTES, type TRowAction } from "@/types";
 
 definePage({ meta: { title: "Trips" } });
@@ -25,7 +26,7 @@ function tripActions({ id, status }: TTrip): TRowAction[] {
     return [{ label: "Reconcile", to: ROUTES.CASHIER.TRIPS.RECONCILE(id) }];
   }
 
-  return [{ label: "View", variant: "ghost", to: ROUTES.CASHIER.TRIPS.RECONCILE(id) }];
+  return [{ label: "View", to: ROUTES.CASHIER.TRIPS.RECONCILE(id) }];
 }
 </script>
 
@@ -43,12 +44,16 @@ function tripActions({ id, status }: TTrip): TRowAction[] {
       :row-actions="tripActions"
       @retry="reload"
     >
+      <template #filters>
+        <div :class="FILTER_FIELDS_CLASS">
+          <UiSelect v-model="status" label="Status" :options="TRIP_STATUS_FILTER_OPTIONS" data-qa="cashier-trips-filter-status" />
+          <UiSelect v-model="riderId" label="Rider" :options="riderFilterOptions" data-qa="cashier-trips-filter-rider" />
+          <UiField v-model="from" label="From" type="date" data-qa="cashier-trips-filter-from" />
+          <UiField v-model="to" label="To" type="date" data-qa="cashier-trips-filter-to" />
+        </div>
+      </template>
       <template #actions>
-        <UiSelect v-model="status" label="Status" :options="TRIP_STATUS_FILTER_OPTIONS" />
-        <UiSelect v-model="riderId" label="Rider" :options="riderFilterOptions" />
-        <UiField v-model="from" label="From" type="date" />
-        <UiField v-model="to" label="To" type="date" />
-        <UiButton :to="ROUTES.CASHIER.TRIPS.NEW">New load-out</UiButton>
+        <UiButton :to="ROUTES.CASHIER.TRIPS.NEW" data-qa="cashier-trips-new">New load-out</UiButton>
       </template>
       <template #cell-status="{ row }">
         <UiStatusPill :tone="TRIP_STATUS_TONE[row.status]">{{ TRIP_STATUS_LABEL[row.status] }}</UiStatusPill>

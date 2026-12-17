@@ -30,12 +30,9 @@ const handledColumns = [
   { key: "decisionReason", label: "Reason" },
 ];
 
-const narrowColumns = [{ key: "request", label: "Request" }];
-
 const route = useRoute();
 const toast = useToast();
 const confirmDialog = useConfirm();
-const isWide = useMediaQuery("(min-width: 640px)");
 
 const status = computed((): TApprovalStatus => (route.path === ROUTES.OWNER.APPROVALS_HANDLED ? "handled" : "pending"));
 const isPending = computed(() => status.value === "pending");
@@ -47,13 +44,7 @@ const { data, isLoading, error, reload } = useResource((signal) => listApprovals
   watch: [status, page],
 });
 
-const columns = computed(() => {
-  if (!isWide.value) {
-    return narrowColumns;
-  }
-
-  return isPending.value ? pendingColumns : handledColumns;
-});
+const columns = computed(() => (isPending.value ? pendingColumns : handledColumns));
 
 const emptyTitle = computed(() => (isPending.value ? "No pending approvals" : "Nothing handled yet"));
 
@@ -175,7 +166,6 @@ function pendingActions(approval: TApproval): TRowAction[] {
         {
           label: "Approve",
           icon: IconCheck,
-          variant: "primary",
           onSelect: () =>
             confirmThen(
               { title: "Approve void?", message: "This reverses the sale, its containers, deposits, stock and cash.", confirmLabel: "Approve void" },
@@ -190,7 +180,7 @@ function pendingActions(approval: TApproval): TRowAction[] {
       const { id } = approval.item;
 
       return [
-        { label: "Approve & release", icon: IconCheck, variant: "primary", onSelect: () => (loanApproval.value = approval) },
+        { label: "Approve & release", icon: IconCheck, onSelect: () => (loanApproval.value = approval) },
         rejectAction({ title: "Reject loan", confirmLabel: "Reject", successMessage: "Rejected", submit: (reason) => rejectLoan({ id, body: { reason } }) }),
       ];
     }
@@ -201,7 +191,6 @@ function pendingActions(approval: TApproval): TRowAction[] {
         {
           label: "Approve",
           icon: IconCheck,
-          variant: "primary",
           onSelect: () =>
             confirmThen(
               { title: `Waive deposits for ${customerName}?`, message: "Their deliveries will no longer collect container deposits.", confirmLabel: "Approve" },
@@ -225,7 +214,6 @@ function pendingActions(approval: TApproval): TRowAction[] {
         {
           label: "Approve",
           icon: IconCheck,
-          variant: "primary",
           onSelect: () =>
             confirmThen(
               { title: `Approve ${name}?`, message: "They become an active customer.", confirmLabel: "Approve" },
@@ -243,7 +231,6 @@ function pendingActions(approval: TApproval): TRowAction[] {
         actions.push({
           label: "Accept",
           icon: IconCheck,
-          variant: "primary",
           onSelect: () =>
             confirmThen(
               { title: "Keep what the rider recorded?", message: approval.item.summary, confirmLabel: "Accept" },
@@ -299,15 +286,6 @@ function approvalActions(approval: TApproval) {
     >
       <template #cell-request="{ row }">
         <span class="block">{{ requestLabel(row) }}</span>
-        <template v-if="!isWide">
-          <span class="block text-sm text-zinc-500">{{ row.requestedByName }} · {{ formatDateTime(row.createdAt) }}</span>
-          <span v-if="row.decision != null" class="flex flex-wrap items-center gap-2 text-sm text-zinc-500">
-            <UiStatusPill :tone="DECISION_TONE[row.decision]">{{ DECISION_LABEL[row.decision] }}</UiStatusPill>
-            <span v-if="row.decidedByName != null">{{ row.decidedByName }}</span>
-          </span>
-          <span v-if="row.decisionReason" class="block max-w-56 text-sm whitespace-normal text-zinc-500">{{ row.decisionReason }}</span>
-          <span v-for="line in detailLines(row)" :key="line" class="block max-w-56 text-sm whitespace-normal text-zinc-500">{{ line }}</span>
-        </template>
       </template>
       <template #cell-createdAt="{ row }">{{ formatDateTime(row.createdAt) }}</template>
       <template #cell-details="{ row }">
@@ -319,7 +297,7 @@ function approvalActions(approval: TApproval) {
         <UiStatusPill v-if="row.decision != null" :tone="DECISION_TONE[row.decision]">{{ DECISION_LABEL[row.decision] }}</UiStatusPill>
       </template>
       <template #cell-decisionReason="{ row }">
-        <span class="block max-w-64 text-sm whitespace-normal text-zinc-600">{{ row.decisionReason }}</span>
+        <span class="block text-sm whitespace-normal text-zinc-600">{{ row.decisionReason }}</span>
       </template>
       <template #empty>
         <UiEmptyState :title="emptyTitle" />

@@ -3,7 +3,7 @@ import type { TLocationKind, TMovementType } from "@wrs/contract/container";
 
 import { IconCube } from "@/components";
 import { listMovements } from "@/services/container";
-import { OWNER_TABS, type TOption } from "@/types";
+import { OWNER_TABS, type TOption, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Movement log" } });
 
@@ -12,11 +12,11 @@ type TLocationFilter = "all" | TLocationKind;
 
 const PAGE_SIZE = 20;
 
-const columns = [
+const columns: TTableColumn[] = [
   { key: "createdAt", label: "Date" },
-  { key: "type", label: "Movement" },
+  { key: "type", label: "Movement", card: "title" },
   { key: "containerType", label: "Type" },
-  { key: "qty", label: "Qty", align: "right" as const },
+  { key: "qty", label: "Qty", align: "right", card: "aside" },
   { key: "from", label: "From" },
   { key: "to", label: "To" },
   { key: "reason", label: "Reason" },

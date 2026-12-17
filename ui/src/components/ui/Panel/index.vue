@@ -21,7 +21,7 @@ const { bare = false } = defineProps<{
             {{ count }} {{ count === 1 ? "record" : "records" }}
           </span>
         </div>
-        <div v-if="$slots.actions" class="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto sm:shrink-0">
+        <div v-if="$slots.actions" class="flex w-full flex-col items-stretch gap-2 sm:ml-auto sm:w-auto sm:shrink-0 sm:flex-row sm:flex-wrap sm:items-center">
           <slot name="actions"></slot>
         </div>
       </div>

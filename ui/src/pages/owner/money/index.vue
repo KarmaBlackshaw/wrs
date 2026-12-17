@@ -3,16 +3,16 @@ import type { TCustomer } from "@wrs/contract/customer";
 
 import { IconWallet } from "@/components";
 import { getCreditAging } from "@/services/customer";
-import { OWNER_TABS, ROUTES } from "@/types";
+import { OWNER_TABS, ROUTES, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Credit aging" } });
 
 const router = useRouter();
 const { data, error, reload } = useResource((signal) => getCreditAging(signal));
 
-const columns = [
+const columns: TTableColumn[] = [
   { key: "name", label: "Customer" },
-  { key: "creditBalance", label: "Credit", align: "right" as const },
+  { key: "creditBalance", label: "Credit", align: "right", card: "aside" },
 ];
 
 const totalTone = computed(() => ((data.value?.grandTotal ?? 0) > 0 ? "danger" : "muted"));

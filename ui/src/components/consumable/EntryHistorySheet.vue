@@ -2,6 +2,7 @@
 import type { TConsumable } from "@wrs/contract/consumable";
 
 import { listStockEntries } from "@/services/stockEntry";
+import type { TTableColumn } from "@/types";
 
 const consumable = defineModel<TConsumable>("consumable");
 
@@ -25,10 +26,10 @@ const isOpen = computed({
   },
 });
 
-const columns = [
+const columns: TTableColumn[] = [
   { key: "createdAt", label: "When" },
-  { key: "kind", label: "Type" },
-  { key: "qty", label: "Qty", align: "right" as const },
+  { key: "kind", label: "Type", card: "title" },
+  { key: "qty", label: "Qty", align: "right", card: "aside" },
   { key: "byName", label: "By" },
 ];
 

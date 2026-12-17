@@ -68,13 +68,13 @@ async function submit() {
 </script>
 
 <template>
-  <UiEmptyState v-if="loadError != null" title="Couldn't load" :description="loadError.message">
+  <UiEmptyState v-if="loadError != null" class="mx-auto w-full max-w-xl" title="Couldn't load" :description="loadError.message">
     <template #action>
       <UiButton variant="secondary" @click="reload">Retry</UiButton>
     </template>
   </UiEmptyState>
 
-  <div v-else-if="trip != null" class="flex flex-col gap-4">
+  <div v-else-if="trip != null" class="mx-auto flex w-full max-w-xl flex-col gap-4">
     <UiPageHeader title="Receive return" :subtitle="`Loaded ${formatDateTime(trip.loadedAt)}`" :back="ROUTES.CASHIER.TRIPS.INDEX">
       <template #actions>
         <UiStatusPill :tone="TRIP_STATUS_TONE[trip.status]">{{ TRIP_STATUS_LABEL[trip.status] }}</UiStatusPill>
@@ -91,7 +91,7 @@ async function submit() {
     <template v-else>
       <UiCard v-for="line in trip.lines" :key="line.productId" :title="line.productName">
         <p class="text-sm text-zinc-500">Loaded {{ line.loaded }}, expected {{ line.expectedFull }} full, {{ line.emptiesCollected }} empty</p>
-        <div class="mt-3 grid grid-cols-2 gap-3">
+        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <UiStepper
             label="Full returned"
             :model-value="counted[line.productId]?.full ?? 0"
@@ -121,5 +121,5 @@ async function submit() {
     </template>
   </div>
 
-  <UiPageHeader v-else-if="isLoading" title="Receive return" :back="ROUTES.CASHIER.TRIPS.INDEX" />
+  <UiPageHeader v-else-if="isLoading" class="mx-auto w-full max-w-xl" title="Receive return" :back="ROUTES.CASHIER.TRIPS.INDEX" />
 </template>

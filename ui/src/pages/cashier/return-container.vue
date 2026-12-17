@@ -66,7 +66,7 @@ async function confirm() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div class="mx-auto flex w-full max-w-xl flex-col gap-4">
     <UiPageHeader title="Return container" />
 
     <UiEmptyState v-if="drawerError != null" title="Couldn't load" :description="drawerError.message">

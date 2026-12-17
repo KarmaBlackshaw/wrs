@@ -2,6 +2,7 @@
 import type { TProduct } from "@wrs/contract/product";
 
 import { listProductPrices } from "@/services/product";
+import type { TTableColumn } from "@/types";
 
 const product = defineModel<TProduct>("product");
 
@@ -21,9 +22,9 @@ const isOpen = computed({
   },
 });
 
-const columns = [
+const columns: TTableColumn[] = [
   { key: "effectiveFrom", label: "Effective" },
-  { key: "amount", label: "Price", align: "right" as const },
+  { key: "amount", label: "Price", align: "right", card: "aside" },
 ];
 
 function isScheduled(effectiveFrom: string) {

@@ -36,7 +36,7 @@ const tiles = computed(() =>
     <UiEmptyState v-if="error != null" title="Couldn't load" :description="error.message">
       <template #action><UiButton variant="secondary" @click="reload">Retry</UiButton></template>
     </UiEmptyState>
-    <div v-else class="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4" :aria-busy="isLoading">
+    <div v-else data-qa="reports-hub-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-3 xl:grid-cols-4" :aria-busy="isLoading">
       <RouterLink
         v-for="report in tiles"
         :key="report.slug"

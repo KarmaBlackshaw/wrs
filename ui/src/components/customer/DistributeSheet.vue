@@ -27,16 +27,10 @@ const title = computed(() => `Distribute ${customerIds.length} customers`);
 const targetIds = ref<string[]>([]);
 const proposal = ref<TDistributeProposal>();
 
-const isWide = useMediaQuery("(min-width: 640px)");
-
-const proposalColumns = computed(() =>
-  isWide.value
-    ? [
-        { key: "customerName", label: "Customer" },
-        { key: "toRiderId", label: "Rider" },
-      ]
-    : [{ key: "customerName", label: "Customer" }]
-);
+const proposalColumns = [
+  { key: "customerName", label: "Customer" },
+  { key: "toRiderId", label: "Rider" },
+];
 
 const targetOptions = computed(() => riderOptions.value.filter(({ value }) => value !== excludedRiderId && value !== me.value?.id));
 
@@ -107,7 +101,6 @@ async function confirm() {
             <span class="font-medium text-zinc-900">{{ row.customerName }}</span>
             <span class="text-xs text-zinc-500">From {{ row.fromRiderName ?? "Open" }}</span>
           </div>
-          <UiSelect v-if="!isWide" v-model="row.toRiderId" :label="`Rider for ${row.customerName}`" :options="targetOptions" />
         </div>
       </template>
       <template #cell-toRiderId="{ row }">

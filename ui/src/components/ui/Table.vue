@@ -1,4 +1,7 @@
 <script setup lang="ts" generic="T extends Record<string, unknown>">
+import { TABLE_ACTIONS_KEY, TABLE_CELL_PASSTHROUGH_CLASS } from "@/constants/table";
+import type { TTableColumn } from "@/types";
+
 const {
   columns,
   rows,
@@ -8,7 +11,7 @@ const {
   ariaLabel = "Table",
   stickyFirstColumn = false,
 } = defineProps<{
-  columns: { key: string; label: string; align?: "left" | "right" }[];
+  columns: TTableColumn[];
   rows: T[];
   rowKey: (row: T) => string | number;
   clickable?: boolean;
@@ -21,14 +24,12 @@ const emit = defineEmits<{
   "row-click": [row: T];
 }>();
 
-const ACTIONS_KEY = "actions";
-
 function isActive(row: T) {
   return activeKey != null && rowKey(row) === activeKey;
 }
 
 function stickyClass(key: string, isHeader: boolean) {
-  if (key === ACTIONS_KEY) {
+  if (key === TABLE_ACTIONS_KEY) {
     return `sticky right-0 z-10 shadow-[-8px_0_8px_-8px_rgb(0_0_0/0.12)] ${isHeader ? "bg-white" : ""}`;
   }
 
@@ -37,15 +38,10 @@ function stickyClass(key: string, isHeader: boolean) {
 
 function cellClass(key: string, row: T) {
   const isFirst = key === columns[0]?.key;
-  const isSticky = key === ACTIONS_KEY || (stickyFirstColumn && isFirst);
+  const isSticky = key === TABLE_ACTIONS_KEY || (stickyFirstColumn && isFirst);
   const background = isActive(row) ? "bg-brand-50" : clickable ? "bg-white group-hover:bg-zinc-50" : "bg-white";
 
-  return [
-    isSticky ? background : "",
-    stickyClass(key, false),
-    isFirst ? "" : "pointer-events-none z-10 [&_:is(a,button,input,select,textarea)]:pointer-events-auto",
-    isFirst || isSticky ? "" : "relative",
-  ];
+  return [isSticky ? background : "", stickyClass(key, false), isFirst ? "" : TABLE_CELL_PASSTHROUGH_CLASS, isFirst || isSticky ? "" : "relative"];
 }
 </script>
 
@@ -80,6 +76,7 @@ function cellClass(key: string, row: T) {
           v-for="row in rows"
           :key="rowKey(row)"
           class="group relative"
+          :data-qa="`data-table-row-${rowKey(row)}`"
           :class="[clickable ? 'transition-colors hover:bg-zinc-50' : '', isActive(row) ? 'bg-brand-50 hover:bg-brand-50' : '']"
           :aria-current="isActive(row) ? 'true' : undefined"
         >

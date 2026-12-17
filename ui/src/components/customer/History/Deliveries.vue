@@ -2,6 +2,7 @@
 import type { TDelivery } from "@wrs/contract/trip";
 
 import { listDeliveries } from "@/services/delivery";
+import type { TTableColumn } from "@/types";
 
 const { customerId } = defineProps<{ customerId: string }>();
 
@@ -10,11 +11,11 @@ const { page, clampTo, data, rows, isLoading, error, reload } = useCustomerHisto
   { customerId: () => customerId, pageKey: "deliveriesPage" }
 );
 
-const columns = [
+const columns: TTableColumn[] = [
   { key: "date", label: "Date" },
-  { key: "rider", label: "Rider" },
+  { key: "rider", label: "Rider", card: "title" },
   { key: "products", label: "Products" },
-  { key: "amount", label: "Amount" },
+  { key: "amount", label: "Amount", card: "aside" },
   { key: "payment", label: "Payment" },
   { key: "status", label: "Status" },
 ];

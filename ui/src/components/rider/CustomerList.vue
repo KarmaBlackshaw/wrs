@@ -97,9 +97,7 @@ async function release(customer: TCustomer) {
 }
 
 function rowActions(customer: TCustomer): TRowAction[] {
-  return customer.riderId != null && customer.riderId === authStore.me?.id
-    ? [{ label: "Release", variant: "secondary", onSelect: () => release(customer) }]
-    : [];
+  return customer.riderId != null && customer.riderId === authStore.me?.id ? [{ label: "Release", onSelect: () => release(customer) }] : [];
 }
 </script>
 
@@ -122,7 +120,7 @@ function rowActions(customer: TCustomer): TRowAction[] {
     </template>
     <template #cell-name="{ row }">
       <span class="block">{{ fullName(row) }}</span>
-      <span class="block max-w-72 text-sm whitespace-normal text-zinc-500">{{ row.phone }} · {{ row.address }}</span>
+      <span class="block text-sm whitespace-normal text-zinc-500">{{ row.phone }} · {{ row.address }}</span>
       <span class="mt-1 flex flex-wrap gap-1">
         <UiStatusPill v-if="row.status === 'pending'" tone="neutral">Pending</UiStatusPill>
         <UiStatusPill v-if="dueOf(row) === 'due'" tone="warn">Due</UiStatusPill>

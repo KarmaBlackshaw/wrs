@@ -2,18 +2,19 @@
 import type { TTrip } from "@wrs/contract/trip";
 
 import { IconTruck } from "@/components";
-import { ROUTES } from "@/types";
+import { FILTER_FIELDS_CLASS } from "@/constants/layout";
+import { ROUTES, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Trips" } });
 
 const router = useRouter();
 const { status, riderId, from, to, page, clampTo, data, isLoading, error, reload, riderFilterOptions, pageSize } = useTripList();
 
-const columns = [
+const columns: TTableColumn[] = [
   { key: "rider", label: "Rider" },
-  { key: "expectedCash", label: "Expected cash", align: "right" as const },
-  { key: "cashRemitted", label: "Remitted", align: "right" as const },
-  { key: "cashVariance", label: "Variance", align: "right" as const },
+  { key: "expectedCash", label: "Expected cash", align: "right" },
+  { key: "cashRemitted", label: "Remitted", align: "right" },
+  { key: "cashVariance", label: "Variance", align: "right", card: "aside" },
 ];
 
 function openTrip({ id }: TTrip) {
@@ -36,11 +37,13 @@ function openTrip({ id }: TTrip) {
       @row-click="openTrip"
       @retry="reload"
     >
-      <template #actions>
-        <UiSelect v-model="status" label="Status" :options="TRIP_STATUS_FILTER_OPTIONS" />
-        <UiSelect v-model="riderId" label="Rider" :options="riderFilterOptions" />
-        <UiField v-model="from" label="From" type="date" />
-        <UiField v-model="to" label="To" type="date" />
+      <template #filters>
+        <div :class="FILTER_FIELDS_CLASS">
+          <UiSelect v-model="status" data-qa="owner-trips-filter-status" label="Status" :options="TRIP_STATUS_FILTER_OPTIONS" />
+          <UiSelect v-model="riderId" data-qa="owner-trips-filter-rider" label="Rider" :options="riderFilterOptions" />
+          <UiField v-model="from" data-qa="owner-trips-filter-from" label="From" type="date" />
+          <UiField v-model="to" data-qa="owner-trips-filter-to" label="To" type="date" />
+        </div>
       </template>
       <template #cell-rider="{ row }">
         <div class="flex flex-col items-start gap-1">

@@ -1,8 +1,11 @@
 <script setup lang="ts" generic="T extends Record<string, unknown>">
-import type { TRowAction, TTab } from "@/types";
+import { breakpointsTailwind } from "@vueuse/core";
+
+import { TABLE_ACTIONS_COLUMN } from "@/constants/table";
+import type { TRowAction, TTab, TTableColumn } from "@/types";
 
 const { columns, rows, rowActions, total, isLoading, error, bare, rowLabel } = defineProps<{
-  columns: { key: string; label: string; align?: "left" | "right" }[];
+  columns: TTableColumn[];
   rows: T[];
   rowKey: (row: T) => string | number;
   clickable?: boolean;
@@ -23,10 +26,9 @@ const emit = defineEmits<{
   retry: [];
 }>();
 
-const allColumns = computed(() => (rowActions ? [...columns, { key: "actions", label: "", align: "right" as const }] : columns));
+const allColumns = computed(() => (rowActions ? [...columns, TABLE_ACTIONS_COLUMN] : columns));
 const count = computed(() => (isLoading || error ? undefined : (total ?? rows.length)));
-const isWide = useMediaQuery("(min-width: 640px)");
-const collapsed = computed(() => !isWide.value || rows.some((row) => (rowActions?.(row).length ?? 0) > 2));
+const isTableLayout = useBreakpoints(breakpointsTailwind).greaterOrEqual("md");
 </script>
 
 <template>
@@ -40,7 +42,7 @@ const collapsed = computed(() => !isWide.value || rows.some((row) => (rowActions
     <div :aria-busy="isLoading">
       <UiEmptyState v-if="error" title="Couldn't load" :description="error">
         <template #action>
-          <UiButton variant="secondary" @click="emit('retry')">Retry</UiButton>
+          <UiButton variant="secondary" data-qa="data-table-retry" @click="emit('retry')">Retry</UiButton>
         </template>
       </UiEmptyState>
       <template v-else>
@@ -49,6 +51,8 @@ const collapsed = computed(() => !isWide.value || rows.some((row) => (rowActions
         </div>
         <div v-else :class="{ 'opacity-60': isLoading }">
           <UiTable
+            v-if="isTableLayout"
+            data-qa="data-table-table"
             :columns="allColumns"
             :rows="rows"
             :row-key="rowKey"
@@ -60,12 +64,32 @@ const collapsed = computed(() => !isWide.value || rows.some((row) => (rowActions
               <slot :name="`cell-${column.key}`" :row="row">{{ row[column.key] }}</slot>
             </template>
             <template v-if="rowActions" #cell-actions="{ row }">
-              <UiDataTableRowActions :actions="rowActions(row)" :collapsed="collapsed" :label="rowLabel?.(row)" />
+              <UiDataTableRowActions v-if="rowActions(row).length > 0" :actions="rowActions(row)" :label="rowLabel?.(row)" />
             </template>
             <template #empty>
               <slot name="empty"></slot>
             </template>
           </UiTable>
+          <UiDataTableCardList
+            v-else
+            data-qa="data-table-cards"
+            :columns="allColumns"
+            :rows="rows"
+            :row-key="rowKey"
+            :clickable="clickable"
+            :active-key="activeKey"
+            @row-click="(row) => emit('row-click', row)"
+          >
+            <template v-for="column in columns" :key="column.key" #[`cell-${column.key}`]="{ row }">
+              <slot :name="`cell-${column.key}`" :row="row">{{ row[column.key] }}</slot>
+            </template>
+            <template v-if="rowActions" #cell-actions="{ row }">
+              <UiDataTableRowActions v-if="rowActions(row).length > 0" :actions="rowActions(row)" :label="rowLabel?.(row)" />
+            </template>
+            <template #empty>
+              <slot name="empty"></slot>
+            </template>
+          </UiDataTableCardList>
         </div>
         <div v-if="$slots.footer" class="border-t border-zinc-200 px-5 py-3">
           <slot name="footer"></slot>

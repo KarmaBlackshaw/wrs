@@ -1,20 +1,21 @@
 <script setup lang="ts">
 import { IconWallet } from "@/components";
+import { FILTER_FIELDS_CLASS } from "@/constants/layout";
 import { listDrawerSessions } from "@/services/drawer";
 import { listEmployeeOptions } from "@/services/employee";
-import { OWNER_TABS } from "@/types";
+import { OWNER_TABS, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Cash sessions" } });
 
 const PAGE_SIZE = 20;
 
-const columns = [
+const columns: TTableColumn[] = [
   { key: "cashier", label: "Cashier" },
   { key: "opened", label: "Opened" },
-  { key: "opening", label: "Opening", align: "right" as const },
-  { key: "expected", label: "Expected", align: "right" as const },
-  { key: "counted", label: "Counted", align: "right" as const },
-  { key: "variance", label: "Variance", align: "right" as const },
+  { key: "opening", label: "Opening", align: "right" },
+  { key: "expected", label: "Expected", align: "right" },
+  { key: "counted", label: "Counted", align: "right" },
+  { key: "variance", label: "Variance", align: "right", card: "aside" },
 ];
 
 const from = useRouteQuery("from", toManila(Date.now()).subtract(29, "day").format("YYYY-MM-DD"), { mode: "push" });
@@ -63,10 +64,12 @@ const cashierFilterOptions = computed(() => [
       :row-key="(row) => row.id"
       @retry="reload"
     >
-      <template #actions>
-        <UiField v-model="from" label="From" type="date" />
-        <UiField v-model="to" label="To" type="date" />
-        <UiSelect v-model="cashierId" label="Cashier" :options="cashierFilterOptions" />
+      <template #filters>
+        <div :class="FILTER_FIELDS_CLASS">
+          <UiField v-model="from" data-qa="owner-cash-sessions-filter-from" label="From" type="date" />
+          <UiField v-model="to" data-qa="owner-cash-sessions-filter-to" label="To" type="date" />
+          <UiSelect v-model="cashierId" data-qa="owner-cash-sessions-filter-cashier" label="Cashier" :options="cashierFilterOptions" />
+        </div>
       </template>
       <template #cell-cashier="{ row }">{{ row.cashierName }}</template>
       <template #cell-opened="{ row }">{{ formatDateTime(row.openedAt) }}</template>
