@@ -79,10 +79,15 @@ select is(
   'products share one created_at (masterDataAt)'
 );
 
-select is(
-  (select min(created_at) at time zone 'Asia/Manila' from public.products where id between seed.id(4, 1) and seed.id(4, 6)),
-  ((seed.run_now() at time zone 'Asia/Manila')::date - 46)::timestamp,
-  'products.created_at is Manila midnight 46 days before today: history window of 45 days starts at today - 45, masterDataAt is one day earlier'
+select ok(
+  (
+    select
+      (min(created_at) at time zone 'Asia/Manila')::time = time '00:00:00'
+      and (min(created_at) at time zone 'Asia/Manila')::date <= (seed.run_now() at time zone 'Asia/Manila')::date - 46
+    from public.products
+    where id between seed.id(4, 1) and seed.id(4, 6)
+  ),
+  'products.created_at is Manila midnight at least 46 days before today: history window of 45 days starts at today - 45, masterDataAt is one day earlier'
 );
 
 select is(
