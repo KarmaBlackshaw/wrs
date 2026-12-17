@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(30);
+select plan(32);
 
 create temp table storage_fixtures (
   label text primary key,
@@ -107,6 +107,11 @@ values
   ('files', pg_temp.object_name('foreign'), pg_temp.fixture_id('other')::text),
   ('files', pg_temp.object_name('orphan'), null);
 
+insert into public.files (id, original_name, mime, size, uploaded_by)
+values
+  (pg_temp.object_name('uploaded')::uuid, 'uploaded.png', 'image/png', 1, pg_temp.fixture_id('uploader')),
+  (pg_temp.object_name('foreign')::uuid, 'foreign.png', 'image/png', 1, pg_temp.fixture_id('other'));
+
 select is(
   (select jsonb_build_object('id', b.id, 'name', b.name, 'public', b.public, 'size', b.file_size_limit) from storage.buckets b where b.id = 'files'),
   '{"id":"files","name":"files","public":false,"size":10485760}'::jsonb,
@@ -121,8 +126,8 @@ select is(
 
 select is(
   (select string_agg(p.cmd, ',' order by p.cmd) from pg_policies p where p.schemaname = 'storage' and p.tablename = 'objects' and coalesce(p.qual, '') || coalesce(p.with_check, '') like '%bucket_id = ''files''%'),
-  'INSERT,SELECT,SELECT',
-  'bucket files has one INSERT policy and two SELECT policies (files_select, files_attached_select), no UPDATE or DELETE policy'
+  'DELETE,INSERT,SELECT,SELECT',
+  'bucket files has one INSERT policy, two SELECT policies (files_select, files_attached_select) and one DELETE policy (files_unregistered_delete), no UPDATE policy'
 );
 
 select is(
@@ -194,12 +199,14 @@ select throws_ok(
 );
 
 select is(pg_temp.update_count(pg_temp.object_name('uploaded')), 0::bigint, 'uploader updates 0 rows of own object (no UPDATE policy)');
-select is(pg_temp.delete_count(pg_temp.object_name('uploaded')), 0::bigint, 'uploader deletes 0 rows of own object (no DELETE policy)');
+select is(pg_temp.delete_count(pg_temp.object_name('uploaded')), 0::bigint, 'uploader deletes 0 rows of own object (DELETE is owner-only)');
+select is(pg_temp.delete_count(pg_temp.object_name('orphan')), 0::bigint, 'cashier deletes 0 rows of an unregistered object (DELETE is owner-only)');
 
 select pg_temp.as_employee(pg_temp.fixture_id('owner'), 'owner');
 
 select is(pg_temp.update_count(pg_temp.object_name('uploaded')), 0::bigint, 'owner updates 0 rows (no UPDATE policy for any role)');
-select is(pg_temp.delete_count(pg_temp.object_name('uploaded')), 0::bigint, 'owner deletes 0 rows (no DELETE policy for any role)');
+select is(pg_temp.delete_count(pg_temp.object_name('uploaded')), 0::bigint, 'owner deletes 0 rows of a registered object (files_unregistered_delete needs no public.files row)');
+select is(pg_temp.delete_count(pg_temp.object_name('orphan')), 1::bigint, 'owner deletes an unregistered object (a removed receipt photo)');
 
 select pg_temp.as_employee(pg_temp.fixture_id('inactive'), 'owner');
 

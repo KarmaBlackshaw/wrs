@@ -12,3 +12,7 @@ export async function uploadFile(file: File) {
 export function getFileBlob(id: string) {
   return unwrapStorage(supabase.storage.from("files").download(id));
 }
+
+export function removeFile(id: string) {
+  return unwrapStorage(supabase.storage.from("files").remove([id]));
+}

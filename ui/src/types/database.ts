@@ -19,6 +19,7 @@ import type { TPayRun, TPayRunDetail, TPayslip } from "@wrs/contract/payroll";
 import type { TCustomerPrice, TCustomerPriceRemoved, TCustomerPricing, TCustomerTypeResult, TPriceTier, TPriceTierRemoved } from "@wrs/contract/pricing";
 import type { TPrice, TProduct } from "@wrs/contract/product";
 import type { TPurchaseOrder, TPurchaseOrderDetail } from "@wrs/contract/purchaseOrder";
+import type { TReceipt, TReceiptBusiness, TReceiptOptions, TReceiptPage, TReceiptReport, TReceiptSubcategory, TReceiptTag } from "@wrs/contract/receipt";
 import type { TCreditAdjustment, TLedgerPage, TReceivablePage, TStatement } from "@wrs/contract/receivable";
 import type { TDashboard, TDigestDay, TReportSummary, TReportTable } from "@wrs/contract/report";
 import type { TSalesPage, TWalkInSale, TWalkInSaleQuote } from "@wrs/contract/sale";
@@ -40,6 +41,7 @@ export type TApiReturns = {
   approve_customer: TCustomer;
   approve_void: TVoid;
   approve_waiver_request: TWaiverRequest;
+  authorize_receipt_scan: { fileId: string; mime: string };
   cancel_purchase_order: TPurchaseOrderDetail;
   close_drawer: TDrawerSession;
   close_purchase_order: TPurchaseOrderDetail;
@@ -64,6 +66,10 @@ export type TApiReturns = {
   create_price: TPrice;
   create_product: TProduct;
   create_purchase_order: TPurchaseOrderDetail;
+  create_receipt: TReceipt;
+  create_receipt_business: TReceiptBusiness;
+  create_receipt_category: TReceiptSubcategory;
+  create_receipt_tag: TReceiptTag;
   create_setting: TSettingEntry;
   create_variation: TProduct;
   create_shortage: TShortage;
@@ -75,6 +81,10 @@ export type TApiReturns = {
   create_water_reading: TWaterReading;
   delete_attachment: TAttachment;
   delete_expense: TExpense;
+  delete_receipt: { fileId: string | null };
+  delete_receipt_business: null;
+  delete_receipt_category: null;
+  delete_receipt_tag: null;
   dismiss_pay_run_shortage: TPayRunDetail;
   exclude_pay_run_shortage: TPayRunDetail;
   finalize_pay_run: TPayRunDetail;
@@ -94,6 +104,8 @@ export type TApiReturns = {
   get_my_payslip: TPayslip;
   get_pay_run: TPayRunDetail;
   get_purchase_order: TPurchaseOrderDetail;
+  get_receipt: TReceipt;
+  get_receipt_report: TReceiptReport;
   get_report: TReportTable;
   get_trip: TTripDetail;
   list_approvals: TPage<TApproval>;
@@ -123,6 +135,8 @@ export type TApiReturns = {
   list_product_prices: TPrice[];
   list_products: TProduct[];
   list_purchase_orders: TPage<TPurchaseOrder>;
+  list_receipt_options: TReceiptOptions;
+  list_receipts: TReceiptPage;
   list_receivables: TReceivablePage;
   list_report_summaries: TReportSummary[];
   list_sales: TSalesPage;
@@ -170,6 +184,10 @@ export type TApiReturns = {
   update_pay_line_days: TPayRunDetail;
   update_product: TProduct;
   update_purchase_order: TPurchaseOrderDetail;
+  update_receipt: TReceipt;
+  update_receipt_business: TReceiptBusiness;
+  update_receipt_category: TReceiptSubcategory;
+  update_receipt_tag: TReceiptTag;
   update_supplier: TSupplier;
   void_sync_conflict: TSyncConflict;
 };

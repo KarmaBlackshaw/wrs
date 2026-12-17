@@ -51,4 +51,9 @@ export const ERROR_CODES = [
   "supplier.duplicate_name",
   "purchase_order.invalid_status",
   "purchase_order.over_receipt",
+  "receipt.duplicate_name",
+  "receipt.business_in_use",
+  "receipt.report_too_large",
+  "receipt.scan_unavailable",
+  "receipt.unreadable",
 ] as const;

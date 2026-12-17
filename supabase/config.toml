@@ -10,3 +10,6 @@ major_version = 17
 [db.seed]
 enabled = true
 sql_paths = ["./seed/00_framework.sql", "./seed/reference/*.sql", "./seed/history/*.sql", "./seed/99_run_history.sql"]
+
+[functions.scan-receipt]
+verify_jwt = false
