@@ -18,7 +18,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(recordReceivablePayment, { inline: ["validation", "payment.over_balance"] });
+const { run, isRunning, error } = useAction(recordReceivablePayment, { inline: ["validation", "payment.over_balance"], onQueued: () => (open.value = false) });
 
 const amountDraft = ref<number>();
 const methodDraft = ref<TPaymentMethod>("cash");

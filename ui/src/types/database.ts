@@ -26,7 +26,7 @@ import type { TSalesPage, TWalkInSale, TWalkInSaleQuote } from "@wrs/contract/sa
 import type { TSettingEntry } from "@wrs/contract/setting";
 import type { TShortage } from "@wrs/contract/shortage";
 import type { TSupplier, TSupplierOption } from "@wrs/contract/supplier";
-import type { TSyncConflict, TSyncPushResult, TSyncSnapshot } from "@wrs/contract/sync";
+import type { TOfflineFunctions, TSyncConflict, TSyncPushResult, TSyncSnapshot } from "@wrs/contract/sync";
 import type { TDelivery, TTrip, TTripDetail } from "@wrs/contract/trip";
 import type { TVoid } from "@wrs/contract/void";
 import type { TLabTest, TWaterReading } from "@wrs/contract/water";
@@ -102,6 +102,7 @@ export type TApiReturns = {
   get_me: TMe;
   get_me_summary: TMeSummary;
   get_my_payslip: TPayslip;
+  get_offline_functions: TOfflineFunctions;
   get_pay_run: TPayRunDetail;
   get_purchase_order: TPurchaseOrderDetail;
   get_receipt: TReceipt;

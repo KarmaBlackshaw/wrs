@@ -1,11 +1,12 @@
 import type { TErrorCode } from "@wrs/contract/common";
 
-import { ApiError } from "@/lib/apiError";
+import { ApiError, QueuedError } from "@/lib/apiError";
 
-export function useAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>, options: { inline?: TErrorCode[] } = {}) {
+export function useAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>, options: { inline?: TErrorCode[]; onQueued?: (...args: A) => void } = {}) {
   const toast = useToast();
   const isRunning = ref(false);
   const error = shallowRef<ApiError>();
+  const isQueued = ref(false);
 
   async function run(...args: A) {
     if (isRunning.value) {
@@ -14,10 +15,19 @@ export function useAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>
 
     isRunning.value = true;
     error.value = undefined;
+    isQueued.value = false;
 
     try {
       return await fn(...args);
     } catch (caught) {
+      if (caught instanceof QueuedError) {
+        isQueued.value = true;
+        toast.show(caught.message, "info");
+        options.onQueued?.(...args);
+
+        return undefined;
+      }
+
       if (!(caught instanceof ApiError)) {
         throw caught;
       }
@@ -40,5 +50,5 @@ export function useAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>
     error.value = undefined;
   }
 
-  return { run, reset, isRunning: readonly(isRunning), error: shallowReadonly(error) };
+  return { run, reset, isRunning: readonly(isRunning), isQueued: readonly(isQueued), error: shallowReadonly(error) };
 }

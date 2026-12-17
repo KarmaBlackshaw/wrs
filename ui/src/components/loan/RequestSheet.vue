@@ -8,7 +8,7 @@ const open = defineModel<boolean>("open", { default: false });
 const emit = defineEmits<{ submit: [loan: TLoan] }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(requestLoan, { inline: ["loan.over_max", "validation"] });
+const { run, isRunning, error } = useAction(requestLoan, { inline: ["loan.over_max", "validation"], onQueued: () => (open.value = false) });
 
 const requestType = ref<TLoanType>("advance");
 const amount = ref(0);

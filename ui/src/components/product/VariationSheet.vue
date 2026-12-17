@@ -10,7 +10,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createVariation, { inline: ["validation"] });
+const { run, isRunning, error } = useAction(createVariation, { inline: ["validation"], onQueued: () => (product.value = undefined) });
 
 const label = ref("");
 const price = ref<number>();

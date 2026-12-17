@@ -11,7 +11,7 @@ const toast = useToast();
 const tripId = route.params.id;
 
 const { data: trip, isLoading, error: loadError, reload } = useResource((signal) => getTrip(tripId, signal));
-const { run, isRunning, error } = useAction(receiveTrip, { inline: ["trip.not_returning", "drawer.not_open"] });
+const { run, isRunning, isQueued, error } = useAction(receiveTrip, { inline: ["trip.not_returning", "drawer.not_open"] });
 
 const counted = ref<Record<string, { full: number; empty: number }>>({});
 const cashAmount = ref(0);
@@ -62,7 +62,10 @@ async function submit() {
     return;
   }
 
-  toast.show("Saved");
+  if (!isQueued.value) {
+    toast.show("Saved");
+  }
+
   router.push(ROUTES.CASHIER.TRIPS.INDEX);
 }
 </script>

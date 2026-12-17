@@ -81,9 +81,9 @@ async function approve() {
     return;
   }
 
-  await approveAction.run(customer.value.id);
+  const approved = await approveAction.run(customer.value.id);
 
-  if (approveAction.error.value != null) {
+  if (approved == null) {
     return;
   }
 
@@ -107,9 +107,9 @@ async function toggleWaive() {
     return;
   }
 
-  await waiverAction.run({ id, body: { waived: !depositWaived } });
+  const updated = await waiverAction.run({ id, body: { waived: !depositWaived } });
 
-  if (waiverAction.error.value != null) {
+  if (updated == null) {
     return;
   }
 

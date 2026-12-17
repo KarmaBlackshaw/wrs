@@ -387,6 +387,8 @@ export const test = qaTest.extend<
     async ({ page, qaApi }, use, testInfo) => {
       const mock = createSupabaseMock();
 
+      mock.rpc("get_offline_functions", "sync/offline-functions");
+
       await page.route(
         (url) => SUPABASE_PATH.test(url.pathname) && qaApi != null,
         (route) => mock.handle(route)

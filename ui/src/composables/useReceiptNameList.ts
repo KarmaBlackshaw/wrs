@@ -19,9 +19,14 @@ export function useReceiptNameList({
     run: runCreate,
     isRunning: isCreating,
     error: createError,
-  } = useAction(create, { inline: ["receipt.duplicate_name", "reference.not_found", "validation"] });
-  const { run: runUpdate, isRunning: isUpdating, error: updateError } = useAction(update, { inline: ["receipt.duplicate_name", "validation"] });
-  const { run: runRemove, error: removeError } = useAction(remove);
+  } = useAction(create, { inline: ["receipt.duplicate_name", "reference.not_found", "validation"], onQueued: closeSheet });
+
+  const {
+    run: runUpdate,
+    isRunning: isUpdating,
+    error: updateError,
+  } = useAction(update, { inline: ["receipt.duplicate_name", "validation"], onQueued: closeSheet });
+  const { run: runRemove, isQueued: isRemoveQueued, error: removeError } = useAction(remove);
 
   const isSheetOpen = ref(false);
   const editing = ref<{ id: string; name: string }>();
@@ -29,6 +34,10 @@ export function useReceiptNameList({
 
   const isRunning = computed(() => isCreating.value || isUpdating.value);
   const error = computed(() => (editing.value ? updateError.value : createError.value));
+  function closeSheet() {
+    isSheetOpen.value = false;
+  }
+
   const sheetTitle = computed(() => (editing.value ? `Rename ${noun}` : `Add ${noun}`));
   const initialName = computed(() => editing.value?.name ?? "");
 
@@ -65,7 +74,7 @@ export function useReceiptNameList({
 
     await runRemove(row.id);
 
-    if (removeError.value != null) {
+    if (removeError.value != null || isRemoveQueued.value) {
       return;
     }
 

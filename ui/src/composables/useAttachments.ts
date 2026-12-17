@@ -1,11 +1,11 @@
 import type { TAttachment, TAttachmentTarget } from "@wrs/contract/attachment";
 
 import { createAttachment, deleteAttachment, listAttachments } from "@/services/attachment";
-import { uploadFile } from "@/services/file";
 
 export function useAttachments(target: () => TAttachmentTarget) {
   const toast = useToast();
   const { confirm } = useConfirm();
+  const syncStore = useSyncStore();
 
   const { data, isLoading, error, reload } = useResource((signal) => listAttachments(target(), signal), {
     watch: [() => target().recordType, () => target().recordId],
@@ -18,7 +18,7 @@ export function useAttachments(target: () => TAttachmentTarget) {
   const canAdd = computed(() => data.value?.canAdd ?? false);
 
   async function attachFile(file: File) {
-    const uploaded = await uploadFile(file);
+    const uploaded = await syncStore.uploadFile(file);
 
     return createAttachment({ ...target(), fileId: uploaded.id });
   }

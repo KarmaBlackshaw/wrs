@@ -30,6 +30,8 @@ import {
 import { REPORTS } from "@/constants/reports";
 import { OWNER_TABS, ROUTES } from "@/types";
 
+useSyncSession();
+
 const reportTabs = [
   { label: "Daily digest", to: ROUTES.OWNER.DIGEST },
   ...REPORTS.map((report) => ({ label: report.title, to: ROUTES.OWNER.REPORT(report.slug) })),
@@ -54,5 +56,9 @@ const items = [
 
 <template>
   <LayoutOfflineBanner />
-  <LayoutShell :items="items" :home="ROUTES.OWNER.INDEX" />
+  <LayoutShell :items="items" :home="ROUTES.OWNER.INDEX">
+    <template #header-extra>
+      <SyncStatusPill />
+    </template>
+  </LayoutShell>
 </template>

@@ -17,7 +17,7 @@ const { types } = storeToRefs(containerTypeStore);
 containerTypeStore.load();
 
 const { data: holdings, error, isLoading, reload } = useResource((signal) => listHoldings({ locationKind: "station" }, signal));
-const { run, isRunning } = useAction(createCounts);
+const { run, isRunning } = useAction(createCounts, { onQueued: () => router.push(ROUTES.CASHIER.INDEX) });
 
 const counted = ref<Partial<Record<TContainerTypeCode, TCount>>>({});
 

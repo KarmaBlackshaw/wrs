@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { roleSchema } from "./auth.ts";
 import { errorCodeSchema, idSchema, isoDateTimeSchema } from "./common.ts";
 import { containerTypeSchema } from "./container.ts";
 import { customerCreateSchema, customerReleaseBodySchema, customerSchema, waiverRequestCreateSchema } from "./customer.ts";
@@ -7,7 +8,15 @@ import { pricingSnapshotSchema } from "./pricing.ts";
 import { productSchema } from "./product.ts";
 import { deliveryCreateSchema, tripDetailSchema } from "./trip.ts";
 
-export const syncOpKindSchema = z.enum(["customer.create", "customer.release", "delivery.create", "payment.create", "waiver_request.create", "trip.end"]);
+export const syncOpKindSchema = z.enum([
+  "customer.create",
+  "customer.release",
+  "delivery.create",
+  "payment.create",
+  "waiver_request.create",
+  "trip.end",
+  "rpc.call",
+]);
 export const syncConflictStatusSchema = z.enum(["pending", "accepted", "voided"]);
 
 const syncOp = <K extends z.infer<typeof syncOpKindSchema>, P extends z.ZodType>(kind: K, payload: P) =>
@@ -23,6 +32,7 @@ export const syncOpSchema = z.discriminatedUnion("kind", [
   syncOp("payment.create", paymentCreateSchema.extend({ id: idSchema, tripId: idSchema })),
   syncOp("waiver_request.create", waiverRequestCreateSchema.extend({ id: idSchema })),
   syncOp("trip.end", z.object({ tripId: idSchema })),
+  syncOp("rpc.call", z.object({ fn: z.string().min(1), args: z.record(z.string(), z.json()), role: roleSchema.optional() })),
 ]);
 
 export const syncPushBodySchema = z.object({ ops: z.array(syncOpSchema).max(50) });
@@ -34,6 +44,7 @@ export const syncPushResultSchema = z.object({
       status: z.enum(["applied", "conflict"]),
       conflictId: idSchema.optional(),
       codes: z.array(errorCodeSchema).optional(),
+      message: z.string().optional(),
     })
   ),
 });
@@ -70,3 +81,7 @@ export type TSyncPushResult = z.infer<typeof syncPushResultSchema>;
 export type TSyncSnapshotQuery = z.infer<typeof syncSnapshotQuerySchema>;
 export type TSyncSnapshot = z.infer<typeof syncSnapshotSchema>;
 export type TSyncConflict = z.infer<typeof syncConflictSchema>;
+
+export const offlineFunctionsSchema = z.object({ reads: z.array(z.string()), writes: z.array(z.string()) });
+
+export type TOfflineFunctions = z.infer<typeof offlineFunctionsSchema>;

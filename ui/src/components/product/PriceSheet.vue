@@ -10,7 +10,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createPrice, { inline: ["validation"] });
+const { run, isRunning, error } = useAction(createPrice, { inline: ["validation"], onQueued: () => (product.value = undefined) });
 
 const amount = ref<number>();
 const effectiveFrom = ref(todayIso());

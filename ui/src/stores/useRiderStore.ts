@@ -36,6 +36,7 @@ export const useRiderStore = defineStore("rider", () => {
         case "trip.end":
           return applyTripEnd(current, op);
         case "waiver_request.create":
+        case "rpc.call":
           return current;
       }
     }, snapshot.value)

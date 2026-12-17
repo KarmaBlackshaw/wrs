@@ -19,7 +19,11 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(receivePurchaseOrder, { inline: ["validation", "purchase_order.over_receipt", "purchase_order.invalid_status"] });
+
+const { run, isRunning, error } = useAction(receivePurchaseOrder, {
+  inline: ["validation", "purchase_order.over_receipt", "purchase_order.invalid_status"],
+  onQueued: () => (purchaseOrder.value = undefined),
+});
 
 const notes = ref("");
 const drafts = ref<TReceiveDraft[]>([]);

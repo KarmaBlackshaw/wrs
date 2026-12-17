@@ -9,7 +9,7 @@ const open = defineModel<boolean>("open", { default: false });
 const emit = defineEmits<{ submit: [run: TPayRun] }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createPayRun, { inline: ["payroll.overlap", "validation"] });
+const { run, isRunning, error } = useAction(createPayRun, { inline: ["payroll.overlap", "validation"], onQueued: () => (open.value = false) });
 
 const DATE_FORMAT = "YYYY-MM-DD";
 
@@ -101,7 +101,7 @@ async function submit() {
       <div class="flex flex-col gap-2">
         <p v-if="error != null" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
         <div class="flex justify-end gap-2">
-          <UiButton :disabled="!canCreateRun" :loading="isRunning" @click="submit">Create run</UiButton>
+          <UiButton data-qa="payroll-new-run-submit" :disabled="!canCreateRun" :loading="isRunning" @click="submit">Create run</UiButton>
         </div>
       </div>
     </template>

@@ -12,8 +12,8 @@ const emit = defineEmits<{
 const employeeStore = useEmployeeStore();
 const { riderOptions } = storeToRefs(employeeStore);
 const toast = useToast();
-const release = useAction(releaseCustomer);
-const reassign = useAction(updateCustomer);
+const release = useAction(releaseCustomer, { onQueued: () => (customer.value = undefined) });
+const reassign = useAction(updateCustomer, { onQueued: () => (customer.value = undefined) });
 const reasonId = useId();
 
 const isOpen = computed({
@@ -72,7 +72,7 @@ async function submit() {
 <template>
   <UiBottomSheet v-model:open="isOpen" title="Release or reassign">
     <div class="flex flex-col gap-4">
-      <UiSelect v-model="riderDraft" label="Assign to" :options="riderDraftOptions" />
+      <UiSelect v-model="riderDraft" data-qa="customer-release-rider" label="Assign to" :options="riderDraftOptions" />
     </div>
 
     <template #footer>
@@ -82,6 +82,7 @@ async function submit() {
         <div class="flex justify-end gap-2">
           <UiButton variant="ghost" size="lg" @click="isOpen = false">Cancel</UiButton>
           <UiButton
+            data-qa="customer-release-submit"
             size="lg"
             :disabled="blockReason != null"
             :aria-describedby="blockReason != null ? reasonId : undefined"

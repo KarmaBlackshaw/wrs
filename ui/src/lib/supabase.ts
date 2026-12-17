@@ -3,7 +3,8 @@ import { START_LOCATION } from "vue-router";
 
 import { ROUTES, type TDatabase } from "@/types";
 import { router } from "@/lib/router";
-import { toApiError } from "@/lib/apiError";
+import { isQueued, QueuedError, toApiError } from "@/lib/apiError";
+import { sendRpc } from "@/lib/offlineRpc";
 import { AUTH_STORAGE_KEY } from "@/constants/auth";
 
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -47,8 +48,14 @@ function fetchWithActiveRole(input: RequestInfo | URL, init: RequestInit = {}) {
 
   const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
   const signal = init.signal != null ? AbortSignal.any([init.signal, timeout]) : timeout;
+  const send = () => fetch(input, { ...init, headers, signal });
+  const { pathname } = new URL(url);
 
-  return fetch(input, { ...init, headers, signal });
+  if (!pathname.includes(RPC_PATH)) {
+    return send();
+  }
+
+  return sendRpc({ fn: pathname.slice(pathname.indexOf(RPC_PATH) + RPC_PATH.length), body: init.body, role: activeRole, send });
 }
 
 export const supabase = createClient<TDatabase, "api">(VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, {
@@ -77,6 +84,10 @@ async function forceLogout() {
 }
 
 async function raise({ error, status }: { error: unknown; status: number }): Promise<never> {
+  if (isQueued(error)) {
+    throw new QueuedError();
+  }
+
   const apiError = toApiError({ error, status });
 
   if (apiError.status === 401 && apiError.code === "unauthorized") {

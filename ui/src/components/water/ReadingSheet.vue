@@ -9,8 +9,14 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run: runWater, isRunning: isSavingWater, error: waterError } = useAction(createWaterReading, { inline: ["validation"] });
-const { run: runMeter, isRunning: isSavingMeter, error: meterError } = useAction(createMeterReading, { inline: ["meter.below_last", "validation"] });
+const { run: runWater, isRunning: isSavingWater, isQueued: isWaterQueued, error: waterError } = useAction(createWaterReading, { inline: ["validation"] });
+
+const {
+  run: runMeter,
+  isRunning: isSavingMeter,
+  isQueued: isMeterQueued,
+  error: meterError,
+} = useAction(createMeterReading, { inline: ["meter.below_last", "validation"] });
 
 const tdsInput = ref("");
 const ph = ref<number>();
@@ -49,7 +55,7 @@ async function submit() {
   if (hasWater.value) {
     const water = await runWater({ tds: Number(tdsInput.value), ph: ph.value });
 
-    if (water == null || waterError.value != null) {
+    if ((water == null && !isWaterQueued.value) || waterError.value != null) {
       return;
     }
 
@@ -60,13 +66,18 @@ async function submit() {
   if (hasMeter.value) {
     const meter = await runMeter({ liters: Math.round(Number(meterInput.value)) });
 
-    if (meter == null || meterError.value != null) {
+    if ((meter == null && !isMeterQueued.value) || meterError.value != null) {
       return;
     }
   }
 
-  emit("submit");
   open.value = false;
+
+  if (isWaterQueued.value || isMeterQueued.value) {
+    return;
+  }
+
+  emit("submit");
   toast.show("Saved");
 }
 </script>

@@ -329,9 +329,9 @@ select ok(
 );
 
 select is(
-  pg_temp.push('[]', 'boss', 'owner'),
+  pg_temp.push(jsonb_build_array(pg_temp.op('op_gate', 'trip.end', '2026-06-01T01:00:00.000Z', jsonb_build_object('tripId', gen_random_uuid()))), 'boss', 'owner'),
   pg_temp.err(403, 'auth.role_forbidden', 'Your role can''t do this.'),
-  'push_ops gate [rider]: an owner acting as owner -> 403 auth.role_forbidden'
+  'push_ops gate [rider]: an owner pushing a rider op -> 403 auth.role_forbidden'
 );
 
 select is(

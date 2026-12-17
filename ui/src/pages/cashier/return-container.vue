@@ -24,9 +24,12 @@ const lines = computed(() => holdings.value.map(({ type }) => ({ containerType: 
 
 const canConfirm = computed(() => lines.value.length > 0);
 
+const syncStore = useSyncStore();
+const isRefundedOnSync = computed(() => !syncStore.isConnected && canConfirm.value);
+
 const { data: quote, error: quoteError } = useResource(
   async () => {
-    if (customer.value == null || !canConfirm.value) {
+    if (customer.value == null || !canConfirm.value || !syncStore.isConnected) {
       return undefined;
     }
 
@@ -36,7 +39,7 @@ const { data: quote, error: quoteError } = useResource(
 );
 
 const { data: drawer, error: drawerError, reload: reloadDrawer } = useResource(getCurrentDrawer);
-const { run, isRunning, error } = useAction(commitContainerReturn, { inline: ["drawer.not_open"] });
+const { run, isRunning, isQueued, error } = useAction(commitContainerReturn, { inline: ["drawer.not_open"] });
 
 function cardTitle(type: TContainerTypeCode) {
   return `${CONTAINER_TYPE_LABEL[type]} container`;
@@ -58,7 +61,10 @@ async function confirm() {
     return;
   }
 
-  toast.show("Saved");
+  if (!isQueued.value) {
+    toast.show("Saved");
+  }
+
   returned.value = {};
   customerSheetOpen.value = true;
   customer.value = undefined;
@@ -126,14 +132,17 @@ async function confirm() {
 
         <div class="flex items-center justify-between rounded-xl border border-zinc-200 bg-white p-4 shadow-xs">
           <span class="text-base font-medium text-zinc-700">Deposit refund</span>
-          <span v-if="quoteError != null" data-qa="return-quote-error" class="text-sm text-red-600" role="alert">{{ quoteError.message }}</span>
+          <span v-if="isRefundedOnSync" data-qa="return-refund-on-sync" class="text-sm text-zinc-500">Worked out when it syncs</span>
+          <span v-else-if="quoteError != null" data-qa="return-quote-error" class="text-sm text-red-600" role="alert">{{ quoteError.message }}</span>
           <UiMoneyText v-else data-qa="return-refund" :centavos="quote?.refund ?? 0" size="lg" />
         </div>
 
         <p v-if="error" data-qa="return-alert" role="alert" class="text-sm text-red-700">{{ error.message }}</p>
 
         <div class="flex justify-end">
-          <UiButton data-qa="return-submit" :disabled="!canConfirm || quoteError != null" :loading="isRunning" @click="confirm">Confirm return</UiButton>
+          <UiButton data-qa="return-submit" :disabled="!canConfirm || (quoteError != null && !isRefundedOnSync)" :loading="isRunning" @click="confirm"
+            >Confirm return</UiButton
+          >
         </div>
       </template>
     </template>

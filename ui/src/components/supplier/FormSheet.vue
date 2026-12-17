@@ -14,8 +14,8 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run: create, isRunning: isCreating, error: createError } = useAction(createSupplier, { inline: ["validation"] });
-const { run: update, isRunning: isUpdating, error: updateError } = useAction(updateSupplier, { inline: ["validation"] });
+const { run: create, isRunning: isCreating, error: createError } = useAction(createSupplier, { inline: ["validation"], onQueued: () => (open.value = false) });
+const { run: update, isRunning: isUpdating, error: updateError } = useAction(updateSupplier, { inline: ["validation"], onQueued: () => (open.value = false) });
 
 const name = ref("");
 const contactName = ref("");

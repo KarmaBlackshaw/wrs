@@ -17,7 +17,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(createPayPlan, { inline: ["validation"] });
+const { run, isRunning, error } = useAction(createPayPlan, { inline: ["validation"], onQueued: () => (open.value = false) });
 
 const frequency = ref<TPayFrequency>("monthly");
 const rateBasis = ref<TRateBasis>("per_period");
@@ -112,7 +112,7 @@ async function submit() {
     <div class="flex flex-col gap-4">
       <UiSelect v-model="frequency" label="Frequency" :options="PAY_FREQUENCY_OPTIONS" />
       <UiSelect v-model="rateBasis" label="Rate basis" :options="RATE_BASIS_OPTIONS" />
-      <UiMoneyField v-model="baseRate" label="Base rate" />
+      <UiMoneyField v-model="baseRate" data-qa="employee-pay-plan-base-rate" label="Base rate" />
       <UiNumberField v-model="quota" label="Daily quota (containers)" :min="0" :max="999" />
       <UiMoneyField v-model="incentive" label="Incentive per container above quota" />
       <UiNumberField
@@ -143,6 +143,7 @@ async function submit() {
         <p v-if="blockReason != null" id="pay-plan-block-reason" class="text-sm text-zinc-600">{{ blockReason }}</p>
         <div class="flex justify-end gap-2">
           <UiButton
+            data-qa="employee-pay-plan-submit"
             size="lg"
             :disabled="blockReason != null"
             :loading="isRunning"

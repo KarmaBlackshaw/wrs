@@ -95,6 +95,7 @@ export type Database = {
       get_me: { Args: Record<PropertyKey, never>; Returns: Json };
       get_me_summary: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_payslip: { Args: { run_id: string }; Returns: Json };
+      get_offline_functions: { Args: Record<PropertyKey, never>; Returns: Json };
       get_pay_run: { Args: { id: string }; Returns: Json };
       get_purchase_order: { Args: { id: string }; Returns: Json };
       get_receipt: { Args: { id: string }; Returns: Json };

@@ -50,6 +50,10 @@ export function useResource<T>(load: (signal: AbortSignal) => Promise<T>, option
     }
   }
 
+  const syncStore = useSyncStore();
+
+  watch(() => syncStore.revision, reload);
+
   onScopeDispose(() => controller?.abort());
 
   reload();

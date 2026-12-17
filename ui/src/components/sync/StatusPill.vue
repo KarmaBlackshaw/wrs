@@ -6,20 +6,20 @@ const syncStore = useSyncStore();
 const isSheetOpen = ref(false);
 
 const pill = computed<{ copy: string; tone: TTone }>(() => {
-  const { status, pending, conflicts } = syncStore;
+  const { status, pending, failedCount, rejected, sentToOwner } = syncStore;
   const count = pending.length;
 
   switch (status) {
     case "offline":
       return count > 0 ? { copy: `Offline · ${count} pending`, tone: "warn" } : { copy: "Offline", tone: "neutral" };
     case "failed":
-      return { copy: `${pending.filter(({ state }) => state === "failed").length} failed — update the app`, tone: "danger" };
+      return failedCount > 0 ? { copy: `${failedCount} failed — update the app`, tone: "danger" } : { copy: `${rejected.length} not saved`, tone: "danger" };
     case "syncing":
       return { copy: "Syncing…", tone: "info" };
     case "pending":
       return { copy: `${count} pending`, tone: "warn" };
     case "conflict":
-      return { copy: `${conflicts.length} sent to owner`, tone: "warn" };
+      return { copy: `${sentToOwner.length} sent to owner`, tone: "warn" };
     default:
       return { copy: "Synced", tone: "ok" };
   }

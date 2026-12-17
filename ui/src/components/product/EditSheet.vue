@@ -11,7 +11,7 @@ const emit = defineEmits<{
 }>();
 
 const toast = useToast();
-const { run, isRunning, error } = useAction(updateProduct, { inline: ["validation"] });
+const { run, isRunning, error } = useAction(updateProduct, { inline: ["validation"], onQueued: () => (product.value = undefined) });
 
 const name = ref("");
 const variationLabel = ref("");

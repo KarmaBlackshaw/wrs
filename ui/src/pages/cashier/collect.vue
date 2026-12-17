@@ -17,7 +17,11 @@ const amount = ref(0);
 const method = ref<TPaymentMethod>("cash");
 
 const { data: drawer, error: drawerError, reload: reloadDrawer } = useResource(getCurrentDrawer);
-const { run, isRunning, error } = useAction(createPayment, { inline: ["payment.over_balance", "drawer.not_open"] });
+
+const { run, isRunning, isQueued, error } = useAction(createPayment, {
+  inline: ["payment.over_balance", "drawer.not_open"],
+  onQueued: () => (amount.value = 0),
+});
 const { run: refetchCustomer } = useAction(getCustomer);
 
 const canConfirm = computed(() => customer.value != null && amount.value > 0);
@@ -42,7 +46,7 @@ async function confirm() {
 
   await run({ customerId: id, amount: amount.value, method: method.value });
 
-  if (error.value != null) {
+  if (error.value != null || isQueued.value) {
     return;
   }
 
