@@ -499,6 +499,8 @@ select is(
     'name', 'Test A',
     'kind', 'refill',
     'containerType', 'round',
+    'parentId', null,
+    'variationLabel', null,
     'active', true,
     'currentPrice', 12000,
     'upcomingPrices', jsonb_build_array(
@@ -516,7 +518,7 @@ select is(
    from jsonb_array_elements(app.list_products()) as e (item)
    where e.item ->> 'id' = pg_temp.prod('B')::text),
   jsonb_build_object(
-    'id', pg_temp.prod('B'), 'name', 'Test B', 'kind', 'bottled', 'containerType', null, 'active', true,
+    'id', pg_temp.prod('B'), 'name', 'Test B', 'kind', 'bottled', 'containerType', null, 'parentId', null, 'variationLabel', null, 'active', true,
     'currentPrice', null, 'upcomingPrices', '[]'::jsonb, 'createdAt', '2026-01-01T00:00:00.000Z', 'updatedAt', '2026-01-02T03:04:05.678Z'
   ),
   'list_products: product B has no prices -> currentPrice null (priceAt ?? null), upcomingPrices [], containerType null'
@@ -762,7 +764,7 @@ insert into cat_created (label, r) values ('typed', app.create_product('{"name":
 
 select is(
   (select c.r - 'id' - 'updatedAt' from cat_created c where c.label = 'plain'),
-  '{"name":"Test Create","kind":"bottled","containerType":null,"active":true,"currentPrice":3500,"upcomingPrices":[],"createdAt":"2026-03-10T00:00:00.000Z"}'::jsonb,
+  '{"name":"Test Create","kind":"bottled","containerType":null,"parentId":null,"variationLabel":null,"active":true,"currentPrice":3500,"upcomingPrices":[],"createdAt":"2026-03-10T00:00:00.000Z"}'::jsonb,
   'create_product: name trimmed; created_at = now floored to ms (2026-03-10T00:00:00.0006Z -> .000Z); the first price is effective at now so currentPrice = 3500 immediately (product.ts:77-87); active defaults true'
 );
 
@@ -837,7 +839,7 @@ insert into cat_snap (label, value) values ('b_after_rename', app.update_product
 select is(
   (select s.value - 'updatedAt' from cat_snap s where s.label = 'b_after_rename'),
   jsonb_build_object(
-    'id', pg_temp.prod('B'), 'name', 'Renamed B', 'kind', 'other', 'containerType', 'round', 'active', false,
+    'id', pg_temp.prod('B'), 'name', 'Renamed B', 'kind', 'other', 'containerType', 'round', 'parentId', null, 'variationLabel', null, 'active', false,
     'currentPrice', null, 'upcomingPrices', '[]'::jsonb, 'createdAt', '2026-01-01T00:00:00.000Z'
   ),
   'update_product: name trimmed, kind, active and containerType applied together, createdAt untouched'

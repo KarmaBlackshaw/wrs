@@ -3,6 +3,7 @@ import { errorCodeSchema, idSchema, isoDateTimeSchema } from "./common.ts";
 import { containerTypeSchema } from "./container.ts";
 import { customerCreateSchema, customerReleaseBodySchema, customerSchema, waiverRequestCreateSchema } from "./customer.ts";
 import { paymentCreateSchema } from "./payment.ts";
+import { pricingSnapshotSchema } from "./pricing.ts";
 import { productSchema } from "./product.ts";
 import { deliveryCreateSchema, tripDetailSchema } from "./trip.ts";
 
@@ -45,6 +46,7 @@ export const syncSnapshotSchema = z.object({
   customers: z.array(customerSchema),
   products: z.array(productSchema),
   containerTypes: z.array(containerTypeSchema),
+  pricing: pricingSnapshotSchema,
 });
 
 export const syncConflictSchema = z.object({

@@ -11,6 +11,8 @@ export const productSchema = z.object({
   name: z.string(),
   kind: productKindSchema,
   containerType: containerTypeCodeSchema.nullable(),
+  parentId: idSchema.nullable(),
+  variationLabel: z.string().nullable(),
   active: z.boolean(),
   currentPrice: moneySchema.nullable(),
   upcomingPrices: z.array(upcomingPriceSchema),
@@ -31,7 +33,13 @@ export const productUpdateSchema = z.object({
   name: z.string().trim().min(1).max(255).optional(),
   kind: productKindSchema.optional(),
   containerType: containerTypeCodeSchema.nullable().optional(),
+  variationLabel: z.string().trim().min(1).max(255).optional(),
   active: z.boolean().optional(),
+});
+
+export const productVariationCreateSchema = z.object({
+  label: z.string().trim().min(1).max(255),
+  price: moneySchema,
 });
 
 export const priceCreateSchema = z.object({ amount: moneySchema, effectiveFrom: isoDateTimeSchema });
@@ -43,5 +51,6 @@ export type TProduct = z.infer<typeof productSchema>;
 export type TPrice = z.infer<typeof priceSchema>;
 export type TProductCreate = z.infer<typeof productCreateSchema>;
 export type TProductUpdate = z.infer<typeof productUpdateSchema>;
+export type TProductVariationCreate = z.infer<typeof productVariationCreateSchema>;
 export type TPriceCreate = z.infer<typeof priceCreateSchema>;
 export type TProductListQuery = z.infer<typeof productListQuerySchema>;

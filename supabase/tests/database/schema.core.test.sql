@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(513);
+select plan(525);
 
 create temp table core_columns (ord serial, tbl name, col name, typ text, is_not_null boolean, default_expr text);
 
@@ -48,6 +48,7 @@ insert into core_columns (tbl, col, typ, is_not_null, default_expr) values
   ('customers', 'credit_enabled', 'boolean', true, 'false'),
   ('customers', 'credit_limit', 'integer', false, null),
   ('customers', 'deposit_waived', 'boolean', true, 'false'),
+  ('customers', 'customer_type', 'price_audience', true, 'retail'),
   ('customer_ownerships', 'id', 'uuid', true, null),
   ('customer_ownerships', 'created_at', 'timestamp(3) with time zone', true, 'app.now()'),
   ('customer_ownerships', 'updated_at', 'timestamp(3) with time zone', true, 'now()'),
@@ -65,6 +66,8 @@ insert into core_columns (tbl, col, typ, is_not_null, default_expr) values
   ('products', 'kind', 'product_kind', true, null),
   ('products', 'container_type', 'character varying(16)', false, null),
   ('products', 'active', 'boolean', true, 'true'),
+  ('products', 'parent_id', 'uuid', false, null),
+  ('products', 'variation_label', 'character varying(255)', false, null),
   ('prices', 'product_id', 'uuid', true, null),
   ('prices', 'amount', 'integer', true, null),
   ('prices', 'effective_from', 'timestamp(3) with time zone', true, null),

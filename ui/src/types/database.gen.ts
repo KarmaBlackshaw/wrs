@@ -44,6 +44,10 @@ export type Database = {
       create_setting: { Args: { body: Json }; Returns: Json };
       create_shortage: { Args: { body: Json }; Returns: Json };
       create_stock_entry: { Args: { body: Json }; Returns: Json };
+      create_variation: {
+        Args: { body: Json; product_id: string };
+        Returns: Json;
+      };
       create_void: { Args: { body: Json }; Returns: Json };
       create_waiver_request: { Args: { body: Json }; Returns: Json };
       create_walk_in_sale: { Args: { body: Json }; Returns: Json };
@@ -61,6 +65,7 @@ export type Database = {
       get_credit_aging: { Args: Record<PropertyKey, never>; Returns: Json };
       get_current_drawer: { Args: Record<PropertyKey, never>; Returns: Json };
       get_customer: { Args: { id: string }; Returns: Json };
+      get_customer_pricing: { Args: { customer_id: string }; Returns: Json };
       get_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
       get_employee: { Args: { id: string }; Returns: Json };
       get_loan_schedule: { Args: { id: string }; Returns: Json };
@@ -98,6 +103,7 @@ export type Database = {
       list_movements: { Args: { query?: Json }; Returns: Json };
       list_pay_runs: { Args: Record<PropertyKey, never>; Returns: Json };
       list_payments: { Args: { query?: Json }; Returns: Json };
+      list_price_tiers: { Args: { product_id: string }; Returns: Json };
       list_product_prices: { Args: { product_id: string }; Returns: Json };
       list_products: { Args: { query?: Json }; Returns: Json };
       list_report_summaries: { Args: { query?: Json }; Returns: Json };
@@ -123,6 +129,14 @@ export type Database = {
       reject_waiver_request: { Args: { body: Json; id: string }; Returns: Json };
       release_customer: { Args: { body: Json; id: string }; Returns: Json };
       release_loan: { Args: { body: Json; id: string }; Returns: Json };
+      remove_customer_price: {
+        Args: { body: Json; customer_id: string };
+        Returns: Json;
+      };
+      remove_price_tier: {
+        Args: { body: Json; product_id: string };
+        Returns: Json;
+      };
       report_csv: { Args: { query?: Json; slug: string }; Returns: string };
       request_loan: { Args: { body: Json }; Returns: Json };
       set_customer_credit: { Args: { body: Json; id: string }; Returns: Json };
@@ -130,9 +144,21 @@ export type Database = {
         Args: { body: Json; id: string };
         Returns: Json;
       };
+      set_customer_price: {
+        Args: { body: Json; customer_id: string };
+        Returns: Json;
+      };
+      set_customer_type: {
+        Args: { body: Json; customer_id: string };
+        Returns: Json;
+      };
       set_employee_password: {
         Args: { body: Json; id: string };
         Returns: undefined;
+      };
+      set_price_tier: {
+        Args: { body: Json; product_id: string };
+        Returns: Json;
       };
       update_consumable: { Args: { body: Json; id: string }; Returns: Json };
       update_container_type: {

@@ -1,15 +1,18 @@
 import type { TCustomer } from "@wrs/contract/customer";
+import type { TPricingSnapshot } from "@wrs/contract/pricing";
 import type { TSyncSnapshot } from "@wrs/contract/sync";
 
 import { openOfflineDb, type TRiderSnapshot } from "@/lib/offlineDb";
 
 const SNAPSHOT_KEY = "rider";
 
+const EMPTY_PRICING: TPricingSnapshot = { tiers: [], customerPrices: [], customerTypes: {} };
+
 export const useRiderStore = defineStore("rider", () => {
   const auth = useAuthStore();
   const sync = useSyncStore();
 
-  const snapshot = ref<TRiderSnapshot>({ trip: null, customers: [], products: [], containerTypes: [] });
+  const snapshot = ref<TRiderSnapshot>({ trip: null, customers: [], products: [], containerTypes: [], pricing: EMPTY_PRICING });
   const isHydrated = ref(false);
   const pulledAt = ref<string>();
 
@@ -42,6 +45,7 @@ export const useRiderStore = defineStore("rider", () => {
   const allCustomers = computed(() => projected.value.customers);
   const products = computed(() => projected.value.products);
   const containerTypes = computed(() => projected.value.containerTypes);
+  const pricing = computed(() => projected.value.pricing);
 
   const myCustomers = computed(() => {
     const meId = auth.me?.id;
@@ -62,6 +66,7 @@ export const useRiderStore = defineStore("rider", () => {
       customers,
       products: record?.products ?? [],
       containerTypes: record?.containerTypes ?? [],
+      pricing: record?.pricing ?? EMPTY_PRICING,
     };
 
     pulledAt.value = record?.syncedAt;
@@ -70,7 +75,7 @@ export const useRiderStore = defineStore("rider", () => {
   }
 
   async function applySnapshot({
-    snapshot: { cursor, trip: nextTrip, customers, products: nextProducts, containerTypes: nextContainerTypes },
+    snapshot: { cursor, trip: nextTrip, customers, products: nextProducts, containerTypes: nextContainerTypes, pricing: nextPricing },
     requestedAt,
   }: {
     snapshot: TSyncSnapshot;
@@ -87,6 +92,7 @@ export const useRiderStore = defineStore("rider", () => {
         trip: nextTrip,
         products: nextProducts,
         containerTypes: nextContainerTypes,
+        pricing: nextPricing,
       }),
       ...customers.map((customer) => tx.objectStore("customers").put(customer)),
       tx.done,
@@ -101,6 +107,7 @@ export const useRiderStore = defineStore("rider", () => {
       customers: [...merged, ...customers.filter(({ id }) => !known.has(id))],
       products: nextProducts,
       containerTypes: nextContainerTypes,
+      pricing: nextPricing,
     };
 
     pulledAt.value = requestedAt;
@@ -122,5 +129,5 @@ export const useRiderStore = defineStore("rider", () => {
     return allCustomers.value.find((entry) => entry.id === id);
   }
 
-  return { isHydrated, hydrate, applySnapshot, trip, myCustomers, allCustomers, search, customer, products, containerTypes };
+  return { isHydrated, hydrate, applySnapshot, trip, myCustomers, allCustomers, search, customer, products, containerTypes, pricing };
 });

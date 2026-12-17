@@ -14,6 +14,7 @@ import type { TMaintenanceItem, TMeterReading } from "@wrs/contract/maintenance"
 import type { TMeSummary } from "@wrs/contract/me";
 import type { TPayment } from "@wrs/contract/payment";
 import type { TPayRun, TPayRunDetail, TPayslip } from "@wrs/contract/payroll";
+import type { TCustomerPrice, TCustomerPriceRemoved, TCustomerPricing, TCustomerTypeResult, TPriceTier, TPriceTierRemoved } from "@wrs/contract/pricing";
 import type { TPrice, TProduct } from "@wrs/contract/product";
 import type { TDashboard, TDigestDay, TReportSummary, TReportTable } from "@wrs/contract/report";
 import type { TSalesPage, TWalkInSale, TWalkInSaleQuote } from "@wrs/contract/sale";
@@ -54,6 +55,7 @@ export type TApiReturns = {
   create_price: TPrice;
   create_product: TProduct;
   create_setting: TSettingEntry;
+  create_variation: TProduct;
   create_shortage: TShortage;
   create_stock_entry: TStockEntry;
   create_void: TVoid;
@@ -67,6 +69,7 @@ export type TApiReturns = {
   get_credit_aging: TCreditAging;
   get_current_drawer: TDrawerCurrent;
   get_customer: TCustomer;
+  get_customer_pricing: TCustomerPricing;
   get_dashboard: TDashboard;
   get_employee: TEmployeeDetail;
   get_loan_schedule: TInstallment[];
@@ -98,6 +101,7 @@ export type TApiReturns = {
   list_movements: TPage<TContainerMovement>;
   list_pay_runs: TPayRun[];
   list_payments: TPage<TPayment>;
+  list_price_tiers: TPriceTier[];
   list_product_prices: TPrice[];
   list_products: TProduct[];
   list_report_summaries: TReportSummary[];
@@ -123,11 +127,16 @@ export type TApiReturns = {
   reject_waiver_request: TWaiverRequest;
   release_customer: TCustomer;
   release_loan: TLoan;
+  remove_customer_price: TCustomerPriceRemoved;
+  remove_price_tier: TPriceTierRemoved;
   report_csv: string;
   request_loan: TLoan;
   set_customer_credit: TCustomer;
   set_customer_deposit_waiver: TCustomer;
+  set_customer_price: TCustomerPrice;
+  set_customer_type: TCustomerTypeResult;
   set_employee_password: null;
+  set_price_tier: TPriceTier;
   update_consumable: TConsumable;
   update_container_type: TContainerType;
   update_customer: TCustomer;

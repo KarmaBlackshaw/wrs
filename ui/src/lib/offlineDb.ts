@@ -3,7 +3,7 @@ import type { TCustomer } from "@wrs/contract/customer";
 import type { TSyncOp, TSyncSnapshot } from "@wrs/contract/sync";
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 
-export type TRiderSnapshot = Pick<TSyncSnapshot, "trip" | "customers" | "products" | "containerTypes">;
+export type TRiderSnapshot = Pick<TSyncSnapshot, "trip" | "customers" | "products" | "containerTypes" | "pricing">;
 
 export type TSnapshotRecord = Omit<TRiderSnapshot, "customers"> & { key: string; cursor: string; syncedAt: string };
 

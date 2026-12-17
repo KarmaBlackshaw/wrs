@@ -175,6 +175,8 @@ async function toggleWaive() {
       </div>
     </UiCard>
 
+    <CustomerPricingCard :customer-id="customer.id" />
+
     <CustomerHistoryDeliveries :customer-id="customer.id" />
     <CustomerHistoryPayments :customer-id="customer.id" />
     <CustomerHistoryDeposits :customer-id="customer.id" />
