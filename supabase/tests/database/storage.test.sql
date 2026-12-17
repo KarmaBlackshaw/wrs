@@ -93,13 +93,10 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name, active)
-select f.id, f.username, date '2026-01-05', initcap(f.label), 'Tester', f.label <> 'inactive'
-from storage_fixtures f;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.fixture_id(held.label), held.role::public.role
-from (values ('owner', 'owner'), ('uploader', 'cashier'), ('other', 'cashier'), ('inactive', 'owner')) as held (label, role);
+insert into public.employees (id, username, hire_date, first_name, last_name, active, role_id)
+select f.id, f.username, date '2026-01-05', initcap(f.label), 'Tester', f.label <> 'inactive', pg_temp.builtin_role_id(held.role::public.role)
+from storage_fixtures f
+join (values ('owner', 'owner'), ('uploader', 'cashier'), ('other', 'cashier'), ('inactive', 'owner')) as held (label, role) on held.label = f.label;
 
 insert into storage.objects (bucket_id, name, owner_id)
 values
@@ -111,6 +108,12 @@ insert into public.files (id, original_name, mime, size, uploaded_by)
 values
   (pg_temp.object_name('uploaded')::uuid, 'uploaded.png', 'image/png', 1, pg_temp.fixture_id('uploader')),
   (pg_temp.object_name('foreign')::uuid, 'foreign.png', 'image/png', 1, pg_temp.fixture_id('other'));
+
+insert into public.lab_tests (id, type, date, result, next_due, created_by, file_id)
+values (gen_random_uuid(), 'Bacteriological', date '2026-01-05', 'Passed', date '2026-02-05', pg_temp.fixture_id('owner'), pg_temp.object_name('uploaded')::uuid);
+
+insert into public.loans (id, employee_id, type, principal, authorization_file_id)
+values (gen_random_uuid(), pg_temp.fixture_id('other'), 'advance', 1000, pg_temp.object_name('foreign')::uuid);
 
 select is(
   (select jsonb_build_object('id', b.id, 'name', b.name, 'public', b.public, 'size', b.file_size_limit) from storage.buckets b where b.id = 'files'),
@@ -138,7 +141,7 @@ select is(
 
 select pg_temp.as_employee(pg_temp.fixture_id('owner'), 'owner');
 
-select is(pg_temp.visible_count(), 3::bigint, 'owner role sees all 3 fixture objects: uploaded, foreign and orphan (has_role owner)');
+select is(pg_temp.visible_count(), 3::bigint, 'owner role sees all 3 fixture objects: uploaded (lab test file, inventory.view), foreign (loan authorization, payroll.view) and orphan (unregistered, receipts.manage) through app.can_read_file');
 
 select pg_temp.as_employee(pg_temp.fixture_id('uploader'), 'cashier');
 
@@ -155,7 +158,7 @@ select is(pg_temp.visible_named(pg_temp.object_name('foreign')), 1::bigint, 'oth
 
 select pg_temp.as_employee(pg_temp.fixture_id('inactive'), 'owner');
 
-select is(pg_temp.visible_count(), 0::bigint, 'inactive employee holding owner sees 0 fixture objects (has_role requires active)');
+select is(pg_temp.visible_count(), 0::bigint, 'inactive employee holding owner sees 0 fixture objects (can_read_file requires an active employee)');
 
 select pg_temp.as_anon();
 

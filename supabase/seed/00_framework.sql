@@ -281,7 +281,9 @@ as $$
   select least((at.day + at.hhmm::time) at time zone 'Asia/Manila', seed.run_now())
 $$;
 
-create or replace function seed.act(actor_id uuid, active_role text, at timestamptz)
+drop function if exists seed.act(uuid, text, timestamptz);
+
+create function seed.act(actor_id uuid, workspace text, at timestamptz)
 returns void
 language plpgsql
 set search_path = ''
@@ -290,7 +292,7 @@ begin
   perform set_config('request.jwt.claims', jsonb_build_object('sub', act.actor_id, 'role', 'authenticated')::text, true);
   perform set_config(
     'request.headers',
-    case when act.active_role is null then '{}' else jsonb_build_object('x-active-role', act.active_role)::text end,
+    case when act.workspace is null then '{}' else jsonb_build_object('x-workspace', act.workspace)::text end,
     true
   );
   perform set_config('wrs.now', to_jsonb(least(act.at, seed.run_now())) #>> '{}', true);

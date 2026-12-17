@@ -1,4 +1,4 @@
-import type { TRole } from "@wrs/contract/auth";
+import type { TWorkspace } from "@wrs/contract/auth";
 
 export type TSmokeUser =
   "owner" | "cashier" | "rider1" | "rider2" | "washer" | "helper" | "multi";
@@ -12,13 +12,14 @@ export type TSmokeExpect = {
 export type TSmokeCase = {
   fn: string;
   user: TSmokeUser | "anon";
-  role?: TRole;
+  workspace?: TWorkspace;
   args: Record<string, unknown>;
   kind: "read" | "reject";
   expect: TSmokeExpect;
 };
 
 const OWNER_ID = "00000000-0000-4000-8000-000100000001";
+const OWNER_ROLE_ID = "00000000-0000-4000-a000-000000000001";
 const CUSTOMER_ID = "00000000-0000-4000-8000-000300000001";
 const PRODUCT_ID = "00000000-0000-4000-8000-000400000001";
 const MISSING_ID = "00000000-0000-4000-8000-0000000fffff";
@@ -41,15 +42,15 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_customers",
     user: "rider1",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "reject",
     expect: { status: 403, code: "auth.role_not_held" },
   },
   {
     fn: "get_current_drawer",
-    user: "owner",
-    role: "owner",
+    user: "rider1",
+    workspace: "rider",
     args: {},
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
@@ -57,7 +58,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_current_drawer",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: {},
     kind: "read",
     expect: { status: 200 },
@@ -65,7 +66,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_customers",
     user: "washer",
-    role: "washer",
+    workspace: "staff",
     args: { query: {} },
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
@@ -73,7 +74,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_current_drawer",
     user: "helper",
-    role: "helper",
+    workspace: "staff",
     args: {},
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
@@ -81,7 +82,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_payments",
     user: "rider2",
-    role: "rider",
+    workspace: "rider",
     args: { query: {} },
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
@@ -89,7 +90,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_settings",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: {},
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
@@ -97,7 +98,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_product",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { body: {} },
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
@@ -105,7 +106,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_customer",
     user: "helper",
-    role: "helper",
+    workspace: "staff",
     args: { body: {} },
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
@@ -113,7 +114,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_customers",
     user: "multi",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "reject",
     expect: { status: 403, code: "auth.role_not_held" },
@@ -121,7 +122,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_current_drawer",
     user: "multi",
-    role: "cashier",
+    workspace: "cashier",
     args: {},
     kind: "read",
     expect: { status: 200, shape: "null" },
@@ -129,7 +130,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "push_ops",
     user: "multi",
-    role: "rider",
+    workspace: "rider",
     args: { body: { ops: [] } },
     kind: "read",
     expect: OBJECT,
@@ -137,7 +138,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "pull_snapshot",
     user: "rider2",
-    role: "rider",
+    workspace: "rider",
     args: { query: {} },
     kind: "read",
     expect: OBJECT,
@@ -145,7 +146,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_credit_aging",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: {},
     kind: "read",
     expect: OBJECT,
@@ -153,7 +154,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_customer",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: CUSTOMER_ID },
     kind: "read",
     expect: OBJECT,
@@ -161,7 +162,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_trip",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { id: MISSING_ID },
     kind: "reject",
     expect: NOT_FOUND,
@@ -169,7 +170,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_container_types",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: {},
     kind: "read",
     expect: ARRAY,
@@ -177,7 +178,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_counts",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -185,7 +186,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_customer_ownerships",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: CUSTOMER_ID, query: {} },
     kind: "read",
     expect: PAGE,
@@ -193,7 +194,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_customers",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -201,7 +202,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_deliveries",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -209,7 +210,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_deposits",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -217,7 +218,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_drawer_sessions",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -225,7 +226,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_holdings",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -233,7 +234,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_movements",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -241,7 +242,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_payments",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -249,7 +250,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_product_prices",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { product_id: PRODUCT_ID },
     kind: "read",
     expect: ARRAY,
@@ -257,7 +258,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_products",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: ARRAY,
@@ -265,7 +266,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_sales",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -273,7 +274,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_settings",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: {},
     kind: "read",
     expect: ARRAY,
@@ -281,7 +282,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_trips",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -289,7 +290,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "pull_snapshot",
     user: "rider1",
-    role: "rider",
+    workspace: "rider",
     args: { query: {} },
     kind: "read",
     expect: OBJECT,
@@ -297,7 +298,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "push_ops",
     user: "rider1",
-    role: "rider",
+    workspace: "rider",
     args: { body: { ops: [] } },
     kind: "read",
     expect: OBJECT,
@@ -305,7 +306,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "preview_distribution",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { body: { customerIds: [], riderIds: [] } },
     kind: "reject",
     expect: INVALID,
@@ -313,7 +314,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "quote_container_return",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: {
       body: {
         customerId: CUSTOMER_ID,
@@ -326,7 +327,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "quote_walk_in_sale",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { body: { lines: [{ productId: PRODUCT_ID, qty: 1 }] } },
     kind: "reject",
     expect: INVALID,
@@ -334,7 +335,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "approve_customer",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID },
     kind: "reject",
     expect: NOT_FOUND,
@@ -342,7 +343,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "approve_waiver_request",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID },
     kind: "reject",
     expect: NOT_FOUND,
@@ -350,7 +351,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "close_drawer",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -358,7 +359,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "commit_container_return",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -366,7 +367,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "commit_distribution",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -374,7 +375,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_counts",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -382,7 +383,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_customer",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -390,7 +391,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_movement",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -398,7 +399,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_payment",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -406,7 +407,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_price",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { product_id: MISSING_ID, body: {} },
     kind: "reject",
     expect: INVALID,
@@ -414,7 +415,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_product",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -422,7 +423,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_setting",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -430,7 +431,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_waiver_request",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -438,7 +439,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_walk_in_sale",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -446,7 +447,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "load_out_trip",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -454,7 +455,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "open_drawer",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -462,7 +463,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "receive_trip",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: INVALID,
@@ -470,7 +471,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "reconcile_trip",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { id: MISSING_ID },
     kind: "reject",
     expect: NOT_FOUND,
@@ -478,7 +479,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "reject_waiver_request",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: INVALID,
@@ -486,7 +487,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "release_customer",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: NOT_FOUND,
@@ -494,7 +495,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "set_customer_credit",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: INVALID,
@@ -502,7 +503,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "set_customer_deposit_waiver",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: INVALID,
@@ -510,7 +511,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "update_container_type",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { code: "no-such-type", body: {} },
     kind: "reject",
     expect: INVALID,
@@ -518,7 +519,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "update_customer",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: NOT_FOUND,
@@ -526,7 +527,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "update_product",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: NOT_FOUND,
@@ -534,7 +535,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_file",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -542,7 +543,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_consumables",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: {},
     kind: "read",
     expect: ARRAY,
@@ -550,7 +551,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_consumables",
     user: "rider1",
-    role: "rider",
+    workspace: "rider",
     args: {},
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
@@ -558,7 +559,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_consumable",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -566,7 +567,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "update_consumable",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: NOT_FOUND,
@@ -574,7 +575,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "put_consumable_usages",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: INVALID,
@@ -582,7 +583,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_stock_entries",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -590,7 +591,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_stock_entry",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -598,7 +599,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_meter_readings",
     user: "washer",
-    role: "washer",
+    workspace: "staff",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -606,7 +607,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_meter_reading",
     user: "helper",
-    role: "helper",
+    workspace: "staff",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -614,7 +615,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_expenses",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -622,7 +623,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_expense",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -630,7 +631,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "update_expense",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: NOT_FOUND,
@@ -638,7 +639,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "delete_expense",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID },
     kind: "reject",
     expect: NOT_FOUND,
@@ -646,7 +647,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_expense_categories",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: {},
     kind: "read",
     expect: ARRAY,
@@ -654,7 +655,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_void",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -662,7 +663,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "approve_void",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID },
     kind: "reject",
     expect: NOT_FOUND,
@@ -670,7 +671,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "reject_void",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: INVALID,
@@ -678,7 +679,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_employees",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -686,7 +687,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_employee_options",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { query: {} },
     kind: "read",
     expect: ARRAY,
@@ -694,7 +695,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_employee",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: OWNER_ID },
     kind: "read",
     expect: OBJECT,
@@ -702,7 +703,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_employee",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -710,7 +711,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "update_employee",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: NOT_FOUND,
@@ -718,7 +719,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "set_employee_password",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: INVALID,
@@ -726,7 +727,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_pay_plan",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { employee_id: MISSING_ID, body: {} },
     kind: "reject",
     expect: INVALID,
@@ -734,7 +735,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_maintenance",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: {},
     kind: "read",
     expect: ARRAY,
@@ -742,7 +743,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_maintenance_log",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -750,7 +751,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_water_readings",
     user: "washer",
-    role: "washer",
+    workspace: "staff",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -758,7 +759,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_water_reading",
     user: "helper",
-    role: "helper",
+    workspace: "staff",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -766,7 +767,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_lab_tests",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -774,7 +775,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_lab_test",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -782,7 +783,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_shortage",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -790,7 +791,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "accept_sync_conflict",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID },
     kind: "reject",
     expect: NOT_FOUND,
@@ -798,7 +799,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "void_sync_conflict",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: INVALID,
@@ -806,7 +807,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "request_loan",
     user: "rider1",
-    role: "rider",
+    workspace: "rider",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -814,7 +815,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_loans",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -822,7 +823,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_loan_schedule",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID },
     kind: "reject",
     expect: NOT_FOUND,
@@ -830,7 +831,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "release_loan",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: INVALID,
@@ -838,7 +839,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "reject_loan",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: INVALID,
@@ -846,7 +847,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "preview_absence",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -854,7 +855,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_absence",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -862,7 +863,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_approvals",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: PAGE,
@@ -870,7 +871,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_approvals",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { query: {} },
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
@@ -878,7 +879,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_report_summaries",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: ARRAY,
@@ -886,7 +887,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_report_summaries",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { query: {} },
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
@@ -894,7 +895,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_report",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { slug: "sales", query: {} },
     kind: "read",
     expect: OBJECT,
@@ -902,7 +903,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_report",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { slug: "no-such-report", query: {} },
     kind: "reject",
     expect: NOT_FOUND,
@@ -910,7 +911,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "report_csv",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { slug: "sales", query: {} },
     kind: "read",
     expect: { status: 200 },
@@ -918,7 +919,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_daily_sales_report",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: OBJECT,
@@ -926,7 +927,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_daily_sales_report",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: { date: "2026-02-30" } },
     kind: "reject",
     expect: INVALID,
@@ -934,7 +935,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_daily_sales_report",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { query: {} },
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
@@ -942,7 +943,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_daily_closing_report",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: OBJECT,
@@ -950,7 +951,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_daily_closing_report",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: { date: "2026-02-30" } },
     kind: "reject",
     expect: INVALID,
@@ -958,7 +959,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_daily_closing_report",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { query: {} },
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
@@ -966,7 +967,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_me",
     user: "rider1",
-    role: "rider",
+    workspace: "rider",
     args: {},
     kind: "read",
     expect: OBJECT,
@@ -974,7 +975,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_me_summary",
     user: "rider1",
-    role: "rider",
+    workspace: "rider",
     args: {},
     kind: "read",
     expect: OBJECT,
@@ -982,7 +983,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_my_payslip",
     user: "rider1",
-    role: "rider",
+    workspace: "rider",
     args: { run_id: MISSING_ID },
     kind: "reject",
     expect: NOT_FOUND,
@@ -990,7 +991,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_pay_runs",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: {},
     kind: "read",
     expect: ARRAY,
@@ -998,7 +999,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_pay_runs",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: {},
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
@@ -1006,7 +1007,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_pay_run",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID },
     kind: "reject",
     expect: NOT_FOUND,
@@ -1014,7 +1015,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "create_pay_run",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { body: {} },
     kind: "reject",
     expect: INVALID,
@@ -1022,7 +1023,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "update_pay_line_days",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, employee_id: OWNER_ID, body: {} },
     kind: "reject",
     expect: INVALID,
@@ -1030,7 +1031,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "add_pay_adjustment",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, body: {} },
     kind: "reject",
     expect: INVALID,
@@ -1038,7 +1039,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "recompute_pay_run",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID },
     kind: "reject",
     expect: NOT_FOUND,
@@ -1046,7 +1047,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "exclude_pay_run_shortage",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, shortage_id: MISSING_ID, body: {} },
     kind: "reject",
     expect: INVALID,
@@ -1054,7 +1055,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "dismiss_pay_run_shortage",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID, shortage_id: MISSING_ID, body: {} },
     kind: "reject",
     expect: INVALID,
@@ -1062,7 +1063,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "finalize_pay_run",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { id: MISSING_ID },
     kind: "reject",
     expect: NOT_FOUND,
@@ -1070,7 +1071,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_digest_days",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: ARRAY,
@@ -1078,7 +1079,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_dashboard",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: {},
     kind: "read",
     expect: OBJECT,
@@ -1086,7 +1087,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_dashboard",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: {},
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
@@ -1094,7 +1095,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_receipt_options",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: {},
     kind: "read",
     expect: OBJECT,
@@ -1102,7 +1103,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_receipt_options",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: {},
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
@@ -1110,7 +1111,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_receipts",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: OBJECT,
@@ -1118,7 +1119,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_receipts",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: { from: "2026-02-30" } },
     kind: "reject",
     expect: INVALID,
@@ -1126,7 +1127,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "list_receipts",
     user: "cashier",
-    role: "cashier",
+    workspace: "cashier",
     args: { query: {} },
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
@@ -1134,7 +1135,7 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_receipt_report",
     user: "owner",
-    role: "owner",
+    workspace: "owner",
     args: { query: {} },
     kind: "read",
     expect: OBJECT,
@@ -1142,9 +1143,41 @@ export const SMOKE_CASES: TSmokeCase[] = [
   {
     fn: "get_receipt_report",
     user: "rider1",
-    role: "rider",
+    workspace: "rider",
     args: { query: {} },
     kind: "reject",
     expect: { status: 403, code: "auth.role_forbidden" },
+  },
+  {
+    fn: "list_roles",
+    user: "owner",
+    workspace: "owner",
+    args: { query: {} },
+    kind: "read",
+    expect: PAGE,
+  },
+  {
+    fn: "list_role_options",
+    user: "owner",
+    workspace: "owner",
+    args: {},
+    kind: "read",
+    expect: ARRAY,
+  },
+  {
+    fn: "get_role",
+    user: "owner",
+    workspace: "owner",
+    args: { id: OWNER_ROLE_ID },
+    kind: "read",
+    expect: OBJECT,
+  },
+  {
+    fn: "get_employee_access",
+    user: "owner",
+    workspace: "owner",
+    args: { id: OWNER_ID },
+    kind: "read",
+    expect: OBJECT,
   },
 ];

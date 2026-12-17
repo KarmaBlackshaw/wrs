@@ -3,7 +3,7 @@ import { IconClipboardText } from "@/components";
 import { getDailySalesReport } from "@/services/dailyReport";
 import { ROUTES, type TReportPdfSpec } from "@/types";
 
-definePage({ meta: { title: "Daily sales report" } });
+definePage({ meta: { title: "Daily sales report", permissions: ["reports.view"] } });
 
 const today = todayIso();
 const selectedDate = useRouteQuery("day", today, { mode: "push" });

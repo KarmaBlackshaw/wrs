@@ -27,7 +27,7 @@ function readUrl(input: RequestInfo | URL) {
   return input.toString();
 }
 
-function fetchWithActiveRole(input: RequestInfo | URL, init: RequestInit = {}) {
+function fetchWithWorkspace(input: RequestInfo | URL, init: RequestInit = {}) {
   const url = readUrl(input);
   const isFunction = url.includes(FUNCTIONS_PATH);
 
@@ -36,10 +36,10 @@ function fetchWithActiveRole(input: RequestInfo | URL, init: RequestInit = {}) {
   }
 
   const headers = new Headers(init.headers);
-  const { activeRole } = useAuthStore();
+  const { activeWorkspace } = useAuthStore();
 
-  if ((url.includes(RPC_PATH) || isFunction) && activeRole != null) {
-    headers.set("x-active-role", activeRole);
+  if ((url.includes(RPC_PATH) || isFunction) && activeWorkspace != null) {
+    headers.set("x-workspace", activeWorkspace);
   }
 
   if (isFunction) {
@@ -55,13 +55,13 @@ function fetchWithActiveRole(input: RequestInfo | URL, init: RequestInit = {}) {
     return send();
   }
 
-  return sendRpc({ fn: pathname.slice(pathname.indexOf(RPC_PATH) + RPC_PATH.length), body: init.body, role: activeRole, send });
+  return sendRpc({ fn: pathname.slice(pathname.indexOf(RPC_PATH) + RPC_PATH.length), body: init.body, workspace: activeWorkspace, send });
 }
 
 export const supabase = createClient<TDatabase, "api">(VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, {
   db: { schema: "api" },
   auth: { storageKey: AUTH_STORAGE_KEY },
-  global: { fetch: fetchWithActiveRole },
+  global: { fetch: fetchWithWorkspace },
 });
 
 async function forceLogout() {

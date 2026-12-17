@@ -52,13 +52,10 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select f.id, 'po_' || f.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', initcap(f.label), 'Tester'
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select f.id, 'po_' || f.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', initcap(f.label), 'Tester', pg_temp.builtin_role_id(f.label::public.role)
 from po_fx f
 where f.label in ('owner', 'cashier');
-
-insert into public.employee_roles (employee_id, role)
-values (pg_temp.fx('owner'), 'owner'), (pg_temp.fx('cashier'), 'cashier');
 
 insert into public.suppliers (id, name, active)
 values (pg_temp.fx('sup'), 'Po Supplier One', true), (pg_temp.fx('sup2'), 'Po Supplier Two', true), (pg_temp.fx('sup_off'), 'Po Supplier Off', false);

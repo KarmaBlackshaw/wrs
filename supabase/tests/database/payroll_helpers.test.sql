@@ -25,19 +25,12 @@ begin
   perform app.auth_user_create(pg_temp.did('rider2'), 'ph_rider2', 'pass-rider2');
   perform app.auth_user_create(pg_temp.did('staff'), 'ph_staff', 'pass-staff');
 
-  insert into public.employees (id, username, first_name, last_name, phone, hire_date, active)
+  insert into public.employees (id, username, first_name, last_name, phone, hire_date, active, role_id)
   values
-    (pg_temp.did('owner'), 'ph_owner', 'Olga', 'Owner', '09170000101', '2024-01-01', true),
-    (pg_temp.did('rider1'), 'ph_rider1', 'Rico', 'Rider', '09170000102', '2024-01-01', true),
-    (pg_temp.did('rider2'), 'ph_rider2', 'Ramon', 'Other', '09170000103', '2024-01-01', true),
-    (pg_temp.did('staff'), 'ph_staff', 'Sonia', 'Staff', '09170000104', '2024-01-01', true);
-
-  insert into public.employee_roles (employee_id, role)
-  values
-    (pg_temp.did('owner'), 'owner'),
-    (pg_temp.did('rider1'), 'rider'),
-    (pg_temp.did('rider2'), 'rider'),
-    (pg_temp.did('staff'), 'cashier');
+    (pg_temp.did('owner'), 'ph_owner', 'Olga', 'Owner', '09170000101', '2024-01-01', true, pg_temp.builtin_role_id('owner')),
+    (pg_temp.did('rider1'), 'ph_rider1', 'Rico', 'Rider', '09170000102', '2024-01-01', true, pg_temp.builtin_role_id('rider')),
+    (pg_temp.did('rider2'), 'ph_rider2', 'Ramon', 'Other', '09170000103', '2024-01-01', true, pg_temp.builtin_role_id('rider')),
+    (pg_temp.did('staff'), 'ph_staff', 'Sonia', 'Staff', '09170000104', '2024-01-01', true, pg_temp.builtin_role_id('cashier'));
 
   insert into public.pay_plans (id, employee_id, frequency, rate_basis, base_rate, rest_weekday, pto_days_override, effective_from)
   values

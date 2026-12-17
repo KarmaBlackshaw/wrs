@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import kebabCase from "lodash/kebabCase";
-import type { TTab } from "@/types";
+
+import type { TShellItem } from "@/types";
 
 const { items, home } = defineProps<{
-  items: { label: string; to: string; icon: Component; activeIcon: Component; children?: TTab[] }[];
+  items: TShellItem[];
   home: string;
 }>();
 
@@ -15,15 +16,15 @@ const isDrawerOpen = ref(false);
 
 const hasMore = computed(() => items.length > MAX_TABS);
 const tabItems = computed(() => (hasMore.value ? items.slice(0, TABS_BEFORE_MORE) : items));
-const isMoreActive = computed(() => isDrawerOpen.value || !tabItems.value.some(({ to }) => isActive(to)));
+const isMoreActive = computed(() => isDrawerOpen.value || !tabItems.value.some((item) => isActive(item)));
 
 watch(
   () => route.path,
   () => (isDrawerOpen.value = false)
 );
 
-function isActive(to: string) {
-  return route.path === to || (to !== home && route.path.startsWith(`${to}/`));
+function isActive(item: TShellItem) {
+  return item.match.some((path) => route.path === path || (path !== home && route.path.startsWith(`${path}/`)));
 }
 </script>
 
@@ -50,14 +51,14 @@ function isActive(to: string) {
         <template v-for="item in items" :key="item.to">
           <RouterLink
             :to="item.to"
-            :aria-current="isActive(item.to) && !item.children ? 'page' : undefined"
+            :aria-current="isActive(item) && !item.children ? 'page' : undefined"
             class="flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-brand-600 aria-[current=page]:bg-brand-50 aria-[current=page]:text-brand-800"
-            :class="item.children && isActive(item.to) ? 'text-zinc-900' : 'text-zinc-600'"
+            :class="item.children && isActive(item) ? 'text-zinc-900' : 'text-zinc-600'"
           >
-            <component :is="isActive(item.to) ? item.activeIcon : item.icon" class="size-5 shrink-0" />
+            <component :is="isActive(item) ? item.activeIcon : item.icon" class="size-5 shrink-0" />
             {{ item.label }}
           </RouterLink>
-          <div v-if="item.children && isActive(item.to)" class="ml-5.5 flex flex-col gap-0.5 border-l border-zinc-200 pl-3">
+          <div v-if="item.children && isActive(item)" class="ml-5.5 flex flex-col gap-0.5 border-l border-zinc-200 pl-3">
             <RouterLink
               v-for="child in item.children"
               :key="child.to"
@@ -105,10 +106,10 @@ function isActive(to: string) {
         :key="item.to"
         :to="item.to"
         :data-qa="`shell-tab-${kebabCase(item.label)}`"
-        :aria-current="isActive(item.to) ? 'page' : undefined"
+        :aria-current="isActive(item) ? 'page' : undefined"
         class="flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-zinc-500 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600 aria-[current=page]:text-brand-700"
       >
-        <component :is="isActive(item.to) ? item.activeIcon : item.icon" class="size-6" />
+        <component :is="isActive(item) ? item.activeIcon : item.icon" class="size-6" />
         {{ item.label }}
       </RouterLink>
       <button

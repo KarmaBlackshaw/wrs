@@ -77,6 +77,13 @@ export const ROUTES = {
     PEOPLE: {
       INDEX: "/owner/people",
       EMPLOYEE: (employeeId: string) => `/owner/people/employees/${employeeId}`,
+      EMPLOYEE_ACCESS: (employeeId: string) => `/owner/people/employees/${employeeId}/access`,
+      ROLES: {
+        INDEX: "/owner/people/roles",
+        NEW: "/owner/people/roles/new",
+        DETAIL: (roleId: string) => `/owner/people/roles/${roleId}`,
+        EDIT: (roleId: string) => `/owner/people/roles/${roleId}/edit`,
+      },
       PAYROLL: {
         INDEX: "/owner/people/payroll",
         RUN: (runId: string) => `/owner/people/payroll/${runId}`,
@@ -138,6 +145,7 @@ export const OWNER_TABS = {
   ],
   PEOPLE: [
     { label: "Employees", to: ROUTES.OWNER.PEOPLE.INDEX },
+    { label: "Roles", to: ROUTES.OWNER.PEOPLE.ROLES.INDEX },
     { label: "Payroll", to: ROUTES.OWNER.PEOPLE.PAYROLL.INDEX },
     { label: "Loans", to: ROUTES.OWNER.PEOPLE.LOANS },
   ],

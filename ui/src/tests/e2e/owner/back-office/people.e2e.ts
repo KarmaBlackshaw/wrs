@@ -9,6 +9,7 @@ import { SERVER_ERROR, SERVER_ERROR_TEXT } from "./errors.ts";
 test.describe("Owner employees", () => {
   test("lists the employees with their phone and status", async ({ page, supa }) => {
     supa.rpc("list_employees", "employees/list");
+    supa.rpc("list_role_options", "roles/options");
 
     await page.goto("/owner/people");
     await expect(page.getByTestId("panel-count")).toBeVisible();
@@ -21,12 +22,14 @@ test.describe("Owner employees", () => {
     await expect(page.getByTestId("panel-count")).toHaveText(`${employees.total} ${employees.total === 1 ? "record" : "records"}`);
     await expect(page.getByTestId(`cell-${first?.id}-name`)).toHaveText(`${first?.firstName} ${first?.lastName}`);
     await expect(page.getByTestId(`cell-${first?.id}-phone`)).toHaveText(first?.phone ?? "—");
+    await expect(page.getByTestId(`cell-${first?.id}-role`)).toHaveText(first?.role.name ?? "");
     await expect(page.getByTestId(`cell-${first?.id}-status`)).toHaveText(first?.active ? "Active" : "Inactive");
     expect(supa.calls("list_employees")).toEqual([{ query: { active: "active", page: 1, pageSize: 20 } }]);
   });
 
   test("filtering by inactive sends the filter and shows the empty state", async ({ page, supa }) => {
     supa.rpc("list_employees", "employees/list");
+    supa.rpc("list_role_options", "roles/options");
 
     await page.goto("/owner/people");
     await expect(page.getByTestId("panel-count")).toBeVisible();
@@ -40,7 +43,9 @@ test.describe("Owner employees", () => {
 
   test("clicking an employee opens the detail page", async ({ page, supa }) => {
     supa.rpc("list_employees", "employees/list");
+    supa.rpc("list_role_options", "roles/options");
     supa.rpc("get_employee", "employees/detail");
+    supa.rpc("get_employee_access", "employees/access");
     supa.rpc("list_attachments", "attachments/employee-detail");
 
     await page.goto("/owner/people");
@@ -52,11 +57,13 @@ test.describe("Owner employees", () => {
 
     await expect(page).toHaveURL(new RegExp(`/owner/people/employees/${first?.id}$`));
     await expect(page.getByTestId("page-header-title")).toHaveText(`${first?.firstName} ${first?.lastName}`);
+    await expect(page.getByTestId("employee-access-card")).toBeVisible();
   });
 
   test("a failed load shows the error and Retry recovers", async ({ page, supa, qaGuard }) => {
     qaGuard.expect({ kind: "http", status: 500, url: /\/rpc\/list_employees/ });
     supa.rpc("list_employees", SERVER_ERROR);
+    supa.rpc("list_role_options", "roles/options");
 
     await page.goto("/owner/people");
 
@@ -72,9 +79,11 @@ test.describe("Owner employees", () => {
 });
 
 test.describe("Owner employee detail", () => {
-  test("shows the roles, current pay plan, PTO and history", async ({ page, supa }) => {
+  test("shows the role, current pay plan, PTO and history", async ({ page, supa }) => {
     supa.rpc("list_employees", "employees/list");
+    supa.rpc("list_role_options", "roles/options");
     supa.rpc("get_employee", "employees/detail");
+    supa.rpc("get_employee_access", "employees/access");
     supa.rpc("list_attachments", "attachments/employee-detail");
 
     await page.goto("/owner/people");
@@ -88,6 +97,7 @@ test.describe("Owner employee detail", () => {
     const employee = supa.fixture("get_employee", "employees/detail");
 
     await expect(page.getByTestId("page-header-title")).toHaveText(`${employee.firstName} ${employee.lastName}`);
+    await expect(page.getByTestId("employee-access-role")).toHaveText(employee.role.name);
     await expect(page.getByTestId("employee-pto")).toContainText(`${employee.pto.remaining} of ${employee.pto.allowance} days remaining`);
 
     if (employee.currentPlan != null) {

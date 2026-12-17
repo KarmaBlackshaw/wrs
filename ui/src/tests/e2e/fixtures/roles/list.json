@@ -1,0 +1,83 @@
+{
+  "status": 200,
+  "headers": {},
+  "body": {
+    "page": 1,
+    "items": [
+      {
+        "id": "00000000-0000-4000-a000-000000000001",
+        "name": "Owner",
+        "createdAt": "2026-12-11T17:23:11.563Z",
+        "isBuiltin": true,
+        "updatedAt": "2026-12-11T17:23:11.563Z",
+        "permissions": [
+          "sales.view",
+          "sales.manage",
+          "sales.customers_view",
+          "sales.customers_manage",
+          "trips.view",
+          "trips.manage",
+          "inventory.view",
+          "inventory.manage",
+          "expenses.view",
+          "expenses.manage",
+          "receivables.view",
+          "receivables.manage",
+          "reports.view",
+          "receipts.view",
+          "receipts.manage",
+          "payroll.view",
+          "payroll.manage",
+          "staff.view",
+          "staff.manage",
+          "staff.roles",
+          "staff.settings"
+        ],
+        "employeeCount": 1,
+        "permissionCount": 21
+      },
+      {
+        "id": "00000000-0000-4000-a000-000000000002",
+        "name": "Cashier",
+        "createdAt": "2026-12-11T17:23:11.563Z",
+        "isBuiltin": true,
+        "updatedAt": "2026-12-11T17:23:11.563Z",
+        "permissions": ["sales.counter", "trips.dispatch", "inventory.stock", "inventory.logs", "expenses.record", "receivables.collect"],
+        "employeeCount": 2,
+        "permissionCount": 6
+      },
+      {
+        "id": "00000000-0000-4000-a000-000000000003",
+        "name": "Rider",
+        "createdAt": "2026-12-11T17:23:11.563Z",
+        "isBuiltin": true,
+        "updatedAt": "2026-12-11T17:23:11.563Z",
+        "permissions": ["trips.drive"],
+        "employeeCount": 2,
+        "permissionCount": 1
+      },
+      {
+        "id": "00000000-0000-4000-a000-000000000004",
+        "name": "Washer",
+        "createdAt": "2026-12-11T17:23:11.563Z",
+        "isBuiltin": true,
+        "updatedAt": "2026-12-11T17:23:11.563Z",
+        "permissions": ["inventory.logs"],
+        "employeeCount": 1,
+        "permissionCount": 1
+      },
+      {
+        "id": "00000000-0000-4000-a000-000000000005",
+        "name": "Helper",
+        "createdAt": "2026-12-11T17:23:11.563Z",
+        "isBuiltin": true,
+        "updatedAt": "2026-12-11T17:23:11.563Z",
+        "permissions": ["inventory.logs"],
+        "employeeCount": 1,
+        "permissionCount": 1
+      }
+    ],
+    "total": 5,
+    "pageSize": 20
+  }
+}

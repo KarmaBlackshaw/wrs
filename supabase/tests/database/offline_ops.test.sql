@@ -16,7 +16,7 @@ as $$
   select i.id from oo_ids i where i.label = did.label;
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -26,7 +26,7 @@ declare
   error_message text;
   error_detail text;
 begin
-  perform pg_temp.as_employee(pg_temp.did(persona), active_role);
+  perform pg_temp.as_employee(pg_temp.did(persona), workspace);
 
   begin
     execute statement into result;
@@ -45,14 +45,14 @@ begin
 end;
 $$;
 
-create function pg_temp.push(ops jsonb, persona text, active_role text)
+create function pg_temp.push(ops jsonb, persona text, workspace text)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(push.persona, push.active_role, format('select api.push_ops(%L)', jsonb_build_object('ops', push.ops)))
+  select pg_temp.rpc(push.persona, push.workspace, format('select api.push_ops(%L)', jsonb_build_object('ops', push.ops)))
 $$;
 
-create function pg_temp.rpc_op(label text, fn text, args jsonb, occurred_at text default '2026-12-01T02:00:00.000Z', role text default 'owner')
+create function pg_temp.rpc_op(label text, fn text, args jsonb, occurred_at text default '2026-12-01T02:00:00.000Z', workspace text default 'owner')
 returns jsonb
 language sql
 as $$
@@ -60,18 +60,18 @@ as $$
     'opId', pg_temp.did(rpc_op.label),
     'occurredAt', rpc_op.occurred_at,
     'kind', 'rpc.call',
-    'payload', jsonb_build_object('fn', rpc_op.fn, 'args', rpc_op.args, 'role', rpc_op.role)
+    'payload', jsonb_build_object('fn', rpc_op.fn, 'args', rpc_op.args, 'workspace', rpc_op.workspace)
   )
 $$;
 
 select pg_temp.as_postgres();
 select set_config('wrs.now', '', true);
 
-create temp table oo_people (label text primary key, username text not null);
+create temp table oo_people (label text primary key, role public.role not null, username text not null);
 
-insert into oo_people (label, username)
-select p.label, 'Offline_' || p.label || '_' || substr(md5(random()::text), 1, 8)
-from (values ('boss'), ('till'), ('both')) as p (label);
+insert into oo_people (label, role, username)
+select p.label, p.role::public.role, 'Offline_' || p.label || '_' || substr(md5(random()::text), 1, 8)
+from (values ('boss', 'owner'), ('till', 'cashier'), ('both', 'owner')) as p (label, role);
 
 do $$
 declare
@@ -83,16 +83,11 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select pg_temp.did(p.label), p.username, date '2025-01-05', initcap(p.label), 'Offline'
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select pg_temp.did(p.label), p.username, date '2025-01-05', initcap(p.label), 'Offline', pg_temp.builtin_role_id(p.role)
 from oo_people p;
 
-insert into public.employee_roles (employee_id, role)
-values
-  (pg_temp.did('boss'), 'owner'),
-  (pg_temp.did('till'), 'cashier'),
-  (pg_temp.did('both'), 'cashier'),
-  (pg_temp.did('both'), 'owner');
+select pg_temp.give_roles(pg_temp.did('both'), variadic '{owner,cashier}'::public.role[]);
 
 create temp table oo_names (label text primary key, name text not null);
 
@@ -220,7 +215,7 @@ select is(
 
 select is(
   pg_temp.push(
-    jsonb_build_array(pg_temp.rpc_op('as_owner', 'create_supplier', jsonb_build_object('body', jsonb_build_object('name', pg_temp.name_of('second'))), role => 'owner')),
+    jsonb_build_array(pg_temp.rpc_op('as_owner', 'create_supplier', jsonb_build_object('body', jsonb_build_object('name', pg_temp.name_of('second'))), workspace => 'owner')),
     'both',
     'cashier'
   ) #>> '{results,0,status}',
@@ -257,7 +252,7 @@ select is(
 );
 
 select is(
-  pg_temp.push(jsonb_build_array(pg_temp.rpc_op('forbidden', 'create_supplier', jsonb_build_object('body', jsonb_build_object('name', 'x')), role => 'cashier')), 'till', 'cashier')
+  pg_temp.push(jsonb_build_array(pg_temp.rpc_op('forbidden', 'create_supplier', jsonb_build_object('body', jsonb_build_object('name', 'x')), workspace => 'cashier')), 'till', 'cashier')
     #> '{results,0,codes}',
   '["auth.role_forbidden"]'::jsonb,
   'a change the role may not make -> conflict auth.role_forbidden'

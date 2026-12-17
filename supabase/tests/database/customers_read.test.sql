@@ -34,7 +34,7 @@ as $$
   select t.value from crt_tokens t where t.label = tok.label
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -47,7 +47,7 @@ begin
   if persona = 'anon' then
     perform pg_temp.as_anon();
   else
-    perform pg_temp.as_employee(pg_temp.cid(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.cid(persona), workspace);
   end if;
 
   begin
@@ -72,25 +72,25 @@ begin
 end;
 $$;
 
-create function pg_temp.list(persona text, active_role text, query jsonb)
+create function pg_temp.list(persona text, workspace text, query jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(list.persona, list.active_role, format('select api.list_customers(%L::jsonb)', list.query))
+  select pg_temp.rpc(list.persona, list.workspace, format('select api.list_customers(%L::jsonb)', list.query))
 $$;
 
-create function pg_temp.list_q(persona text, active_role text, query jsonb)
+create function pg_temp.list_q(persona text, workspace text, query jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.list(list_q.persona, list_q.active_role, jsonb_build_object('q', pg_temp.tok('customer')) || list_q.query)
+  select pg_temp.list(list_q.persona, list_q.workspace, jsonb_build_object('q', pg_temp.tok('customer')) || list_q.query)
 $$;
 
-create function pg_temp.get(persona text, active_role text, customer_id uuid)
+create function pg_temp.get(persona text, workspace text, customer_id uuid)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(get.persona, get.active_role, format('select api.get_customer(%L::uuid)', get.customer_id))
+  select pg_temp.rpc(get.persona, get.workspace, format('select api.get_customer(%L::uuid)', get.customer_id))
 $$;
 
 create function pg_temp.ids(body jsonb)
@@ -167,12 +167,8 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select pg_temp.cid(p.label), 'Crt_' || p.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', p.first_name, p.last_name
-from crt_people p;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.cid(p.label), p.role
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select pg_temp.cid(p.label), 'Crt_' || p.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', p.first_name, p.last_name, pg_temp.builtin_role_id(p.role)
 from crt_people p;
 
 insert into public.container_types (code, deliverable, deposit_amount)
@@ -608,7 +604,7 @@ select is(
 
 select is(pg_temp.list_q('washer', 'washer', '{}'), pg_temp.forbidden(), 'list_customers as washer -> 403 auth.role_forbidden');
 select is(pg_temp.list_q('rider_a', 'owner', '{}'), pg_temp.not_held(), 'list_customers rider_a claiming owner -> 403 auth.role_not_held');
-select is(pg_temp.list_q('rider_a', null, '{}'), pg_temp.not_held(), 'list_customers with no x-active-role header -> 403 auth.role_not_held');
+select is(pg_temp.list_q('rider_a', null, '{}'), pg_temp.not_held(), 'list_customers with no x-workspace header -> 403 auth.role_not_held');
 select is(pg_temp.list_q('anon', null, '{}'), jsonb_build_object('error', '42501'), 'list_customers as anon -> 42501 (no execute)');
 
 select is(

@@ -6,13 +6,16 @@ import { ACTION_GRID_CLASS } from "@/constants/layout";
 import type { ApiError } from "@/lib/apiError";
 import { ROUTES, type TRowAction, type TTableColumn } from "@/types";
 
-definePage({ meta: { title: "Payroll run" } });
+definePage({ meta: { title: "Payroll run", permissions: ["payroll.view"] } });
 
 type TShortageMode = "exclude" | "dismiss";
 
+const authStore = useAuthStore();
 const route = useRoute("/owner/people/payroll/[id]");
 const toast = useToast();
 const confirmDialog = useConfirm();
+
+const canManagePayroll = computed(() => authStore.hasPermission("payroll.manage"));
 
 const runId = computed(() => route.params.id);
 
@@ -144,7 +147,7 @@ function shortageDeductions({ deductions }: TPayLine) {
 }
 
 function lineActions(line: TPayLine): TRowAction[] {
-  if (!isDraft.value) {
+  if (!isDraft.value || !canManagePayroll.value) {
     return [];
   }
 
@@ -183,7 +186,7 @@ function leaveText({ paidLeaveDays, unpaidLeaveDays, delivered }: TPayLine) {
   <div class="flex flex-col gap-4">
     <UiPageHeader :title :subtitle :back="ROUTES.OWNER.PEOPLE.PAYROLL.INDEX">
       <template v-if="data != null" #actions>
-        <div v-if="isDraft" :class="ACTION_GRID_CLASS">
+        <div v-if="isDraft && canManagePayroll" :class="ACTION_GRID_CLASS">
           <UiButton variant="secondary" :loading="isRecomputing" data-qa="payroll-run-recompute" @click="recompute">Recompute</UiButton>
           <UiButton variant="danger" :loading="isFinalizing" data-qa="payroll-run-finalize" @click="finalize">Finalize run</UiButton>
         </div>
@@ -263,11 +266,12 @@ function leaveText({ paidLeaveDays, unpaidLeaveDays, delivered }: TPayLine) {
       </template>
     </UiDataTable>
 
-    <PayrollDaysSheet v-model:line="daysLine" :run-id="runId" @submit="reload" />
+    <PayrollDaysSheet v-if="canManagePayroll" v-model:line="daysLine" :run-id="runId" @submit="reload" />
 
-    <PayrollAdjustSheet v-model:line="adjustLine" :run-id="runId" @submit="reload" />
+    <PayrollAdjustSheet v-if="canManagePayroll" v-model:line="adjustLine" :run-id="runId" @submit="reload" />
 
     <UiReasonSheet
+      v-if="canManagePayroll"
       v-model:open="isShortageOpen"
       :title="shortageSheet.title"
       :confirm-label="shortageSheet.confirmLabel"

@@ -35,7 +35,7 @@ as $$
   select r.body from drawer_results r where r.label = res.label
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -50,7 +50,7 @@ begin
   elsif persona = 'postgres' then
     perform pg_temp.as_postgres();
   else
-    perform pg_temp.as_employee(pg_temp.did(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.did(persona), workspace);
   end if;
 
   begin
@@ -117,12 +117,8 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester'
-from drawer_people p;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.did(p.label), p.role
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester', pg_temp.builtin_role_id(p.role)
 from drawer_people p;
 
 select is(
@@ -140,7 +136,7 @@ select is(
 select is(
   pg_temp.rpc('alpha', 'owner', $$select api.get_current_drawer()$$),
   '{"error":"auth.role_not_held","status":403,"message":"You don''t hold that role."}'::jsonb,
-  'get_current_drawer: a cashier sending x-active-role owner gets 403 auth.role_not_held (gate runs first)'
+  'get_current_drawer: a cashier sending x-workspace owner gets 403 auth.role_not_held (gate runs first)'
 );
 
 select is(

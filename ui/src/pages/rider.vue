@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePage({ meta: { roles: ["rider"] } });
+definePage({ meta: { workspaces: ["rider"], permissions: ["trips.drive"] } });
 </script>
 
 <template>

@@ -64,13 +64,10 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select f.id, 'sup_' || f.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', initcap(f.label), 'Tester'
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select f.id, 'sup_' || f.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', initcap(f.label), 'Tester', pg_temp.builtin_role_id(f.label::public.role)
 from sup_fx f
 where f.label in ('owner', 'cashier');
-
-insert into public.employee_roles (employee_id, role)
-values (pg_temp.fx('owner'), 'owner'), (pg_temp.fx('cashier'), 'cashier');
 
 select pg_temp.as_employee(pg_temp.fx('cashier'), 'cashier');
 

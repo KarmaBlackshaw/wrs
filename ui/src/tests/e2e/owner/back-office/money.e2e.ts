@@ -52,7 +52,7 @@ test.describe("Owner cash sessions", () => {
     await expect(page.getByTestId(`cell-${closed?.id}-cashier`)).toHaveText(closed?.cashierName ?? "");
     await expect(page.getByTestId(`cell-${closed?.id}-opening`)).toHaveText(formatMoney(closed?.openingCash ?? 0));
     await expect(page.getByTestId(`cell-${closed?.id}-counted`)).toHaveText(formatMoney(closed?.countedCash ?? 0));
-    expect(supa.calls("list_employee_options")).toEqual([{ query: { role: "cashier" } }]);
+    expect(supa.calls("list_employee_options")).toEqual([{ query: { permission: "sales.counter" } }]);
   });
 
   test("an open session shows Open instead of a count", async ({ page, supa }) => {

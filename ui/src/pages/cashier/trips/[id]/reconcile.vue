@@ -4,7 +4,7 @@ import type { TDelivery, TTripDetail } from "@wrs/contract/trip";
 import { getTrip, reconcileTrip } from "@/services/trip";
 import { ROUTES, type TRowAction, type TTableColumn } from "@/types";
 
-definePage({ meta: { title: "Reconcile trip", roles: ["cashier", "owner"] } });
+definePage({ meta: { title: "Reconcile trip", workspaces: ["cashier", "owner"], permissions: ["trips.dispatch", "trips.manage"] } });
 
 const route = useRoute<"/cashier/trips/[id]/reconcile">();
 const router = useRouter();
@@ -16,7 +16,7 @@ const tripId = route.params.id;
 const { data: trip, isLoading, error: loadError, reload } = useResource((signal) => getTrip(tripId, signal));
 const { run, isRunning, isQueued, error } = useAction(reconcileTrip);
 
-const tripsHomeRoute = computed(() => (authStore.activeRole === "owner" ? ROUTES.OWNER.TRIPS : ROUTES.CASHIER.TRIPS.INDEX));
+const tripsHomeRoute = computed(() => (authStore.activeWorkspace === "owner" ? ROUTES.OWNER.TRIPS : ROUTES.CASHIER.TRIPS.INDEX));
 
 const isReconcilable = computed(() => trip.value?.status === "returned");
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePage({ meta: { roles: ["cashier"] } });
+definePage({ meta: { workspaces: ["cashier"] } });
 </script>
 
 <template>

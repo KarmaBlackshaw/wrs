@@ -2,10 +2,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { test as base, expect, type Request, type Route } from "@playwright/test";
 import { createClient, type Session } from "@supabase/supabase-js";
-import type { TMe, TRole } from "@wrs/contract/auth";
+import type { TMe, TWorkspace } from "@wrs/contract/auth";
 
 import type { TApiReturns } from "../../../types/database.ts";
-import { AUTH_STORAGE_KEY } from "../../../constants/auth.ts";
+import { AUTH_STATE_KEY, AUTH_STORAGE_KEY } from "../../../constants/auth.ts";
 import { extendQa, readFixture, scrubJson, writeFixture } from "./qa-support.mjs";
 import { READ_RPC, scrubRpc, type TRpc, type TRpcArgs } from "./rpc.ts";
 import { E2E_USERS, type TE2EUser } from "./users.ts";
@@ -364,25 +364,25 @@ function createSupabaseMock() {
   };
 }
 
-function seedSession({ storageKey, session, auth }: { storageKey: string; session: unknown; auth: unknown }) {
+function seedSession({ storageKey, stateKey, session, auth }: { storageKey: string; stateKey: string; session: unknown; auth: unknown }) {
   if (sessionStorage.getItem("e2e-seeded") != null) {
     return;
   }
 
   sessionStorage.setItem("e2e-seeded", "1");
   localStorage.setItem(storageKey, JSON.stringify(session));
-  localStorage.setItem("auth", JSON.stringify(auth));
+  localStorage.setItem(stateKey, JSON.stringify(auth));
 }
 
 const qaTest = extendQa(base, { expect, api: { match: SUPABASE_PATH, fixturesDir: FIXTURES_DIR, capture: false } });
 
 export const test = qaTest.extend<
-  { user: TE2EUser; isSignedIn: boolean; role: TRole | undefined; supa: ReturnType<typeof createSupabaseMock>; capturedAt: string; session: void },
+  { user: TE2EUser; isSignedIn: boolean; workspace: TWorkspace | undefined; supa: ReturnType<typeof createSupabaseMock>; capturedAt: string; session: void },
   object
 >({
   user: ["owner", { option: true }],
   isSignedIn: [true, { option: true }],
-  role: [undefined, { option: true }],
+  workspace: [undefined, { option: true }],
   supa: [
     async ({ page, qaApi }, use, testInfo) => {
       const mock = createSupabaseMock();
@@ -408,13 +408,13 @@ export const test = qaTest.extend<
     await use(IS_CAPTURE ? new Date().toISOString() : readCapturedAt(user));
   },
   session: [
-    async ({ page, user, isSignedIn, role, supa }, use) => {
+    async ({ page, user, isSignedIn, workspace, supa }, use) => {
       if (isSignedIn) {
         const { session, me } = IS_CAPTURE ? await signIn(user) : replaySession(user);
-        const activeRole = role ?? E2E_USERS[user];
+        const activeWorkspace = workspace ?? E2E_USERS[user];
 
         await supa.session(user);
-        await page.addInitScript(seedSession, { storageKey: AUTH_STORAGE_KEY, session, auth: { activeRole, me } });
+        await page.addInitScript(seedSession, { storageKey: AUTH_STORAGE_KEY, stateKey: AUTH_STATE_KEY, session, auth: { activeWorkspace, me } });
       }
 
       await use();

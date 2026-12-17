@@ -202,7 +202,9 @@ async function call({
         apikey: connection.anonKey,
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
-        ...(smokeCase.role == null ? {} : { "x-active-role": smokeCase.role }),
+        ...(smokeCase.workspace == null
+          ? {}
+          : { "x-workspace": smokeCase.workspace }),
       },
       body: JSON.stringify(smokeCase.args),
     },
@@ -242,9 +244,9 @@ function formatLine({
   isPass: boolean;
 }): string {
   const who =
-    smokeCase.role == null
+    smokeCase.workspace == null
       ? smokeCase.user
-      : `${smokeCase.user}/${smokeCase.role}`;
+      : `${smokeCase.user}/${smokeCase.workspace}`;
 
   const got =
     outcome == null

@@ -8,7 +8,7 @@ const MANILA_OFFSET_MS = 8 * 60 * 60 * 1000;
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, apikey, x-client-info, content-type, x-active-role",
+    "authorization, apikey, x-client-info, content-type, x-workspace",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
@@ -59,7 +59,7 @@ Deno.serve(async (request) => {
       global: {
         headers: {
           Authorization: authorization,
-          "x-active-role": request.headers.get("x-active-role") ?? "",
+          "x-workspace": request.headers.get("x-workspace") ?? "",
         },
       },
     },

@@ -12,7 +12,7 @@ import { OWNER_TABS, ROUTES, type TConfirmOptions, type TRowAction } from "@/typ
 
 type TReasonTarget = { title: string; confirmLabel: string; successMessage: string; submit: (reason: string) => Promise<unknown> };
 
-definePage({ meta: { title: "Approvals" } });
+definePage({ meta: { title: "Approvals", permissions: ["sales.manage", "sales.customers_manage", "trips.manage", "payroll.manage"] } });
 
 const pendingColumns = [
   { key: "request", label: "Request" },
@@ -30,9 +30,17 @@ const handledColumns = [
   { key: "decisionReason", label: "Reason" },
 ];
 
+const authStore = useAuthStore();
 const route = useRoute();
 const toast = useToast();
 const confirmDialog = useConfirm();
+
+const tabs = usePermittedTabs(OWNER_TABS.APPROVALS);
+const canManageSales = computed(() => authStore.hasPermission("sales.manage"));
+const canManageCustomers = computed(() => authStore.hasPermission("sales.customers_manage"));
+const canViewCustomers = computed(() => authStore.hasPermission("sales.customers_view"));
+const canManageTrips = computed(() => authStore.hasPermission("trips.manage"));
+const canManagePayroll = computed(() => authStore.hasPermission("payroll.manage"));
 
 const status = computed((): TApprovalStatus => (route.path === ROUTES.OWNER.APPROVALS_HANDLED ? "handled" : "pending"));
 const isPending = computed(() => status.value === "pending");
@@ -164,6 +172,10 @@ function rejectAction(target: TReasonTarget): TRowAction {
 function pendingActions(approval: TApproval): TRowAction[] {
   switch (approval.kind) {
     case "void": {
+      if (!canManageSales.value) {
+        return [];
+      }
+
       const { id } = approval.item;
 
       return [
@@ -181,6 +193,10 @@ function pendingActions(approval: TApproval): TRowAction[] {
       ];
     }
     case "loan": {
+      if (!canManagePayroll.value) {
+        return [];
+      }
+
       const { id } = approval.item;
 
       return [
@@ -189,6 +205,10 @@ function pendingActions(approval: TApproval): TRowAction[] {
       ];
     }
     case "waiver": {
+      if (!canManageCustomers.value) {
+        return [];
+      }
+
       const { id, customerName } = approval.item;
 
       return [
@@ -211,6 +231,10 @@ function pendingActions(approval: TApproval): TRowAction[] {
       ];
     }
     case "customer": {
+      if (!canManageCustomers.value) {
+        return [];
+      }
+
       const { id } = approval.item;
       const name = fullName(approval.item);
 
@@ -228,6 +252,10 @@ function pendingActions(approval: TApproval): TRowAction[] {
       ];
     }
     case "sync_conflict": {
+      if (!canManageTrips.value) {
+        return [];
+      }
+
       const { conflictId, opKind, refId, canVoid } = approval.item;
       const actions: TRowAction[] = [];
 
@@ -264,7 +292,7 @@ function approvalActions(approval: TApproval) {
   const actions: TRowAction[] = [];
   const id = customerId(approval);
 
-  if (id != null) {
+  if (id != null && canViewCustomers.value) {
     actions.push({ label: "View customer", icon: IconUserCircle, to: ROUTES.OWNER.CUSTOMERS.DETAIL(id) });
   }
 
@@ -277,7 +305,7 @@ function approvalActions(approval: TApproval) {
     <UiDataTable
       title="Approvals"
       :icon="IconStamp"
-      :tabs="OWNER_TABS.APPROVALS"
+      :tabs="tabs"
       :columns="columns"
       :rows="data?.items ?? []"
       :total="data?.total"
@@ -311,7 +339,7 @@ function approvalActions(approval: TApproval) {
       </template>
     </UiDataTable>
 
-    <LoanApproveSheet v-model:approval="loanApproval" @submit="reload" />
+    <LoanApproveSheet v-if="canManagePayroll" v-model:approval="loanApproval" @submit="reload" />
     <UiReasonSheet
       v-model:open="isReasonOpen"
       :title="reasonTarget?.title ?? ''"

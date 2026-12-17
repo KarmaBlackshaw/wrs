@@ -1,14 +1,22 @@
 <script setup lang="ts">
 import maxBy from "lodash/maxBy";
 
-import { getEmployee } from "@/services/employee";
-import { ROLE_LABEL, ROUTES } from "@/types";
+import { getEmployee, getEmployeeAccess } from "@/services/employee";
+import { ROUTES } from "@/types";
 
-definePage({ meta: { title: "Employee" } });
+definePage({ meta: { title: "Employee", permissions: ["staff.view"] } });
 
-const route = useRoute("/owner/people/employees/[id]");
+const authStore = useAuthStore();
+const route = useRoute("/owner/people/employees/[id]/");
+
+const canManageRoles = computed(() => authStore.hasPermission("staff.roles"));
+const canManagePayroll = computed(() => authStore.hasPermission("payroll.manage"));
 
 const { data: employee, isLoading, error, reload } = useResource((signal) => getEmployee(route.params.id, signal), { watch: () => route.params.id });
+
+const { data: access } = useResource((signal) => (canManageRoles.value ? getEmployeeAccess(route.params.id, signal) : Promise.resolve(undefined)), {
+  watch: [() => route.params.id, canManageRoles],
+});
 
 const backTo = ref<string>(ROUTES.OWNER.PEOPLE.INDEX);
 
@@ -24,6 +32,21 @@ watch(
 );
 
 const isNotFound = computed(() => error.value?.code === "not_found");
+
+const accessSummary = computed(() => {
+  if (access.value == null) {
+    return undefined;
+  }
+
+  const added = access.value.grants.length;
+  const removed = access.value.removals.length;
+
+  if (added === 0 && removed === 0) {
+    return "No extra permissions";
+  }
+
+  return `${added} added, ${removed} removed`;
+});
 
 const latestPlan = computed(() => maxBy(employee.value?.planHistory, (plan) => plan.effectiveFrom) ?? employee.value?.currentPlan ?? undefined);
 
@@ -57,14 +80,18 @@ const absenceOpen = ref(false);
   <div v-else-if="employee != null" class="flex flex-col gap-4">
     <UiPageHeader :title="fullName(employee)" :subtitle="employee.phone ?? undefined" :back="backTo">
       <template #actions>
-        <UiButton data-qa="employee-mark-absent" size="md" variant="secondary" @click="absenceOpen = true">Mark absent</UiButton>
+        <UiButton v-if="canManagePayroll" data-qa="employee-mark-absent" size="md" variant="secondary" @click="absenceOpen = true">Mark absent</UiButton>
         <UiStatusPill :tone="employee.active ? 'ok' : 'neutral'">{{ employee.active ? "Active" : "Inactive" }}</UiStatusPill>
       </template>
     </UiPageHeader>
 
-    <UiCard title="Roles">
-      <div class="flex flex-wrap gap-2">
-        <UiStatusPill v-for="role in employee.roles" :key="role" tone="info">{{ ROLE_LABEL[role] }}</UiStatusPill>
+    <UiCard data-qa="employee-access-card" title="Access">
+      <template v-if="canManageRoles" #actions>
+        <UiButton data-qa="access-manage" size="md" variant="secondary" :to="ROUTES.OWNER.PEOPLE.EMPLOYEE_ACCESS(employee.id)">Manage access</UiButton>
+      </template>
+      <div class="flex flex-wrap items-center gap-3">
+        <UiStatusPill data-qa="employee-access-role" tone="info">{{ employee.role.name }}</UiStatusPill>
+        <p v-if="accessSummary != null" data-qa="access-card-summary" class="text-sm text-zinc-600">{{ accessSummary }}</p>
       </div>
     </UiCard>
 
@@ -73,7 +100,7 @@ const absenceOpen = ref(false);
     </UiCard>
 
     <UiCard title="Current pay plan">
-      <template #actions>
+      <template v-if="canManagePayroll" #actions>
         <UiButton data-qa="employee-edit-pay-plan" size="md" variant="secondary" @click="editOpen = true">Edit pay plan</UiButton>
       </template>
 
@@ -116,8 +143,8 @@ const absenceOpen = ref(false);
       </template>
     </UiDataTable>
 
-    <EmployeeAbsenceSheet v-model:open="absenceOpen" :employee-id="employee.id" @submit="reload()" />
-    <EmployeePayPlanSheet v-model:open="editOpen" :employee-id="employee.id" :current-plan="latestPlan" @submit="reload()" />
+    <EmployeeAbsenceSheet v-if="canManagePayroll" v-model:open="absenceOpen" :employee-id="employee.id" @submit="reload()" />
+    <EmployeePayPlanSheet v-if="canManagePayroll" v-model:open="editOpen" :employee-id="employee.id" :current-plan="latestPlan" @submit="reload()" />
   </div>
 
   <p v-else-if="isLoading" class="text-sm text-zinc-500">Loading…</p>

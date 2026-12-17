@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(53);
+select plan(57);
 
 create temp table ewt_ids (
   label text primary key,
@@ -47,7 +47,7 @@ as $$
   select o.body from ewt_out o where o.label = out.label
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -61,7 +61,7 @@ begin
   if persona = 'anon' then
     perform pg_temp.as_anon();
   else
-    perform pg_temp.as_employee(pg_temp.cid(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.cid(persona), workspace);
   end if;
 
   begin
@@ -86,43 +86,70 @@ begin
 end;
 $$;
 
-create function pg_temp.create_employee(persona text, active_role text, body jsonb)
+create function pg_temp.create_employee(persona text, workspace text, body jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(create_employee.persona, create_employee.active_role, format('select api.create_employee(%L::jsonb)', create_employee.body))
+  select pg_temp.rpc(create_employee.persona, create_employee.workspace, format('select api.create_employee(%L::jsonb)', create_employee.body))
 $$;
 
-create function pg_temp.update_employee(persona text, active_role text, employee_id uuid, body jsonb)
+create function pg_temp.update_employee(persona text, workspace text, employee_id uuid, body jsonb)
 returns jsonb
 language sql
 as $$
   select pg_temp.rpc(
     update_employee.persona,
-    update_employee.active_role,
+    update_employee.workspace,
     format('select api.update_employee(%L::uuid, %L::jsonb)', update_employee.employee_id, update_employee.body)
   )
 $$;
 
-create function pg_temp.set_password(persona text, active_role text, employee_id uuid, body jsonb)
+create function pg_temp.set_password(persona text, workspace text, employee_id uuid, body jsonb)
 returns jsonb
 language sql
 as $$
   select pg_temp.rpc(
     set_password.persona,
-    set_password.active_role,
+    set_password.workspace,
     format('select ''"void"''::jsonb from (select api.set_employee_password(%L::uuid, %L::jsonb)) as r', set_password.employee_id, set_password.body)
   )
 $$;
 
-create function pg_temp.create_plan(persona text, active_role text, employee_id uuid, body jsonb)
+create function pg_temp.create_plan(persona text, workspace text, employee_id uuid, body jsonb)
 returns jsonb
 language sql
 as $$
   select pg_temp.rpc(
     create_plan.persona,
-    create_plan.active_role,
+    create_plan.workspace,
     format('select api.create_pay_plan(%L::uuid, %L::jsonb)', create_plan.employee_id, create_plan.body)
+  )
+$$;
+
+create function pg_temp.set_access(persona text, workspace text, employee_id uuid, body jsonb)
+returns jsonb
+language sql
+as $$
+  select pg_temp.rpc(
+    set_access.persona,
+    set_access.workspace,
+    format('select api.set_employee_access(%L::uuid, %L::jsonb)', set_access.employee_id, set_access.body)
+  )
+$$;
+
+create function pg_temp.role_access(variadic p_roles public.role[])
+returns jsonb
+language sql
+stable
+as $$
+  select jsonb_build_object(
+    'roleId', pg_temp.role_id_for(variadic role_access.p_roles),
+    'permissions', to_jsonb(array(
+      select distinct rp.permission
+      from public.roles r
+      join public.role_permissions rp on rp.role_id = r.id
+      where r.builtin_key = any (role_access.p_roles)
+    ))
   )
 $$;
 
@@ -163,7 +190,7 @@ returns jsonb
 language sql
 immutable
 as $$
-  select jsonb_build_object('error', 'employee.last_owner', 'status', 409, 'message', 'At least one active owner is required.')
+  select jsonb_build_object('error', 'employee.last_owner', 'status', 409, 'message', 'At least one active employee must be able to manage roles.')
 $$;
 
 create function pg_temp.new_employee(overrides jsonb)
@@ -176,7 +203,7 @@ as $$
     'lastName', 'Cruz',
     'username', pg_temp.tok('user') || '_new',
     'password', 'secret123',
-    'roles', jsonb_build_array('rider'),
+    'roleId', pg_temp.builtin_role_id('rider'),
     'hireDate', '2030-02-01'
   ) || new_employee.overrides
 $$;
@@ -206,6 +233,7 @@ values
   ('owner', 'Olive', null, '{owner}'),
   ('owner2', 'Otto', null, '{owner}'),
   ('cashier', 'Cass', null, '{cashier}'),
+  ('mgr', 'Mia', null, '{cashier}'),
   ('tgt', 'Tess', pg_temp.tok('phone'), '{rider}'),
   ('pw', 'Paul', null, '{rider}'),
   ('pp', 'Pia', null, '{rider}'),
@@ -222,14 +250,12 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, phone, active, hire_date, first_name, last_name, created_at, updated_at)
-select pg_temp.cid(p.label), pg_temp.tok('user') || '_' || p.label, p.phone, true, date '2030-01-05', p.first_name, 'Tester', '2030-01-02T03:04:05.678Z', '2030-02-03T04:05:06.789Z'
+insert into public.employees (id, username, phone, active, hire_date, first_name, last_name, role_id, created_at, updated_at)
+select pg_temp.cid(p.label), pg_temp.tok('user') || '_' || p.label, p.phone, true, date '2030-01-05', p.first_name, 'Tester', pg_temp.role_id_for(variadic p.roles), '2030-01-02T03:04:05.678Z', '2030-02-03T04:05:06.789Z'
 from ewt_people p;
 
-insert into public.employee_roles (employee_id, role)
-select pg_temp.cid(p.label), r.role
-from ewt_people p
-cross join lateral unnest(p.roles) as r (role);
+insert into public.employee_permission_overrides (employee_id, permission, effect)
+values (pg_temp.cid('mgr'), 'staff.manage', 'grant');
 
 insert into public.pay_plans (id, employee_id, frequency, rate_basis, base_rate, effective_from, effective_to, created_at, updated_at)
 values
@@ -328,7 +354,7 @@ select is(
     pg_temp.create_plan('cashier', 'owner', pg_temp.cid('pp2'), pg_temp.new_plan('{}'))
   ],
   array[pg_temp.not_held(), pg_temp.not_held(), pg_temp.not_held(), pg_temp.not_held()],
-  'gate: a cashier sending x-active-role owner gets 403 auth.role_not_held on create, update, password and pay plan'
+  'gate: a cashier sending x-workspace owner gets 403 auth.role_not_held on create, update, password and pay plan'
 );
 
 select is(
@@ -339,7 +365,7 @@ select is(
     pg_temp.create_plan('cashier', 'cashier', pg_temp.cid('pp2'), pg_temp.new_plan('{}'))
   ],
   array[pg_temp.forbidden(), pg_temp.forbidden(), pg_temp.forbidden(), pg_temp.forbidden()],
-  'gate: config.roles is [owner] on every write route, so active role cashier gets 403 auth.role_forbidden'
+  'gate: the write routes need staff.manage or payroll.manage and the cashier role holds neither, so workspace cashier gets 403 auth.role_forbidden'
 );
 
 select is(
@@ -348,7 +374,19 @@ select is(
     pg_temp.update_employee('owner', null, pg_temp.cid('tgt'), '{}')
   ],
   array[pg_temp.not_held(), pg_temp.not_held()],
-  'gate: no x-active-role header on a gated route is 403 auth.role_not_held'
+  'gate: no x-workspace header on a gated route is 403 auth.role_not_held'
+);
+
+select is(
+  pg_temp.create_employee('mgr', 'owner', pg_temp.new_employee('{}')),
+  pg_temp.forbidden(),
+  'create_employee needs staff.manage and staff.roles: an employee holding only staff.manage (cashier role plus grant) gets 403 auth.role_forbidden'
+);
+
+select is(
+  pg_temp.update_employee('mgr', 'owner', pg_temp.cid('tgt'), '{}') ->> 'id',
+  pg_temp.cid('tgt')::text,
+  'update_employee needs staff.manage only: the same employee passes the gate'
 );
 
 insert into ewt_out (label, body)
@@ -359,7 +397,7 @@ values (
     'lastName', E' Cruz\t',
     'phone', '   ',
     'username', '  ' || upper(pg_temp.tok('user')) || '_New ',
-    'roles', jsonb_build_array('rider', 'cashier'),
+    'roleId', pg_temp.builtin_role_id('cashier'),
     'active', false
   )))
 );
@@ -373,10 +411,10 @@ select is(
     'phone', null,
     'hireDate', '2030-02-01',
     'active', true,
-    'roles', jsonb_build_array('cashier', 'rider'),
+    'role', jsonb_build_object('id', pg_temp.builtin_role_id('cashier'), 'name', 'Cashier'),
     'createdAt', '2030-06-15T04:00:00.000Z'
   ),
-  'create: fields trimmed like zod .trim() (NBSP and tab too), phone "   " trims to "" and phone || null stores null, active forced true (body active ignored), roles in enum order, createdAt = business now 2030-06-15T04:00:00.000Z'
+  'create: fields trimmed like zod .trim() (NBSP and tab too), phone "   " trims to "" and phone || null stores null, active forced true (body active ignored), role {id, name} of the requested roleId, createdAt = business now 2030-06-15T04:00:00.000Z'
 );
 
 select ok(
@@ -407,9 +445,9 @@ select is(
 );
 
 select is(
-  (select array_agg(er.role order by er.role) from public.employee_roles er where er.employee_id = (pg_temp.out('created') ->> 'id')::uuid),
-  '{cashier,rider}'::public.role[],
-  'create: one employee_roles row per requested role'
+  (select e.role_id from public.employees e where e.id = (pg_temp.out('created') ->> 'id')::uuid),
+  pg_temp.builtin_role_id('cashier'),
+  'create: employees.role_id is the requested role'
 );
 
 select is(
@@ -439,9 +477,9 @@ select is(
 );
 
 select is(
-  pg_temp.create_employee('owner', 'owner', pg_temp.new_employee(jsonb_build_object('username', pg_temp.tok('user') || '_dup', 'roles', jsonb_build_array('rider', 'rider')))),
-  '{"error": "23505", "constraint": "employee_roles_pkey"}'::jsonb,
-  'create: the same role twice violates employee_roles_pkey (23505), as MySQL ER_DUP_ENTRY did'
+  pg_temp.create_employee('owner', 'owner', pg_temp.new_employee(jsonb_build_object('username', pg_temp.tok('user') || '_dup', 'roleId', gen_random_uuid()))),
+  jsonb_build_object('error', 'reference.not_found', 'status', 422, 'message', 'Role not found.', 'details', jsonb_build_object('field', 'roleId')),
+  'create: a roleId that is not a role -> 422 reference.not_found on field roleId, before any auth user is created'
 );
 
 select is(
@@ -457,9 +495,9 @@ select is(
     pg_temp.create_employee('owner', 'owner', pg_temp.new_employee(jsonb_build_object('username', repeat('u', 65)))),
     pg_temp.create_employee('owner', 'owner', pg_temp.new_employee('{}') - 'password'),
     pg_temp.create_employee('owner', 'owner', pg_temp.new_employee('{"password": "1234567"}')),
-    pg_temp.create_employee('owner', 'owner', pg_temp.new_employee('{"roles": []}')),
-    pg_temp.create_employee('owner', 'owner', pg_temp.new_employee('{"roles": ["boss"]}')),
-    pg_temp.create_employee('owner', 'owner', pg_temp.new_employee('{"roles": "owner"}')),
+    pg_temp.create_employee('owner', 'owner', pg_temp.new_employee('{}') - 'roleId'),
+    pg_temp.create_employee('owner', 'owner', pg_temp.new_employee('{"roleId": "boss"}')),
+    pg_temp.create_employee('owner', 'owner', pg_temp.new_employee('{"roleId": 5}')),
     pg_temp.create_employee('owner', 'owner', pg_temp.new_employee('{}') - 'hireDate'),
     pg_temp.create_employee('owner', 'owner', pg_temp.new_employee('{"hireDate": "2030-02-30"}')),
     pg_temp.create_employee('owner', 'owner', pg_temp.new_employee('{"hireDate": "2030-2-01"}'))
@@ -476,14 +514,14 @@ select is(
     pg_temp.invalid('username'),
     pg_temp.invalid('password'),
     pg_temp.invalid('password'),
-    pg_temp.invalid('roles'),
-    pg_temp.invalid('roles'),
-    pg_temp.invalid('roles'),
+    pg_temp.invalid('roleId'),
+    pg_temp.invalid('roleId'),
+    pg_temp.invalid('roleId'),
     pg_temp.invalid('hireDate'),
     pg_temp.invalid('hireDate'),
     pg_temp.invalid('hireDate')
   ],
-  'create validation: non-object body, missing/blank/non-string/over-255 names, phone over 32 or null, missing/over-64 username, password missing or 7 chars (min 8), roles empty/unknown/not array, hireDate missing/2030-02-30/unpadded'
+  'create validation: non-object body, missing/blank/non-string/over-255 names, phone over 32 or null, missing/over-64 username, password missing or 7 chars (min 8), roleId missing/not a uuid/not a string, hireDate missing/2030-02-30/unpadded'
 );
 
 select is(
@@ -508,15 +546,15 @@ select is(
     'phone', null,
     'hireDate', '2030-01-05',
     'active', true,
-    'roles', jsonb_build_array('rider'),
+    'role', jsonb_build_object('id', pg_temp.builtin_role_id('rider'), 'name', 'Rider'),
     'createdAt', '2030-01-02T03:04:05.678Z'
   ),
-  'update: firstName " Bea " trims to "Bea", phone "" clears to null (phone || null), absent fields and roles keep their values'
+  'update: firstName " Bea " trims to "Bea", phone "" clears to null (phone || null), absent fields and the role keep their values'
 );
 
 select is(
   pg_temp.update_employee('owner', 'owner', pg_temp.cid('pw'), '{"lastName": "Zed"}') - 'id' - 'updatedAt' - 'createdAt' - 'username',
-  jsonb_build_object('firstName', 'Paul', 'lastName', 'Zed', 'phone', null, 'hireDate', '2030-01-05', 'active', true, 'roles', jsonb_build_array('rider')),
+  jsonb_build_object('firstName', 'Paul', 'lastName', 'Zed', 'phone', null, 'hireDate', '2030-01-05', 'active', true, 'role', jsonb_build_object('id', pg_temp.builtin_role_id('rider'), 'name', 'Rider')),
   'update: only lastName sent -> only lastName changes'
 );
 
@@ -529,7 +567,7 @@ select is(
 );
 
 select is(
-  pg_temp.update_employee('owner', 'owner', pg_temp.cid('tgt'), '{"roles": ["helper", "washer"], "active": false, "hireDate": "2029-12-31", "username": "ignored"}') - 'id' - 'updatedAt' - 'createdAt',
+  pg_temp.update_employee('owner', 'owner', pg_temp.cid('tgt'), '{"active": false, "hireDate": "2029-12-31", "username": "ignored"}') - 'id' - 'updatedAt' - 'createdAt',
   jsonb_build_object(
     'username', pg_temp.tok('user') || '_tgt',
     'firstName', 'Bea',
@@ -537,15 +575,21 @@ select is(
     'phone', null,
     'hireDate', '2029-12-31',
     'active', false,
-    'roles', jsonb_build_array('washer', 'helper')
+    'role', jsonb_build_object('id', pg_temp.builtin_role_id('rider'), 'name', 'Rider')
   ),
-  'update: roles [helper, washer] replace [rider] (returned in enum order washer, helper), active false and hireDate applied, username is not updatable'
+  'update: active false and hireDate applied, username is not updatable, the role stays rider'
 );
 
 select is(
-  (select array_agg(er.role order by er.role) from public.employee_roles er where er.employee_id = pg_temp.cid('tgt')),
-  '{washer,helper}'::public.role[],
-  'update: the old rider role row is gone after the replace'
+  pg_temp.update_employee('owner', 'owner', pg_temp.cid('tgt'), jsonb_build_object('roleId', pg_temp.builtin_role_id('cashier'))),
+  pg_temp.invalid('roleId'),
+  'update: roleId is refused (the role changes through set_employee_access) -> 400 field roleId'
+);
+
+select is(
+  (select e.role_id from public.employees e where e.id = pg_temp.cid('tgt')),
+  pg_temp.builtin_role_id('rider'),
+  'update: the refused roleId left the role untouched'
 );
 
 select is(
@@ -572,8 +616,8 @@ select is(
     pg_temp.update_employee('owner', 'owner', pg_temp.cid('tgt'), '{"firstName": null}'),
     pg_temp.update_employee('owner', 'owner', pg_temp.cid('tgt'), '{"lastName": "  "}'),
     pg_temp.update_employee('owner', 'owner', pg_temp.cid('tgt'), '{"phone": 917}'),
-    pg_temp.update_employee('owner', 'owner', pg_temp.cid('tgt'), '{"roles": []}'),
-    pg_temp.update_employee('owner', 'owner', pg_temp.cid('tgt'), '{"roles": null}'),
+    pg_temp.update_employee('owner', 'owner', pg_temp.cid('tgt'), jsonb_build_object('roleId', pg_temp.builtin_role_id('rider'))),
+    pg_temp.update_employee('owner', 'owner', pg_temp.cid('tgt'), '{"roleId": null}'),
     pg_temp.update_employee('owner', 'owner', pg_temp.cid('tgt'), '{"active": "yes"}'),
     pg_temp.update_employee('owner', 'owner', pg_temp.cid('tgt'), '{"hireDate": "2030-13-01"}'),
     pg_temp.update_employee('owner', 'owner', pg_temp.cid('missing'), '{"active": 1}')
@@ -583,20 +627,20 @@ select is(
     pg_temp.invalid('firstName'),
     pg_temp.invalid('lastName'),
     pg_temp.invalid('phone'),
-    pg_temp.invalid('roles'),
-    pg_temp.invalid('roles'),
+    pg_temp.invalid('roleId'),
+    pg_temp.invalid('roleId'),
     pg_temp.invalid('active'),
     pg_temp.invalid('hireDate'),
     pg_temp.invalid('active')
   ],
-  'update validation: non-object body, null/blank names (optional, not nullable), non-string phone, empty or null roles, non-boolean active, bad hireDate; validation runs before the 404 lookup'
+  'update validation: non-object body, null/blank names (optional, not nullable), non-string phone, a roleId (valid or null; not updatable here), non-boolean active, bad hireDate; validation runs before the 404 lookup'
 );
 
 update public.employees e
 set active = false
 where e.active
   and e.id <> all (array[pg_temp.cid('owner'), pg_temp.cid('owner2')])
-  and exists (select 1 from public.employee_roles er where er.employee_id = e.id and er.role = 'owner');
+  and app.employee_has_permission(e.id, 'staff.roles');
 
 select is(
   pg_temp.update_employee('owner', 'owner', pg_temp.cid('owner2'), '{"active": false}') ->> 'active',
@@ -605,15 +649,15 @@ select is(
 );
 
 select is(
-  pg_temp.update_employee('owner', 'owner', pg_temp.cid('owner'), '{"roles": ["cashier"]}'),
+  pg_temp.set_access('owner', 'owner', pg_temp.cid('owner'), pg_temp.role_access('cashier')),
   pg_temp.last_owner(),
-  'last owner: Olive dropping her owner role would leave 0 active owners -> 409 employee.last_owner'
+  'last owner: Olive moving to the cashier role would leave 0 active employees with staff.roles -> 409 employee.last_owner'
 );
 
 select is(
-  (select array_agg(er.role order by er.role) from public.employee_roles er where er.employee_id = pg_temp.cid('owner')),
-  '{owner}'::public.role[],
-  'last owner: the refused role change is rolled back, Olive still holds owner'
+  (select e.role_id from public.employees e where e.id = pg_temp.cid('owner')),
+  pg_temp.builtin_role_id('owner'),
+  'last owner: the refused role change is rolled back, Olive still holds the owner role'
 );
 
 select is(
@@ -623,24 +667,32 @@ select is(
 );
 
 select is(
-  pg_temp.update_employee('owner', 'owner', pg_temp.cid('owner2'), '{"roles": ["cashier"]}') -> 'roles',
-  '["cashier"]'::jsonb,
+  pg_temp.set_access('owner', 'owner', pg_temp.cid('owner2'), pg_temp.role_access('cashier')) -> 'role',
+  jsonb_build_object('id', pg_temp.builtin_role_id('cashier'), 'name', 'Cashier'),
   'last owner: demoting the inactive owner Otto keeps Olive as the active owner -> allowed'
 );
 
 select is(
-  pg_temp.update_employee('owner', 'owner', pg_temp.cid('owner2'), '{"roles": ["owner"], "active": true}') -> 'roles',
-  '["owner"]'::jsonb,
-  'last owner: Otto back to an active owner -> 2 active owners'
+  pg_temp.set_access('owner', 'owner', pg_temp.cid('owner2'), pg_temp.role_access('owner')) -> 'role',
+  jsonb_build_object('id', pg_temp.builtin_role_id('owner'), 'name', 'Owner'),
+  'last owner: Otto back to the owner role'
 );
 
 select is(
-  pg_temp.update_employee('owner', 'owner', pg_temp.cid('owner'), '{"roles": ["cashier", "rider"]}') -> 'roles',
-  '["cashier", "rider"]'::jsonb,
-  'last owner: Olive dropping owner while Otto is an active owner -> allowed'
+  pg_temp.update_employee('owner', 'owner', pg_temp.cid('owner2'), '{"active": true}') ->> 'active',
+  'true',
+  'last owner: Otto active again -> 2 active owners'
 );
 
-update public.employee_roles er set role = 'owner' where er.employee_id = pg_temp.cid('owner') and er.role = 'cashier';
+select is(
+  pg_temp.set_access('owner', 'owner', pg_temp.cid('owner'), pg_temp.role_access('cashier', 'rider')) -> 'role',
+  jsonb_build_object('id', pg_temp.builtin_role_id('cashier'), 'name', 'Cashier'),
+  'last owner: Olive dropping the owner role while Otto is an active owner -> allowed'
+);
+
+update public.employees e set role_id = pg_temp.builtin_role_id('owner') where e.id = pg_temp.cid('owner');
+
+delete from public.employee_permission_overrides o where o.employee_id = pg_temp.cid('owner');
 
 select is(
   pg_temp.set_password('owner', 'owner', pg_temp.cid('pw'), '{"password": "newpass99"}'),

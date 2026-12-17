@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(672);
+select plan(675);
 
 create temp table ep_columns (ord serial, tbl name, col name, typ text, is_not_null boolean, default_expr text);
 
@@ -151,7 +151,8 @@ insert into ep_columns (tbl, col, typ, is_not_null, default_expr) values
   ('sync_conflicts', 'status', 'sync_conflict_status', true, 'pending'),
   ('sync_conflicts', 'decided_by', 'uuid', false, null),
   ('sync_conflicts', 'decided_at', 'timestamp(3) with time zone', false, null),
-  ('sync_conflicts', 'decision_reason', 'character varying(255)', false, null);
+  ('sync_conflicts', 'decision_reason', 'character varying(255)', false, null),
+  ('sync_conflicts', 'message', 'character varying(255)', false, null);
 
 select has_table('public', t, 'public.' || t || ' exists')
 from unnest(array['files', 'expense_categories', 'expenses', 'pay_runs', 'pay_lines', 'pay_line_adjustments', 'loans', 'installments', 'voids', 'void_refunds', 'approval_requests', 'absences', 'coverage_assignments', 'client_ops', 'sync_conflicts']::name[]) as t;
@@ -345,8 +346,8 @@ select is(
 
 select is(
   (select count(*) from information_schema.tables where table_schema = 'public'),
-  58::bigint,
-  'core 12 + ops 16 + expense_payroll 15 + pricing 2 + purchasing 5 + attachments 2 + receivables 1 + receipts 5 = 58 tables in public'
+  61::bigint,
+  'core 11 + permissions 4 + ops 16 + expense_payroll 15 + pricing 2 + purchasing 5 + attachments 2 + receivables 1 + receipts 5 = 61 tables in public'
 );
 
 create temp table ep_ids as
@@ -368,8 +369,8 @@ select
 
 insert into auth.users (id) select owner_id from ep_ids;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select owner_id, 'ep_owner_' || replace(owner_id::text, '-', ''), '2026-01-05', 'Ana', 'Reyes' from ep_ids;
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select owner_id, 'ep_owner_' || replace(owner_id::text, '-', ''), '2026-01-05', 'Ana', 'Reyes', pg_temp.builtin_role_id('owner') from ep_ids;
 
 insert into public.customers (id, first_name, last_name, phone, address)
 select customer_id, 'Liza', 'Cruz', 'ep-' || left(replace(customer_id::text, '-', ''), 20), 'Purok 1' from ep_ids;

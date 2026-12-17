@@ -243,7 +243,7 @@ select is(
 );
 
 select is(
-  (select count(*) from pg_constraint where contype = 'f' and conrelid = any (array['public.employees', 'public.employee_roles', 'public.pay_plans', 'public.customers', 'public.customer_ownerships', 'public.container_types', 'public.products', 'public.prices', 'public.drawer_sessions', 'public.trips', 'public.trip_lines']::regclass[]) and confrelid = any (array['public.deliveries', 'public.delivery_lines', 'public.walk_in_sales', 'public.walk_in_sale_lines', 'public.payments', 'public.deposit_entries', 'public.container_movements', 'public.container_counts', 'public.shortages', 'public.consumables', 'public.product_usages', 'public.stock_entries', 'public.meter_readings', 'public.maintenance_logs', 'public.water_readings', 'public.lab_tests']::regclass[])),
+  (select count(*) from pg_constraint where contype = 'f' and conrelid = any (array['public.employees', 'public.pay_plans', 'public.customers', 'public.customer_ownerships', 'public.container_types', 'public.products', 'public.prices', 'public.drawer_sessions', 'public.trips', 'public.trip_lines']::regclass[]) and confrelid = any (array['public.deliveries', 'public.delivery_lines', 'public.walk_in_sales', 'public.walk_in_sale_lines', 'public.payments', 'public.deposit_entries', 'public.container_movements', 'public.container_counts', 'public.shortages', 'public.consumables', 'public.product_usages', 'public.stock_entries', 'public.meter_readings', 'public.maintenance_logs', 'public.water_readings', 'public.lab_tests']::regclass[])),
   0::bigint,
   'no Knex FK points from a core table to an ops table, so there is no deferred FK to add'
 );
@@ -338,8 +338,8 @@ select
 
 insert into auth.users (id) select owner_id from ops_ids;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select owner_id, 'ops_owner_' || replace(owner_id::text, '-', ''), '2026-01-05', 'Ana', 'Reyes' from ops_ids;
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select owner_id, 'ops_owner_' || replace(owner_id::text, '-', ''), '2026-01-05', 'Ana', 'Reyes', pg_temp.builtin_role_id('owner') from ops_ids;
 
 insert into public.customers (id, first_name, last_name, phone, address)
 select customer_id, 'Liza', 'Cruz', 'ops-' || left(replace(customer_id::text, '-', ''), 20), 'Purok 1' from ops_ids;

@@ -47,7 +47,7 @@ as $$
   select t.value from ab_tokens t where t.label = tok.label
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -60,7 +60,7 @@ begin
   if persona = 'anon' then
     perform pg_temp.as_anon();
   else
-    perform pg_temp.as_employee(pg_temp.cid(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.cid(persona), workspace);
   end if;
 
   begin
@@ -85,18 +85,18 @@ begin
 end;
 $$;
 
-create function pg_temp.preview(persona text, active_role text, body jsonb)
+create function pg_temp.preview(persona text, workspace text, body jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(preview.persona, preview.active_role, format('select api.preview_absence(%L::jsonb)', preview.body))
+  select pg_temp.rpc(preview.persona, preview.workspace, format('select api.preview_absence(%L::jsonb)', preview.body))
 $$;
 
-create function pg_temp.create_absence(persona text, active_role text, body jsonb)
+create function pg_temp.create_absence(persona text, workspace text, body jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(create_absence.persona, create_absence.active_role, format('select api.create_absence(%L::jsonb)', create_absence.body))
+  select pg_temp.rpc(create_absence.persona, create_absence.workspace, format('select api.create_absence(%L::jsonb)', create_absence.body))
 $$;
 
 create function pg_temp.err(status integer, code text, message text, details jsonb default null)
@@ -231,7 +231,7 @@ select is(
     select count(*)::int
     from ab_new_coverage ca
     where ca.covering_rider_id = seed.scoped_id(1, 4)
-      or not exists (select 1 from public.employee_roles er where er.employee_id = ca.covering_rider_id and er.role = 'rider')
+      or not app.employee_has_permission(ca.covering_rider_id, 'trips.drive')
       or not exists (select 1 from public.employees e where e.id = ca.covering_rider_id and e.active)
   ),
   0,
@@ -281,11 +281,11 @@ select is(
   jsonb_build_array(
     true,
     (
-      select jsonb_agg(o.employee_id order by o.employee_id)
-      from public.employee_roles o
-      join public.employee_roles r on r.employee_id = o.employee_id and r.role = 'rider'
-      join public.employees e on e.id = o.employee_id and e.active
-      where o.role = 'owner'
+      select jsonb_agg(e.id order by e.id)
+      from public.employees e
+      where e.active
+        and e.role_id = pg_temp.builtin_role_id('owner')
+        and app.employee_has_permission(e.id, 'trips.drive')
     )
   ),
   'on Sunday 2030-06-09 every seeded rider rests (rest_weekday 0) so only the owners holding the rider role (no Sunday rest day: the scope''s owner and the hosted one) cover all of rider1''s due customers'
@@ -347,18 +347,17 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, active, hire_date, first_name, last_name)
-select pg_temp.cid(p.label), p.username, p.is_active, date '2029-01-05', p.first_name, p.last_name
+insert into public.employees (id, username, active, hire_date, first_name, last_name, role_id)
+select pg_temp.cid(p.label), p.username, p.is_active, date '2029-01-05', p.first_name, p.last_name, pg_temp.role_id_for(variadic p.roles)
 from ab_people p;
 
-insert into public.employee_roles (employee_id, role)
-select pg_temp.cid(p.label), r.role
+select pg_temp.give_roles(pg_temp.cid(p.label), variadic p.roles)
 from ab_people p
-cross join lateral unnest(p.roles) as r (role);
+where cardinality(p.roles) > 1;
 
 update public.employees
 set active = false
-where id in (select er.employee_id from public.employee_roles er where er.role = 'rider')
+where app.employee_has_permission(id, 'trips.drive')
   and id not in (select pg_temp.cid(p.label) from ab_people p);
 
 insert into public.settings (key, value, effective_from)
@@ -925,7 +924,7 @@ select is(
 
 update public.employees
 set active = false
-where id in (select er.employee_id from public.employee_roles er where er.role = 'rider');
+where app.employee_has_permission(id, 'trips.drive');
 
 select is(
   pg_temp.preview('owner', 'owner', pg_temp.body('abe', '2030-06-10', '2030-06-12')),

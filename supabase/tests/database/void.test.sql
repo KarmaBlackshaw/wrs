@@ -193,7 +193,7 @@ $$;
 
 grant execute on function pg_temp.try(text) to anon, authenticated;
 
-create function pg_temp.rpc(persona text, active_role text, statement text, is_internal boolean default false)
+create function pg_temp.rpc(persona text, workspace text, statement text, is_internal boolean default false)
 returns jsonb
 language plpgsql
 as $$
@@ -203,7 +203,7 @@ begin
   if persona = 'anon' then
     perform pg_temp.as_anon();
   else
-    perform pg_temp.as_employee(pg_temp.cid(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.cid(persona), workspace);
   end if;
 
   if is_internal then
@@ -218,31 +218,31 @@ begin
 end;
 $$;
 
-create function pg_temp.create_v(persona text, active_role text, body jsonb)
+create function pg_temp.create_v(persona text, workspace text, body jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(create_v.persona, create_v.active_role, format('select api.create_void(%L::jsonb)', create_v.body))
+  select pg_temp.rpc(create_v.persona, create_v.workspace, format('select api.create_void(%L::jsonb)', create_v.body))
 $$;
 
-create function pg_temp.decide(persona text, active_role text, fn text, void_id uuid, body jsonb default null)
+create function pg_temp.decide(persona text, workspace text, fn text, void_id uuid, body jsonb default null)
 returns jsonb
 language sql
 as $$
   select pg_temp.rpc(
     decide.persona,
-    decide.active_role,
+    decide.workspace,
     format('select api.%I(%L::uuid%s)', decide.fn, decide.void_id, case when decide.body is null then '' else format(', %L::jsonb', decide.body) end)
   )
 $$;
 
-create function pg_temp.request(persona text, active_role text, ref_type text, ref_label text, is_bypass boolean)
+create function pg_temp.request(persona text, workspace text, ref_type text, ref_label text, is_bypass boolean)
 returns jsonb
 language sql
 as $$
   select pg_temp.rpc(
     request.persona,
-    request.active_role,
+    request.workspace,
     format('select app.request_void(%L, %L::uuid, %L, %L::boolean)', request.ref_type, pg_temp.cid(request.ref_label), 'Internal void', request.is_bypass),
     true
   )
@@ -453,12 +453,8 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name, active)
-select pg_temp.cid(p.label), 'Vd_' || p.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', p.first_name, 'Vdtester', true
-from vd_people p;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.cid(p.label), p.role
+insert into public.employees (id, username, hire_date, first_name, last_name, active, role_id)
+select pg_temp.cid(p.label), 'Vd_' || p.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', p.first_name, 'Vdtester', true, pg_temp.builtin_role_id(p.role)
 from vd_people p;
 
 select set_config('wrs.now', '2030-06-15T04:00:00.000Z', true);
@@ -620,7 +616,7 @@ select is(
 select is(
   pg_temp.create_v('cashier', 'owner', jsonb_build_object('refType', 'walk_in_sale', 'refId', pg_temp.cid('w_open'), 'reason', 'x')),
   jsonb_build_object('error', 'auth.role_not_held', 'status', 403, 'message', 'You don''t hold that role.'),
-  'create gate: cashier sending x-active-role owner -> 403 auth.role_not_held'
+  'create gate: cashier sending x-workspace owner -> 403 auth.role_not_held'
 );
 
 select is(

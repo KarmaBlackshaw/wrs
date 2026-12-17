@@ -1,0 +1,13 @@
+{
+  "status": 200,
+  "body": {
+    "createdAt": "2026-12-11T19:14:53.220Z",
+    "employeeCount": 0,
+    "id": "1c4999d1-3c69-482e-86a9-fce392b22e38",
+    "isBuiltin": false,
+    "name": "Shift Supervisor",
+    "permissionCount": 2,
+    "permissions": ["sales.view", "sales.manage"],
+    "updatedAt": "2026-12-11T19:14:53.220Z"
+  }
+}

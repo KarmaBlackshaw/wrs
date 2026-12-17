@@ -29,7 +29,7 @@ as $$
   select r.body from sy_results r where r.label = res.label
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -44,9 +44,9 @@ begin
   elsif persona like 'int:%' then
     perform pg_temp.as_postgres();
     perform set_config('request.jwt.claims', jsonb_build_object('sub', pg_temp.did(substr(persona, 5)), 'role', 'authenticated')::text, true);
-    perform set_config('request.headers', jsonb_build_object('x-active-role', active_role)::text, true);
+    perform set_config('request.headers', jsonb_build_object('x-workspace', workspace)::text, true);
   else
-    perform pg_temp.as_employee(pg_temp.did(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.did(persona), workspace);
   end if;
 
   begin
@@ -71,11 +71,11 @@ begin
 end;
 $$;
 
-create function pg_temp.push(ops jsonb, persona text default 'rider', active_role text default 'rider')
+create function pg_temp.push(ops jsonb, persona text default 'rider', workspace text default 'rider')
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(push.persona, push.active_role, format('select api.push_ops(%L)', jsonb_build_object('ops', push.ops)))
+  select pg_temp.rpc(push.persona, push.workspace, format('select api.push_ops(%L)', jsonb_build_object('ops', push.ops)))
 $$;
 
 create function pg_temp.push_body(body jsonb)
@@ -85,11 +85,11 @@ as $$
   select pg_temp.rpc('rider', 'rider', format('select api.push_ops(%L)', push_body.body))
 $$;
 
-create function pg_temp.snap(query jsonb, persona text default 'rider', active_role text default 'rider')
+create function pg_temp.snap(query jsonb, persona text default 'rider', workspace text default 'rider')
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(snap.persona, snap.active_role, format('select api.pull_snapshot(%L)', snap.query))
+  select pg_temp.rpc(snap.persona, snap.workspace, format('select api.pull_snapshot(%L)', snap.query))
 $$;
 
 create function pg_temp.op(label text, kind text, occurred_at text, payload jsonb)
@@ -187,12 +187,8 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select pg_temp.did(p.label), p.username, date '2025-01-05', initcap(p.label), 'Syncer'
-from sy_people p;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.did(p.label), p.role
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select pg_temp.did(p.label), p.username, date '2025-01-05', initcap(p.label), 'Syncer', pg_temp.builtin_role_id(p.role)
 from sy_people p;
 
 insert into public.container_types (code, deliverable, deposit_amount)
@@ -337,7 +333,7 @@ select is(
 select is(
   pg_temp.push('[]', 'rider', 'owner'),
   pg_temp.err(403, 'auth.role_not_held', 'You don''t hold that role.'),
-  'push_ops gate: a rider sending x-active-role owner -> 403 auth.role_not_held'
+  'push_ops gate: a rider sending x-workspace owner -> 403 auth.role_not_held'
 );
 
 select is(
@@ -349,7 +345,7 @@ select is(
 select is(
   pg_temp.snap('{}', 'rider', 'owner'),
   pg_temp.err(403, 'auth.role_not_held', 'You don''t hold that role.'),
-  'pull_snapshot gate: a rider sending x-active-role owner -> 403 auth.role_not_held'
+  'pull_snapshot gate: a rider sending x-workspace owner -> 403 auth.role_not_held'
 );
 
 select is(

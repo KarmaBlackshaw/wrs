@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(225);
+select plan(224);
 
 create temp table cat_people (
   label text primary key,
@@ -11,7 +11,7 @@ create temp table cat_people (
 
 insert into cat_people (label, username)
 select p.label, 'Cat_' || p.label || '_' || substr(md5(random()::text), 1, 8)
-from (values ('owner'), ('cashier'), ('dual'), ('inactive'), ('noroles')) as p (label);
+from (values ('owner'), ('cashier'), ('dual'), ('inactive')) as p (label);
 
 create temp table cat_products (
   label text primary key,
@@ -121,13 +121,12 @@ begin
     perform app.auth_user_create(person.id, person.username, 'pass-' || person.label);
   end loop;
 
-  insert into public.employees (id, username, hire_date, first_name, last_name, active)
-  select p.id, p.username, date '2026-01-05', initcap(p.label), 'Tester', p.label <> 'inactive'
-  from cat_people p;
+  insert into public.employees (id, username, hire_date, first_name, last_name, active, role_id)
+  select p.id, p.username, date '2026-01-05', initcap(p.label), 'Tester', p.label <> 'inactive', pg_temp.builtin_role_id(held.role::public.role)
+  from cat_people p
+  join (values ('owner', 'owner'), ('cashier', 'cashier'), ('dual', 'owner'), ('inactive', 'owner')) as held (label, role) on held.label = p.label;
 
-  insert into public.employee_roles (employee_id, role)
-  select pg_temp.pid(held.label), held.role::public.role
-  from (values ('owner', 'owner'), ('cashier', 'cashier'), ('dual', 'cashier'), ('dual', 'owner'), ('inactive', 'owner')) as held (label, role);
+  perform pg_temp.give_roles(pg_temp.pid('dual'), 'cashier', 'owner');
 
   perform set_config('wrs.now', '2026-03-10T00:00:00.0006Z', true);
 
@@ -386,7 +385,7 @@ select pg_temp.as_definer_caller(pg_temp.pid('cashier'));
 select is(
   pg_temp.outcome($$select app.list_settings()$$),
   'auth.role_not_held',
-  'list_settings: no x-active-role header on a gated route -> 403 auth.role_not_held (auth.ts:45-47)'
+  'list_settings: no x-workspace header on a gated route -> 403 auth.role_not_held (auth.ts:45-47)'
 );
 
 select pg_temp.as_definer_caller(pg_temp.pid('cashier'), 'owner');
@@ -412,10 +411,6 @@ select is(
 );
 
 select is(pg_temp.outcome($$select app.list_products('{}')$$), 'unauthorized', 'list_products: inactive employee -> 401 unauthorized');
-
-select pg_temp.as_definer_caller(pg_temp.pid('noroles'));
-
-select is(pg_temp.outcome($$select app.list_container_types()$$), 'unauthorized', 'list_container_types: active employee holding no role -> 401 unauthorized (auth.ts:60-62)');
 
 select pg_temp.as_definer_caller(pg_temp.pid('owner'), 'owner');
 
@@ -548,8 +543,8 @@ select pg_temp.as_definer_caller(pg_temp.pid('dual'), 'cashier');
 
 select is(
   pg_temp.outcome($$select app.list_products('{"includeInactive":"yes"}')$$),
-  'auth.role_forbidden',
-  'list_products: dual-role employee acting as cashier (held header) -> includeInactive refused; only the active role counts (routes/product.ts:13 activeRole)'
+  'ok',
+  'list_products: dual-role employee acting from the cashier workspace -> includeInactive honoured; the permission is held in any workspace (DB11)'
 );
 
 select pg_temp.as_definer_caller(pg_temp.pid('dual'));
@@ -557,7 +552,7 @@ select pg_temp.as_definer_caller(pg_temp.pid('dual'));
 select is(
   pg_temp.product_labels(app.list_products('{"includeInactive":"yes"}')),
   '["D","A","B","C"]'::jsonb,
-  'list_products: dual-role employee without a header -> activeRole = roles[0] = owner (enum order owner < cashier, auth.ts:51) -> includeInactive honoured'
+  'list_products: dual-role employee without a header -> falls back to the first available workspace -> includeInactive honoured'
 );
 
 select pg_temp.as_definer_caller(pg_temp.pid('owner'), 'owner');

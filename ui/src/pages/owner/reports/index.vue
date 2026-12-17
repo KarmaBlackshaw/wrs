@@ -3,7 +3,7 @@ import { REPORTS } from "@/constants/reports";
 import { listReportSummaries } from "@/services/report";
 import { ROUTES } from "@/types";
 
-definePage({ meta: { title: "Reports" } });
+definePage({ meta: { title: "Reports", permissions: ["reports.view"] } });
 
 const { from, to, range, label: dateLabel, clear: clearDates } = useDateRangeQuery();
 

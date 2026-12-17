@@ -5,9 +5,12 @@ import { IconPackage } from "@/components";
 import { listProducts } from "@/services/product";
 import { type TRowAction, OWNER_TABS } from "@/types";
 
-definePage({ meta: { title: "Products & prices" } });
+definePage({ meta: { title: "Products & prices", permissions: ["inventory.view"] } });
 
+const authStore = useAuthStore();
 const productStore = useProductStore();
+const tabs = usePermittedTabs(OWNER_TABS.INVENTORY);
+const canManageInventory = computed(() => authStore.hasPermission("inventory.manage"));
 
 const { data, isLoading, error, reload } = useResource((signal) => listProducts({ includeInactive: "yes" }, signal));
 
@@ -30,15 +33,23 @@ async function refresh() {
 }
 
 function productActions(product: TProduct): TRowAction[] {
-  const actions: TRowAction[] = [
-    { label: "Edit", onSelect: () => (editProduct.value = product) },
-    { label: "History", onSelect: () => (historyProduct.value = product) },
-    { label: "Change price", onSelect: () => (priceSheetProduct.value = product) },
-    { label: "Wholesale prices", onSelect: () => (tierProduct.value = product) },
-  ];
+  const actions: TRowAction[] = [];
 
-  if (product.parentId == null) {
-    actions.push({ label: "Add variation", onSelect: () => (variationParent.value = product) });
+  if (canManageInventory.value) {
+    actions.push({ label: "Edit", onSelect: () => (editProduct.value = product) });
+  }
+
+  actions.push({ label: "History", onSelect: () => (historyProduct.value = product) });
+
+  if (canManageInventory.value) {
+    actions.push(
+      { label: "Change price", onSelect: () => (priceSheetProduct.value = product) },
+      { label: "Wholesale prices", onSelect: () => (tierProduct.value = product) }
+    );
+
+    if (product.parentId == null) {
+      actions.push({ label: "Add variation", onSelect: () => (variationParent.value = product) });
+    }
   }
 
   return actions;
@@ -51,7 +62,7 @@ function productActions(product: TProduct): TRowAction[] {
       :row-actions="productActions"
       title="Inventory"
       :icon="IconPackage"
-      :tabs="OWNER_TABS.INVENTORY"
+      :tabs
       :columns="columns"
       :rows="data ?? []"
       :row-key="(row) => row.id"
@@ -60,7 +71,7 @@ function productActions(product: TProduct): TRowAction[] {
       :error="error?.message"
       @retry="reload"
     >
-      <template #actions>
+      <template v-if="canManageInventory" #actions>
         <UiButton data-qa="products-add" @click="isAddOpen = true">Add product</UiButton>
       </template>
       <template #cell-name="{ row }">
@@ -93,11 +104,11 @@ function productActions(product: TProduct): TRowAction[] {
       </template>
     </UiDataTable>
 
-    <ProductAddSheet v-model:open="isAddOpen" @submit="refresh" />
-    <ProductEditSheet v-model:product="editProduct" @submit="refresh" />
-    <ProductPriceSheet v-model:product="priceSheetProduct" @submit="refresh" />
+    <ProductAddSheet v-if="canManageInventory" v-model:open="isAddOpen" @submit="refresh" />
+    <ProductEditSheet v-if="canManageInventory" v-model:product="editProduct" @submit="refresh" />
+    <ProductPriceSheet v-if="canManageInventory" v-model:product="priceSheetProduct" @submit="refresh" />
     <ProductHistorySheet v-model:product="historyProduct" />
-    <ProductVariationSheet v-model:product="variationParent" @submit="refresh" />
-    <ProductTierSheet v-model:product="tierProduct" />
+    <ProductVariationSheet v-if="canManageInventory" v-model:product="variationParent" @submit="refresh" />
+    <ProductTierSheet v-if="canManageInventory" v-model:product="tierProduct" />
   </div>
 </template>

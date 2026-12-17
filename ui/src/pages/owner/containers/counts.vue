@@ -5,9 +5,11 @@ import { IconCube } from "@/components";
 import { listCounts } from "@/services/container";
 import { OWNER_TABS, type TTableColumn } from "@/types";
 
-definePage({ meta: { title: "Count variances" } });
+definePage({ meta: { title: "Count variances", permissions: ["inventory.view"] } });
 
 const PAGE_SIZE = 20;
+
+const tabs = usePermittedTabs(OWNER_TABS.CONTAINERS);
 
 const columns: TTableColumn[] = [
   { key: "date", label: "Date" },
@@ -43,7 +45,7 @@ function variance(row: TContainerCount) {
   <UiDataTable
     title="Containers"
     :icon="IconCube"
-    :tabs="OWNER_TABS.CONTAINERS"
+    :tabs
     :columns="columns"
     :rows="data?.items ?? []"
     :total="data?.total"

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { roleSchema } from "./auth.ts";
+import { workspaceSchema } from "./auth.ts";
 import { errorCodeSchema, idSchema, isoDateTimeSchema } from "./common.ts";
 import { containerTypeSchema } from "./container.ts";
 import { customerCreateSchema, customerReleaseBodySchema, customerSchema, waiverRequestCreateSchema } from "./customer.ts";
@@ -32,7 +32,7 @@ export const syncOpSchema = z.discriminatedUnion("kind", [
   syncOp("payment.create", paymentCreateSchema.extend({ id: idSchema, tripId: idSchema })),
   syncOp("waiver_request.create", waiverRequestCreateSchema.extend({ id: idSchema })),
   syncOp("trip.end", z.object({ tripId: idSchema })),
-  syncOp("rpc.call", z.object({ fn: z.string().min(1), args: z.record(z.string(), z.json()), role: roleSchema.optional() })),
+  syncOp("rpc.call", z.object({ fn: z.string().min(1), args: z.record(z.string(), z.json()), workspace: workspaceSchema.optional() })),
 ]);
 
 export const syncPushBodySchema = z.object({ ops: z.array(syncOpSchema).max(50) });

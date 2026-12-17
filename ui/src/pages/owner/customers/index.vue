@@ -7,11 +7,14 @@ import { ROUTES, type TOption, type TTableColumn } from "@/types";
 
 type TShow = NonNullable<TCustomerListQuery["show"]>;
 
-definePage({ meta: { title: "Customers" } });
+definePage({ meta: { title: "Customers", permissions: ["sales.customers_view"] } });
 
+const auth = useAuthStore();
 const router = useRouter();
 const employeeStore = useEmployeeStore();
 const { riderOptions } = storeToRefs(employeeStore);
+
+const canManage = computed(() => auth.hasPermission("sales.customers_manage"));
 
 employeeStore.load();
 
@@ -133,10 +136,10 @@ function openCustomer({ id }: TCustomer) {
     >
       <template #actions>
         <UiSearchInput v-model="search" data-qa="customers-search" label="Search customers" />
-        <UiButton v-if="riderId && data?.total" data-qa="customers-distribute" variant="secondary" :loading="isListingIds" @click="openDistribute">{{
-          distributeLabel
-        }}</UiButton>
-        <UiButton data-qa="customers-add" @click="isAddOpen = true">Add customer</UiButton>
+        <UiButton v-if="canManage && riderId && data?.total" data-qa="customers-distribute" variant="secondary" :loading="isListingIds" @click="openDistribute">
+          {{ distributeLabel }}
+        </UiButton>
+        <UiButton v-if="canManage" data-qa="customers-add" @click="isAddOpen = true">Add customer</UiButton>
       </template>
       <template #filters>
         <UiFilterChip label="Show" :value="showLabel" @clear="show = 'all'">
@@ -176,7 +179,7 @@ function openCustomer({ id }: TCustomer) {
       </template>
     </UiDataTable>
 
-    <CustomerAddSheet v-model:open="isAddOpen" @submit="reload" />
-    <CustomerDistributeSheet v-model:open="isDistributeOpen" :customer-ids="distributeIds" :excluded-rider-id="riderId" @submit="reload" />
+    <CustomerAddSheet v-if="canManage" v-model:open="isAddOpen" @submit="reload" />
+    <CustomerDistributeSheet v-if="canManage" v-model:open="isDistributeOpen" :customer-ids="distributeIds" :excluded-rider-id="riderId" @submit="reload" />
   </div>
 </template>

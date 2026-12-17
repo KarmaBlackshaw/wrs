@@ -7,7 +7,7 @@ import { REPORTS } from "@/constants/reports";
 import { getReport, getReportCsv } from "@/services/report";
 import { ROUTES } from "@/types";
 
-definePage({ meta: { title: "Report" } });
+definePage({ meta: { title: "Report", permissions: ["reports.view"] } });
 
 const route = useRoute("/owner/reports/[report]");
 const fileDownload = useFileDownload();

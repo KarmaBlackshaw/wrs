@@ -36,14 +36,10 @@ select is(
     select count(*)
     from public.deliveries d
     join public.trips t on t.id = d.trip_id
-    where not exists (
-      select 1
-      from public.employee_roles er
-      where er.employee_id = t.rider_id and er.role = 'rider'
-    )
+    where not app.employee_has_permission(t.rider_id, 'trips.drive')
   ),
   0::bigint,
-  'every delivery trip belongs to a rider holding the rider role'
+  'every delivery trip belongs to a rider holding trips.drive'
 );
 
 select is((select count(*) >= 1 from public.trips), true, 'trips seeded');

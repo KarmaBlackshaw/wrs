@@ -35,7 +35,7 @@ as $$
   select r.body from ws_results r where r.label = res.label
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -50,7 +50,7 @@ begin
   elsif persona = 'postgres' then
     perform pg_temp.as_postgres();
   else
-    perform pg_temp.as_employee(pg_temp.did(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.did(persona), workspace);
   end if;
 
   begin
@@ -75,11 +75,11 @@ begin
 end;
 $$;
 
-create function pg_temp.call(fn text, body jsonb, persona text default 'cash', active_role text default 'cashier')
+create function pg_temp.call(fn text, body jsonb, persona text default 'cash', workspace text default 'cashier')
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(call.persona, call.active_role, format('select api.%s(%L)', call.fn, call.body))
+  select pg_temp.rpc(call.persona, call.workspace, format('select api.%s(%L)', call.fn, call.body))
 $$;
 
 create function pg_temp.err(status integer, code text, message text, details jsonb default null)
@@ -268,12 +268,8 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester'
-from ws_people p;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.did(p.label), p.role
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester', pg_temp.builtin_role_id(p.role)
 from ws_people p;
 
 insert into public.container_types (code, deliverable, deposit_amount)
@@ -358,7 +354,7 @@ from (values
 select is(
   pg_temp.call(f.fn, '{}', 'cash', 'owner'),
   pg_temp.err(403, 'auth.role_not_held', 'You don''t hold that role.'),
-  format('%s: a cashier sending x-active-role owner gets 403 auth.role_not_held', f.fn)
+  format('%s: a cashier sending x-workspace owner gets 403 auth.role_not_held', f.fn)
 )
 from (values ('quote_walk_in_sale'), ('create_walk_in_sale'), ('list_sales')) as f (fn);
 

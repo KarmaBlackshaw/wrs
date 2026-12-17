@@ -4,7 +4,7 @@ import type { THolding, TContainerTypeCode } from "@wrs/contract/container";
 import { createCounts, listHoldings } from "@/services/container";
 import { ROUTES } from "@/types";
 
-definePage({ meta: { title: "Daily count" } });
+definePage({ meta: { title: "Daily count", permissions: ["inventory.stock"] } });
 
 type TCount = Pick<THolding, "full" | "empty">;
 type TCountField = keyof TCount;

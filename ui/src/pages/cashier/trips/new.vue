@@ -4,7 +4,7 @@ import { listEmployeeOptions } from "@/services/employee";
 import { loadOutTrip } from "@/services/trip";
 import { ROUTES } from "@/types";
 
-definePage({ meta: { title: "New load-out" } });
+definePage({ meta: { title: "New load-out", permissions: ["trips.dispatch"] } });
 
 const router = useRouter();
 const toast = useToast();
@@ -22,7 +22,7 @@ const {
   isLoading: isLoadingRiders,
   error: ridersError,
   reload: reloadRiders,
-} = useResource((signal) => listEmployeeOptions({ role: "rider", scope: "available_for_trip" }, signal));
+} = useResource((signal) => listEmployeeOptions({ permission: "trips.drive", scope: "available_for_trip" }, signal));
 
 const {
   data: holdings,

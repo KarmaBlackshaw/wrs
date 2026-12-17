@@ -5,7 +5,10 @@ import { IconReceipt } from "@/components";
 import { listSales } from "@/services/sale";
 import type { TAttachmentSheetTarget, TOption, TRowAction, TTableColumn } from "@/types";
 
-definePage({ meta: { title: "Sales" } });
+definePage({ meta: { title: "Sales", permissions: ["sales.view"] } });
+
+const authStore = useAuthStore();
+const canManageSales = computed(() => authStore.hasPermission("sales.manage"));
 
 type TPaymentFilter = "all" | TPaymentType;
 type TSourceFilter = "all" | TSaleSource;
@@ -87,7 +90,7 @@ function openAttachments(row: TSaleRow) {
 function saleActions(row: TSaleRow): TRowAction[] {
   const actions: TRowAction[] = [{ label: "Attachments", onSelect: () => openAttachments(row) }];
 
-  if (row.voidStatus === "none") {
+  if (row.voidStatus === "none" && canManageSales.value) {
     actions.push({ label: "Void", onSelect: () => openVoid(row) });
   }
 
@@ -150,7 +153,7 @@ function saleActions(row: TSaleRow): TRowAction[] {
       </template>
     </UiDataTable>
 
-    <VoidRequestSheet v-model:target="voidTarget" @submit="reload" />
+    <VoidRequestSheet v-if="canManageSales" v-model:target="voidTarget" @submit="reload" />
 
     <AttachmentSheet v-model:target="attachmentTarget" />
   </div>

@@ -77,7 +77,7 @@ $$;
 
 grant execute on function pg_temp.try(text) to anon, authenticated;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -87,7 +87,7 @@ begin
   if persona = 'anon' then
     perform pg_temp.as_anon();
   else
-    perform pg_temp.as_employee(pg_temp.cid(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.cid(persona), workspace);
   end if;
 
   result := pg_temp.try(statement);
@@ -98,39 +98,39 @@ begin
 end;
 $$;
 
-create function pg_temp.release(persona text, active_role text, label text, body jsonb)
+create function pg_temp.release(persona text, workspace text, label text, body jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(release.persona, release.active_role, format('select api.release_customer(%L::uuid, %L::jsonb)', pg_temp.cid(release.label), release.body))
+  select pg_temp.rpc(release.persona, release.workspace, format('select api.release_customer(%L::uuid, %L::jsonb)', pg_temp.cid(release.label), release.body))
 $$;
 
-create function pg_temp.history(persona text, active_role text, label text, query jsonb)
+create function pg_temp.history(persona text, workspace text, label text, query jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(history.persona, history.active_role, format('select api.list_customer_ownerships(%L::uuid, %L::jsonb)', pg_temp.cid(history.label), history.query))
+  select pg_temp.rpc(history.persona, history.workspace, format('select api.list_customer_ownerships(%L::uuid, %L::jsonb)', pg_temp.cid(history.label), history.query))
 $$;
 
-create function pg_temp.preview(persona text, active_role text, body jsonb)
+create function pg_temp.preview(persona text, workspace text, body jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(preview.persona, preview.active_role, format('select api.preview_distribution(%L::jsonb)', preview.body))
+  select pg_temp.rpc(preview.persona, preview.workspace, format('select api.preview_distribution(%L::jsonb)', preview.body))
 $$;
 
-create function pg_temp.assign(persona text, active_role text, body jsonb)
+create function pg_temp.assign(persona text, workspace text, body jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(assign.persona, assign.active_role, format('select ''"ok"''::jsonb from (select api.commit_distribution(%L::jsonb)) s', assign.body))
+  select pg_temp.rpc(assign.persona, assign.workspace, format('select ''"ok"''::jsonb from (select api.commit_distribution(%L::jsonb)) s', assign.body))
 $$;
 
-create function pg_temp.aging(persona text, active_role text)
+create function pg_temp.aging(persona text, workspace text)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(aging.persona, aging.active_role, 'select api.get_credit_aging()')
+  select pg_temp.rpc(aging.persona, aging.workspace, 'select api.get_credit_aging()')
 $$;
 
 create function pg_temp.ids(variadic labels text[])
@@ -348,15 +348,11 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name, active)
-select pg_temp.cid(p.label), 'Cas_' || p.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', p.first_name, p.last_name, p.is_active
+insert into public.employees (id, username, hire_date, first_name, last_name, active, role_id)
+select pg_temp.cid(p.label), 'Cas_' || p.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', p.first_name, p.last_name, p.is_active, pg_temp.builtin_role_id(p.role)
 from cas_people p;
 
-insert into public.employee_roles (employee_id, role)
-select pg_temp.cid(p.label), p.role
-from cas_people p
-union all
-select pg_temp.cid('owner_rider'), 'rider';
+select pg_temp.give_roles(pg_temp.cid('owner_rider'), variadic '{owner,rider}'::public.role[]);
 
 insert into public.trips (id, rider_id, created_by, loaded_at)
 values (pg_temp.cid('trip'), pg_temp.cid('rider_a'), pg_temp.cid('cashier'), '2030-04-01T00:00:00.000Z');
@@ -448,7 +444,7 @@ select is(
 select is(
   pg_temp.release('cashier', 'owner', 'rel_early', '{}'),
   jsonb_build_object('error', 'auth.role_not_held', 'status', 403, 'message', 'You don''t hold that role.'),
-  'release_customer gate: cashier sending x-active-role owner -> 403 auth.role_not_held'
+  'release_customer gate: cashier sending x-workspace owner -> 403 auth.role_not_held'
 );
 
 select is(

@@ -2,7 +2,7 @@
 import type { TErrorCode } from "@wrs/contract/common";
 
 import { ApiError } from "@/lib/apiError";
-import { ROLE_HOME, ROLE_LABEL, type TRole } from "@/types";
+import { WORKSPACE_LABEL, type TWorkspace } from "@/types";
 
 definePage({ meta: { layout: "Auth", title: "Log in" } });
 
@@ -22,11 +22,13 @@ const isSubmitting = ref(false);
 const isOnline = useOnline();
 const roleHeading = useTemplateRef("roleHeading");
 
-const isPickingRole = computed(() => authStore.me != null && authStore.activeRole == null);
-const title = computed(() => (isPickingRole.value ? "Choose a role" : "Log in"));
-const subtitle = computed(() => (isPickingRole.value ? `Log in as ${authStore.meName}` : "Enter your username and password"));
+const isPickingWorkspace = computed(() => authStore.me != null && authStore.activeWorkspace == null && authStore.me.workspaces.length > 0);
+const hasNoWorkspace = computed(() => authStore.me != null && authStore.me.workspaces.length === 0);
+const title = computed(() => (isPickingWorkspace.value ? "Choose a workspace" : "Log in"));
 
-watch(isPickingRole, async (isPicking) => {
+const subtitle = computed(() => (isPickingWorkspace.value || hasNoWorkspace.value ? `Log in as ${authStore.meName}` : "Enter your username and password"));
+
+watch(isPickingWorkspace, async (isPicking) => {
   if (!isPicking) {
     return;
   }
@@ -35,10 +37,10 @@ watch(isPickingRole, async (isPicking) => {
   roleHeading.value?.focus();
 });
 
-function goHome(role: TRole) {
+function goHome() {
   const redirect = route.query.redirect;
 
-  router.push(typeof redirect === "string" && redirect.startsWith("/") ? redirect : ROLE_HOME[role]);
+  router.push(typeof redirect === "string" && redirect.startsWith("/") ? redirect : authStore.homeRoute);
 }
 
 async function submit() {
@@ -59,14 +61,14 @@ async function submit() {
     isSubmitting.value = false;
   }
 
-  if (authStore.activeRole != null) {
-    goHome(authStore.activeRole);
+  if (authStore.activeWorkspace != null) {
+    goHome();
   }
 }
 
-function pickRole(role: TRole) {
-  authStore.switchRole(role);
-  goHome(role);
+function pickWorkspace(workspace: TWorkspace) {
+  authStore.switchWorkspace(workspace);
+  goHome();
 }
 
 async function back() {
@@ -91,7 +93,7 @@ async function back() {
       <p class="text-sm text-zinc-500">{{ subtitle }}</p>
     </div>
 
-    <form v-if="!isPickingRole" class="flex flex-col gap-4" @submit.prevent="submit">
+    <form v-if="!isPickingWorkspace && !hasNoWorkspace" class="flex flex-col gap-4" @submit.prevent="submit">
       <UiField v-model="username" data-qa="login-username" label="Username" autocomplete="username" autocapitalize="none" spellcheck="false" />
       <UiField v-model="password" data-qa="login-password" label="Password" type="password" autocomplete="current-password" />
       <p v-if="!isOnline" data-qa="login-offline" role="status" class="text-sm text-amber-700">Connect to log in</p>
@@ -99,10 +101,18 @@ async function back() {
       <UiButton data-qa="login-submit" type="submit" size="lg" block :loading="isSubmitting" :disabled="!isOnline">Log in</UiButton>
     </form>
 
-    <div v-else-if="authStore.me" class="flex flex-col gap-3">
-      <UiButton v-for="role in authStore.me.roles" :key="role" :data-qa="`login-role-${role}`" block @click="pickRole(role)">
-        {{ ROLE_LABEL[role] }}
+    <div v-else-if="isPickingWorkspace && authStore.me" class="flex flex-col gap-3">
+      <UiButton v-for="workspace in authStore.me.workspaces" :key="workspace" :data-qa="`login-workspace-${workspace}`" block @click="pickWorkspace(workspace)">
+        {{ WORKSPACE_LABEL[workspace] }}
       </UiButton>
+      <UiButton data-qa="login-back" variant="ghost" block @click="back">
+        <IconArrowLeft class="size-5" />
+        Back
+      </UiButton>
+    </div>
+
+    <div v-else class="flex flex-col gap-4">
+      <p data-qa="login-no-workspace" class="text-sm text-zinc-600">Your role doesn't open any screen yet. Ask the owner.</p>
       <UiButton data-qa="login-back" variant="ghost" block @click="back">
         <IconArrowLeft class="size-5" />
         Back

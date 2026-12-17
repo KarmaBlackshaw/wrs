@@ -2,11 +2,16 @@
   "status": 200,
   "body": {
     "id": "00000000-0000-4000-8000-000100000006",
+    "role": {
+      "id": "00000000-0000-4000-a000-000000000005",
+      "name": "Helper"
+    },
     "phone": "09226789012",
-    "roles": ["helper"],
     "lastName": "Dela Cruz",
     "username": "helper",
-    "firstName": "Fernando"
+    "firstName": "Fernando",
+    "workspaces": ["staff"],
+    "permissions": ["inventory.logs"]
   },
-  "capturedAt": "2026-12-10T22:36:33.971Z"
+  "capturedAt": "2026-12-11T18:02:19.697Z"
 }

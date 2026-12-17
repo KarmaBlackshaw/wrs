@@ -4,48 +4,67 @@ import type { TEmployee } from "@wrs/contract/employee";
 import { IconIdentificationBadge } from "@/components";
 import { FILTER_FIELDS_CLASS } from "@/constants/layout";
 import { listEmployees } from "@/services/employee";
-import { ROLE_LABEL, ROLE_OPTIONS, ROUTES, OWNER_TABS, type TOption, type TRole, type TRowAction } from "@/types";
+import { OWNER_TABS, ROUTES, type TOption, type TRowAction } from "@/types";
 
-definePage({ meta: { title: "Employees" } });
+definePage({ meta: { title: "Employees", permissions: ["staff.view"] } });
 
-type TRoleFilter = "all" | TRole;
 type TActiveFilter = "active" | "inactive" | "all";
 
 const PAGE_SIZE = 20;
 
+const authStore = useAuthStore();
 const router = useRouter();
 const employeeStore = useEmployeeStore();
+const roleStore = useRoleStore();
+
+const tabs = usePermittedTabs(OWNER_TABS.PEOPLE);
+const canAdd = computed(() => authStore.hasPermission("staff.manage") && authStore.hasPermission("staff.roles"));
+const canManage = computed(() => authStore.hasPermission("staff.manage"));
 
 const q = useRouteQuery("q", "");
-const role = useRouteQuery<TRoleFilter>("role", "all", { mode: "push" });
+const roleId = useRouteQuery("roleId", "", { mode: "push" });
 const active = useRouteQuery<TActiveFilter>("active", "active", { mode: "push" });
 const { page, resetPageOn, clampTo } = usePageQuery();
 
-resetPageOn([q, role, active]);
+resetPageOn([q, roleId, active]);
+
+onMounted(() => {
+  if (authStore.hasPermission("staff.view")) {
+    void roleStore.load();
+  }
+});
 
 const { data, isLoading, error, reload } = useResource(
   (signal) =>
     listEmployees(
       {
         q: q.value || undefined,
-        role: role.value === "all" ? undefined : role.value,
+        roleId: roleId.value || undefined,
         active: active.value,
         page: page.value,
         pageSize: PAGE_SIZE,
       },
       signal
     ),
-  { watch: [q, role, active, page], debounce: 300 }
+  { watch: [q, roleId, active, page], debounce: 300 }
 );
 
 const columns = [
   { key: "name", label: "Name" },
   { key: "phone", label: "Phone" },
-  { key: "roles", label: "Roles" },
+  { key: "role", label: "Role" },
   { key: "status", label: "Status" },
 ];
 
-const roleOptions: TOption<TRoleFilter>[] = [{ value: "all", label: "All roles" }, ...ROLE_OPTIONS];
+const roleOptions = computed<TOption<string>[]>(() => [{ value: "", label: "All roles" }, ...roleStore.options]);
+
+const roleLabel = computed(() => {
+  if (!roleId.value) {
+    return undefined;
+  }
+
+  return roleStore.options.find((option) => option.value === roleId.value)?.label;
+});
 
 const activeOptions: TOption<TActiveFilter>[] = [
   { value: "active", label: "Active" },
@@ -58,6 +77,10 @@ const editing = ref<TEmployee>();
 const resettingPassword = ref<TEmployee>();
 
 function rowActions(employee: TEmployee): TRowAction[] {
+  if (!canManage.value) {
+    return [];
+  }
+
   return [
     { label: "Edit", onSelect: () => (editing.value = employee) },
     { label: "Reset password", onSelect: () => (resettingPassword.value = employee) },
@@ -78,7 +101,7 @@ function openEmployee(employee: TEmployee) {
     <UiDataTable
       title="People"
       :icon="IconIdentificationBadge"
-      :tabs="OWNER_TABS.PEOPLE"
+      :tabs="tabs"
       clickable
       :columns="columns"
       :rows="data?.items ?? []"
@@ -86,27 +109,27 @@ function openEmployee(employee: TEmployee) {
       :is-loading="isLoading"
       :error="error?.message"
       :row-key="(row) => row.id"
-      :row-actions="rowActions"
+      :row-actions="canManage ? rowActions : undefined"
       :row-label="fullName"
       @row-click="openEmployee"
       @retry="reload"
     >
       <template #actions>
         <UiSearchInput v-model="q" label="Search employees" />
-        <UiButton data-qa="owner-people-add" @click="addOpen = true">Add employee</UiButton>
+        <UiButton v-if="canAdd" data-qa="owner-people-add" @click="addOpen = true">Add employee</UiButton>
       </template>
       <template #filters>
         <div :class="FILTER_FIELDS_CLASS">
-          <UiSelect v-model="role" data-qa="owner-people-filter-role" label="Role" :options="roleOptions" />
+          <UiFilterChip label="Role" :value="roleLabel" @clear="roleId = ''">
+            <UiSelect v-model="roleId" data-qa="owner-people-filter-role" label="Role" :options="roleOptions" />
+          </UiFilterChip>
           <UiSegmentedControl v-model="active" class="col-span-2 sm:w-auto" :options="activeOptions" />
         </div>
       </template>
       <template #cell-name="{ row }">{{ fullName(row) }}</template>
       <template #cell-phone="{ row }">{{ row.phone ?? "—" }}</template>
-      <template #cell-roles="{ row }">
-        <div class="flex flex-wrap gap-1">
-          <UiStatusPill v-for="employeeRole in row.roles" :key="employeeRole" tone="info">{{ ROLE_LABEL[employeeRole] }}</UiStatusPill>
-        </div>
+      <template #cell-role="{ row }">
+        <UiStatusPill tone="info">{{ row.role.name }}</UiStatusPill>
       </template>
       <template #cell-status="{ row }">
         <UiStatusPill :tone="row.active ? 'ok' : 'neutral'">{{ row.active ? "Active" : "Inactive" }}</UiStatusPill>
@@ -119,8 +142,8 @@ function openEmployee(employee: TEmployee) {
       </template>
     </UiDataTable>
 
-    <EmployeeAddSheet v-model:open="addOpen" @submit="onSaved" />
-    <EmployeeEditSheet v-model:employee="editing" @submit="onSaved" />
-    <EmployeePasswordSheet v-model:employee="resettingPassword" />
+    <EmployeeAddSheet v-if="canAdd" v-model:open="addOpen" @submit="onSaved" />
+    <EmployeeEditSheet v-if="canManage" v-model:employee="editing" @submit="onSaved" />
+    <EmployeePasswordSheet v-if="canManage" v-model:employee="resettingPassword" />
   </div>
 </template>

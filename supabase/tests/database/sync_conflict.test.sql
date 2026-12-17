@@ -322,7 +322,7 @@ $$;
 
 grant execute on function pg_temp.try(text) to anon, authenticated;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -332,7 +332,7 @@ begin
   if persona = 'anon' then
     perform pg_temp.as_anon();
   else
-    perform pg_temp.as_employee(pg_temp.cid(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.cid(persona), workspace);
   end if;
 
   result := pg_temp.try(statement);
@@ -343,18 +343,18 @@ begin
 end;
 $$;
 
-create function pg_temp.accept(persona text, active_role text, conflict_label text)
+create function pg_temp.accept(persona text, workspace text, conflict_label text)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(accept.persona, accept.active_role, format('select api.accept_sync_conflict(%L::uuid)', pg_temp.cid(accept.conflict_label)))
+  select pg_temp.rpc(accept.persona, accept.workspace, format('select api.accept_sync_conflict(%L::uuid)', pg_temp.cid(accept.conflict_label)))
 $$;
 
-create function pg_temp.void(persona text, active_role text, conflict_label text, body jsonb)
+create function pg_temp.void(persona text, workspace text, conflict_label text, body jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(void.persona, void.active_role, format('select api.void_sync_conflict(%L::uuid, %L::jsonb)', pg_temp.cid(void.conflict_label), void.body))
+  select pg_temp.rpc(void.persona, void.workspace, format('select api.void_sync_conflict(%L::uuid, %L::jsonb)', pg_temp.cid(void.conflict_label), void.body))
 $$;
 
 create function pg_temp.invalid(field text)
@@ -449,12 +449,8 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name, active)
-select pg_temp.cid(p.label), 'Sc_' || p.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', p.first_name, 'Sctester', true
-from sc_people p;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.cid(p.label), p.role
+insert into public.employees (id, username, hire_date, first_name, last_name, active, role_id)
+select pg_temp.cid(p.label), 'Sc_' || p.label || '_' || substr(md5(random()::text), 1, 8), date '2026-01-05', p.first_name, 'Sctester', true, pg_temp.builtin_role_id(p.role)
 from sc_people p;
 
 select set_config('wrs.now', '2030-06-15T04:00:00.000Z', true);
@@ -594,7 +590,7 @@ select is(
 select is(
   pg_temp.accept('cashier', 'owner', 'k_pay'),
   jsonb_build_object('error', 'auth.role_not_held', 'status', 403, 'message', 'You don''t hold that role.'),
-  'accept gate: cashier sending x-active-role owner -> 403 auth.role_not_held'
+  'accept gate: cashier sending x-workspace owner -> 403 auth.role_not_held'
 );
 
 select is(

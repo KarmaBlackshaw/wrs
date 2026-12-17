@@ -40,7 +40,7 @@ function supplierCall(name: string) {
     payload: {
       fn: "create_supplier",
       args: { body: { name, contactName: null, phone: null, email: null, terms: null, active: true } },
-      role: "owner",
+      workspace: "owner",
     },
   });
 }
@@ -306,7 +306,7 @@ test.describe("Offline walk-in sale", () => {
           kind: "rpc.call",
           payload: expect.objectContaining({
             fn: "create_walk_in_sale",
-            role: "cashier",
+            workspace: "cashier",
             args: { body: expect.objectContaining({ paymentType: "cash", lines: [expect.objectContaining({ productId: ROUND_REFILL, qty: 1 })] }) },
           }),
         }),
@@ -422,7 +422,11 @@ test.describe("Offline container return", () => {
       [
         expect.objectContaining({
           kind: "rpc.call",
-          payload: { fn: "commit_container_return", args: { body: { customerId: ROGELIO, lines: [{ containerType: "round", qty: 1 }] } }, role: "cashier" },
+          payload: {
+            fn: "commit_container_return",
+            args: { body: { customerId: ROGELIO, lines: [{ containerType: "round", qty: 1 }] } },
+            workspace: "cashier",
+          },
         }),
       ],
     ]);

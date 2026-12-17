@@ -8,7 +8,7 @@ import { removeFile } from "@/services/file";
 import { deleteReceipt, listReceipts } from "@/services/receipt";
 import { OWNER_TABS, type TRowAction, type TTableColumn } from "@/types";
 
-definePage({ meta: { title: "Receipts" } });
+definePage({ meta: { title: "Receipts", permissions: ["receipts.view"] } });
 
 const columns: TTableColumn[] = [
   { key: "merchant", label: "Merchant", card: "title" },
@@ -19,6 +19,9 @@ const columns: TTableColumn[] = [
   { key: "total", label: "Total", align: "right", card: "aside" },
 ];
 
+const authStore = useAuthStore();
+const tabs = usePermittedTabs(OWNER_TABS.RECEIPTS);
+const canManageReceipts = computed(() => authStore.hasPermission("receipts.manage"));
 const optionStore = useReceiptOptionStore();
 const { businessOptions, categoryOptions, tagOptions } = storeToRefs(optionStore);
 const { confirm } = useConfirm();
@@ -110,11 +113,13 @@ async function remove(row: TReceipt) {
 }
 
 function rowActions(row: TReceipt): TRowAction[] {
-  return [
-    { label: "Photo", onSelect: () => fileDownload.open(row.fileId) },
-    { label: "Edit", onSelect: () => openEdit(row) },
-    { label: "Delete", variant: "danger", onSelect: () => remove(row) },
-  ];
+  const actions: TRowAction[] = [{ label: "Photo", onSelect: () => fileDownload.open(row.fileId) }];
+
+  if (canManageReceipts.value) {
+    actions.push({ label: "Edit", onSelect: () => openEdit(row) }, { label: "Delete", variant: "danger", onSelect: () => remove(row) });
+  }
+
+  return actions;
 }
 </script>
 
@@ -123,7 +128,7 @@ function rowActions(row: TReceipt): TRowAction[] {
     <UiDataTable
       title="Receipts"
       :icon="IconCamera"
-      :tabs="OWNER_TABS.RECEIPTS"
+      :tabs
       :columns="columns"
       :rows="rows"
       :total="data?.total"
@@ -137,7 +142,7 @@ function rowActions(row: TReceipt): TRowAction[] {
       <template #actions>
         <UiSearchInput v-model="q" data-qa="owner-receipts-search" label="Search merchant or note" />
         <UiButton variant="secondary" data-qa="owner-receipts-report" :disabled="!data?.total" @click="isReportOpen = true">PDF report</UiButton>
-        <UiButton data-qa="owner-receipts-scan" @click="openAdd">Scan receipt</UiButton>
+        <UiButton v-if="canManageReceipts" data-qa="owner-receipts-scan" @click="openAdd">Scan receipt</UiButton>
       </template>
       <template #filters>
         <div class="flex w-full flex-col gap-3">
@@ -185,7 +190,7 @@ function rowActions(row: TReceipt): TRowAction[] {
       </template>
     </UiDataTable>
 
-    <ReceiptSheet v-model:open="isSheetOpen" v-model:receipt="editing" @submit="onSaved" />
+    <ReceiptSheet v-if="canManageReceipts" v-model:open="isSheetOpen" v-model:receipt="editing" @submit="onSaved" />
     <ReceiptReportSheet v-model:open="isReportOpen" :filters="filters" />
   </div>
 </template>

@@ -19,15 +19,15 @@ begin
   from public.employees e
   where e.id = any (reference_employee_ids);
 
-  insert into public.employees (id, username, phone, active, hire_date, first_name, last_name)
-  select seed.scoped(e.id), e.username || '-' || scope, e.phone, e.active, e.hire_date, e.first_name, e.last_name
+  insert into public.employees (id, username, phone, active, hire_date, first_name, last_name, role_id)
+  select seed.scoped(e.id), e.username || '-' || scope, e.phone, e.active, e.hire_date, e.first_name, e.last_name, e.role_id
   from public.employees e
   where e.id = any (reference_employee_ids);
 
-  insert into public.employee_roles (employee_id, role)
-  select seed.scoped(r.employee_id), r.role
-  from public.employee_roles r
-  where r.employee_id = any (reference_employee_ids);
+  insert into public.employee_permission_overrides (employee_id, permission, effect)
+  select seed.scoped(o.employee_id), o.permission, o.effect
+  from public.employee_permission_overrides o
+  where o.employee_id = any (reference_employee_ids);
 
   insert into public.pay_plans (
     id, employee_id, frequency, rate_basis, base_rate, quota, incentive_per_container, deduction_cap_pct,

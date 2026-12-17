@@ -1,15 +1,15 @@
 import type { Component } from "vue";
+import type { TWorkspace } from "@wrs/contract/auth";
 
-import type { LayoutName, TRole } from "@/types";
+import type { LayoutName } from "@/types";
 
 const layouts = import.meta.glob<Component>("@/layouts/*.vue", { eager: true, import: "default" });
 
-const ROLE_LAYOUT: Record<TRole, LayoutName> = {
+const WORKSPACE_LAYOUT: Record<TWorkspace, LayoutName> = {
   owner: "Owner",
   cashier: "Cashier",
   rider: "Rider",
-  washer: "Staff",
-  helper: "Staff",
+  staff: "Staff",
 };
 
 export function useLayout() {
@@ -21,7 +21,7 @@ export function useLayout() {
       return route.meta.layout;
     }
 
-    return authStore.activeRole ? ROLE_LAYOUT[authStore.activeRole] : "Auth";
+    return authStore.activeWorkspace ? WORKSPACE_LAYOUT[authStore.activeWorkspace] : "Auth";
   });
 
   const layout = computed(() => layouts[`/src/layouts/${layoutName.value}.vue`]);

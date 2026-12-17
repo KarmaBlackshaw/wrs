@@ -2,7 +2,7 @@
 import { getTrip, receiveTrip } from "@/services/trip";
 import { ROUTES } from "@/types";
 
-definePage({ meta: { title: "Receive return" } });
+definePage({ meta: { title: "Receive return", permissions: ["trips.dispatch"] } });
 
 const route = useRoute<"/cashier/trips/[id]/receive">();
 const router = useRouter();

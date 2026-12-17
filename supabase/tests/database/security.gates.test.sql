@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(31);
+select plan(34);
 
 create temp table gates_fixtures (
   label text primary key,
@@ -11,7 +11,7 @@ create temp table gates_fixtures (
 
 insert into gates_fixtures (label, username)
 select fixture.label, 'Gates_' || fixture.label || '_' || substr(md5(random()::text), 1, 8)
-from (values ('cashier'), ('dual'), ('noroles'), ('inactive')) as fixture (label);
+from (values ('cashier'), ('dual'), ('noperms'), ('inactive')) as fixture (label);
 
 create function pg_temp.fixture_id(fixture_label text)
 returns uuid
@@ -65,136 +65,157 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name, active)
-select f.id, f.username, date '2026-01-05', initcap(f.label), 'Tester', f.label <> 'inactive'
+insert into public.roles (id, name) values ('00000000-0000-4000-a000-0000000000f2', 'Gates no permissions');
+
+insert into public.employees (id, username, hire_date, first_name, last_name, active, role_id)
+select
+  f.id, f.username, date '2026-01-05', initcap(f.label), 'Tester', f.label <> 'inactive',
+  case f.label
+    when 'cashier' then pg_temp.builtin_role_id('cashier')
+    when 'dual' then pg_temp.role_id_for('cashier', 'owner')
+    when 'inactive' then pg_temp.builtin_role_id('owner')
+    else '00000000-0000-4000-a000-0000000000f2'::uuid
+  end
 from gates_fixtures f;
 
-insert into public.employee_roles (employee_id, role)
-select pg_temp.fixture_id(held.label), held.role::public.role
-from (values ('cashier', 'cashier'), ('dual', 'cashier'), ('dual', 'owner'), ('inactive', 'owner')) as held (label, role);
+select pg_temp.give_roles(pg_temp.fixture_id('dual'), 'cashier', 'owner');
 
 select pg_temp.as_definer_caller(pg_temp.fixture_id('cashier'), 'cashier');
 
 select is(
-  pg_temp.error_of($$select app.require_role('owner')$$),
+  pg_temp.error_of($$select app.require_permission('staff.view')$$),
   '{"state":"PGRST","code":"auth.role_forbidden","message":"Your role can''t do this.","status":403}'::jsonb,
-  'cashier acting as cashier calling require_role(owner) -> auth.role_forbidden / 403 (heldRole cashier is not in allowed [owner], api/src/plugins/auth.ts:50)'
+  'cashier acting as cashier calling require_permission(staff.view) -> auth.role_forbidden / 403 (the cashier role does not hold staff.view, api/src/plugins/auth.ts:50)'
 );
 
 select is(
-  pg_temp.error_of($$select app.require_role('rider', 'washer')$$),
+  pg_temp.error_of($$select app.require_permission('trips.drive', 'inventory.view')$$),
   '{"state":"PGRST","code":"auth.role_forbidden","message":"Your role can''t do this.","status":403}'::jsonb,
-  'cashier calling require_role(rider, washer) -> auth.role_forbidden / 403 (cashier is in neither allowed role)'
+  'cashier calling require_permission(trips.drive, inventory.view) -> auth.role_forbidden / 403 (cashier holds neither code)'
 );
 
 select is(
-  pg_temp.error_of($$select app.require_role('owner', 'cashier')$$),
+  pg_temp.error_of($$select app.require_permission('staff.view', 'sales.counter')$$),
   '{"state":null}'::jsonb,
-  'cashier calling require_role(owner, cashier) passes (cashier is in allowed [owner, cashier])'
+  'cashier calling require_permission(staff.view, sales.counter) passes (cashier holds one of the codes)'
 );
 
 select is(
-  (select (a).active_role::text || ':' || (a).name from (select app.require_role('owner', 'cashier') as a) as x),
+  (select (a).workspace::text || ':' || (a).name from (select app.require_permission('staff.view', 'sales.counter') as a) as x),
   'cashier:Cashier Tester',
-  'require_role returns the actor: active role cashier, name = first + space + last (api/src/plugins/auth.ts:56)'
+  'require_permission returns the actor: workspace cashier, name = first + space + last (api/src/plugins/auth.ts:56)'
+);
+
+select is(
+  (select (a).workspace::text from (select app.require_workspace() as a) as x),
+  'cashier',
+  'require_workspace returns the actor for a valid header with no permission check'
 );
 
 select pg_temp.as_definer_caller(pg_temp.fixture_id('cashier'), 'owner');
 
 select is(
-  pg_temp.error_of($$select app.require_role('owner')$$),
+  pg_temp.error_of($$select app.require_permission('staff.view')$$),
   '{"state":"PGRST","code":"auth.role_not_held","message":"You don''t hold that role.","status":403}'::jsonb,
-  'cashier sending header owner (not held) -> auth.role_not_held / 403 (api/src/plugins/auth.ts:46)'
+  'cashier sending header owner (workspace not available) -> auth.role_not_held / 403 (api/src/plugins/auth.ts:46)'
 );
 
 select pg_temp.as_definer_caller(pg_temp.fixture_id('cashier'), 'nonsense');
 
 select is(
-  pg_temp.error_of($$select app.require_role('cashier')$$),
+  pg_temp.error_of($$select app.require_permission('sales.counter')$$),
   '{"state":"PGRST","code":"auth.role_not_held","message":"You don''t hold that role.","status":403}'::jsonb,
-  'header nonsense (not a held role) -> auth.role_not_held / 403 even though cashier is allowed'
+  'header nonsense (not a workspace) -> auth.role_not_held / 403 even though the cashier holds sales.counter'
 );
 
 select pg_temp.as_definer_caller(pg_temp.fixture_id('cashier'));
 
 select is(
-  pg_temp.error_of($$select app.require_role('cashier')$$),
+  pg_temp.error_of($$select app.require_permission('sales.counter')$$),
   '{"state":"PGRST","code":"auth.role_not_held","message":"You don''t hold that role.","status":403}'::jsonb,
-  'no x-active-role header on a role-gated call -> auth.role_not_held / 403 (heldRole undefined, auth.ts:45-47)'
+  'no x-workspace header on a gated call -> auth.role_not_held / 403 (workspace undefined, auth.ts:45-47)'
 );
 
 select pg_temp.as_definer_caller(pg_temp.fixture_id('dual'), 'owner');
 
 select is(
-  pg_temp.error_of($$select app.require_role('owner')$$),
+  pg_temp.error_of($$select app.require_permission('staff.view')$$),
   '{"state":null}'::jsonb,
-  'owner+cashier acting as owner passes require_role(owner)'
+  'owner role plus cashier grants acting as owner passes require_permission(staff.view)'
 );
 
 select is(
-  pg_temp.error_of($$select app.require_role('cashier')$$),
-  '{"state":"PGRST","code":"auth.role_forbidden","message":"Your role can''t do this.","status":403}'::jsonb,
-  'owner+cashier acting as owner calling require_role(cashier) -> auth.role_forbidden / 403 (the active role gates, not the held set)'
+  pg_temp.error_of($$select app.require_permission('sales.counter')$$),
+  '{"state":null}'::jsonb,
+  'owner role plus cashier grants acting as owner calling require_permission(sales.counter) passes (DB11: the held permissions gate, not the header workspace)'
 );
 
 select pg_temp.as_definer_caller(pg_temp.fixture_id('dual'), 'cashier');
 
 select is(
-  pg_temp.error_of($$select app.require_role('owner')$$),
-  '{"state":"PGRST","code":"auth.role_forbidden","message":"Your role can''t do this.","status":403}'::jsonb,
-  'owner+cashier switching to cashier calling require_role(owner) -> auth.role_forbidden / 403'
+  pg_temp.error_of($$select app.require_permission('staff.view')$$),
+  '{"state":null}'::jsonb,
+  'owner role plus cashier grants switching to cashier calling require_permission(staff.view) passes (DB11: was auth.role_forbidden)'
 );
 
 select is(
-  (select (a).active_role::text from (select app.require_role('owner', 'cashier') as a) as x),
+  (select (a).workspace::text from (select app.require_permission('staff.view', 'sales.counter') as a) as x),
   'cashier',
-  'owner+cashier acting as cashier: require_role(owner, cashier) returns active role cashier, not owner'
+  'owner role plus cashier grants acting as cashier: require_permission(staff.view, sales.counter) returns workspace cashier, not owner'
 );
 
 select is(
-  (select array_to_string((app.actor()).roles, ',')),
+  array_to_string(app.workspaces(app.effective_permissions(pg_temp.fixture_id('dual'))), ','),
   'owner,cashier',
-  'actor.roles lists every held role in enum order: owner, cashier'
+  'owner role plus cashier grants: workspaces lists owner, cashier in enum order'
 );
 
 select pg_temp.as_definer_caller(pg_temp.fixture_id('dual'));
 
 select is(
-  (select (app.actor()).active_role::text),
+  (select (app.actor()).workspace::text),
   'owner',
-  'no header -> actor falls back to the first held role (enum order: owner before cashier; roles[0], auth.ts:55)'
+  'no header -> actor falls back to the first available workspace (enum order: owner before cashier, auth.ts:55)'
 );
 
 select pg_temp.as_definer_caller(pg_temp.fixture_id('cashier'));
 
 select is(
-  (select (app.actor()).active_role::text),
+  (select (app.actor()).workspace::text),
   'cashier',
-  'no header, single role cashier -> active role cashier'
+  'no header, cashier role only -> workspace cashier'
 );
 
 select pg_temp.as_definer_caller(pg_temp.fixture_id('dual'), 'washer');
 
 select is(
-  (select (app.actor()).active_role::text),
+  (select (app.actor()).workspace::text),
   'owner',
-  'header washer (not held) on an ungated call -> actor falls back to the first held role owner (heldRole ?? roles[0])'
+  'header washer (maps to staff, not available) on an ungated call -> actor falls back to the first available workspace owner'
 );
 
 select pg_temp.as_definer_caller(pg_temp.fixture_id('dual'), 'cashier');
 
 select is(
-  (select (app.actor()).active_role::text),
+  (select (app.actor()).workspace::text),
   'cashier',
-  'header cashier (held) -> actor active role cashier'
+  'header cashier (available) -> actor workspace cashier'
 );
 
-select pg_temp.as_definer_caller(pg_temp.fixture_id('noroles'));
+select pg_temp.as_definer_caller(pg_temp.fixture_id('noperms'));
 
 select is(
-  pg_temp.error_of($$select app.actor()$$),
-  '{"state":"PGRST","code":"unauthorized","message":"Your session has expired. Log in again.","status":401}'::jsonb,
-  'active employee holding no role -> unauthorized / 401 (activeRole undefined, auth.ts:56-58)'
+  (select (app.actor()).workspace::text),
+  null,
+  'active employee whose role holds no permissions -> actor with workspace null, no 401 (the 401 is only for no active employee)'
+);
+
+select pg_temp.as_definer_caller(pg_temp.fixture_id('noperms'), 'cashier');
+
+select is(
+  pg_temp.error_of($$select app.require_workspace()$$),
+  '{"state":"PGRST","code":"auth.role_not_held","message":"You don''t hold that role.","status":403}'::jsonb,
+  'active employee whose role holds no permissions sending header cashier -> auth.role_not_held / 403 on require_workspace'
 );
 
 select pg_temp.as_definer_caller(pg_temp.fixture_id('inactive'), 'owner');
@@ -206,9 +227,9 @@ select is(
 );
 
 select is(
-  pg_temp.error_of($$select app.require_role('owner')$$),
+  pg_temp.error_of($$select app.require_permission('staff.view')$$),
   '{"state":"PGRST","code":"unauthorized","message":"Your session has expired. Log in again.","status":401}'::jsonb,
-  'inactive employee on a role-gated call -> unauthorized / 401, before any role check'
+  'inactive employee on a gated call -> unauthorized / 401, before any permission check'
 );
 
 select pg_temp.as_definer_caller(gen_random_uuid(), 'owner');
@@ -230,9 +251,15 @@ select is(
 select pg_temp.as_employee(pg_temp.fixture_id('cashier'), 'cashier');
 
 select is(
-  pg_temp.error_of($$select app.require_role('cashier')$$),
+  pg_temp.error_of($$select app.require_permission('sales.counter')$$),
   '{"state":"42501"}'::jsonb,
-  'authenticated cannot call app.require_role directly (execute revoked): permission denied, 42501'
+  'authenticated cannot call app.require_permission directly (execute revoked): permission denied, 42501'
+);
+
+select is(
+  pg_temp.error_of($$select app.require_workspace()$$),
+  '{"state":"42501"}'::jsonb,
+  'authenticated cannot call app.require_workspace directly (execute revoked): permission denied, 42501'
 );
 
 select is(
@@ -248,9 +275,9 @@ select is(
 );
 
 select is(
-  pg_temp.error_of($$select app.has_role('owner')$$),
+  pg_temp.error_of($$select app.has_permission('staff.view')$$),
   '{"state":null}'::jsonb,
-  'authenticated can call app.has_role (RLS policies run it as the invoker)'
+  'authenticated can call app.has_permission (RLS policies run it as the invoker)'
 );
 
 select is(
@@ -268,9 +295,9 @@ select is(
 );
 
 select is(
-  pg_temp.error_of($$select app.has_role('owner')$$),
+  pg_temp.error_of($$select app.has_permission('staff.view')$$),
   '{"state":"42501"}'::jsonb,
-  'anon cannot call app.has_role: permission denied, 42501'
+  'anon cannot call app.has_permission: permission denied, 42501'
 );
 
 select is(

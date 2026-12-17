@@ -8,10 +8,13 @@ import { ROUTES, type TAttachmentSheetTarget, type TRowAction, type TTableColumn
 
 const BUCKETS = ["current", "7", "15", "30+"] as const;
 
-definePage({ meta: { title: "Customer ledger" } });
+definePage({ meta: { title: "Customer ledger", permissions: ["receivables.view"] } });
 
+const authStore = useAuthStore();
 const route = useRoute("/owner/receivables/[id]");
 const { page, clampTo } = usePageQuery();
+
+const canManageReceivables = computed(() => authStore.hasPermission("receivables.manage"));
 
 const { data, isLoading, error, reload } = useResource((signal) => getCustomerLedger({ id: route.params.id, query: { page: page.value } }, signal), {
   watch: [() => route.params.id, page],
@@ -72,8 +75,12 @@ function entryActions(entry: TLedgerEntry): TRowAction[] {
     <UiPageHeader :title="summary.name" :subtitle="summary.phone" :back="ROUTES.OWNER.RECEIVABLES.INDEX">
       <template #actions>
         <div :class="ACTION_GRID_CLASS">
-          <UiButton data-qa="owner-receivable-record-payment" :disabled="summary.creditBalance <= 0" @click="isPaymentOpen = true">Record payment</UiButton>
-          <UiButton data-qa="owner-receivable-add-adjustment" variant="secondary" @click="isAdjustmentOpen = true">Add adjustment</UiButton>
+          <UiButton v-if="canManageReceivables" data-qa="owner-receivable-record-payment" :disabled="summary.creditBalance <= 0" @click="isPaymentOpen = true"
+            >Record payment</UiButton
+          >
+          <UiButton v-if="canManageReceivables" data-qa="owner-receivable-add-adjustment" variant="secondary" @click="isAdjustmentOpen = true"
+            >Add adjustment</UiButton
+          >
           <UiButton data-qa="owner-receivable-statement" variant="secondary" @click="isStatementOpen = true">Statement</UiButton>
         </div>
       </template>
@@ -136,8 +143,20 @@ function entryActions(entry: TLedgerEntry): TRowAction[] {
       </template>
     </UiDataTable>
 
-    <ReceivablePaymentSheet v-model:open="isPaymentOpen" :customer-id="summary.customerId" :balance="summary.creditBalance" @submit="reload" />
-    <ReceivableAdjustmentSheet v-model:open="isAdjustmentOpen" :customer-id="summary.customerId" :balance="summary.creditBalance" @submit="reload" />
+    <ReceivablePaymentSheet
+      v-if="canManageReceivables"
+      v-model:open="isPaymentOpen"
+      :customer-id="summary.customerId"
+      :balance="summary.creditBalance"
+      @submit="reload"
+    />
+    <ReceivableAdjustmentSheet
+      v-if="canManageReceivables"
+      v-model:open="isAdjustmentOpen"
+      :customer-id="summary.customerId"
+      :balance="summary.creditBalance"
+      @submit="reload"
+    />
     <ReceivableStatementSheet v-model:open="isStatementOpen" :customer-id="summary.customerId" />
     <AttachmentSheet v-model:target="attachmentTarget" />
   </div>

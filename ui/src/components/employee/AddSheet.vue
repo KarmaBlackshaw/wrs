@@ -3,7 +3,6 @@ import type { TEmployee } from "@wrs/contract/employee";
 import { PASSWORD_MIN_LENGTH } from "@wrs/contract/rules/employeeLimits";
 
 import { createEmployee } from "@/services/employee";
-import { ROLE_OPTIONS, type TRole } from "@/types";
 
 const open = defineModel<boolean>("open", { default: false });
 
@@ -11,6 +10,7 @@ const emit = defineEmits<{
   submit: [employee: TEmployee];
 }>();
 
+const roleStore = useRoleStore();
 const toast = useToast();
 const { run, isRunning, error } = useAction(createEmployee, { inline: ["validation", "employee.duplicate_username"], onQueued: () => (open.value = false) });
 
@@ -22,10 +22,17 @@ const phone = ref("");
 const username = ref("");
 const password = ref("");
 const hireDate = ref(todayIso());
-const roles = ref<TRole[]>([]);
+const roleId = ref("");
 const hasAttempted = ref(false);
 
-watch(open, (isOpen) => {
+const selectedRoleId = computed({
+  get: () => roleId.value || null,
+  set: (value: string | null | undefined) => {
+    roleId.value = value ?? "";
+  },
+});
+
+watch(open, async (isOpen) => {
   if (!isOpen) {
     return;
   }
@@ -36,8 +43,9 @@ watch(open, (isOpen) => {
   username.value = "";
   password.value = "";
   hireDate.value = todayIso();
-  roles.value = [];
+  roleId.value = "";
   hasAttempted.value = false;
+  await roleStore.load();
 });
 
 const requiredErrors = computed(() => {
@@ -51,7 +59,7 @@ const requiredErrors = computed(() => {
     username: username.value.trim() ? undefined : "Username is required",
     password: password.value.length >= PASSWORD_MIN_LENGTH ? undefined : `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
     hireDate: hireDate.value ? undefined : "Hire date is required",
-    roles: roles.value.length > 0 ? undefined : "Pick at least one role",
+    roleId: roleId.value ? undefined : "Pick a role",
   };
 });
 
@@ -86,7 +94,7 @@ async function submit() {
     phone: phone.value.trim() || undefined,
     username: username.value.trim(),
     password: password.value,
-    roles: roles.value,
+    roleId: roleId.value,
     hireDate: hireDate.value,
   });
 
@@ -117,7 +125,7 @@ async function submit() {
         :error="requiredErrors.password"
       />
       <UiField v-model="hireDate" label="Hire date" type="date" :error="requiredErrors.hireDate" />
-      <UiCheckboxGroup v-model="roles" :options="ROLE_OPTIONS" legend="Roles" :error="requiredErrors.roles" />
+      <UiSelect v-model="selectedRoleId" data-qa="employee-add-role" label="Role" :options="roleStore.options" :error="requiredErrors.roleId" />
     </div>
 
     <template #footer>

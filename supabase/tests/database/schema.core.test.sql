@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(525);
+select plan(518);
 
 create temp table core_columns (ord serial, tbl name, col name, typ text, is_not_null boolean, default_expr text);
 
@@ -18,8 +18,7 @@ insert into core_columns (tbl, col, typ, is_not_null, default_expr) values
   ('employees', 'hire_date', 'date', true, null),
   ('employees', 'first_name', 'character varying(255)', true, null),
   ('employees', 'last_name', 'character varying(255)', true, null),
-  ('employee_roles', 'employee_id', 'uuid', true, null),
-  ('employee_roles', 'role', 'role', true, null),
+  ('employees', 'role_id', 'uuid', true, null),
   ('pay_plans', 'id', 'uuid', true, null),
   ('pay_plans', 'created_at', 'timestamp(3) with time zone', true, 'app.now()'),
   ('pay_plans', 'updated_at', 'timestamp(3) with time zone', true, 'now()'),
@@ -104,7 +103,7 @@ insert into core_columns (tbl, col, typ, is_not_null, default_expr) values
 select has_schema('app', 'schema app exists');
 select has_schema('api', 'schema api exists');
 
-select enum_has_labels('public', 'role', array['owner', 'cashier', 'rider', 'washer', 'helper'], 'role keeps ROLES order: owner first, so roles[0] fallback is owner');
+select enum_has_labels('public', 'role', array['owner', 'cashier', 'rider', 'washer', 'helper'], 'role keeps ROLES order: owner first, so the primary role of a multi-role employee (min(role)) is the first one held');
 select enum_has_labels('public', 'payment_type', array['cash', 'e_wallet', 'credit'], 'payment_type = PAYMENT_TYPES');
 select enum_has_labels('public', 'pay_frequency', array['daily', 'weekly', 'semi_monthly', 'monthly'], 'pay_frequency = PAY_FREQUENCIES');
 select enum_has_labels('public', 'container_location', array['station', 'rider', 'customer', 'external'], 'container_location = LOCATIONS');
@@ -155,7 +154,7 @@ select ok(not has_function_privilege('anon', 'public.schema_core_probe_fn()', 'e
 select ok(not has_function_privilege('authenticated', 'public.schema_core_probe_fn()', 'execute'), 'a new function is not executable by authenticated, so public holds no execute either');
 
 select has_table('public', t, 'public.' || t || ' exists')
-from unnest(array['settings', 'employees', 'employee_roles', 'pay_plans', 'customers', 'customer_ownerships', 'container_types', 'products', 'prices', 'drawer_sessions', 'trips', 'trip_lines']::name[]) as t;
+from unnest(array['settings', 'employees', 'pay_plans', 'customers', 'customer_ownerships', 'container_types', 'products', 'prices', 'drawer_sessions', 'trips', 'trip_lines']::name[]) as t;
 
 select columns_are('public', tbl, array_agg(col order by ord), 'public.' || tbl || ' has exactly the final Knex columns')
 from core_columns
@@ -186,7 +185,6 @@ order by ord;
 
 select col_is_pk('public', 'settings', array['key', 'effective_from']::name[], 'settings pk (key, effective_from)');
 select col_is_pk('public', 'employees', array['id']::name[], 'employees pk id');
-select col_is_pk('public', 'employee_roles', array['employee_id', 'role']::name[], 'employee_roles pk (employee_id, role)');
 select col_is_pk('public', 'pay_plans', array['id']::name[], 'pay_plans pk id');
 select col_is_pk('public', 'customers', array['id']::name[], 'customers pk id');
 select col_is_pk('public', 'customer_ownerships', array['id']::name[], 'customer_ownerships pk id');
@@ -198,7 +196,7 @@ select col_is_pk('public', 'trips', array['id']::name[], 'trips pk id');
 select col_is_pk('public', 'trip_lines', array['trip_id', 'product_id']::name[], 'trip_lines pk (trip_id, product_id)');
 
 select fk_ok('public', 'employees', 'id', 'auth', 'users', 'id', 'employees.id references auth.users.id');
-select fk_ok('public', 'employee_roles', 'employee_id', 'public', 'employees', 'id', 'employee_roles.employee_id references employees');
+select fk_ok('public', 'employees', 'role_id', 'public', 'roles', 'id', 'employees.role_id references roles');
 select fk_ok('public', 'pay_plans', 'employee_id', 'public', 'employees', 'id', 'pay_plans.employee_id references employees');
 select fk_ok('public', 'customers', 'rider_id', 'public', 'employees', 'id', 'customers.rider_id references employees');
 select fk_ok('public', 'customer_ownerships', 'customer_id', 'public', 'customers', 'id', 'customer_ownerships.customer_id references customers');
@@ -221,13 +219,13 @@ select is(
   'employees.id -> auth.users is on delete restrict'
 );
 select is(
-  (select confdeltype::text from pg_constraint where conrelid = 'public.employee_roles'::regclass and confrelid = 'public.employees'::regclass),
-  'c',
-  'employee_roles.employee_id -> employees is on delete cascade (Knex onDelete CASCADE)'
+  (select confdeltype::text from pg_constraint where conrelid = 'public.employees'::regclass and confrelid = 'public.roles'::regclass),
+  'r',
+  'employees.role_id -> roles is on delete restrict'
 );
 
 select has_index('public', 'employees', 'employees_pkey', array['id']::name[], 'employees.id fk is covered by the pk');
-select has_index('public', 'employee_roles', 'employee_roles_pkey', array['employee_id', 'role']::name[], 'employee_roles.employee_id fk is covered by the pk');
+select has_index('public', 'employees', 'employees_role_id_index', array['role_id']::name[], 'employees.role_id fk index');
 select has_index('public', 'pay_plans', 'pay_plans_employee_id_index', array['employee_id']::name[], 'pay_plans.employee_id fk index');
 select has_index('public', 'customers', 'customers_rider_id_index', array['rider_id']::name[], 'customers.rider_id fk index');
 select has_index('public', 'customer_ownerships', 'customer_ownerships_customer_id_index', array['customer_id']::name[], 'customer_ownerships.customer_id fk index');
@@ -266,8 +264,8 @@ insert into auth.users (id) select other_id from core_ids;
 
 select set_config('wrs.now', '2026-12-09T16:00:00.000Z', true);
 
-insert into public.employees (id, updated_at, username, hire_date, first_name, last_name)
-select owner_id, '2000-01-01T00:00:00Z', 'Owner' || username_suffix, '2026-01-05', 'Ana', 'Reyes' from core_ids;
+insert into public.employees (id, updated_at, username, hire_date, first_name, last_name, role_id)
+select owner_id, '2000-01-01T00:00:00Z', 'Owner' || username_suffix, '2026-01-05', 'Ana', 'Reyes', pg_temp.builtin_role_id('owner') from core_ids;
 
 select is(
   (select created_at from public.employees e join core_ids i on e.id = i.owner_id),
@@ -276,14 +274,14 @@ select is(
 );
 
 select throws_ok(
-  $$insert into public.employees (id, username, hire_date, first_name, last_name) select other_id, 'owner' || username_suffix, '2026-01-05', 'Bea', 'Cruz' from core_ids$$,
+  $$insert into public.employees (id, username, hire_date, first_name, last_name, role_id) select other_id, 'owner' || username_suffix, '2026-01-05', 'Bea', 'Cruz', pg_temp.builtin_role_id('owner') from core_ids$$,
   '23505',
   'duplicate key value violates unique constraint "employees_username_unique"',
   'usernames Owner and owner collide on employees_username_unique (MySQL _ci)'
 );
 
 select throws_ok(
-  $$insert into public.employees (id, username, hire_date, first_name, last_name) select ghost_id, 'ghost', '2026-01-05', 'Cy', 'Uy' from core_ids$$,
+  $$insert into public.employees (id, username, hire_date, first_name, last_name, role_id) select ghost_id, 'ghost', '2026-01-05', 'Cy', 'Uy', pg_temp.builtin_role_id('owner') from core_ids$$,
   '23503',
   null,
   'an employee id with no auth.users row is rejected'

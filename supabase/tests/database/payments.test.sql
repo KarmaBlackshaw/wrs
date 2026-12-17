@@ -35,7 +35,7 @@ as $$
   select r.body from pm_results r where r.label = res.label
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -52,9 +52,9 @@ begin
   elsif persona like 'int:%' then
     perform pg_temp.as_postgres();
     perform set_config('request.jwt.claims', jsonb_build_object('sub', pg_temp.did(substr(persona, 5)), 'role', 'authenticated')::text, true);
-    perform set_config('request.headers', jsonb_build_object('x-active-role', active_role)::text, true);
+    perform set_config('request.headers', jsonb_build_object('x-workspace', workspace)::text, true);
   else
-    perform pg_temp.as_employee(pg_temp.did(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.did(persona), workspace);
   end if;
 
   begin
@@ -79,18 +79,18 @@ begin
 end;
 $$;
 
-create function pg_temp.call(fn text, body jsonb, persona text default 'cash', active_role text default 'cashier')
+create function pg_temp.call(fn text, body jsonb, persona text default 'cash', workspace text default 'cashier')
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(call.persona, call.active_role, format('select api.%s(%L)', call.fn, call.body))
+  select pg_temp.rpc(call.persona, call.workspace, format('select api.%s(%L)', call.fn, call.body))
 $$;
 
-create function pg_temp.internal(persona text, active_role text, body jsonb)
+create function pg_temp.internal(persona text, workspace text, body jsonb)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc('int:' || internal.persona, internal.active_role, format('select app.record_payment(%L)', internal.body))
+  select pg_temp.rpc('int:' || internal.persona, internal.workspace, format('select app.record_payment(%L)', internal.body))
 $$;
 
 create function pg_temp.err(status integer, code text, message text, details jsonb default null)
@@ -225,12 +225,8 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester'
-from pm_people p;
-
-insert into public.employee_roles (employee_id, role)
-select pg_temp.did(p.label), p.role
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester', pg_temp.builtin_role_id(p.role)
 from pm_people p;
 
 insert into public.container_types (code, deliverable, deposit_amount)
@@ -337,7 +333,7 @@ from (values
 select is(
   pg_temp.call(f.fn, '{}', 'cash', 'owner'),
   pg_temp.err(403, 'auth.role_not_held', 'You don''t hold that role.'),
-  format('%s: a cashier sending x-active-role owner gets 403 auth.role_not_held', f.fn)
+  format('%s: a cashier sending x-workspace owner gets 403 auth.role_not_held', f.fn)
 )
 from (values ('create_payment'), ('list_payments'), ('list_deposits')) as f (fn);
 
@@ -354,16 +350,16 @@ select is(
 );
 
 select is(
-  pg_temp.call(f.fn, '{}', f.persona, f.active_role),
+  pg_temp.call(f.fn, '{}', f.persona, f.workspace),
   pg_temp.err(403, 'auth.role_forbidden', 'Your role can''t do this.'),
-  format('%s: routes allow owner only, so an active %s gets 403 auth.role_forbidden', f.fn, f.active_role)
+  format('%s: routes allow owner only, so an active %s gets 403 auth.role_forbidden', f.fn, f.workspace)
 )
 from (values
   ('list_payments', 'cash', 'cashier'),
   ('list_payments', 'rider', 'rider'),
   ('list_deposits', 'cash', 'cashier'),
   ('list_deposits', 'rider', 'rider')
-) as f (fn, persona, active_role);
+) as f (fn, persona, workspace);
 
 select is(
   pg_temp.call('create_payment', replace(c.body, 'C', pg_temp.did('owes')::text)::jsonb),

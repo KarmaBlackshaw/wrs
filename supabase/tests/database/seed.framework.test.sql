@@ -156,9 +156,9 @@ select is(
 
 select seed.act('00000000-0000-4000-8000-000100000002', 'cashier', '2026-12-09T11:00:00Z');
 select is(
-  array[auth.uid()::text, current_setting('request.jwt.claims')::jsonb ->> 'role', current_setting('request.headers')::jsonb ->> 'x-active-role'],
+  array[auth.uid()::text, current_setting('request.jwt.claims')::jsonb ->> 'role', current_setting('request.headers')::jsonb ->> 'x-workspace'],
   array['00000000-0000-4000-8000-000100000002', 'authenticated', 'cashier'],
-  'act: auth.uid() = actor, role claim authenticated, x-active-role header cashier'
+  'act: auth.uid() = actor, role claim authenticated, x-workspace header cashier'
 );
 select is(current_setting('wrs.now')::timestamptz, '2026-12-09T11:00:00Z'::timestamptz, 'act: wrs.now = at when before run_now');
 

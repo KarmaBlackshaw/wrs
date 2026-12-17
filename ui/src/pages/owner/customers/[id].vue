@@ -5,11 +5,17 @@ import { approveCustomer, getCustomer, setCustomerDepositWaiver } from "@/servic
 import { ACTION_GRID_CLASS } from "@/constants/layout";
 import { ROUTES } from "@/types";
 
-definePage({ meta: { title: "Customer" } });
+definePage({ meta: { title: "Customer", permissions: ["sales.customers_view"] } });
 
+const authStore = useAuthStore();
 const route = useRoute("/owner/customers/[id]");
 const toast = useToast();
 const confirmDialog = useConfirm();
+
+const canManageCustomers = computed(() => authStore.hasPermission("sales.customers_manage"));
+const canViewTrips = computed(() => authStore.hasPermission("trips.view", "trips.dispatch", "trips.drive"));
+const canViewReceivables = computed(() => authStore.hasPermission("receivables.view"));
+const canViewInventory = computed(() => authStore.hasPermission("inventory.view"));
 
 const { data: customer, error, reload } = useResource((signal) => getCustomer(route.params.id, signal), { watch: () => route.params.id });
 const approveAction = useAction(approveCustomer);
@@ -131,7 +137,7 @@ async function toggleWaive() {
   </UiEmptyState>
   <div v-else-if="customer != null" class="flex flex-col gap-4">
     <UiPageHeader :title="customerName" :subtitle="headerSubtitle" :back="backTo">
-      <template #actions>
+      <template v-if="canManageCustomers" #actions>
         <div :class="ACTION_GRID_CLASS">
           <UiButton variant="secondary" data-qa="owner-customer-release" @click="openRelease">Release or reassign</UiButton>
           <UiButton variant="secondary" data-qa="owner-customer-edit" @click="openEdit">Edit</UiButton>
@@ -140,7 +146,7 @@ async function toggleWaive() {
     </UiPageHeader>
 
     <UiCard v-if="customer.status === 'pending'" title="Pending approval">
-      <template #actions>
+      <template v-if="canManageCustomers" #actions>
         <UiButton data-qa="customer-approve" size="md" :loading="approveAction.isRunning.value" @click="approve">Approve</UiButton>
       </template>
       <p class="text-base text-zinc-700">Review the details, edit if needed, then approve.</p>
@@ -169,7 +175,7 @@ async function toggleWaive() {
         <p data-qa="customer-credit-text">Credit: {{ creditText }}</p>
         <p data-qa="customer-deposit-text">Deposit: {{ customer.depositWaived ? "Waived" : "Charged per borrowed container" }}</p>
       </div>
-      <div class="mt-3 flex flex-wrap gap-2">
+      <div v-if="canManageCustomers" class="mt-3 flex flex-wrap gap-2">
         <UiButton data-qa="customer-credit-open" variant="secondary" size="md" @click="openCredit">{{
           customer.creditEnabled ? "Change credit limit" : "Enable credit"
         }}</UiButton>
@@ -185,15 +191,15 @@ async function toggleWaive() {
       <AttachmentPanel record-type="customer" :record-id="customer.id" />
     </UiCard>
 
-    <CustomerHistoryDeliveries :customer-id="customer.id" />
-    <CustomerHistoryPayments :customer-id="customer.id" />
-    <CustomerHistoryDeposits :customer-id="customer.id" />
-    <CustomerHistoryMovements :customer-id="customer.id" />
+    <CustomerHistoryDeliveries v-if="canViewTrips" :customer-id="customer.id" />
+    <CustomerHistoryPayments v-if="canViewReceivables" :customer-id="customer.id" />
+    <CustomerHistoryDeposits v-if="canViewReceivables" :customer-id="customer.id" />
+    <CustomerHistoryMovements v-if="canViewInventory" :customer-id="customer.id" />
 
     <CustomerHistoryOwnership :key="ownershipKey" :customer-id="customer.id" />
 
-    <CustomerEditSheet v-model:customer="editTarget" @submit="refresh" />
-    <CustomerCreditSheet v-model:customer="creditTarget" @submit="refresh" />
-    <CustomerReleaseSheet v-model:customer="releaseTarget" @submit="refresh" />
+    <CustomerEditSheet v-if="canManageCustomers" v-model:customer="editTarget" @submit="refresh" />
+    <CustomerCreditSheet v-if="canManageCustomers" v-model:customer="creditTarget" @submit="refresh" />
+    <CustomerReleaseSheet v-if="canManageCustomers" v-model:customer="releaseTarget" @submit="refresh" />
   </div>
 </template>

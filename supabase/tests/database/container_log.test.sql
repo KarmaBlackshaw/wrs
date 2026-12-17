@@ -44,7 +44,7 @@ as $$
   select r.body from cl_results r where r.label = res.label
 $$;
 
-create function pg_temp.rpc(persona text, active_role text, statement text)
+create function pg_temp.rpc(persona text, workspace text, statement text)
 returns jsonb
 language plpgsql
 as $$
@@ -57,7 +57,7 @@ begin
   if persona = 'anon' then
     perform pg_temp.as_anon();
   else
-    perform pg_temp.as_employee(pg_temp.did(persona), active_role);
+    perform pg_temp.as_employee(pg_temp.did(persona), workspace);
   end if;
 
   begin
@@ -82,11 +82,11 @@ begin
 end;
 $$;
 
-create function pg_temp.call(fn text, arg jsonb, persona text, active_role text)
+create function pg_temp.call(fn text, arg jsonb, persona text, workspace text)
 returns jsonb
 language sql
 as $$
-  select pg_temp.rpc(call.persona, call.active_role, format('select api.%s(%L)', call.fn, call.arg))
+  select pg_temp.rpc(call.persona, call.workspace, format('select api.%s(%L)', call.fn, call.arg))
 $$;
 
 create function pg_temp.err(status integer, code text, message text, details jsonb default null)
@@ -206,14 +206,13 @@ begin
 end
 $$;
 
-insert into public.employees (id, username, hire_date, first_name, last_name)
-select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester'
+insert into public.employees (id, username, hire_date, first_name, last_name, role_id)
+select pg_temp.did(p.label), p.username, date '2026-01-05', initcap(p.label), 'Tester', pg_temp.role_id_for(variadic p.roles)
 from cl_people p;
 
-insert into public.employee_roles (employee_id, role)
-select pg_temp.did(p.label), r.role
+select pg_temp.give_roles(pg_temp.did(p.label), variadic p.roles)
 from cl_people p
-cross join unnest(p.roles) as r (role);
+where cardinality(p.roles) > 1;
 
 insert into public.customers (id, first_name, last_name, phone, address)
 select pg_temp.did(c.label), c.first_name, 'Zeta', '09' || lpad(floor(random() * 1000000000)::bigint::text, 9, '0'), 'Test address'
@@ -282,7 +281,7 @@ select is(
 select is(
   pg_temp.call('list_holdings', '{"locationKind":"station"}', 'cash', 'owner'),
   pg_temp.err(403, 'auth.role_not_held', 'You don''t hold that role.'),
-  'holdings: a cashier sending x-active-role owner gets 403 auth.role_not_held'
+  'holdings: a cashier sending x-workspace owner gets 403 auth.role_not_held'
 );
 
 select is(
@@ -309,8 +308,8 @@ select is(
 
 select is(
   pg_temp.call('list_holdings', '{"locationKind":"customer","at":"2000-01-10"}', 'multi', 'cashier'),
-  pg_temp.err(403, 'auth.role_forbidden', 'Your role can only view station holdings.'),
-  'holdings star branch keys on the active role: owner+cashier acting as cashier is refused customer holdings'
+  pg_temp.call('list_holdings', '{"locationKind":"customer","at":"2000-01-10"}', 'multi', 'owner'),
+  'holdings star branch keys on the permission, not the workspace: owner+cashier acting as cashier sees the same customer holdings as acting as owner'
 );
 
 select is(
@@ -423,16 +422,16 @@ from (values
 select set_config('wrs.now', '2000-01-12T10:00:00Z', true);
 
 select is(
-  pg_temp.call('create_counts', '{"counts":[{"containerType":"round","full":1,"empty":0}]}', p.persona, p.active_role),
+  pg_temp.call('create_counts', '{"counts":[{"containerType":"round","full":1,"empty":0}]}', p.persona, p.workspace),
   p.expected,
-  format('create counts gate: %s acting as %s', p.persona, coalesce(p.active_role, 'none'))
+  format('create counts gate: %s acting as %s', p.persona, coalesce(p.workspace, 'none'))
 )
 from (values
   ('boss', 'owner', pg_temp.err(403, 'auth.role_forbidden', 'Your role can''t do this.')),
   ('rider1', 'rider', pg_temp.err(403, 'auth.role_forbidden', 'Your role can''t do this.')),
   ('cash', 'owner', pg_temp.err(403, 'auth.role_not_held', 'You don''t hold that role.')),
   ('anon', null, '{"error":"42501"}'::jsonb)
-) as p (persona, active_role, expected);
+) as p (persona, workspace, expected);
 
 select is(
   pg_temp.call('create_counts', b.body, 'cash', 'cashier'),
@@ -510,15 +509,15 @@ select is(
 select set_config('wrs.now', '', true);
 
 select is(
-  pg_temp.call('list_counts', '{}', p.persona, p.active_role),
+  pg_temp.call('list_counts', '{}', p.persona, p.workspace),
   p.expected,
-  format('list counts gate: %s acting as %s', p.persona, coalesce(p.active_role, 'none'))
+  format('list counts gate: %s acting as %s', p.persona, coalesce(p.workspace, 'none'))
 )
 from (values
   ('cash', 'cashier', pg_temp.err(403, 'auth.role_forbidden', 'Your role can''t do this.')),
   ('rider1', 'rider', pg_temp.err(403, 'auth.role_forbidden', 'Your role can''t do this.')),
   ('anon', null, '{"error":"42501"}'::jsonb)
-) as p (persona, active_role, expected);
+) as p (persona, workspace, expected);
 
 select is(
   pg_temp.call('list_counts', q.query, 'boss', 'owner'),
@@ -562,17 +561,22 @@ from (select pg_temp.call('list_counts', '{"from":"2000-01-01","to":"2000-01-31"
 select set_config('wrs.now', '2000-01-20T03:00:00Z', true);
 
 select is(
-  pg_temp.call('create_movement', '{"type":"lost","containerType":"round","qty":1,"full":true,"reason":"x"}', p.persona, p.active_role),
+  pg_temp.call('create_movement', '{"type":"lost","containerType":"round","qty":1,"full":true,"reason":"x"}', p.persona, p.workspace),
   p.expected,
-  format('create movement gate: %s acting as %s', p.persona, coalesce(p.active_role, 'none'))
+  format('create movement gate: %s acting as %s', p.persona, coalesce(p.workspace, 'none'))
 )
 from (values
   ('cash', 'cashier', pg_temp.err(403, 'auth.role_forbidden', 'Your role can''t do this.')),
-  ('multi', 'cashier', pg_temp.err(403, 'auth.role_forbidden', 'Your role can''t do this.')),
   ('rider1', 'rider', pg_temp.err(403, 'auth.role_forbidden', 'Your role can''t do this.')),
   ('cash', 'owner', pg_temp.err(403, 'auth.role_not_held', 'You don''t hold that role.')),
   ('anon', null, '{"error":"42501"}'::jsonb)
-) as p (persona, active_role, expected);
+) as p (persona, workspace, expected);
+
+select is(
+  pg_temp.call('create_movement', '{"type":"lost","containerType":"round","qty":0,"full":true,"reason":"x"}', 'multi', 'cashier'),
+  pg_temp.invalid('qty'),
+  'create movement gate: owner+cashier acting as cashier holds inventory.manage, so it passes the gate and reaches body validation (400 field qty)'
+);
 
 select is(
   pg_temp.call('create_movement', b.body, 'boss', 'owner'),
@@ -686,15 +690,15 @@ select is(
 select set_config('wrs.now', '', true);
 
 select is(
-  pg_temp.call('list_movements', '{}', p.persona, p.active_role),
+  pg_temp.call('list_movements', '{}', p.persona, p.workspace),
   p.expected,
-  format('list movements gate: %s acting as %s', p.persona, coalesce(p.active_role, 'none'))
+  format('list movements gate: %s acting as %s', p.persona, coalesce(p.workspace, 'none'))
 )
 from (values
   ('cash', 'cashier', pg_temp.err(403, 'auth.role_forbidden', 'Your role can''t do this.')),
   ('rider1', 'rider', pg_temp.err(403, 'auth.role_forbidden', 'Your role can''t do this.')),
   ('anon', null, '{"error":"42501"}'::jsonb)
-) as p (persona, active_role, expected);
+) as p (persona, workspace, expected);
 
 select is(
   pg_temp.call('list_movements', q.query, 'boss', 'owner'),

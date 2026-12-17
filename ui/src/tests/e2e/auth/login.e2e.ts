@@ -41,7 +41,7 @@ test.describe("Login", () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
-  test("a multi-role user picks a role, and Back returns to the form", async ({ page, supa }) => {
+  test("a multi-workspace user picks a workspace, and Back returns to the form", async ({ page, supa }) => {
     supa.auth("token", "auth/token-owner");
     supa.auth("logout", { status: 204 });
     await supa.session("owner");
@@ -52,9 +52,10 @@ test.describe("Login", () => {
     await page.getByTestId("login-password").fill(process.env.E2E_PASSWORD ?? "e2e-password");
     await page.getByTestId("login-submit").click();
 
-    await expect(page.getByTestId("login-title")).toHaveText("Choose a role");
-    await expect(page.getByTestId("login-role-owner")).toBeVisible();
-    await expect(page.getByTestId("login-role-helper")).toBeVisible();
+    await expect(page.getByTestId("login-title")).toHaveText("Choose a workspace");
+    await expect(page.getByTestId("login-workspace-owner")).toBeVisible();
+    await expect(page.getByTestId("login-workspace-cashier")).toBeVisible();
+    await expect(page.getByTestId("login-workspace-rider")).toBeVisible();
 
     await page.getByTestId("login-back").click();
 
@@ -64,7 +65,7 @@ test.describe("Login", () => {
 
     await page.getByTestId("login-password").fill(process.env.E2E_PASSWORD ?? "e2e-password");
     await page.getByTestId("login-submit").click();
-    await page.getByTestId("login-role-cashier").click();
+    await page.getByTestId("login-workspace-cashier").click();
 
     await expect(page).toHaveURL(/\/cashier$/);
     await expect(page.getByTestId("drawer-status")).toBeVisible();
@@ -72,7 +73,7 @@ test.describe("Login", () => {
 });
 
 test.describe("Session", () => {
-  test("switching role from the account menu opens that role's home", async ({ page, supa }) => {
+  test("switching workspace from the account menu opens that workspace's home", async ({ page, supa }) => {
     supa.rpc("get_dashboard", "dashboard/owner");
     supa.rpc("list_report_summaries", "reports/summaries");
     mockCashierHome(supa, "drawer/current-owner");
@@ -80,11 +81,11 @@ test.describe("Session", () => {
     await page.goto("/owner");
     await expect(page.getByTestId("dashboard-cash-sales")).toBeVisible();
     await page.getByTestId("account-menu-trigger").click();
-    await page.getByTestId("account-switch-role").click();
+    await page.getByTestId("account-switch-workspace").click();
     await page.getByTestId("select-option-cashier").click();
 
     await expect(page).toHaveURL(/\/cashier$/);
-    await expect(page.getByTestId("account-menu-role")).toHaveText("Cashier");
+    await expect(page.getByTestId("account-menu-role")).toHaveText("Owner");
     await expect(page.getByTestId("drawer-status")).toBeVisible();
   });
 

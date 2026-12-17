@@ -5,7 +5,7 @@ import { IconTruck } from "@/components";
 import { FILTER_FIELDS_CLASS } from "@/constants/layout";
 import { ROUTES, type TRowAction } from "@/types";
 
-definePage({ meta: { title: "Trips" } });
+definePage({ meta: { title: "Trips", permissions: ["trips.dispatch"] } });
 
 const { status, riderId, from, to, page, clampTo, data, isLoading, error, reload, riderFilterOptions, pageSize } = useTripList();
 

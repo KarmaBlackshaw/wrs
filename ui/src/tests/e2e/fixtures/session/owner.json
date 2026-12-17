@@ -1,12 +1,46 @@
 {
   "status": 200,
+  "headers": {},
   "body": {
     "id": "00000000-0000-4000-8000-000100000001",
+    "role": {
+      "id": "00000000-0000-4000-a000-000000000001",
+      "name": "Owner"
+    },
     "phone": "09171234567",
-    "roles": ["owner", "cashier", "rider", "washer", "helper"],
     "lastName": "Owner",
     "username": "owner",
-    "firstName": "Demo"
-  },
-  "capturedAt": "2026-12-10T22:13:54.234Z"
+    "firstName": "Demo",
+    "workspaces": ["owner", "cashier", "rider"],
+    "permissions": [
+      "sales.view",
+      "sales.manage",
+      "sales.counter",
+      "sales.customers_view",
+      "sales.customers_manage",
+      "trips.view",
+      "trips.manage",
+      "trips.dispatch",
+      "trips.drive",
+      "inventory.view",
+      "inventory.manage",
+      "inventory.stock",
+      "inventory.logs",
+      "expenses.view",
+      "expenses.manage",
+      "expenses.record",
+      "receivables.view",
+      "receivables.manage",
+      "receivables.collect",
+      "reports.view",
+      "receipts.view",
+      "receipts.manage",
+      "payroll.view",
+      "payroll.manage",
+      "staff.view",
+      "staff.manage",
+      "staff.roles",
+      "staff.settings"
+    ]
+  }
 }
