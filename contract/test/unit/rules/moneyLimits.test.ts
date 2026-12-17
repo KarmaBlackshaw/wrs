@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { moneySchema } from "../../../common.ts";
-import { MONEY_MAX, MONEY_MIN } from "../../../rules/moneyLimits.ts";
+import { moneySchema } from "../../../src/common.ts";
+import { MONEY_MAX, MONEY_MIN } from "../../../src/rules/moneyLimits.ts";
 
 const CASES = [
   { name: "max", value: 2147483647, isValid: true },

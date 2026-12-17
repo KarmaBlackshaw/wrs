@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creditAdjustmentCreateSchema, receivablePaymentCreateSchema, statementQuerySchema } from "../../receivable.ts";
+import { creditAdjustmentCreateSchema, receivablePaymentCreateSchema, statementQuerySchema } from "../../src/receivable.ts";
 
 const CUSTOMER_ID = "11111111-1111-4111-8111-111111111111";
 

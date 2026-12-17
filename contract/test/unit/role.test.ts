@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { meSchema } from "../../auth.ts";
-import { roleBodySchema, roleDetailSchema, roleSummarySchema } from "../../role.ts";
+import { meSchema } from "../../src/auth.ts";
+import { roleBodySchema, roleDetailSchema, roleSummarySchema } from "../../src/role.ts";
 
 const ROLE_ID = "00000000-0000-4000-a000-000000000001";
 const USER_ID = "00000000-0000-4000-8000-000100000001";

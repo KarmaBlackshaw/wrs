@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isEarlyRelease } from "../../../rules/isEarlyRelease.ts";
+import { isEarlyRelease } from "../../../src/rules/isEarlyRelease.ts";
 
 const TODAY = "2030-06-15";
 

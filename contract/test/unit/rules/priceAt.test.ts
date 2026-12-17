@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { priceAt } from "../../../rules/priceAt.ts";
+import { priceAt } from "../../../src/rules/priceAt.ts";
 
 const AT = "2030-06-15T00:00:00.000Z";
 
