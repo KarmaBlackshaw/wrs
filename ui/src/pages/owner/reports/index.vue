@@ -22,6 +22,8 @@ const tiles = computed(() =>
   <div class="flex flex-col gap-4">
     <UiPageHeader title="Reports">
       <template #actions>
+        <UiButton :to="ROUTES.OWNER.DAILY_SALES" variant="secondary" data-qa="reports-hub-daily-sales">Daily sales</UiButton>
+        <UiButton :to="ROUTES.OWNER.DAILY_CLOSING" variant="secondary" data-qa="reports-hub-daily-closing">Daily closing</UiButton>
         <UiButton :to="ROUTES.OWNER.DIGEST" variant="secondary">Daily digest</UiButton>
       </template>
     </UiPageHeader>

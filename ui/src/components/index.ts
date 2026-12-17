@@ -111,6 +111,7 @@ export { default as PurchaseOrderReceiveSheet } from "./purchaseOrder/ReceiveShe
 export { default as ReceivableAdjustmentSheet } from "./receivable/AdjustmentSheet.vue";
 export { default as ReceivablePaymentSheet } from "./receivable/PaymentSheet.vue";
 export { default as ReceivableStatementSheet } from "./receivable/StatementSheet.vue";
+export { default as ReportDayToolbar } from "./report/DayToolbar.vue";
 export { default as RiderCustomerList } from "./rider/CustomerList.vue";
 export { default as SettingEditSheet } from "./setting/EditSheet.vue";
 export { default as SettingHistorySheet } from "./setting/HistorySheet.vue";

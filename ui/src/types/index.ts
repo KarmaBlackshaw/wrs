@@ -25,6 +25,7 @@ export * from "./labels/trip";
 export * from "./labels/water";
 export * from "./layout";
 export * from "./middleware";
+export * from "./reportPdf";
 export * from "./roles";
 export * from "./routes";
 export * from "./toast";
