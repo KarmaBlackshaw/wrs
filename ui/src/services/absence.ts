@@ -1,11 +1,11 @@
 import type { TAbsenceCreate, TAbsencePreviewBody } from "@wrs/contract/employee";
 
-import { supabase, unwrap } from "@/lib/supabase";
+import { callRpc } from "@/lib/api/callRpc";
 
 export function previewAbsence(body: TAbsencePreviewBody) {
-  return unwrap(supabase.rpc("preview_absence", { body }));
+  return callRpc("preview_absence", { body });
 }
 
 export function createAbsence(body: TAbsenceCreate) {
-  return unwrap(supabase.rpc("create_absence", { body }));
+  return callRpc("create_absence", { body });
 }

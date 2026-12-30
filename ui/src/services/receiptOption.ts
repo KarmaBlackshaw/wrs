@@ -1,5 +1,5 @@
-import { supabase, unwrap } from "@/lib/supabase";
+import { callRpc } from "@/lib/api/callRpc";
 
 export function listReceiptOptions(signal?: AbortSignal) {
-  return unwrap(supabase.rpc("list_receipt_options"), signal);
+  return callRpc("list_receipt_options", {}, { signal });
 }

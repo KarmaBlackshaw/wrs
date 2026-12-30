@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TErrorCode } from "@wrs/contract/common";
 
-import { ApiError } from "@/lib/apiError";
+import { ApiError } from "@/lib/api/apiError";
 import { WORKSPACE_LABEL, type TWorkspace } from "@/types";
 
 definePage({ meta: { layout: "Auth", title: "Log in" } });

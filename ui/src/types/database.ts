@@ -208,3 +208,7 @@ export type TDatabase = {
     Functions: { [K in keyof TApiFunctions]: Omit<TApiFunctions[K], "Returns"> & { Returns: TApiReturns[K] } };
   };
 };
+
+export type TRpcName = keyof TApiReturns;
+export type TRpcInput<N extends TRpcName> = TApiFunctions[N]["Args"];
+export type TRpcResult<N extends TRpcName> = TApiReturns[N];

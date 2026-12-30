@@ -3,7 +3,7 @@ import { START_LOCATION } from "vue-router";
 
 import { ROUTES, type TDatabase } from "@/types";
 import { router } from "@/lib/router";
-import { isQueued, QueuedError, toApiError } from "@/lib/apiError";
+import { isQueued, QueuedError, toApiError } from "@/lib/api/apiError";
 import { sendRpc } from "@/lib/offlineRpc";
 import { AUTH_STORAGE_KEY } from "@/constants/auth";
 

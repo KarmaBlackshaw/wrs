@@ -3,7 +3,7 @@ import type { TPayLine, TPayLineDeduction } from "@wrs/contract/payroll";
 
 import { dismissPayRunShortage, excludePayRunShortage, finalizePayRun, getPayRun, recomputePayRun } from "@/services/payRun";
 import { ACTION_GRID_CLASS } from "@/constants/layout";
-import type { ApiError } from "@/lib/apiError";
+import type { ApiError } from "@/lib/api/apiError";
 import { ROUTES, type TRowAction, type TTableColumn } from "@/types";
 
 definePage({ meta: { title: "Payroll run", permissions: ["payroll.view"] } });

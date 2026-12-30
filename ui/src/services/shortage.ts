@@ -1,7 +1,7 @@
 import type { TShortageBody } from "@wrs/contract/shortage";
 
-import { supabase, unwrap } from "@/lib/supabase";
+import { callRpc } from "@/lib/api/callRpc";
 
 export function createShortage(body: TShortageBody) {
-  return unwrap(supabase.rpc("create_shortage", { body }));
+  return callRpc("create_shortage", { body });
 }

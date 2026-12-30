@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TCustomer, TCustomerCreate } from "@wrs/contract/customer";
 
-import { ApiError } from "@/lib/apiError";
+import { ApiError } from "@/lib/api/apiError";
 import { createCustomer, getCustomer, listCustomers } from "@/services/customer";
 
 const open = defineModel<boolean>("open", { default: false });
