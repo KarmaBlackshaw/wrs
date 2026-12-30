@@ -1,4 +1,6 @@
 import Fastify, { type FastifyServerOptions } from "fastify";
+import type { Pool } from "pg";
+import { createDb } from "./db/createDb.ts";
 import { clientErrorResponse } from "./lib/errors/clientErrorResponse.ts";
 import { handleClientError } from "./lib/errors/handleClientError.ts";
 import { handleError } from "./lib/errors/handleError.ts";
@@ -6,9 +8,9 @@ import { healthRoutes } from "./routes/health.ts";
 
 export const DRAIN_MS = 8_000;
 
-export const buildApp = (options?: Pick<FastifyServerOptions, "logger">) => {
+export const buildApp = ({ pool, logger }: { pool: Pool } & Pick<FastifyServerOptions, "logger">) => {
   const app = Fastify({
-    logger: options?.logger ?? false,
+    logger: logger ?? false,
     return503OnClosing: false,
     clientErrorHandler: handleClientError,
     frameworkErrors: handleError,
@@ -28,7 +30,20 @@ export const buildApp = (options?: Pick<FastifyServerOptions, "logger">) => {
     setTimeout(() => app.server.closeAllConnections(), DRAIN_MS).unref();
   });
 
-  app.register(healthRoutes, { prefix: "/api" });
+  pool.on("error", (error) => {
+    // pg-pool puts the whole client, with its host and user, on the error.
+    if ("client" in error) {
+      delete error.client;
+    }
+
+    app.log.error({ err: error }, "database connection failed");
+  });
+
+  app.addHook("onClose", async () => {
+    await pool.end();
+  });
+
+  app.register(healthRoutes, { prefix: "/api", db: createDb(pool) });
 
   return app;
 };

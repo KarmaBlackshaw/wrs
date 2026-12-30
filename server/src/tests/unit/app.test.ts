@@ -4,7 +4,10 @@ import { text } from "node:stream/consumers";
 import { setImmediate, setTimeout as sleep } from "node:timers/promises";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { buildApp, DRAIN_MS } from "../../app.ts";
+import { createPool } from "../../db/createPool.ts";
 import { DomainError } from "../../lib/errors/domainError.ts";
+import { listenOnFreePort } from "./support/listenOnFreePort.ts";
+import { UNREACHABLE_DATABASE_URL } from "./support/unreachableDatabaseUrl.ts";
 
 const INVALID = { code: "validation", message: "The request is invalid." };
 
@@ -12,8 +15,11 @@ const NOT_FOUND = { code: "not_found", message: "Not found." };
 
 const INTERNAL = { code: "internal", message: "Something went wrong." };
 
+const buildUnreachableApp = (options?: Pick<Parameters<typeof buildApp>[0], "logger">) =>
+  buildApp({ pool: createPool(UNREACHABLE_DATABASE_URL), logger: options?.logger });
+
 const startApp = () => {
-  const app = buildApp();
+  const app = buildUnreachableApp();
   onTestFinished(() => app.close());
 
   return app;
@@ -22,7 +28,7 @@ const startApp = () => {
 const startLoggedApp = () => {
   const lines: string[] = [];
 
-  const app = buildApp({
+  const app = buildUnreachableApp({
     logger: {
       stream: {
         write: (line) => {
@@ -62,13 +68,53 @@ const expectRawReply = (reply: string, statusLine: string) => {
 };
 
 describe("buildApp", () => {
-  test("answers health", async () => {
-    const app = startApp();
+  test("keeps the connection details of a dropped connection out of the log", () => {
+    const pool = createPool(UNREACHABLE_DATABASE_URL);
+    const lines: string[] = [];
+    const app = buildApp({ pool, logger: { stream: { write: (line) => void lines.push(line) } } });
+    onTestFinished(() => app.close());
+
+    pool.emit("error", Object.assign(new Error("Connection terminated"), { client: { host: "db.internal", user: "station" } }));
+
+    expect(lines.join("")).toContain("Connection terminated");
+    expect(lines.join("")).not.toContain("db.internal");
+    expect(lines.join("")).not.toContain("station");
+  });
+
+  test("answers 503 for health when the database is unreachable and logs the cause without the password", async () => {
+    const { app, lines } = startLoggedApp();
 
     const response = await app.inject({ url: "/api/health" });
 
-    expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ status: "ok" });
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toEqual({ status: "unavailable" });
+    expect(lines.join("")).toContain("database unreachable");
+    expect(lines.join("")).toContain("ECONNREFUSED");
+    expect(lines.join("")).not.toContain("hunter2");
+  });
+
+  test("answers 503 for health after 2 s when the database accepts and never answers", async () => {
+    const { holder, port } = await listenOnFreePort();
+    const accepted: Socket[] = [];
+    holder.on("connection", (socket) => accepted.push(socket));
+    const app = buildApp({ pool: createPool(`postgres://postgres:hunter2@127.0.0.1:${port}/wrs`) });
+
+    onTestFinished(async () => {
+      for (const socket of accepted) {
+        socket.destroy();
+      }
+
+      await app.close();
+      holder.close();
+    });
+
+    const startedAt = performance.now();
+    const response = await app.inject({ url: "/api/health" });
+    const elapsed = performance.now() - startedAt;
+
+    expect(response.statusCode).toBe(503);
+    expect(elapsed).toBeGreaterThan(1_500);
+    expect(elapsed).toBeLessThan(4_000);
   });
 
   test.each([
@@ -266,17 +312,8 @@ describe("buildApp", () => {
     expect(lines.join("")).not.toContain("secret-token");
   });
 
-  test("adds no log line for health", async () => {
-    const { app, lines } = startLoggedApp();
-
-    const response = await app.inject({ url: "/api/health" });
-
-    expect(response.statusCode).toBe(200);
-    expect(lines).toEqual([]);
-  });
-
   test("answers a busy keep-alive request and then closes", async () => {
-    const app = buildApp();
+    const app = buildUnreachableApp();
     const entered = Promise.withResolvers<void>();
 
     app.get("/api/slow", async () => {
@@ -302,7 +339,7 @@ describe("buildApp", () => {
   });
 
   test("serves a second request on a kept-alive connection while closing", async () => {
-    const app = buildApp();
+    const app = buildUnreachableApp();
     const entered = Promise.withResolvers<void>();
     const release = Promise.withResolvers<void>();
 
@@ -312,6 +349,8 @@ describe("buildApp", () => {
 
       return { status: "slow" };
     });
+
+    app.get("/api/fast", async () => ({ status: "ok" }));
 
     const socket = await openSocket(app);
     const replies = text(socket);
@@ -325,7 +364,7 @@ describe("buildApp", () => {
     }
 
     const arrived = once(app.server, "request");
-    socket.write("GET /api/health HTTP/1.1\r\nHost: x\r\n\r\n");
+    socket.write("GET /api/fast HTTP/1.1\r\nHost: x\r\n\r\n");
     await arrived;
     release.resolve();
     const received = await replies;
@@ -339,7 +378,7 @@ describe("buildApp", () => {
   });
 
   test("closes a silent connection after the drain limit", async () => {
-    const app = buildApp();
+    const app = buildUnreachableApp();
     const accepted = once(app.server, "connection");
     await openSocket(app);
     await accepted;

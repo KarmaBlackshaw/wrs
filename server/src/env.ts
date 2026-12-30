@@ -1,7 +1,9 @@
 import { isIP } from "node:net";
 import { z } from "zod";
+import { DATABASE_PROTOCOLS } from "./constants/database.ts";
 
 const PORT_RULE = "must be a whole number from 1 to 65535";
+const DATABASE_URL_RULE = "must be a postgres:// address, such as postgres://user:password@127.0.0.1:5432/wrs";
 
 const envSchema = z.object({
   HOST: z
@@ -9,6 +11,11 @@ const envSchema = z.object({
     .refine((host) => isIP(host) > 0, "must be an IP address, such as 127.0.0.1")
     .default("127.0.0.1"),
   PORT: z.coerce.number(PORT_RULE).int(PORT_RULE).min(1, PORT_RULE).max(65_535, PORT_RULE).default(3000),
+  DATABASE_URL: z.string(DATABASE_URL_RULE).refine((text) => {
+    const url = URL.parse(text);
+
+    return url != null && DATABASE_PROTOCOLS.includes(url.protocol) && url.hostname !== "" && url.pathname.length > 1;
+  }, DATABASE_URL_RULE),
 });
 
 export type TEnv = z.output<typeof envSchema>;
