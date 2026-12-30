@@ -23,3 +23,7 @@ export type TPage<T> = { items: T[]; total: number; page: number; pageSize: numb
 export const errorCodeSchema = z.enum(ERROR_CODES);
 
 export type TErrorCode = z.infer<typeof errorCodeSchema>;
+
+export type TErrorDetails = Record<string, unknown>;
+
+export type TErrorEnvelope = { code: TErrorCode; message: string; details?: TErrorDetails };

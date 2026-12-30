@@ -7,15 +7,18 @@
   },
   "workspaces": [
     "contract",
+    "server",
     "ui"
   ],
   "scripts": {
     "type-check": "npm run type-check --workspaces",
     "lint": "npm run lint --workspaces",
     "build": "npm run build -w ui",
+    "test": "npm run test --workspaces --if-present",
     "prepare": "husky",
     "setup": "node scripts/setup.ts",
     "dev": "npm run dev -w ui",
+    "dev:server": "npm run dev -w server",
     "db:types": "node scripts/db-types.ts",
     "db:push:dry": "supabase db push --linked --dry-run",
     "db:push": "supabase db push --linked",
