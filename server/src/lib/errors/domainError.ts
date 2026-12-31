@@ -1,6 +1,6 @@
 import type { TErrorEnvelope } from "@wrs/contract/common";
 
-export type TDomainErrorOptions = TErrorEnvelope & { statusCode: 400 | 401 | 403 | 404 | 409 | 422 };
+export type TDomainErrorOptions = TErrorEnvelope & { statusCode: 400 | 401 | 403 | 404 | 409 | 422 | 429 | 501 | 503 };
 
 export class DomainError extends Error {
   readonly statusCode: TDomainErrorOptions["statusCode"];

@@ -4,7 +4,13 @@ import { permissionSchema } from "./permission.ts";
 import { roleRefSchema } from "./role.ts";
 
 export const workspaceSchema = z.enum(["owner", "cashier", "rider", "staff"]);
-export const loginBodySchema = z.object({ username: z.string().min(1), password: z.string().min(1) });
+export const loginBodySchema = z.object({
+  username: z
+    .string()
+    .min(1)
+    .refine((username) => !username.includes("\0")),
+  password: z.string().min(1),
+});
 
 export const meSchema = z.object({
   id: idSchema,

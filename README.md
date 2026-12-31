@@ -3,7 +3,7 @@
 Water refilling station app. npm-workspaces monorepo on a hosted Supabase project (Postgres, Auth, Storage, RPC functions):
 
 - `contract/` — `@wrs/contract`, shared zod schemas and types (`.ts` source, no build step)
-- `server/` — Node server (Fastify) that will replace Supabase; uses a local Postgres and answers only `/api/health` for now
+- `server/` — Node server (Fastify) that will replace Supabase; uses a local Postgres. It has login, logout and `POST /api/rpc/<function>`; only `get_me` and `get_offline_functions` are ported so far
 - `supabase/` — migrations, seeds and pgTAP tests for the hosted project
 - `ui/` — Vue 3 + Vite, talks to Supabase through `@supabase/supabase-js`
 
@@ -34,6 +34,32 @@ npm run dev:server                   # http://localhost:3000/api/health
 ```
 
 `/api/health` answers 503 when the server cannot reach the database. To change the address or port, set `HOST` or `PORT` in `server/.env`. `HOST` takes an IP address, not a name; a blank value uses the default (`127.0.0.1`, `3000`).
+
+### Call the server
+
+Use any account from [Logins](#logins) with a `db:seeded` database:
+
+```sh
+curl -c /tmp/wrs.cookies -H 'content-type: application/json' -d '{"username":"owner","password":"wrs12345"}' http://localhost:3000/api/auth/login
+curl -b /tmp/wrs.cookies -H 'content-type: application/json' -d '{}' http://localhost:3000/api/rpc/get_me
+curl -b /tmp/wrs.cookies -H 'content-type: application/json' -d '{}' http://localhost:3000/api/auth/logout
+```
+
+| Route | Send | Answer |
+| --- | --- | --- |
+| `GET /api/health` | nothing | 200, or 503 when the database cannot be reached |
+| `POST /api/auth/login` | `{"username", "password"}` | 204 and the session cookie |
+| `POST /api/auth/logout` | `{}` | 204; the cookie is cleared |
+| `POST /api/rpc/<function>` | the arguments, `{}` for none, and the workspace in the `x-workspace` header | 200 with JSON |
+
+- Send every body as JSON. Other content types answer 415.
+- Every route except health and login needs the session cookie and answers 401 without it.
+- A function that is not ported yet answers 501.
+- A session ends at logout or after 30 days without use. An inactive employee is refused at once.
+- 10 wrong passwords for one name, or 30 from one device, block more logins for 15 minutes (429).
+- Passwords are checked one at a time. When too many logins wait, a login answers 503. Try again.
+- A logout clears the cookie when it answers 204 or 401. After another failure the cookie stays, so send the logout again.
+- In a browser, use Chrome or Firefox. The session cookie is `Secure`, and Safari does not keep it on `http://localhost`.
 
 ## Rider app (PWA)
 

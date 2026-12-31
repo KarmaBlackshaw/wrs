@@ -25,14 +25,13 @@ You need Docker. The databases are created for the run and removed after it. Not
 
 ## Add a function
 
-1. Write the handler.
-2. Add an entry for the function in `server/src/tests/parity/cases/<domain>.ts`. It has four parts:
-   - `args`: the zod schema of the arguments;
-   - `result`: the zod schema of the response;
+1. Add the `args` and `result` zod schemas to `contract/src/rpc/<domain>.ts`. Spread a new file into `contract/src/rpc/index.ts`. Do not edit `contract/src/rpc/kinds.ts`: it already lists every function and its kind.
+2. Write the handler. Add its entry to `server/src/rpc/<domain>.ts` with `defineRpc`, which needs an access rule. End the object with `satisfies Partial<Record<TPortedRpcName, TRpcEntry>>`, as `identity.ts` does. Spread a new file into `server/src/rpc/index.ts`. The route and this tool both read that registry.
+3. Add an entry for the function in `server/src/tests/parity/cases/<domain>.ts`. It has four parts:
+   - `args` and `result`: spread them from `rpcContract`, as `identity.ts` does;
    - `cases`: calls you write yourself, each with a name, arguments, an employee and a workspace. `setup` is a list of SQL statements that prepare the rows. `now` sets the clock;
    - `races`: pairs of calls that run at the same time. The second one starts while the first is still open. They run for every function that has them, also when the old function locks nothing.
-3. Add the entries of a new file to `server/src/tests/parity/cases/index.ts`.
-4. Make sure `server/src/tests/parity/handlers.ts` contains the handler.
+4. Add the entries of a new file to `server/src/tests/parity/cases/index.ts`.
 5. Run `npm run parity -- <function>` until the report says `ported`.
 
 The calls in `supabase/tests/database` are recorded and used, so you do not have to repeat them. They do not reach everything, and the tool cannot tell you what they miss. Read the old function and write a case with rows that show each of these:
@@ -137,18 +136,23 @@ Two full runs in a row took 40.7 and 41.9 seconds on 31 December 2026, with no f
 
 With all 163 functions ported, expect about 11,500 cases: the 4,629 of today, and for each function about 20 argument cases, 5 written ones and 17 permission cases made from the written ones. The number of argument cases comes from trying the contract's schemas on 139 functions, which gave 18 on average and 61 at most. One case on both sides takes about 10 to 12 milliseconds with 3 database workers, so the cases take 2 to 2.5 minutes. With starting the databases, recording the old calls and the races, expect 2.5 to 3 minutes. This is an estimate, so replace it with a real run when the first functions are ported.
 
-## For PR 05
+## What the server already does
 
-PR 05 adds the routes and fills `handlers.ts`.
+- The route runs a handler in one transaction and undoes it when the handler throws. The tool cannot check this, so `server/src/tests/db/rpc/rollback.test.ts` does.
+- A read runs as `REPEATABLE READ, READ ONLY`, so a read that writes fails. The tool does the same. Every other kind runs as `READ COMMITTED`.
+- The access rule of the entry is checked before the arguments are read.
+- `ctx.serverNow` is `now()` of the handler's transaction, in milliseconds. `ctx.now` is the time of the call. Do not take either from Node.
+- No login and an inactive employee both answer 401 `unauthorized` with "Your session has expired. Log in again." The exception is `get_me`, which answers an inactive employee with 403 `auth.inactive`.
 
-- The route must undo the transaction when the handler throws. The tool assumes this and cannot check it, so PR 05 needs its own test.
-- Open the transaction of a read as `REPEATABLE READ, READ ONLY`. The tool does the same, so a read that writes fails.
-- `serverNow` is `now()` of the transaction the handler gets. Do not take it from Node.
+## When you port a function
+
 - Messages must match exactly. A bad field in `body` or `query` answers 400 `validation` with "Some fields are invalid."
 - A plain argument, such as an id, has two kinds of bad values, and they give different answers. The tool tries both.
   - An id that is not a uuid answers 400 `validation` with "The request is invalid." This is the same for every function.
   - `null` never gives that message. Most functions look the record up, do not find it and answer 404 `not_found`. The functions for pay runs and payslips, and `update_container_type` for its `code`, answer 400 `validation` with "Some fields are invalid." and name the field. Of the 71 plain arguments of functions with a recorded success, 59 give the first answer and 12 the second. Read the old function to see which one it is.
-- No login and an inactive employee both answer 401 `unauthorized` with "Your session has expired. Log in again." The exception is `get_me`, which answers an inactive employee with 403 `auth.inactive`.
+- An argument whose `null` must reach the handler needs `.nullable()` in its schema.
+- `ctx.workspace` is set only when the request names a workspace that the employee holds. A function with `activeEmployee` access that read `app.actor().workspace` in the old SQL needs `ctx.workspace ?? ctx.actor.workspaces[0]`.
+- A deadlock or a lock timeout answers 500 from the old SQL and 503 from Node, so a race that ends that way differs.
 - The `Transaction` a handler gets has no `savepoint()` method. `push_ops` needs savepoints, so it must run them as SQL.
 - `get_loan_schedule` needs a written case that reaches its permission check: the owner reads a loan of another employee.
 
