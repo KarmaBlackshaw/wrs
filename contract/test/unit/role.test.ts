@@ -64,4 +64,12 @@ describe("role and me schemas", () => {
       }).success
     ).toBe(false);
   });
+
+  it("counts a role name in code points after trimming", () => {
+    const toBody = (name: string) => ({ name, permissions: [] });
+
+    expect(roleBodySchema.parse(toBody(` ${"😀".repeat(60)}\u00a0`)).name).toBe("😀".repeat(60));
+    expect(roleBodySchema.safeParse(toBody("😀".repeat(61))).success).toBe(false);
+    expect(roleBodySchema.safeParse(toBody("   ")).success).toBe(false);
+  });
 });

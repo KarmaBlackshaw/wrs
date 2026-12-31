@@ -1,0 +1,4 @@
+export const BUILTIN_ROLE_IDS = {
+  cashier: "00000000-0000-4000-a000-000000000002",
+  washer: "00000000-0000-4000-a000-000000000004",
+} as const;

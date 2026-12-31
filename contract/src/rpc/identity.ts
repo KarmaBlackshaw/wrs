@@ -1,8 +1,6 @@
-import { z } from "zod";
 import { meSchema } from "../auth.ts";
 import { offlineFunctionsSchema } from "../sync.ts";
-
-const noArgsSchema = z.strictObject({});
+import { noArgsSchema } from "./args.ts";
 
 export const identityRpc = {
   get_me: { args: noArgsSchema, result: meSchema },

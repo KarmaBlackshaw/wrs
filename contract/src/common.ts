@@ -7,10 +7,19 @@ export const moneySchema = z.number().int().min(MONEY_MIN).max(MONEY_MAX);
 export const isoDateSchema = z.iso.date();
 export const isoDateTimeSchema = z.iso.datetime();
 
+const PAGE_MAX = 2_147_483_647;
+
+export const trimmedTextSchema = ({ min = 0, max }: { min?: number; max: number }) => z.string().trim().min(min).max(max);
+
 export const pageQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).optional(),
+  page: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .refine((page) => page <= PAGE_MAX)
+    .optional(),
   pageSize: z.coerce.number().int().min(1).max(100).optional(),
-  q: z.string().trim().max(100).optional(),
+  q: trimmedTextSchema({ max: 100 }).optional(),
 });
 
 export const dateRangeQuerySchema = z.object({ from: isoDateSchema.optional(), to: isoDateSchema.optional() });
