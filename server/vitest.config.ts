@@ -10,8 +10,9 @@ export default defineConfig({
       {
         test: {
           name: "db",
-          include: ["src/tests/db/**/*.test.ts"],
-          globalSetup: ["src/tests/db/setup.ts"],
+          include: ["src/tests/db/**/*.test.ts", "src/tests/parity/**/*.test.ts"],
+          env: { TZ: "UTC" },
+          globalSetup: ["src/tests/db/setup.ts", "src/tests/parity/rig/globalSetup.ts"],
           testTimeout: DB_TEST_TIMEOUT_MS,
           hookTimeout: DB_HOOK_TIMEOUT_MS,
         },
