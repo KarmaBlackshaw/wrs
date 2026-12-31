@@ -15,6 +15,7 @@
     "lint": "eslint . --max-warnings=0 --fix",
     "format": "prettier --write src/",
     "e2e": "playwright test",
+    "e2e:node": "VITE_BACKEND=node playwright test",
     "e2e:capture": "E2E_CAPTURE=1 playwright test",
     "e2e:capture-writes": "node src/tests/e2e/support/capture-writes.ts"
   },

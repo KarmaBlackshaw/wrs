@@ -1,0 +1,74 @@
+import { ApiError } from "@/lib/api/apiError";
+import type { TBackend } from "@/lib/api/backend";
+import { postJson, readAnswer } from "@/lib/api/node/http";
+import { sendRpc } from "@/lib/offlineRpc";
+
+const SESSION_CHANNEL = "wrs-session";
+
+const SIGNED_OUT_MESSAGE = "signed-out";
+
+let channel: BroadcastChannel | undefined;
+let notifySignedOut: (() => void) | undefined;
+
+function isUnauthorized(error: unknown) {
+  return error instanceof ApiError && error.status === 401 && error.code === "unauthorized";
+}
+
+async function rejectNotPorted(): Promise<never> {
+  throw new ApiError({ status: 501, code: "rpc.not_ported", message: "This is not available yet." });
+}
+
+export const nodeBackend: TBackend = {
+  rpc: async ({ fn, args, signal }) => {
+    const body = JSON.stringify(args);
+    const auth = useAuthStore();
+    const employeeId = auth.me?.id;
+    const workspace = auth.activeWorkspace;
+    const send = () => postJson({ path: `/api/rpc/${fn}`, body, workspace, signal });
+
+    try {
+      const data = await readAnswer(() => sendRpc({ fn, body, workspace, send }));
+
+      return data;
+    } catch (caught) {
+      if (isUnauthorized(caught) && employeeId != null && auth.me?.id === employeeId) {
+        notifySignedOut?.();
+        channel?.postMessage(SIGNED_OUT_MESSAGE);
+      }
+
+      throw caught;
+    }
+  },
+
+  login: async ({ username, password }) => {
+    await readAnswer(() => postJson({ path: "/api/auth/login", body: JSON.stringify({ username, password }) }));
+
+    return {};
+  },
+
+  getSession: async () => ({ isUnconfirmed: true }),
+
+  onSessionChange: ({ onSignedOut }) => {
+    notifySignedOut = onSignedOut;
+    channel = new BroadcastChannel(SESSION_CHANNEL);
+    channel.onmessage = () => onSignedOut();
+  },
+
+  signOut: async (clearState) => {
+    try {
+      await readAnswer(() => postJson({ path: "/api/auth/logout", body: "{}" }));
+    } catch (caught) {
+      if (!isUnauthorized(caught)) {
+        throw caught;
+      }
+    }
+
+    clearState();
+    channel?.postMessage(SIGNED_OUT_MESSAGE);
+  },
+
+  putFileObject: rejectNotPorted,
+  getFileBlob: rejectNotPorted,
+  removeFile: rejectNotPorted,
+  scanReceipt: rejectNotPorted,
+};

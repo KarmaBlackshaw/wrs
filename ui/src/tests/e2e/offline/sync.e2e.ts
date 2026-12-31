@@ -1,9 +1,10 @@
 import type { BrowserContext, Page } from "@playwright/test";
 
+import { rpcPath } from "../support/backend.ts";
 import { expect, test, type TSupabaseMock } from "../support/test.ts";
 import { hasQuery } from "../support/query.ts";
 import { pushFixture, pushedBatches } from "../rider/support.ts";
-import { CONNECTION_ERROR, QUEUED_TOAST, seedOfflineFunctions } from "./support.ts";
+import { addSupplier, CONNECTION_ERROR, QUEUED_TOAST, seedOfflineFunctions } from "./support.ts";
 
 const SUPPLIERS = "/owner/inventory/suppliers";
 
@@ -13,12 +14,6 @@ const ROGELIO = "00000000-0000-4000-8000-000300000014";
 
 const DUPLICATE_MESSAGE = "A supplier with this name already exists.";
 
-async function addSupplier(page: Page, name: string) {
-  await page.getByTestId("suppliers-add").click();
-  await page.getByTestId("supplier-form-name").fill(name);
-  await page.getByTestId("supplier-form-submit").click();
-}
-
 async function holdPushOps(page: Page) {
   let release = () => {};
 
@@ -26,7 +21,7 @@ async function holdPushOps(page: Page) {
     release = resolve;
   });
 
-  await page.route("**/rest/v1/rpc/push_ops", async (route) => {
+  await page.route(`**${rpcPath("push_ops")}`, async (route) => {
     await gate;
     await route.fallback();
   });
@@ -175,7 +170,7 @@ test.describe("Offline changes on the back office", () => {
     qaGuard.expect({ kind: "console", text: /Something went wrong/ });
     qaGuard.expect({ kind: "requestfailed", url: /\/rpc\/create_supplier/ });
 
-    await page.route("**/rest/v1/rpc/create_supplier", (route) => route.abort("internetdisconnected"));
+    await page.route(`**${rpcPath("create_supplier")}`, (route) => route.abort("internetdisconnected"));
 
     await page.goto(SUPPLIERS);
     await expect(page.getByTestId("panel-count")).toBeVisible();
@@ -203,7 +198,9 @@ test.describe("Offline changes on the back office", () => {
 
     await context.setOffline(true);
     await addSupplier(page, "[TEST] e2e first supplier");
+    await expect(page.getByTestId("toast-message")).toHaveText(QUEUED_TOAST);
     await expect(page.getByTestId("sync-status")).toHaveText("Offline · 1 pending");
+    await expect(page.getByTestId("toast-message")).toHaveCount(0);
 
     const releasePush = await holdPushOps(page);
 

@@ -25,6 +25,12 @@ export type TQueuedCase = {
   after: TQueuedStep;
 };
 
+export async function addSupplier(page: Page, name: string) {
+  await page.getByTestId("suppliers-add").click();
+  await page.getByTestId("supplier-form-name").fill(name);
+  await page.getByTestId("supplier-form-submit").click();
+}
+
 export async function seedOfflineFunctions(page: Page, supa: TSupabaseMock) {
   const manifest = JSON.stringify(supa.fixture("get_offline_functions", "sync/offline-functions"));
 

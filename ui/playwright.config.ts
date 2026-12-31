@@ -9,11 +9,21 @@ if (isCapture) {
   }
 }
 
-const PORT = isCapture ? 5192 : 5191;
+const BACKEND = process.env.VITE_BACKEND || "supabase";
+
+const isNode = BACKEND === "node";
+
+if (isCapture && isNode) {
+  throw new Error("E2E_CAPTURE=1 does not work with VITE_BACKEND=node: fixtures are captured from Supabase.");
+}
+
+const DEFAULT_PORT = isNode ? 5193 : 5191;
+
+const PORT = Number(process.env.E2E_PORT || (isCapture ? 5192 : DEFAULT_PORT));
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 
 // Replay builds the app against a host that does not exist, so a request the specs forgot to mock can never reach the hosted project.
-const REPLAY_ENV = { VITE_SUPABASE_URL: "https://e2e.supabase.test", VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_e2e" };
+const REPLAY_ENV = { VITE_SUPABASE_URL: "https://e2e.supabase.test", VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_e2e", API_URL: "http://127.0.0.1:9" };
 
 export default defineConfig({
   testDir: "src/tests/e2e",
@@ -31,10 +41,12 @@ export default defineConfig({
     trace: "retain-on-failure",
     serviceWorkers: "block",
   },
-  webServer: {
-    command: `npx vite --port ${PORT} --strictPort --host 127.0.0.1`,
-    url: BASE_URL,
-    reuseExistingServer: true,
-    env: { BROWSER: "none", ...(isCapture ? {} : REPLAY_ENV) },
-  },
+  webServer: process.env.JEASH_QA_BASE_URL
+    ? undefined
+    : {
+        command: `npx vite --port ${PORT} --strictPort --host 127.0.0.1`,
+        url: BASE_URL,
+        reuseExistingServer: false,
+        env: { BROWSER: "none", VITE_BACKEND: BACKEND, ...(isCapture ? {} : REPLAY_ENV) },
+      },
 });
