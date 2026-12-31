@@ -1,0 +1,157 @@
+# Comparing a ported function with the old SQL
+
+Every function in the `api` schema moves from SQL to the Node server. `npm run parity` checks that the Node version does the same as the SQL version.
+
+It runs the same call on two databases, one with the old SQL and one with the Node handler, both starting from the same rows. Then it compares:
+
+- the response, or the error's status, code, message and details;
+- every row that was added, changed or deleted;
+- the rows each side locked.
+
+New ids, the time of the transaction and password hashes differ on every run, so they are matched by where they appear and not by their value.
+
+The tool always runs in UTC, on every computer. `npm run parity` sets this, and the tool stops if the time zone is another one.
+
+You need Docker. The databases are created for the run and removed after it. Nothing is sent to the hosted project.
+
+## Commands
+
+| Command                                                                        | What it does                                                  |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `npm run parity`                                                               | check every function                                          |
+| `npm run parity -- create_payment get_trip`                                    | check only these functions                                    |
+| `npm run parity -- create_payment --case "payments.test.sql create_payment 3"` | run one case; every failure in the report prints this command |
+| `npm run parity -- --write-hashes`                                             | accept the old SQL as it is now; only the owner decides this  |
+
+## Add a function
+
+1. Write the handler.
+2. Add an entry for the function in `server/src/tests/parity/cases/<domain>.ts`. It has four parts:
+   - `args`: the zod schema of the arguments;
+   - `result`: the zod schema of the response;
+   - `cases`: calls you write yourself, each with a name, arguments, an employee and a workspace. `setup` is a list of SQL statements that prepare the rows. `now` sets the clock;
+   - `races`: pairs of calls that run at the same time. The second one starts while the first is still open. They run for every function that has them, also when the old function locks nothing.
+3. Add the entries of a new file to `server/src/tests/parity/cases/index.ts`.
+4. Make sure `server/src/tests/parity/handlers.ts` contains the handler.
+5. Run `npm run parity -- <function>` until the report says `ported`.
+
+The calls in `supabase/tests/database` are recorded and used, so you do not have to repeat them. They do not reach everything, and the tool cannot tell you what they miss. Read the old function and write a case with rows that show each of these:
+
+- **Every filter.** Add a row that the filter leaves out. Voided and inactive rows are the usual ones: a voided sale, delivery or payment, or an inactive customer.
+- **Every sum.** Use at least two rows with different amounts, and one row that must not count. In a list with pages, use more rows than fit on one page.
+- **Every date limit.** Add a row exactly on the first day, one on the last day and one just outside each.
+- **Every sort tie.** Add two rows with the same first sort value, such as the same time.
+- **Every rounding step.** Use amounts where rounding each line and rounding the total give different answers.
+
+Prepare these rows with `setup`. Without them, a handler that gets one of these wrong can still count as ported.
+
+From one successful call, the base case, the tool makes more cases. The base case is the recorded call whose response holds the most values. If two are equal, it is the first one recorded. If no recorded call succeeds, it is your first written case. The tool makes these:
+
+- **Access**: a call for each role, for a missing login, for an inactive employee, and for a wrong or missing workspace.
+- **Permissions**: two calls for every permission the old function checks. `access: all but trips.manage` gives the employee every permission except that one. `access: only trips.manage` gives that one and nothing else. Some permissions include another one: `trips.manage` includes `trips.view`. Giving a permission also gives the one it includes, and taking one away also takes away those that include it. The tool makes the same two calls from every case you write that succeeds, for example `access: all but trips.manage, from written: closed trip`.
+- **Clock**: a call just before midnight and one at midnight in Manila.
+- **Arguments**: calls with one wrong or extreme argument taken from the `args` schema, such as a missing field, zero, a number that is not whole, a number with many decimals or a text of only spaces. When the base case leaves out a nested argument, nothing inside it is tried. The base case of `update_purchase_order` has no `lines`, for example, so no call has a wrong quantity or a cost of zero. For such an argument, write cases that send it, also with wrong and extreme values.
+
+Expect 9 access cases, 2 for the clock and 2 for each permission, on top of the recorded calls, your own cases and the argument cases. Every written case that succeeds adds 2 more for each permission. Most functions check one or two permissions, a few check more than 20. Without argument cases that is about 28 cases per function. The report prints the number of each kind under every function that has a handler.
+
+## When a function counts as ported
+
+All of these must be true:
+
+- It has a handler, an `args` schema and a `result` schema.
+- Every case passes, and every response fits the `result` schema. The one exception is described below, under the list.
+- The `args` schema fits the old function. It accepts every recorded or written call that the old function accepts, it names every field those calls use, at every level, and at least one argument case comes out of it if the function has arguments. An empty schema or one that accepts anything does not pass.
+- It has at least 5 different recorded or written calls, and one of them succeeds. The same call twice counts once. The cases the tool makes itself do not count here.
+- Every error code the old SQL raises itself appears in at least one case, or is on the exemption list. An error that comes from a database constraint is only required where the app has its own code for it, such as `employee.duplicate_username`.
+- Every access and permission case passes, and the tool could read every permission the old function checks for the caller.
+- If the old function locks rows, at least one race makes the second call wait.
+- Every race, also one you wrote yourself, ends the same on both sides.
+- Every recorded call that is left out has a written case that covers it, and that case passes.
+
+Otherwise the report says `not ported` or `failed` and lists the reasons.
+
+Sometimes the old response does not fit the `result` schema either. An extreme argument can push a total above the highest amount the contract allows, for example. What happens then depends on the case:
+
+- **A case the tool made**: a problem that the old response has too, in the same place and of the same kind, does not fail. The report prints the note `the old result does not fit either`. A problem that only the Node response has still fails.
+- **A recorded or written case**: it fails, also when both responses are equal. These are normal calls, so the schema in the contract is wrong. Correct it there, and do not loosen the schema in the cases file.
+
+An error code can be raised in several places with different messages, and one case for the code is enough. The note `no case reached:` lists the messages that no case gave. It does not stop a function from being ported, so read it and write a case for each message that matters. A message that the old SQL puts together while it runs is not in this list.
+
+The note `no case shows what these permissions decide:` lists the permissions that never mattered: the old function gave the same answer with and without them. For those the tool cannot tell a right check from a wrong one. This does not stop a function from being ported either, because 68 of the 163 functions get this note before you write a case, and for many no case can remove it. Look up each permission in the old function:
+
+- **Only some arguments reach the check.** Write a case that reaches it and succeeds, with an employee who has every permission the function checks, such as the owner. The tool then takes each permission away by itself. `get_loan_schedule` needs a loan of another employee.
+- **The permission depends on the kind of record or file**, as for attachments. Write a case for each kind the function handles.
+- **Another permission is enough too.** `create_void` accepts `sales.manage` or `sales.counter`, so taking one away changes nothing. No case removes the note. The `access: only` cases check each of them.
+- **An earlier check already covers it.** `approve_customer` needs `sales.customers_manage` and then calls `get_customer`, which accepts less. No case removes the note.
+- **The check is about another employee**, such as whether a rider may drive. Write a case for an employee with that permission and one for an employee without it, and compare them yourself. The note can stay.
+
+The command exits with 0 only when every function that has a handler is ported, the old SQL is unchanged, the recorded calls still give their recorded answers and both lists below are valid. Functions without a handler are listed as not ported, but they do not make the command fail.
+
+## The two lists
+
+**`exemptions.ts`** names error codes that can never happen. Each entry gives the function, the code, the file and line that show why (`path:line`, and that line must exist), the reason and a hash of the old SQL. An entry stops being valid when that SQL changes or when a case produces the code. The codes for login and permission (`unauthorized`, `auth.role_not_held`, `auth.role_forbidden`) cannot be on this list. The list is empty now.
+
+To get the hash of an entry:
+
+1. Add the entry with `closureHash: ""`.
+2. Run `npm run parity -- <function>`. Under "Exemptions" the report says that the entry is invalid and prints the hash of the old SQL as it is now.
+3. Check that the line in `proof` still shows why the error cannot happen.
+4. Copy the hash into `closureHash`.
+
+Do the same when the old SQL changes later. Check the proof again before you copy the new hash.
+
+**`exclusions.ts`** names recorded calls that cannot be repeated because their test adds a trigger of its own. Any other call on this list makes the entry invalid, and the call still runs. It has two `push_ops` calls. Before `push_ops` can count as ported, write a case for each one and put its name in `coveredBy` as the report prints it, for example `written: refused by a trigger`. That case must run and pass.
+
+## When the old SQL changes
+
+`oldSqlHashes.json` holds a hash of every old function, view, table and type, and of the fixed rows the functions depend on. If one changes, the report names it under "Drift" together with every function that uses it, and the command fails. Check those handlers against the new SQL first. The owner then decides whether to run `--write-hashes`.
+
+## Rules to know
+
+- **Times in a response are compared as text.** `2026-06-01T02:00:00Z` and `2026-06-01T02:00:00.000Z` are the same moment, but they count as different. Write times the way the old function writes them. The time of the transaction itself differs on every run, so only its form is compared: the separator, the offset and the number of digits.
+- **Use the clock you are given.** Take the current time from the call, not from `now()` in SQL or `new Date()` in Node.
+- **A validation error may name another field.** When several fields are wrong, the old function and the Node handler may each report a different one. This passes with a note, but only if the `args` schema also reports the field Node names and it is written in the same form as the old one.
+- **An error undoes everything.** When a handler throws, its transaction is undone, so rows written before the throw do not count as a difference. A handler that catches the error and returns normally keeps those rows, and that fails. A write through a second connection is not undone, and that fails too.
+- **A missing or weaker lock fails.** An extra or stronger lock passes with a note. An advisory lock that the connection still holds after the call fails, so use `pg_advisory_xact_lock` and not `pg_advisory_lock`.
+- **Some old lists have more than one right order.** An old function may sort rows with the same time by their new random id, so its own order changes from run to run. If the only difference is the order of a list, the tool runs the old call again, up to 500 times. A handler with a wrong order can therefore take a few minutes to fail, because its cases and its races are all repeated and nothing is printed while you wait. It does the same when the response also breaks the `result` schema, because the place of that problem moves with the order. If the old function gives the Node answer once, without any difference, the case passes and is listed under "More than one right order" at the end of the report. If it never does, the case fails. The same rule holds for a race, which is listed there with its name. Read that section after each run. In Node, always use the id as the last sort key, so that rows with the same time keep a fixed order.
+
+## What it cannot see
+
+- **A value read before the lock.** A handler that reads a balance, then locks the row, then uses the balance it read earlier holds the right lock and still loses money. Only a race shows this, and the automatic race sends the same call twice. Write your own `races` for every function that changes money or stock, with two different calls on the same row.
+- **The order in which rows are locked.** The wrong order can make two calls block each other.
+- **A read through a second connection.** Only a write through one is found.
+- **A permission that no case shows.** The report lists these in a note, but a wrong check of one passes. See the note `no case shows what these permissions decide:` above.
+- **Parts of the old SQL without an error message.** The tool does not tell you which lines no case reached. Read the old function and write a case for each branch.
+- **Numbers taken from a sequence**, such as purchase order numbers. A call that takes too many passes, whether it succeeds or fails.
+- **Digits of very large numbers.** Above 2^53 (about 9 quadrillion) two different numbers in a response can look equal.
+- **The cost of a password hash.** Node uses bcrypt cost 12 on purpose, and the old rows use 6.
+- **An `args` schema that is looser than the contract's.** With `z.number()` where the contract has `z.int()`, the tool does not try a fraction, so a handler that rounds the amount passes. Use the schemas of `@wrs/contract` and do not write them again.
+- **Any key in an open schema.** `z.record` and `z.json` accept every field, so the tool cannot tell you that one is missing.
+- **`TRUNCATE`.** It is not noticed.
+- **What happens around the handler**: the commit, the HTTP route and finding the employee from the session.
+- **A wrong `setup`.** Both sides get the same rows, so a mistake there is not a difference.
+
+## Time
+
+Two full runs in a row took 40.7 and 41.9 seconds on 31 December 2026, with no function ported yet. They ran 4,629 cases on the old side only. Other work on the same computer changes the time: up to 55 seconds was normal while other programs were busy.
+
+With all 163 functions ported, expect about 11,500 cases: the 4,629 of today, and for each function about 20 argument cases, 5 written ones and 17 permission cases made from the written ones. The number of argument cases comes from trying the contract's schemas on 139 functions, which gave 18 on average and 61 at most. One case on both sides takes about 10 to 12 milliseconds with 3 database workers, so the cases take 2 to 2.5 minutes. With starting the databases, recording the old calls and the races, expect 2.5 to 3 minutes. This is an estimate, so replace it with a real run when the first functions are ported.
+
+## For PR 05
+
+PR 05 adds the routes and fills `handlers.ts`.
+
+- The route must undo the transaction when the handler throws. The tool assumes this and cannot check it, so PR 05 needs its own test.
+- Open the transaction of a read as `REPEATABLE READ, READ ONLY`. The tool does the same, so a read that writes fails.
+- `serverNow` is `now()` of the transaction the handler gets. Do not take it from Node.
+- Messages must match exactly. A bad field in `body` or `query` answers 400 `validation` with "Some fields are invalid."
+- A plain argument, such as an id, has two kinds of bad values, and they give different answers. The tool tries both.
+  - An id that is not a uuid answers 400 `validation` with "The request is invalid." This is the same for every function.
+  - `null` never gives that message. Most functions look the record up, do not find it and answer 404 `not_found`. The functions for pay runs and payslips, and `update_container_type` for its `code`, answer 400 `validation` with "Some fields are invalid." and name the field. Of the 71 plain arguments of functions with a recorded success, 59 give the first answer and 12 the second. Read the old function to see which one it is.
+- No login and an inactive employee both answer 401 `unauthorized` with "Your session has expired. Log in again." The exception is `get_me`, which answers an inactive employee with 403 `auth.inactive`.
+- The `Transaction` a handler gets has no `savepoint()` method. `push_ops` needs savepoints, so it must run them as SQL.
+- `get_loan_schedule` needs a written case that reaches its permission check: the owner reads a loan of another employee.
+
+## Removing it
+
+PR 39 removes the old SQL. It also deletes `server/src/tests/parity/`, `server/src/tests/unit/parity/`, the `parity` scripts and this file.

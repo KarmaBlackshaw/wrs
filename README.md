@@ -11,7 +11,7 @@ Water refilling station app. npm-workspaces monorepo on a hosted Supabase projec
 
 - Node 24 (`nvm use`)
 - Supabase CLI, pinned as a root devDependency: always run it through `npx supabase`
-- Docker, for `npm test`, `npm run db:empty`, `npm run db:seeded`, `npm run db:codegen -w server`, `npm run db:verify` and `npm run db:test`
+- Docker, for `npm test`, `npm run parity`, `npm run db:empty`, `npm run db:seeded`, `npm run db:codegen -w server`, `npm run db:verify` and `npm run db:test`
 
 ## Setup
 
@@ -58,6 +58,7 @@ Open it in Chrome, log in as `rider1`, then use the browser's install action. Th
 | `npm run lint` | lint every workspace |
 | `npm test` | tests of every workspace that has them, including the server's database tests; fails without Docker |
 | `npm run test:unit -w server` | server unit tests only; no Docker needed |
+| `npm run parity [-- <function>...]` | compare the ported Node functions with the old SQL; needs Docker ([docs/parity.md](docs/parity.md)) |
 | `npm run db:empty` | rebuild the local database with the schema and no business data, then print its URL |
 | `npm run db:seeded [-- --now <ISO time>]` | rebuild the local database with the seed data, then print its URL |
 | `npm run db:codegen -w server` | regenerate `server/src/db/types.gen.ts`; run it after adding a migration |

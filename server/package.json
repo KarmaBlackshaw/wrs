@@ -13,6 +13,7 @@
     "lint": "eslint . --max-warnings=0 --fix",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
+    "parity": "TZ=UTC node src/tests/parity/run.ts",
     "db:codegen": "node src/db/local/codegen.ts"
   },
   "lint-staged": {
@@ -32,6 +33,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@electric-sql/pglite-pgtap": "0.1.4",
     "@testcontainers/postgresql": "^12.2.4",
     "@types/node": "^24.19.0",
     "@types/pg": "^8.23.1",
