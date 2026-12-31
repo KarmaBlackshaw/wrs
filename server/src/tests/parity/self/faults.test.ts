@@ -24,6 +24,9 @@ type TNamedCases = { fn: TToyFunction; names: readonly string[]; target: TParity
 const CUSTOMER_ROW = `rows public.customers ${CUSTOMER_ID}`;
 const NEW_EXPENSE_ROW = /^rows public\.expenses <new [0-9a-f]{16}>$/;
 
+// A wrong order fails only after the old SQL has run 500 times, which takes over a minute on a busy computer.
+const ALL_REPLAYS_TIMEOUT_MS = 300_000;
+
 let toy: TToy;
 
 beforeAll(async () => {
@@ -78,7 +81,7 @@ describe("response and rows", () => {
     expect(differences).toEqual([{ path: "response.balance", oracle: "1543", node: "1544" }]);
   });
 
-  test("a wrong order is caught in the response", async () => {
+  test("a wrong order is caught in the response", { timeout: ALL_REPLAYS_TIMEOUT_MS }, async () => {
     const { verdict, differences } = await runCharge(CHARGE_FAULTS.wrongOrder);
 
     expect(verdict).toBe("failed");
@@ -384,7 +387,7 @@ describe("a list whose tied rows are sorted by a random new id", () => {
     expect(results.flatMap(({ notes }) => notes)).toContainEqual(expect.stringMatching(/^the old SQL gives more than one order here \(\d+ replays?\)$/));
   });
 
-  test("fails in a truly wrong order", async () => {
+  test("fails in a truly wrong order", { timeout: ALL_REPLAYS_TIMEOUT_MS }, async () => {
     const [result] = await runNamed({ fn: "toy_list_tied", names: names.slice(0, 1), target: createToyTarget({ ...toy, ...NEWEST_TAG_FIRST }) });
 
     expect(result?.verdict).toBe("failed");
@@ -420,17 +423,24 @@ describe("a list whose tied rows are sorted by a random new id", () => {
       }
     });
 
-    test.for([
-      { fault: "one wrong value", tags: WRONG_TAG_NAME, count: REPEATS, path: /^response\.[12]\.name$/ },
-      { fault: "a schema problem of its own", tags: EXTRA_TAG_FIELD, count: REPEATS, path: /^result schema$/ },
-      { fault: "a truly wrong order", tags: NEWEST_TAG_FIRST, count: 3, path: /^response\.0 \(list order\)$/ },
-    ])("fails every time with $fault", async ({ tags, count, path }, { expect }) => {
-      const runs = await runMidnight({ count, target: createToyTarget({ ...toy, ...tags }) });
+    const expectEveryFailure = async ({ target, count, path }: { target: TParityTarget; count: number; path: RegExp }) => {
+      const runs = await runMidnight({ count, target });
 
       for (const { result } of runs) {
         expect(result?.verdict).toBe("failed");
         expect(result?.differences).toContainEqual(expect.objectContaining({ path: expect.stringMatching(path) }));
       }
+    };
+
+    test.for([
+      { fault: "one wrong value", tags: WRONG_TAG_NAME, path: /^response\.[12]\.name$/ },
+      { fault: "a schema problem of its own", tags: EXTRA_TAG_FIELD, path: /^result schema$/ },
+    ])("fails every time with $fault", async ({ tags, path }) => {
+      await expectEveryFailure({ target: createToyTarget({ ...toy, ...tags }), count: REPEATS, path });
+    });
+
+    test("fails every time with a truly wrong order", { timeout: ALL_REPLAYS_TIMEOUT_MS }, async () => {
+      await expectEveryFailure({ target: createToyTarget({ ...toy, ...NEWEST_TAG_FIRST }), count: 3, path: /^response\.0 \(list order\)$/ });
     });
   });
 });
