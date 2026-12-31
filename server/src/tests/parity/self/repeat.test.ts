@@ -22,7 +22,12 @@ afterAll(() => toy.close());
 const cases = [...buildToyCases("toy_charge"), ...buildToyCases("toy_remove"), ...buildToyCases("toy_list_tied")];
 
 const middle = Math.floor(cases.length / 2);
-const orders: TParityCase[][] = [cases, cases.toReversed(), [...cases.slice(middle), ...cases.slice(0, middle)]];
+
+const orders = [
+  { order: "written", ordered: cases },
+  { order: "reversed", ordered: cases.toReversed() },
+  { order: "rotated", ordered: [...cases.slice(middle), ...cases.slice(0, middle)] },
+];
 
 const readFailedRuns = async ({ target, ordered }: { target: TParityTarget; ordered: readonly TParityCase[] }) => {
   const runs = await runToy({ toy, cases: ordered, target });
@@ -31,26 +36,18 @@ const readFailedRuns = async ({ target, ordered }: { target: TParityTarget; orde
   return runs.filter(({ result }) => result?.verdict !== "passed");
 };
 
-test("correct handlers pass every case, three times in a different order", async () => {
-  const target = createToyTarget(toy);
+test.for(orders)("correct handlers pass every case in the $order order", async ({ ordered }, { expect }) => {
+  const failed = await readFailedRuns({ target: createToyTarget(toy), ordered });
 
-  for (const ordered of orders) {
-    const failed = await readFailedRuns({ target, ordered });
-
-    expect(failed.map(formatCaseRun)).toEqual([]);
-  }
+  expect(failed.map(formatCaseRun)).toEqual([]);
 });
 
-test("a wrong handler fails the same case, three times in a different order", async () => {
-  const target = createToyTarget({ ...toy, charge: CHARGE_FAULTS.utcDay });
+test.for(orders)("a wrong handler fails the same case in the $order order", async ({ ordered }, { expect }) => {
+  const failed = await readFailedRuns({ target: createToyTarget({ ...toy, charge: CHARGE_FAULTS.utcDay }), ordered });
 
-  for (const ordered of orders) {
-    const failed = await readFailedRuns({ target, ordered });
-
-    expect(failed.map(({ parityCase, result }) => ({ name: `${parityCase.fn}, ${parityCase.name}`, verdict: result?.verdict }))).toEqual([
-      { name: "toy_charge, clock: midnight", verdict: "failed" },
-    ]);
-  }
+  expect(failed.map(({ parityCase, result }) => ({ name: `${parityCase.fn}, ${parityCase.name}`, verdict: result?.verdict }))).toEqual([
+    { name: "toy_charge, clock: midnight", verdict: "failed" },
+  ]);
 });
 
 test("dropping a copy waits for a connection that is still closing", async () => {
