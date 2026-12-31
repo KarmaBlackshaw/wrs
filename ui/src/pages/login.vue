@@ -72,7 +72,12 @@ function pickWorkspace(workspace: TWorkspace) {
 }
 
 async function back() {
-  await authStore.logout({ isForced: true });
+  const isLoggedOut = await authStore.logout({ isForced: true });
+
+  if (!isLoggedOut) {
+    return;
+  }
+
   password.value = "";
 }
 </script>

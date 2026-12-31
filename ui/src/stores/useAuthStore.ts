@@ -86,12 +86,18 @@ export const useAuthStore = defineStore(
     }
 
     async function endSession() {
-      clearState();
+      try {
+        await signOut(clearState);
 
-      const { error } = await signOut();
+        return true;
+      } catch (caught) {
+        if (!(caught instanceof ApiError)) {
+          throw caught;
+        }
 
-      if (error != null) {
-        console.error(error);
+        toast.show(caught.message, "error");
+
+        return false;
       }
     }
 
@@ -102,7 +108,8 @@ export const useAuthStore = defineStore(
         return profile;
       } catch (caught) {
         if (caught instanceof ApiError && caught.code === "auth.inactive") {
-          await endSession();
+          clearState();
+          await logout({ isForced: true });
         }
 
         throw caught;
@@ -115,6 +122,10 @@ export const useAuthStore = defineStore(
       session.value = signedIn;
 
       const profile = await loadMe();
+
+      if (signedIn == null) {
+        session.value = { user: { id: profile.id } };
+      }
 
       me.value = profile;
       activeWorkspace.value = resolveWorkspace(profile.workspaces);
@@ -130,6 +141,12 @@ export const useAuthStore = defineStore(
 
     async function fetchMe() {
       const profile = await loadMe();
+
+      if (me.value != null && profile.id !== me.value.id) {
+        handleSignedOut();
+
+        return;
+      }
 
       me.value = profile;
       activeWorkspace.value = resolveWorkspace(profile.workspaces);
@@ -156,9 +173,7 @@ export const useAuthStore = defineStore(
         }
       }
 
-      await endSession();
-
-      return true;
+      return endSession();
     }
 
     function handleSignedOut() {
@@ -188,9 +203,9 @@ export const useAuthStore = defineStore(
         onSignedOut: handleSignedOut,
       });
 
-      const { session: current, isUnreachable } = await getSession();
+      const { session: current, isUnconfirmed } = await getSession();
 
-      if (isUnreachable && me.value != null) {
+      if (isUnconfirmed && me.value != null) {
         isSessionPending.value = true;
 
         return;

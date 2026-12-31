@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import type { TAttachment, TAttachmentList } from "@wrs/contract/attachment";
 
+import { filePathOrSkip } from "../../support/backend.ts";
 import { expect, test, type TSupabaseMock } from "../../support/test.ts";
 import { SERVER_ERROR } from "../back-office/errors.ts";
 
@@ -45,9 +46,10 @@ function listOf(items: (supa: TSupabaseMock) => TAttachment[], { canAdd = true }
 
 function trackStorage(page: Page) {
   const urls: string[] = [];
+  const filesPath = filePathOrSkip();
 
   page.on("request", (request) => {
-    if (request.url().includes("/storage/v1/object/files/")) {
+    if (request.url().includes(`${filesPath}/`)) {
       urls.push(`${request.method()} ${new URL(request.url()).pathname.split("/").at(-1)}`);
     }
   });
@@ -58,7 +60,7 @@ function trackStorage(page: Page) {
 async function mockUpload(page: Page) {
   const uploads: { id: string; contentType: string | undefined }[] = [];
 
-  await page.route("**/storage/v1/object/files/*", async (route) => {
+  await page.route(`**${filePathOrSkip()}/*`, async (route) => {
     const request = route.request();
 
     if (request.method() !== "POST") {
@@ -114,7 +116,8 @@ test.describe("Owner attachment panel on a purchase order", () => {
 
     supa.file(pdf.fileId, { contentType: "application/pdf", body: PDF_BYTES });
 
-    const requested = page.waitForRequest((request) => request.url().includes(`/storage/v1/object/files/${pdf.fileId}`));
+    const filePath = filePathOrSkip(pdf.fileId);
+    const requested = page.waitForRequest((request) => request.url().includes(filePath));
     const popup = page.waitForEvent("popup");
 
     await page.getByTestId("attachment-thumb-open").click();
@@ -271,9 +274,9 @@ test.describe("Owner attaching files", () => {
     mockOrder(supa);
     mockRegistration(supa);
     supa.rpc("create_attachment", "attachments/create-missing-file-owner");
-    qaGuard.expect({ kind: "http", status: 422, url: /\/rpc\/create_attachment/ });
-
     const uploads = await mockUpload(page);
+
+    qaGuard.expect({ kind: "http", status: 422, url: /\/rpc\/create_attachment/ });
 
     await page.goto(`/owner/inventory/purchase-orders/${ORDERED_PO}`);
     await expect(page.getByTestId("attachment-panel-choose-file")).toBeVisible();

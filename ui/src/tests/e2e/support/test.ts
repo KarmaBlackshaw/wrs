@@ -6,6 +6,7 @@ import type { TMe, TWorkspace } from "@wrs/contract/auth";
 
 import type { TApiReturns } from "../../../types/database.ts";
 import { AUTH_STATE_KEY, AUTH_STORAGE_KEY } from "../../../constants/auth.ts";
+import { API_URL_PATTERN, AUTH_PREFIX, authPath, filePathOrSkip, rpcPath, toWire, type TAuthEndpoint } from "./backend.ts";
 import { extendQa, readFixture, scrubJson, writeFixture } from "./qa-support.mjs";
 import { READ_RPC, scrubRpc, type TRpc, type TRpcArgs } from "./rpc.ts";
 import { E2E_USERS, type TE2EUser } from "./users.ts";
@@ -26,8 +27,6 @@ type TMockInit<TBody, TArgs> =
 
 export type TRpcResponse<TFn extends TRpc, TArgs = TRpcArgs<TFn>> = TMockInit<TApiReturns[TFn], TArgs>;
 
-export type TAuthEndpoint = "token" | "logout" | "user";
-
 type TServed = { status: number; body: unknown; headers?: Record<string, string> } | { status: number; raw: string | Buffer; headers: Record<string, string> };
 
 type TMock = {
@@ -39,14 +38,6 @@ type TMock = {
 };
 
 type TSignedIn = { session: Session; me: TMe };
-
-const SUPABASE_PATH = /\/(auth|rest|storage)\/v1\//;
-
-const RPC_PATH = "/rest/v1/rpc/";
-
-const AUTH_PATH = "/auth/v1/";
-
-const STORAGE_PATH = "/storage/v1/object/files/";
 
 const SESSION_TTL_SECONDS = 24 * 60 * 60;
 
@@ -244,10 +235,10 @@ function createSupabaseMock() {
 
     const status = response.status();
     const text = await response.text();
-    const scrub = path.startsWith(AUTH_PATH) ? scrubJson : scrubRpc;
+    const scrub = path.startsWith(AUTH_PREFIX) ? scrubJson : scrubRpc;
     const headers = Object.fromEntries(Object.entries(response.headers()).filter(([name]) => KEPT_HEADERS.includes(name)));
 
-    if (status >= 500 || (status === 401 && !path.startsWith(AUTH_PATH))) {
+    if (status >= 500 || (status === 401 && !path.startsWith(AUTH_PREFIX))) {
       problems.push(`live ${path} answered ${status} (${text.slice(0, 120)}): ${fixture}.json left as it was, capture again`);
 
       return response;
@@ -270,14 +261,14 @@ function createSupabaseMock() {
     requests.push(request);
 
     if (mock == null) {
-      if (IS_CAPTURE && pathname.startsWith(AUTH_PATH)) {
+      if (IS_CAPTURE && pathname.startsWith(AUTH_PREFIX)) {
         return route.continue();
       }
 
       return route.fallback();
     }
 
-    const isAuth = pathname.startsWith(AUTH_PATH);
+    const isAuth = pathname.startsWith(AUTH_PREFIX);
 
     if (IS_CAPTURE && mock.isLive && mock.fixture != null && (isAuth || !captured.has(mock.fixture))) {
       captured.add(mock.fixture);
@@ -312,7 +303,9 @@ function createSupabaseMock() {
       return route.fulfill({ status: served.status, headers, body: served.raw });
     }
 
-    return route.fulfill({ status: served.status, headers, contentType: "application/json", body: JSON.stringify(served.body) });
+    const wire = toWire({ path: pathname, status: served.status, body: served.body });
+
+    return route.fulfill({ status: wire.status, headers, contentType: "application/json", body: JSON.stringify(wire.body) });
   }
 
   function argsOf(path: string) {
@@ -326,14 +319,20 @@ function createSupabaseMock() {
       await Promise.allSettled([...pending]);
     },
     rpc<TFn extends TRpc, TArgs = TRpcArgs<TFn>>(fn: TFn, response: TRpcResponse<TFn, TArgs>) {
-      add({ path: `${RPC_PATH}${fn}`, isLive: READ_RPC.test(fn), init: response });
+      add({ path: rpcPath(fn), isLive: READ_RPC.test(fn), init: response });
     },
     auth(endpoint: TAuthEndpoint, response: TMockInit<unknown, unknown>) {
-      add({ path: `${AUTH_PATH}${endpoint}`, isLive: endpoint !== "logout", init: response, refresh: endpoint === "token" ? freshTokenBody : undefined });
+      const path = authPath(endpoint);
+
+      if (path == null) {
+        return;
+      }
+
+      add({ path, isLive: endpoint !== "logout", init: response, refresh: endpoint === "token" ? freshTokenBody : undefined });
     },
     file(objectId: string, { contentType, body }: { contentType: string; body: string | Buffer }) {
       mocks.push({
-        path: `${STORAGE_PATH}${objectId}`,
+        path: filePathOrSkip(objectId),
         isLive: false,
         matches: () => true,
         respond: () => ({ status: 200, headers: { "content-type": contentType }, raw: body }),
@@ -344,13 +343,15 @@ function createSupabaseMock() {
         await signIn(user);
       }
 
-      add({ path: `${RPC_PATH}get_me`, isLive: false, init: `session/${user}` });
+      add({ path: rpcPath("get_me"), isLive: false, init: `session/${user}` });
     },
     calls<TFn extends TRpc, TArgs = TRpcArgs<TFn>>(fn: TFn): TArgs[] {
-      return argsOf(`${RPC_PATH}${fn}`);
+      return argsOf(rpcPath(fn));
     },
     authCalls(endpoint: TAuthEndpoint) {
-      return argsOf(`${AUTH_PATH}${endpoint}`);
+      const path = authPath(endpoint);
+
+      return path != null ? argsOf(path) : [];
     },
     fixture<TFn extends TRpc>(_fn: TFn, name: string): TApiReturns[TFn] {
       const data = readFixture<TApiReturns[TFn]>(FIXTURES_DIR, name);
@@ -374,7 +375,7 @@ function seedSession({ storageKey, stateKey, session, auth }: { storageKey: stri
   localStorage.setItem(stateKey, JSON.stringify(auth));
 }
 
-const qaTest = extendQa(base, { expect, api: { match: SUPABASE_PATH, fixturesDir: FIXTURES_DIR, capture: false } });
+const qaTest = extendQa(base, { expect, api: { match: API_URL_PATTERN, fixturesDir: FIXTURES_DIR, capture: false } });
 
 export const test = qaTest.extend<
   { user: TE2EUser; isSignedIn: boolean; workspace: TWorkspace | undefined; supa: ReturnType<typeof createSupabaseMock>; capturedAt: string; session: void },
@@ -390,7 +391,7 @@ export const test = qaTest.extend<
       mock.rpc("get_offline_functions", "sync/offline-functions");
 
       await page.route(
-        (url) => SUPABASE_PATH.test(url.pathname) && qaApi != null,
+        (url) => API_URL_PATTERN.test(url.href) && qaApi != null,
         (route) => mock.handle(route)
       );
 

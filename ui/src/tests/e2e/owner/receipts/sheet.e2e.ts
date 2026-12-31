@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 
+import { filePathOrSkip } from "../../support/backend.ts";
 import { expect, test, type TSupabaseMock } from "../../support/test.ts";
 import { runRowAction } from "../../support/rowActions.ts";
 import {
@@ -74,9 +75,10 @@ test.describe("Owner receipt sheet: add by manual entry", () => {
   });
 
   test("attaching a photo uploads it, shows the preview and the hint that scanning is unavailable", async ({ page, supa, qaGuard }) => {
-    qaGuard.expect({ kind: "http", status: 503, url: /\/functions\/v1\/scan-receipt/ });
     const storage = await mockReceiptStorage(page);
     const scans = await mockReceiptScan(page);
+
+    qaGuard.expect({ kind: "http", status: 503, url: /\/functions\/v1\/scan-receipt/ });
 
     await page.goto(ROUTE);
     await openAdd(page);
@@ -91,9 +93,10 @@ test.describe("Owner receipt sheet: add by manual entry", () => {
   });
 
   test("an unreadable photo says so and leaves the fields for manual entry", async ({ page, qaGuard }) => {
-    qaGuard.expect({ kind: "http", status: 422, url: /\/functions\/v1\/scan-receipt/ });
     await mockReceiptStorage(page);
     await mockReceiptScan(page, { status: 422, body: { code: "receipt.unreadable", message: "Couldn't read this receipt.", details: null, hint: null } });
+
+    qaGuard.expect({ kind: "http", status: 422, url: /\/functions\/v1\/scan-receipt/ });
 
     await page.goto(ROUTE);
     await openAdd(page);
@@ -105,10 +108,12 @@ test.describe("Owner receipt sheet: add by manual entry", () => {
   });
 
   test("saves a business receipt with category, tags, tax and note", async ({ page, supa, capturedAt, qaGuard }) => {
-    qaGuard.expect({ kind: "http", status: 503, url: /\/functions\/v1\/scan-receipt/ });
     const storage = await mockReceiptStorage(page);
 
     await mockReceiptScan(page);
+
+    qaGuard.expect({ kind: "http", status: 503, url: /\/functions\/v1\/scan-receipt/ });
+
     supa.rpc("create_receipt", { status: 200, body: JOLLIBEE });
 
     await page.goto(ROUTE);
@@ -154,10 +159,12 @@ test.describe("Owner receipt sheet: add by manual entry", () => {
   });
 
   test("a personal receipt hides the business and is saved without one, tax and note default", async ({ page, supa, capturedAt, qaGuard }) => {
-    qaGuard.expect({ kind: "http", status: 503, url: /\/functions\/v1\/scan-receipt/ });
     const storage = await mockReceiptStorage(page);
 
     await mockReceiptScan(page);
+
+    qaGuard.expect({ kind: "http", status: 503, url: /\/functions\/v1\/scan-receipt/ });
+
     supa.rpc("create_receipt", { status: 200, body: SHELL });
 
     await page.goto(ROUTE);
@@ -195,9 +202,10 @@ test.describe("Owner receipt sheet: add by manual entry", () => {
   });
 
   test("Save stays off for a blank merchant, a zero total, tax above the total or no business", async ({ page, qaGuard }) => {
-    qaGuard.expect({ kind: "http", status: 503, url: /\/functions\/v1\/scan-receipt/ });
     await mockReceiptStorage(page);
     await mockReceiptScan(page);
+
+    qaGuard.expect({ kind: "http", status: 503, url: /\/functions\/v1\/scan-receipt/ });
 
     await page.goto(ROUTE);
     await openAdd(page);
@@ -250,10 +258,11 @@ test.describe("Owner receipt sheet: add by manual entry", () => {
   });
 
   test("a photo that fails to register shows the error and keeps Save off", async ({ page, supa, qaGuard }) => {
-    qaGuard.expect({ kind: "http", status: 404, url: /\/rpc\/create_file/ });
     await mockReceiptStorage(page);
 
     const scans = await mockReceiptScan(page);
+
+    qaGuard.expect({ kind: "http", status: 404, url: /\/rpc\/create_file/ });
 
     supa.rpc("create_file", "receipts/file-create-missing-object");
 
@@ -270,10 +279,12 @@ test.describe("Owner receipt sheet: add by manual entry", () => {
   });
 
   test("a rejected save shows the reason, keeps the form, and a later save clears it", async ({ page, supa, qaGuard }) => {
-    qaGuard.expect({ kind: "http", status: 503, url: /\/functions\/v1\/scan-receipt/ });
-    qaGuard.expect({ kind: "http", status: 422, url: /\/rpc\/create_receipt/ });
     await mockReceiptStorage(page);
     await mockReceiptScan(page);
+
+    qaGuard.expect({ kind: "http", status: 503, url: /\/functions\/v1\/scan-receipt/ });
+    qaGuard.expect({ kind: "http", status: 422, url: /\/rpc\/create_receipt/ });
+
     supa.rpc("create_receipt", "receipts/create-photo-missing");
 
     await page.goto(ROUTE);
@@ -301,9 +312,10 @@ test.describe("Owner receipt sheet: add by manual entry", () => {
   });
 
   test("closing the sheet saves nothing and reopening starts blank", async ({ page, supa, qaGuard }) => {
-    qaGuard.expect({ kind: "http", status: 503, url: /\/functions\/v1\/scan-receipt/ });
     await mockReceiptStorage(page);
     await mockReceiptScan(page);
+
+    qaGuard.expect({ kind: "http", status: 503, url: /\/functions\/v1\/scan-receipt/ });
 
     await page.goto(ROUTE);
     await openAdd(page);
@@ -324,10 +336,12 @@ test.describe("Owner receipt sheet: add by manual entry", () => {
   });
 
   test("reopening after a rejected save shows no old error", async ({ page, supa, qaGuard }) => {
-    qaGuard.expect({ kind: "http", status: 503, url: /\/functions\/v1\/scan-receipt/ });
-    qaGuard.expect({ kind: "http", status: 422, url: /\/rpc\/create_receipt/ });
     await mockReceiptStorage(page);
     await mockReceiptScan(page);
+
+    qaGuard.expect({ kind: "http", status: 503, url: /\/functions\/v1\/scan-receipt/ });
+    qaGuard.expect({ kind: "http", status: 422, url: /\/rpc\/create_receipt/ });
+
     supa.rpc("create_receipt", "receipts/create-photo-missing");
 
     await page.goto(ROUTE);
@@ -468,9 +482,11 @@ test.describe("Owner receipt sheet: edit", () => {
   });
 
   test("a photo that can't be fetched leaves the sheet editable without a preview", async ({ page, qaGuard }) => {
-    qaGuard.expect({ kind: "http", status: 404, url: new RegExp(`/storage/v1/object/files/${SHELL.fileId}`) });
+    const photoPath = filePathOrSkip(SHELL.fileId);
 
-    await page.route(new RegExp(`/storage/v1/object/files/${SHELL.fileId}`), (route) =>
+    qaGuard.expect({ kind: "http", status: 404, url: new RegExp(photoPath) });
+
+    await page.route(new RegExp(photoPath), (route) =>
       route.fulfill({
         status: 404,
         contentType: "application/json",
@@ -480,7 +496,7 @@ test.describe("Owner receipt sheet: edit", () => {
 
     await page.goto(ROUTE);
     await expect(page.getByTestId(row(SHELL.id))).toBeVisible();
-    const missing = page.waitForResponse((response) => response.url().includes(`/storage/v1/object/files/${SHELL.fileId}`));
+    const missing = page.waitForResponse((response) => response.url().includes(photoPath));
 
     await runRowAction(page.getByTestId(row(SHELL.id)), "edit");
 
