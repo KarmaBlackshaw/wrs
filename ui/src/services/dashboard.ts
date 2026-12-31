@@ -1,5 +1,5 @@
-import { supabase, unwrap } from "@/lib/supabase";
+import { callRpc } from "@/lib/api/callRpc";
 
 export function getDashboard(signal?: AbortSignal) {
-  return unwrap(supabase.rpc("get_dashboard"), signal);
+  return callRpc("get_dashboard", {}, { signal });
 }

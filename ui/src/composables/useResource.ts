@@ -1,6 +1,6 @@
 import type { WatchSource } from "vue";
 
-import { ApiError } from "@/lib/apiError";
+import { ApiError } from "@/lib/api/apiError";
 
 export function useResource<T>(load: (signal: AbortSignal) => Promise<T>, options: { watch?: WatchSource | WatchSource[]; debounce?: number } = {}) {
   const data = shallowRef<T>();

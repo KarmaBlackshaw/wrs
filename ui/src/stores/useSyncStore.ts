@@ -3,7 +3,7 @@ import type { TFile } from "@wrs/contract/file";
 import { FILE_MIMES } from "@wrs/contract/rules/fileMimes";
 import type { TOfflineFunctions, TSyncOp } from "@wrs/contract/sync";
 
-import { ApiError, QueuedError } from "@/lib/apiError";
+import { ApiError, QueuedError } from "@/lib/api/apiError";
 import { openOfflineDb, type TConflictRecord, type TOutboxRecord, type TOutboxState } from "@/lib/offlineDb";
 import { createFile, putFileObject } from "@/services/file";
 import { getOfflineFunctions, pullSnapshot, pushOps } from "@/services/sync";

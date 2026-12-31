@@ -1,19 +1,18 @@
-import { isAuthRetryableFetchError, type Session } from "@supabase/supabase-js";
 import { START_LOCATION } from "vue-router";
 import type { TLoginBody, TMe, TWorkspace } from "@wrs/contract/auth";
 import type { TPermission } from "@wrs/contract/permission";
 
 import { AUTH_STATE_KEY } from "@/constants/auth";
 import { WORKSPACE_NAV } from "@/constants/workspace";
-import { ROUTES, WORKSPACE_HOME } from "@/types";
+import { ROUTES, WORKSPACE_HOME, type TSession } from "@/types";
 import { router } from "@/lib/router";
-import { ApiError } from "@/lib/apiError";
-import { getMe, getSession, login as loginRequest, onAuthStateChange, signOut } from "@/services/auth";
+import { ApiError } from "@/lib/api/apiError";
+import { getMe, getSession, login as loginRequest, onSessionChange, signOut } from "@/services/auth";
 
 export const useAuthStore = defineStore(
   "auth",
   () => {
-    const session = shallowRef<Session>();
+    const session = shallowRef<TSession>();
     const isSessionPending = ref(false);
     const activeWorkspace = ref<TWorkspace>();
     const me = ref<TMe>();
@@ -181,28 +180,23 @@ export const useAuthStore = defineStore(
       hasStarted = true;
       localStorage.removeItem("auth");
 
-      onAuthStateChange((event, next) => {
-        if (event === "SIGNED_OUT") {
-          handleSignedOut();
-
-          return;
-        }
-
-        if (next != null) {
+      onSessionChange({
+        onSession: (next) => {
           session.value = next;
           isSessionPending.value = false;
-        }
+        },
+        onSignedOut: handleSignedOut,
       });
 
-      const { data, error } = await getSession();
+      const { session: current, isUnreachable } = await getSession();
 
-      if (error != null && isAuthRetryableFetchError(error) && me.value != null) {
+      if (isUnreachable && me.value != null) {
         isSessionPending.value = true;
 
         return;
       }
 
-      session.value = data.session ?? undefined;
+      session.value = current;
 
       if (session.value == null || session.value.user.id !== me.value?.id) {
         activeWorkspace.value = undefined;

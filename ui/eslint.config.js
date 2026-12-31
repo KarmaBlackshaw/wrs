@@ -11,6 +11,12 @@ import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended"
 const autoImportPath = new URL("./auto-import.json", import.meta.url);
 const autoImports = fs.existsSync(autoImportPath) ? JSON.parse(fs.readFileSync(autoImportPath, "utf-8")) : { globals: {} };
 
+const contractImports = { regex: "^@wrs/contract/(?!rules/|labels/)", allowTypeImports: true };
+
+const backendImports = { regex: "^@supabase/|lib/api/supabase$" };
+
+const backendExports = { name: "@/lib", importNames: ["supabase", "unwrap", "unwrapStorage", "unwrapAuth", "unwrapFunction"] };
+
 const rules = {
   curly: "error",
   "no-console": ["warn", { allow: ["warn", "error", "info"] }],
@@ -51,7 +57,7 @@ const rules = {
     },
   ],
   "vue/attribute-hyphenation": ["error", "always"],
-  "@typescript-eslint/no-restricted-imports": ["error", { patterns: [{ regex: "^@wrs/contract/(?!rules/|labels/)", allowTypeImports: true }] }],
+  "@typescript-eslint/no-restricted-imports": ["error", { paths: [backendExports], patterns: [contractImports, backendImports] }],
   "import-x/no-duplicates": ["error", { "prefer-inline": true }],
   "import-x/order": [
     "error",
@@ -95,5 +101,9 @@ export default tseslint.config(
     plugins: { "import-x": importX, "unused-imports": unusedImports },
     settings: { "import-x/internal-regex": "^@/" },
     rules,
+  },
+  {
+    files: ["src/lib/api/**/*.ts", "src/tests/e2e/support/**/*.ts"],
+    rules: { "@typescript-eslint/no-restricted-imports": ["error", { patterns: [contractImports] }] },
   }
 );

@@ -1,4 +1,4 @@
-import { ApiError } from "@/lib/apiError";
+import { ApiError } from "@/lib/api/apiError";
 import { getFileBlob } from "@/services/file";
 
 const REVOKE_DELAY_MS = 60_000;

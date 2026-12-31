@@ -1,7 +1,7 @@
 import type { TSalesListQuery } from "@wrs/contract/sale";
 
-import { supabase, unwrap } from "@/lib/supabase";
+import { callRpc } from "@/lib/api/callRpc";
 
 export function listSales(query: TSalesListQuery, signal?: AbortSignal) {
-  return unwrap(supabase.rpc("list_sales", { query }), signal);
+  return callRpc("list_sales", { query }, { signal });
 }
