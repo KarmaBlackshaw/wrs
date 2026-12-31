@@ -3,7 +3,7 @@
 Water refilling station app. npm-workspaces monorepo on a hosted Supabase project (Postgres, Auth, Storage, RPC functions):
 
 - `contract/` — `@wrs/contract`, shared zod schemas and types (`.ts` source, no build step)
-- `server/` — Node server (Fastify) that will replace Supabase; uses a local Postgres. It has login, logout and `POST /api/rpc/<function>`; only `get_me` and `get_offline_functions` are ported so far
+- `server/` — Node server (Fastify) that will replace Supabase; uses a local Postgres. It has login, logout and `POST /api/rpc/<function>`. Functions move over one domain at a time; the ported ones are listed in `server/src/rpc/`
 - `supabase/` — migrations, seeds and pgTAP tests for the hosted project
 - `ui/` — Vue 3 + Vite, has two backends: Supabase (the default, through `@supabase/supabase-js`) and the Node server (`VITE_BACKEND=node`)
 
