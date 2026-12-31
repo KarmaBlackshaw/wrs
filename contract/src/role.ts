@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { idSchema, isoDateTimeSchema, pageQuerySchema } from "./common.ts";
+import { idSchema, isoDateTimeSchema, pageQuerySchema, trimmedTextSchema } from "./common.ts";
 import { permissionSchema } from "./permission.ts";
 
 export const builtinRoleSchema = z.enum(["owner", "cashier", "rider", "washer", "helper"]);
@@ -20,10 +20,12 @@ export const roleDetailSchema = roleRefSchema.extend({
   updatedAt: isoDateTimeSchema,
 });
 
+export const roleSchema = roleDetailSchema.extend({ permissionCount: z.number().int() });
+
 export const roleListQuerySchema = pageQuerySchema;
 
 export const roleBodySchema = z.object({
-  name: z.string().trim().min(1).max(60),
+  name: trimmedTextSchema({ min: 1, max: 60 }),
   permissions: z.array(permissionSchema),
 });
 

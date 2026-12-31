@@ -10,6 +10,7 @@ const DUPLICATE_KEYS: Partial<Record<string, TErrorEnvelope>> = {
   receipt_businesses_name_unique: { code: "receipt.duplicate_name", message: "A business with this name already exists." },
   receipt_categories_name_unique: { code: "receipt.duplicate_name", message: "A category with this name already exists." },
   receipt_tags_name_unique: { code: "receipt.duplicate_name", message: "A tag with this name already exists." },
+  roles_name_unique: { code: "role.duplicate_name", message: "A role with this name already exists.", details: { field: "name" } },
 };
 
 const INVALID_REQUEST_STATES = new Set(["22P02", "22023", "23514", "23502", "22001", "22007", "22008", "22021"]);

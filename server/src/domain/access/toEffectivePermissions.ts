@@ -1,6 +1,6 @@
 import type { TPermission } from "@wrs/contract/permission";
 
-type TPermissionRow = { code: TPermission; implies: TPermission | null; isFromRole: boolean; effect: "grant" | "remove" | null };
+export type TPermissionRow = { code: TPermission; implies: TPermission | null; isFromRole: boolean; effect: "grant" | "remove" | null };
 
 export const toEffectivePermissions = (rows: readonly TPermissionRow[]) => {
   const held = new Set(rows.filter(({ isFromRole, effect }) => isFromRole || effect === "grant").map(({ code }) => code));
