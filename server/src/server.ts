@@ -1,5 +1,6 @@
 import closeWithGrace from "close-with-grace";
 import { buildApp, DRAIN_MS } from "./app.ts";
+import { createPool } from "./db/createPool.ts";
 import { readEnv } from "./env.ts";
 
 const { env, problem } = readEnv(process.env);
@@ -9,7 +10,7 @@ if (problem != null) {
   process.exit(1);
 }
 
-const app = buildApp({ logger: true });
+const app = buildApp({ pool: createPool(env.DATABASE_URL), logger: true });
 
 closeWithGrace({ delay: DRAIN_MS + 2_000, logger: app.log }, async ({ err, signal }) => {
   if (err) {

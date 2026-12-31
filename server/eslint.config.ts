@@ -5,7 +5,9 @@ import unusedImports from "eslint-plugin-unused-imports";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
-export default tseslint.config({ ignores: ["**/node_modules/**"] }, js.configs.recommended, ...tseslint.configs.recommended, eslintPluginPrettierRecommended, {
+const IGNORES = ["**/node_modules/**", "**/*.gen.ts"];
+
+export default tseslint.config({ ignores: IGNORES }, js.configs.recommended, ...tseslint.configs.recommended, eslintPluginPrettierRecommended, {
   files: ["**/*.ts"],
   languageOptions: { globals: globals.node },
   plugins: { "import-x": importX, "unused-imports": unusedImports },

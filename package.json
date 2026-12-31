@@ -24,6 +24,8 @@
     "db:push": "supabase db push --linked",
     "db:verify": "node scripts/db-verify.ts",
     "db:smoke": "node --env-file-if-exists=.env scripts/db-smoke.ts",
+    "db:empty": "node server/src/db/local/empty.ts",
+    "db:seeded": "node server/src/db/local/seeded.ts",
     "db:test": "node scripts/db-verify.ts --seed \"supabase/seed/00_framework.sql\" \"supabase/seed/history/*.sql\" --test \"supabase/tests/database/*.test.sql\"",
     "functions:test": "node --test \"supabase/tests/functions/*.test.ts\"",
     "e2e": "npm run e2e -w ui",

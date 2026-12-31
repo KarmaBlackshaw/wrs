@@ -3,7 +3,7 @@
 Water refilling station app. npm-workspaces monorepo on a hosted Supabase project (Postgres, Auth, Storage, RPC functions):
 
 - `contract/` — `@wrs/contract`, shared zod schemas and types (`.ts` source, no build step)
-- `server/` — Node server (Fastify) that will replace Supabase; answers only `/api/health` for now
+- `server/` — Node server (Fastify) that will replace Supabase; uses a local Postgres and answers only `/api/health` for now
 - `supabase/` — migrations, seeds and pgTAP tests for the hosted project
 - `ui/` — Vue 3 + Vite, talks to Supabase through `@supabase/supabase-js`
 
@@ -11,7 +11,7 @@ Water refilling station app. npm-workspaces monorepo on a hosted Supabase projec
 
 - Node 24 (`nvm use`)
 - Supabase CLI, pinned as a root devDependency: always run it through `npx supabase`
-- Docker, only for `npm run db:verify` / `npm run db:test`
+- Docker, for `npm test`, `npm run db:empty`, `npm run db:seeded`, `npm run db:codegen -w server`, `npm run db:verify` and `npm run db:test`
 
 ## Setup
 
@@ -25,7 +25,15 @@ npm run dev     # http://localhost:5173
 
 `link` writes `supabase/.temp/` and `setup` writes `ui/.env.local`; both are gitignored. The project ref, keys and URLs are never committed. Without a logged-in CLI, copy the project URL and the publishable key from Dashboard → Project Settings → API Keys into `ui/.env.local` (keys in `ui/.env.example`).
 
-The server runs without setup: `npm run dev:server`, then open http://localhost:3000/api/health. To change the address or port, copy `server/.env.example` to `server/.env`. `HOST` takes an IP address, not a name; a blank value uses the default (`127.0.0.1`, `3000`).
+The server needs a Postgres database. It does not start without `DATABASE_URL`.
+
+```sh
+npm run db:seeded                    # or db:empty; prints the database URL
+cp server/.env.example server/.env   # set DATABASE_URL to the printed URL
+npm run dev:server                   # http://localhost:3000/api/health
+```
+
+`/api/health` answers 503 when the server cannot reach the database. To change the address or port, set `HOST` or `PORT` in `server/.env`. `HOST` takes an IP address, not a name; a blank value uses the default (`127.0.0.1`, `3000`).
 
 ## Rider app (PWA)
 
@@ -48,13 +56,29 @@ Open it in Chrome, log in as `rider1`, then use the browser's install action. Th
 | `npm run build` | build the ui |
 | `npm run type-check` | type-check every workspace |
 | `npm run lint` | lint every workspace |
-| `npm test` | unit tests of every workspace that has them |
+| `npm test` | tests of every workspace that has them, including the server's database tests; fails without Docker |
+| `npm run test:unit -w server` | server unit tests only; no Docker needed |
+| `npm run db:empty` | rebuild the local database with the schema and no business data, then print its URL |
+| `npm run db:seeded [-- --now <ISO time>]` | rebuild the local database with the seed data, then print its URL |
+| `npm run db:codegen -w server` | regenerate `server/src/db/types.gen.ts`; run it after adding a migration |
 | `npm run db:types` | regenerate `ui/src/types/database.gen.ts` from the linked project's `api` schema |
 | `npm run db:push:dry` | list the migrations `db:push` would apply (lead only) |
 | `npm run db:push` | apply pending migrations to the hosted project (lead only) |
 | `npm run db:verify -- [--apply <files>] [--seed <files>] [--test <files>] [--name <label>]` | run migrations, seeds and pgTAP tests in one transaction that always rolls back (`npm run db:verify -- --help`) |
 | `npm run db:smoke` | smoke-test the linked project against the hosted Supabase API |
 | `npm run db:test` | run every pgTAP file in `supabase/tests/database` through `db:verify` |
+
+## Local database
+
+`db:empty` and `db:seeded` rebuild database `wrs` in the container `wrs-postgres` on `127.0.0.1:55432`. Each run drops what was in it.
+
+- All worktrees share this container and database. The last command wins.
+- `--now` sets the date the seed data is built around. Give a time with a zone, such as `2026-12-15T09:00:00Z`. Without it, the current time is used.
+- `db:seeded` rebuilds `wrs_oracle`, the database the seed rows are copied from, on every run and leaves it there.
+- A reset refuses a database that is not local, or one these commands did not create.
+- On a container name or port conflict, or after a new Postgres image, run `docker rm -f -v wrs-postgres`.
+- The first image pull needs `~/.docker/bin` on your PATH.
+- Never edit a migration in `server/src/db/migrations/` that has been applied. Add a new file.
 
 ## End-to-end tests
 
