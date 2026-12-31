@@ -3,6 +3,7 @@
 Water refilling station app. npm-workspaces monorepo on a hosted Supabase project (Postgres, Auth, Storage, RPC functions):
 
 - `contract/` — `@wrs/contract`, shared zod schemas and types (`.ts` source, no build step)
+- `server/` — Node server (Fastify) that will replace Supabase; answers only `/api/health` for now
 - `supabase/` — migrations, seeds and pgTAP tests for the hosted project
 - `ui/` — Vue 3 + Vite, talks to Supabase through `@supabase/supabase-js`
 
@@ -24,6 +25,8 @@ npm run dev     # http://localhost:5173
 
 `link` writes `supabase/.temp/` and `setup` writes `ui/.env.local`; both are gitignored. The project ref, keys and URLs are never committed. Without a logged-in CLI, copy the project URL and the publishable key from Dashboard → Project Settings → API Keys into `ui/.env.local` (keys in `ui/.env.example`).
 
+The server runs without setup: `npm run dev:server`, then open http://localhost:3000/api/health. To change the address or port, copy `server/.env.example` to `server/.env`. `HOST` takes an IP address, not a name; a blank value uses the default (`127.0.0.1`, `3000`).
+
 ## Rider app (PWA)
 
 The rider screens install as a PWA from a production build:
@@ -41,9 +44,11 @@ Open it in Chrome, log in as `rider1`, then use the browser's install action. Th
 | --- | --- |
 | `npm run setup` | write `ui/.env.local` for the linked project (`--force` rewrites it) |
 | `npm run dev` | ui dev server |
+| `npm run dev:server` | Node server dev mode, restarts on change |
 | `npm run build` | build the ui |
 | `npm run type-check` | type-check every workspace |
 | `npm run lint` | lint every workspace |
+| `npm test` | unit tests of every workspace that has them |
 | `npm run db:types` | regenerate `ui/src/types/database.gen.ts` from the linked project's `api` schema |
 | `npm run db:push:dry` | list the migrations `db:push` would apply (lead only) |
 | `npm run db:push` | apply pending migrations to the hosted project (lead only) |
