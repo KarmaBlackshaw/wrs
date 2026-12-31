@@ -30,9 +30,16 @@ You need Docker. The databases are created for the run and removed after it. Not
 3. Add an entry for the function in `server/src/tests/parity/cases/<domain>.ts`. It has four parts:
    - `args` and `result`: spread them from `rpcContract`, as `identity.ts` does;
    - `cases`: calls you write yourself, each with a name, arguments, an employee and a workspace. `setup` is a list of SQL statements that prepare the rows. `now` sets the clock;
-   - `races`: pairs of calls that run at the same time. The second one starts while the first is still open. They run for every function that has them, also when the old function locks nothing.
+   - `races`: pairs of calls that run at the same time. The second one starts while the first is still open. They run for every function that has them, also when the old function locks nothing. A race may pair two different functions. List it under the function you are porting.
+
+   Setup that two cases files share goes in `cases/support/`.
+
 4. Add the entries of a new file to `server/src/tests/parity/cases/index.ts`.
 5. Run `npm run parity -- <function>` until the report says `ported`.
+6. Run `npm run type-check`, `npm run lint` and `npm test`. Then ask a reviewer to plant mistakes in the handler and check that a case or a race fails for each one.
+7. Run `npm run parity` once for all functions and put its time under "Time".
+
+A rule that must still hold after PR 39 removes this tool, such as "one admin always remains", also needs a test in `server/src/tests/db/`.
 
 The calls in `supabase/tests/database` are recorded and used, so you do not have to repeat them. They do not reach everything, and the tool cannot tell you what they miss. Read the old function and write a case with rows that show each of these:
 
@@ -44,12 +51,19 @@ The calls in `supabase/tests/database` are recorded and used, so you do not have
 
 Prepare these rows with `setup`. Without them, a handler that gets one of these wrong can still count as ported.
 
+About `setup` and written calls:
+
+- Give every new row a fixed `id`, `created_at` and `updated_at`. The tool refuses a setup that differs between the two sides, and Node has no default for `created_at`.
+- `setup` runs with triggers and foreign keys off. A delete does not remove child rows, and an update does not move `updated_at`.
+- A call to a function with a permission rule needs a `workspace`, or it answers 403 `auth.role_not_held`.
+- A written call that succeeds cannot send a key that the `args` schema does not name, even when the old function ignores the key. The function then counts as not ported, with `args does not declare`. Leave such a case out.
+
 From one successful call, the base case, the tool makes more cases. The base case is the recorded call whose response holds the most values. If two are equal, it is the first one recorded. If no recorded call succeeds, it is your first written case. The tool makes these:
 
 - **Access**: a call for each role, for a missing login, for an inactive employee, and for a wrong or missing workspace.
 - **Permissions**: two calls for every permission the old function checks. `access: all but trips.manage` gives the employee every permission except that one. `access: only trips.manage` gives that one and nothing else. Some permissions include another one: `trips.manage` includes `trips.view`. Giving a permission also gives the one it includes, and taking one away also takes away those that include it. The tool makes the same two calls from every case you write that succeeds, for example `access: all but trips.manage, from written: closed trip`.
 - **Clock**: a call just before midnight and one at midnight in Manila.
-- **Arguments**: calls with one wrong or extreme argument taken from the `args` schema, such as a missing field, zero, a number that is not whole, a number with many decimals or a text of only spaces. When the base case leaves out a nested argument, nothing inside it is tried. The base case of `update_purchase_order` has no `lines`, for example, so no call has a wrong quantity or a cost of zero. For such an argument, write cases that send it, also with wrong and extreme values.
+- **Arguments**: calls with one wrong or extreme argument taken from the `args` schema, such as a missing field, zero, a number that is not whole, a number with many decimals or a text of only spaces. When the base case leaves out a nested argument, nothing inside it is tried. The base case of `update_purchase_order` has no `lines`, for example, so no call has a wrong quantity or a cost of zero. The same happens to every field of a list's `query` when the base case sends no `query`. For such an argument, write cases that send it, also with wrong and extreme values.
 
 Expect 9 access cases, 2 for the clock and 2 for each permission, on top of the recorded calls, your own cases and the argument cases. Every written case that succeeds adds 2 more for each permission. Most functions check one or two permissions, a few check more than 20. Without argument cases that is about 28 cases per function. The report prints the number of each kind under every function that has a handler.
 
@@ -129,12 +143,13 @@ Do the same when the old SQL changes later. Check the proof again before you cop
 - **`TRUNCATE`.** It is not noticed.
 - **What happens around the handler**: the commit, the HTTP route and finding the employee from the session.
 - **A wrong `setup`.** Both sides get the same rows, so a mistake there is not a difference.
+- **A missing `collate "und-x-icu"`.** The databases of a run sort the same way without it. Read the old `order by` yourself.
 
 ## Time
 
-Two full runs in a row took 40.7 and 41.9 seconds on 31 December 2026, with no function ported yet. They ran 4,629 cases on the old side only. Other work on the same computer changes the time: up to 55 seconds was normal while other programs were busy.
+Two full runs on 1 January 2027, with 12 of 163 functions ported, took 139 and 125 seconds. The computer has 12 cores and was busy with other work, with a load average above 20. Each run had 5,545 cases: 1,189 on both sides and 4,356 on the old side only. Before any function was ported, on a quieter computer, a full run took about 41 seconds for 4,629 cases.
 
-With all 163 functions ported, expect about 11,500 cases: the 4,629 of today, and for each function about 20 argument cases, 5 written ones and 17 permission cases made from the written ones. The number of argument cases comes from trying the contract's schemas on 139 functions, which gave 18 on average and 61 at most. One case on both sides takes about 10 to 12 milliseconds with 3 database workers, so the cases take 2 to 2.5 minutes. With starting the databases, recording the old calls and the races, expect 2.5 to 3 minutes. This is an estimate, so replace it with a real run when the first functions are ported.
+The first ten ported functions have 1,130 cases, 113 each on average. Half of them are permission and access cases, and most of those come from written cases. `list_employee_options` alone has 323, because it checks five permissions. If the other 151 functions get between 40 and 110 cases each, a full run has about 7,000 to 18,000 cases. Expect between 2 and 7 minutes. This is a rough estimate from two runs on a busy computer.
 
 ## What the server already does
 
@@ -147,6 +162,13 @@ With all 163 functions ported, expect about 11,500 cases: the 4,629 of today, an
 ## When you port a function
 
 - Messages must match exactly. A bad field in `body` or `query` answers 400 `validation` with "Some fields are invalid."
+- Handlers go in `server/src/domain/<domain>/`, `queryArgs` is in `contract/src/rpc/args.ts`, `readPage` and `matchesSearch` in `server/src/lib/lists/`, and `defineLateBodyRpc` in `server/src/rpc/`.
+- A list wraps its query schema in `queryArgs`, pages with `readPage` and searches with `matchesSearch`. The last sort key is the id.
+- Object arguments use `z.strictObject`, an id uses `lookupIdSchema`, and a text with a length limit uses `trimmedTextSchema`, which counts characters as Postgres does. Do not limit `page` with `.max()`. The tool then sends page 2147483647, the old SQL answers 500 for it, and the function cannot become ported. `pageQuerySchema` uses `.refine()`. For a page whose offset overflows, the old SQL answers 500 and Node answers an empty page; this difference is accepted.
+- Check whether the old function raises an error before it reads the body, such as 404 for an unknown id. If it does, use `defineLateBodyRpc` and write the case "unknown id and bad body". The tool changes one argument at a time, so only a written case shows this order.
+- A unique index with its own message goes in `DUPLICATE_KEYS` in `server/src/lib/errors/toDatabaseErrorResponse.ts`. No savepoint is needed.
+- Copy the order of the locks from the old function into the pull request. Take each lock with its own statement, and read everything that depends on a lock in a later statement.
+- A new row gets `created_at` from `ctx.now`. Do not insert an empty list, because Kysely then builds invalid SQL.
 - A plain argument, such as an id, has two kinds of bad values, and they give different answers. The tool tries both.
   - An id that is not a uuid answers 400 `validation` with "The request is invalid." This is the same for every function.
   - `null` never gives that message. Most functions look the record up, do not find it and answer 404 `not_found`. The functions for pay runs and payslips, and `update_container_type` for its `code`, answer 400 `validation` with "Some fields are invalid." and name the field. Of the 71 plain arguments of functions with a recorded success, 59 give the first answer and 12 the second. Read the old function to see which one it is.

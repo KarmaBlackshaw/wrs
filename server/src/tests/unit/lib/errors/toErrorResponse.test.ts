@@ -69,6 +69,13 @@ describe("toErrorResponse", () => {
     expect(toErrorResponse(databaseError({ code: "23505", constraint }))).toStrictEqual({ statusCode: 409, body: { code, message } });
   });
 
+  test("answers 409 role.duplicate_name and names the field for a duplicate role name", () => {
+    expect(toErrorResponse(databaseError({ code: "23505", constraint: "roles_name_unique" }))).toStrictEqual({
+      statusCode: 409,
+      body: { code: "role.duplicate_name", message: "A role with this name already exists.", details: { field: "name" } },
+    });
+  });
+
   test("answers 422 for a missing reference", () => {
     expect(toErrorResponse(databaseError({ code: "23503" }))).toStrictEqual({
       statusCode: 422,
