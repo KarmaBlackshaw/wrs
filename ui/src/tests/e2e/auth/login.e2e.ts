@@ -1,3 +1,4 @@
+import { IS_NODE } from "../support/backend.ts";
 import { expect, test, type TSupabaseMock } from "../support/test.ts";
 
 function isPassword(password: string) {
@@ -25,12 +26,14 @@ test.describe("Login", () => {
     await expect(page).toHaveURL(/\/cashier$/);
     await expect(page.getByTestId("account-menu-role")).toHaveText("Cashier");
     await expect(page.getByTestId("drawer-status")).toBeVisible();
-    expect(supa.authCalls("token")).toEqual([expect.objectContaining({ email: "cashier@wrs.invalid" })]);
+    const credentials = IS_NODE ? { username: " Cashier " } : { email: "cashier@wrs.invalid" };
+
+    expect(supa.authCalls("token")).toEqual([expect.objectContaining(credentials)]);
   });
 
   test("a wrong password shows the error and stays on the form", async ({ page, supa, qaGuard }) => {
     supa.auth("token", { fixture: "auth/token-invalid", when: isPassword("wrong-password") });
-    qaGuard.expect({ kind: "http", status: 400, url: /\/auth\/v1\/token/ });
+    qaGuard.expect({ kind: "http", status: IS_NODE ? 401 : 400, url: /\/auth\/(v1\/token|login)/ });
 
     await page.goto("/login");
     await page.getByTestId("login-username").fill("cashier");
@@ -115,7 +118,10 @@ test.describe("Session", () => {
 
     supa.auth("logout", { status: 204 });
     qaGuard.expect({ kind: "http", status: 401, url: /\/rpc\/get_dashboard/ });
-    qaGuard.expect({ kind: "http", status: 401, url: /\/auth\/v1\/user/ });
+
+    if (!IS_NODE) {
+      qaGuard.expect({ kind: "http", status: 401, url: /\/auth\/v1\/user/ });
+    }
 
     await page.goto("/owner");
 

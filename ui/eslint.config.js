@@ -13,9 +13,24 @@ const autoImports = fs.existsSync(autoImportPath) ? JSON.parse(fs.readFileSync(a
 
 const contractImports = { regex: "^@wrs/contract/(?!rules/|labels/)", allowTypeImports: true };
 
-const backendImports = { regex: "^@supabase/|lib/api/supabase$" };
+const backendImports = { regex: "^@supabase/|lib/api/(backend$|node/|supabase/)" };
 
-const backendExports = { name: "@/lib", importNames: ["supabase", "unwrap", "unwrapStorage", "unwrapAuth", "unwrapFunction"] };
+const backendExports = {
+  name: "@/lib",
+  importNames: [
+    "backend",
+    "nodeBackend",
+    "supabaseBackend",
+    "getSupabase",
+    "unwrap",
+    "unwrapStorage",
+    "unwrapAuth",
+    "unwrapFunction",
+    "postJson",
+    "readAnswer",
+    "toSupabaseError",
+  ],
+};
 
 const rules = {
   curly: "error",

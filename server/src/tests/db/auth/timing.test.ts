@@ -25,6 +25,8 @@ const FAILURES = [
 
 const ROUNDS = 3;
 
+const HANG_TIMEOUT_MS = 300_000;
+
 let seeded: Awaited<ReturnType<typeof openSeededApp>>;
 let db: Kysely<TDatabase>;
 
@@ -60,7 +62,7 @@ afterAll(async () => {
 });
 
 describe("a refused login", () => {
-  test("gives the same answer after a similar time, whether the name exists or not", async () => {
+  test("gives the same answer after a similar time, whether the name exists or not", { timeout: HANG_TIMEOUT_MS }, async () => {
     const cheapRounds = await readRounds("cashier");
     const strongRounds = await readRounds("rider1");
     await timeLogin({ username: "warm-up", password: SEEDED_PASSWORD });

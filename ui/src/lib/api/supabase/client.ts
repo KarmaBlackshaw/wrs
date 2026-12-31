@@ -1,9 +1,17 @@
-import { createClient, FunctionsHttpError, isAuthRetryableFetchError, type AuthError, type PostgrestSingleResponse } from "@supabase/supabase-js";
+import {
+  createClient,
+  FunctionsHttpError,
+  isAuthRetryableFetchError,
+  type AuthError,
+  type PostgrestSingleResponse,
+  type SupabaseClient,
+} from "@supabase/supabase-js";
 import { START_LOCATION } from "vue-router";
 
 import { ROUTES, type TDatabase } from "@/types";
 import { router } from "@/lib/router";
-import { isQueued, QueuedError, toApiError } from "@/lib/api/apiError";
+import { isQueued, QueuedError } from "@/lib/api/apiError";
+import { toSupabaseError } from "@/lib/api/supabase/error";
 import { sendRpc } from "@/lib/offlineRpc";
 import { AUTH_STORAGE_KEY } from "@/constants/auth";
 
@@ -58,17 +66,23 @@ function fetchWithWorkspace(input: RequestInfo | URL, init: RequestInit = {}) {
   return sendRpc({ fn: pathname.slice(pathname.indexOf(RPC_PATH) + RPC_PATH.length), body: init.body, workspace: activeWorkspace, send });
 }
 
-export const supabase = createClient<TDatabase, "api">(VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, {
-  db: { schema: "api" },
-  auth: { storageKey: AUTH_STORAGE_KEY },
-  global: { fetch: fetchWithWorkspace },
-});
+let client: SupabaseClient<TDatabase, "api"> | undefined;
+
+export function getSupabase() {
+  client ??= createClient<TDatabase, "api">(VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, {
+    db: { schema: "api" },
+    auth: { storageKey: AUTH_STORAGE_KEY },
+    global: { fetch: fetchWithWorkspace },
+  });
+
+  return client;
+}
 
 async function forceLogout() {
-  const { error } = await supabase.auth.getUser();
+  const { error } = await getSupabase().auth.getUser();
 
   if (error != null && isAuthRetryableFetchError(error)) {
-    return toApiError({ error, status: 0 });
+    return toSupabaseError({ error, status: 0 });
   }
 
   const authStore = useAuthStore();
@@ -88,7 +102,7 @@ async function raise({ error, status }: { error: unknown; status: number }): Pro
     throw new QueuedError();
   }
 
-  const apiError = toApiError({ error, status });
+  const apiError = toSupabaseError({ error, status });
 
   if (apiError.status === 401 && apiError.code === "unauthorized") {
     const networkError = await forceLogout();
@@ -124,7 +138,7 @@ export async function unwrapAuth<T>(request: PromiseLike<{ data: T; error: null 
   const { data, error } = await request;
 
   if (error != null) {
-    throw toApiError({ error, status: error.status ?? 0 });
+    throw toSupabaseError({ error, status: error.status ?? 0 });
   }
 
   return data;

@@ -1,13 +1,13 @@
-import { supabase, unwrapStorage } from "@/lib/api/supabase";
+import { backend } from "@/lib/api/backend";
 
-export function putFileObject({ id, file }: { id: string; file: Blob }) {
-  return unwrapStorage(supabase.storage.from("files").upload(id, file, { contentType: file.type, upsert: false }));
+export function putFileObject(upload: { id: string; file: Blob }) {
+  return backend.putFileObject(upload);
 }
 
 export function getFileBlob(id: string) {
-  return unwrapStorage(supabase.storage.from("files").download(id));
+  return backend.getFileBlob(id);
 }
 
 export function removeFile(id: string) {
-  return unwrapStorage(supabase.storage.from("files").remove([id]));
+  return backend.removeFile(id);
 }

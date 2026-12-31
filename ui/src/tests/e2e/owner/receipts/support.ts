@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import type { TReceipt, TReceiptPage, TReceiptReport, TReceiptReportGroup } from "@wrs/contract/receipt";
 
+import { filePathOrSkip, scanPathOrSkip } from "../../support/backend.ts";
 import type { TSupabaseMock } from "../../support/test.ts";
 
 export const TINY_PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
@@ -116,9 +117,10 @@ export function echoCreatedFile(supa: TSupabaseMock) {
 export async function mockReceiptStorage(page: Page) {
   const uploads: string[] = [];
   const removals: string[][] = [];
+  const filesPath = filePathOrSkip();
 
   await page.route(
-    (url) => url.pathname.startsWith("/storage/v1/object/files"),
+    (url) => url.pathname.startsWith(filesPath),
     async (route) => {
       const request = route.request();
       const { pathname } = new URL(request.url());
@@ -154,9 +156,10 @@ export const SCAN_UNAVAILABLE = {
 
 export async function mockReceiptScan(page: Page, response: { status: number; body: unknown } = SCAN_UNAVAILABLE) {
   const calls: unknown[] = [];
+  const scanPath = scanPathOrSkip();
 
   await page.route(
-    (url) => url.pathname === "/functions/v1/scan-receipt",
+    (url) => url.pathname === scanPath,
     (route) => {
       calls.push(route.request().postDataJSON());
 

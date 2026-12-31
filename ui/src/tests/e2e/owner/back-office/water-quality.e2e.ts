@@ -1,3 +1,4 @@
+import { filePathOrSkip } from "../../support/backend.ts";
 import { expect, test } from "../../support/test.ts";
 import { SERVER_ERROR, SERVER_ERROR_TEXT } from "./errors.ts";
 
@@ -66,7 +67,8 @@ test.describe("Owner water quality", () => {
     expect(labTest).toBeDefined();
     supa.file(labTest?.fileId ?? "", { contentType: "application/pdf", body: TINY_PDF });
 
-    const requested = page.waitForRequest((request) => request.url().includes(`/storage/v1/object/files/${labTest?.fileId}`));
+    const filePath = filePathOrSkip(labTest?.fileId);
+    const requested = page.waitForRequest((request) => request.url().includes(filePath));
     const popup = page.waitForEvent("popup");
 
     await page.getByTestId(`water-lab-test-file-${labTest?.id}`).click();
