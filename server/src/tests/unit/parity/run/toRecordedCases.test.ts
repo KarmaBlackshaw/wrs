@@ -15,6 +15,7 @@ const toCall = (changes: Partial<TRecordedCall> = {}): TRecordedCall => ({
   mode: "",
   sequences: { receipt_seq: 4 },
   hasOwnTriggers: false,
+  hasOrphanLogin: false,
   isNested: false,
   stateHash: "state-1",
   outcome: { kind: "ok", result: { id: "x" } },
@@ -24,7 +25,7 @@ const toCall = (changes: Partial<TRecordedCall> = {}): TRecordedCall => ({
 
 describe("toRecordedCases", () => {
   test("keeps what the call was made with and what it did", () => {
-    expect(toRecordedCases([toCall({ hasOwnTriggers: true, mode: "record" })])).toEqual([
+    expect(toRecordedCases([toCall({ hasOwnTriggers: true, hasOrphanLogin: true, mode: "record" })])).toEqual([
       {
         name: "payments.test.sql create_payment 1",
         fn: "create_payment",
@@ -42,6 +43,7 @@ describe("toRecordedCases", () => {
           outcome: { kind: "ok", result: { id: "x" } },
           changes: [{ table: "public.payments", before: null, after: "(1)" }],
           hasOwnTriggers: true,
+          hasOrphanLogin: true,
         },
       },
     ]);
@@ -70,6 +72,17 @@ describe("toRecordedCases", () => {
 
   test("throws on a clock it cannot read", () => {
     expect(() => toRecordedCases([toCall({ now: "infinity" })])).toThrow('Not a recorded time: "infinity"');
+  });
+
+  test("keeps the SQLSTATE and the constraint of an error, and neither for a success", () => {
+    const outcome = {
+      kind: "error",
+      error: { sqlstate: "23503", message: "insert or update on table employees violates a foreign key", constraint: "employees_id_fkey" },
+    } as const;
+
+    const oldErrors = toRecordedCases([toCall({ outcome }), toCall()]).map(({ recording }) => recording?.oldError);
+
+    expect(oldErrors).toStrictEqual([{ sqlstate: "23503", constraint: "employees_id_fkey" }, undefined]);
   });
 
   test("maps an error by who calls", () => {

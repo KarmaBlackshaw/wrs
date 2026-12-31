@@ -4,6 +4,7 @@ import type { Kysely } from "kysely";
 import type { TDatabase } from "../db/createDb.ts";
 import { runInTransaction } from "../db/runInTransaction.ts";
 import { DomainError } from "../lib/errors/domainError.ts";
+import { notFound } from "../lib/errors/notFound.ts";
 import type { TRpcRegistry } from "../rpc/index.ts";
 import { requireSession } from "./requireSession.ts";
 
@@ -13,7 +14,7 @@ export const rpcRoutes: FastifyPluginAsync<{ db: Kysely<TDatabase>; registry: TR
     const { fn } = request.params;
 
     if (!isRpcName(fn)) {
-      throw new DomainError({ statusCode: 404, code: "not_found", message: "Not found." });
+      throw notFound();
     }
 
     const entry = registry[fn];

@@ -19,7 +19,10 @@ const dirtyReports: { name: string; report: TParityReport }[] = [
     name: "an invalid exemption",
     report: toReport({ evidence: unported, exemptions: [{ fn: "gone", code: "conflict", proof: "a", reason: "b", closureHash: "c" }] }),
   },
-  { name: "an invalid exclusion", report: toReport({ evidence: unported, exclusions: [{ fn: "gone", caseName: "a", reason: "b" }] }) },
+  {
+    name: "an invalid exclusion",
+    report: toReport({ evidence: unported, exclusions: [{ fn: "gone", caseName: "a", reasonKind: "own_trigger", reason: "b" }] }),
+  },
   {
     name: "an unhandled case without a handler",
     report: toReport({ evidence: { ...unported, runs: [...oldSideRuns, toRun({ name: "bad", verdict: "unhandled" })] } }),

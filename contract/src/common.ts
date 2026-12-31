@@ -4,7 +4,7 @@ import { MONEY_MAX, MONEY_MIN } from "./rules/moneyLimits.ts";
 
 export const idSchema = z.uuid();
 export const moneySchema = z.number().int().min(MONEY_MIN).max(MONEY_MAX);
-export const isoDateSchema = z.iso.date();
+export const isoDateSchema = z.iso.date().refine((date) => !date.startsWith("0000-"));
 export const isoDateTimeSchema = z.iso.datetime();
 
 const PAGE_MAX = 2_147_483_647;

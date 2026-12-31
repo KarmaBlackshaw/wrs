@@ -15,11 +15,14 @@ const toRoundedTime = (text: string) => {
 const toOutcome = ({ outcome, actorId }: TRecordedCall): TOutcome =>
   outcome.kind === "ok" ? outcome : { kind: "error", ...toOracleError({ error: outcome.error, isAnonymous: actorId == null }) };
 
+const toOldError = ({ outcome }: TRecordedCall) =>
+  outcome.kind === "error" ? { sqlstate: outcome.error.sqlstate, constraint: outcome.error.constraint } : undefined;
+
 export const toRecordedCases = (calls: readonly TRecordedCall[]): TParityCase[] => {
   const counts = new Map<string, number>();
 
   return calls.map((call) => {
-    const { file, fn, args, actorId, workspace, now, transactionTime, mode, sequences, hasOwnTriggers, stateHash, changes } = call;
+    const { file, fn, args, actorId, workspace, now, transactionTime, mode, sequences, hasOwnTriggers, hasOrphanLogin, stateHash, changes } = call;
     const prefix = `${file} ${fn}`;
     const count = (counts.get(prefix) ?? 0) + 1;
     counts.set(prefix, count);
@@ -34,7 +37,7 @@ export const toRecordedCases = (calls: readonly TRecordedCall[]): TParityCase[] 
       now: toRoundedTime(now),
       stateHash,
       sequences,
-      recording: { now, transactionTime, mode, outcome: toOutcome(call), changes, hasOwnTriggers },
+      recording: { now, transactionTime, mode, outcome: toOutcome(call), changes, hasOwnTriggers, hasOrphanLogin, oldError: toOldError(call) },
     };
   });
 };

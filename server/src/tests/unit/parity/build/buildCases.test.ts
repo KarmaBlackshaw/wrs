@@ -42,6 +42,7 @@ const toRecorded = ({ name, kind, args = ARGS }: { name: string; kind: "ok" | "e
     outcome: kind === "ok" ? { kind, result: null } : { kind, statusCode: 400, body: { code: "validation", message: "The request is invalid." } },
     changes: [],
     hasOwnTriggers: false,
+    hasOrphanLogin: false,
   },
 });
 

@@ -41,6 +41,11 @@ describe("a call that waits for the admin guard", () => {
       call: (): TPostRpcCall => ({ fn: "update_role", payload: { id: ROLE_ID, body: { name: "Yard crew" } } }),
       lockTarget: () => seeded.db.selectFrom("roles").select("id").where("id", "=", ROLE_ID).forUpdate().noWait().execute(),
     },
+    {
+      fn: "update_employee",
+      call: (): TPostRpcCall => ({ fn: "update_employee", payload: { id: cashierId, body: { active: false } } }),
+      lockTarget: () => seeded.db.selectFrom("employees").select("id").where("id", "=", cashierId).forUpdate().noWait().execute(),
+    },
   ])("$fn has not locked its target row yet", async ({ call, lockTarget }) => {
     const { app, db } = seeded;
     const held = await holdAdminGuard(db);

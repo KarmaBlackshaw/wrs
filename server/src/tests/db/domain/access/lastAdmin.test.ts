@@ -30,6 +30,8 @@ const moveToWasher = (employeeId: string): TPostRpcCall => ({
 
 const takeRolesFrom = (roleId: string): TPostRpcCall => ({ fn: "update_role", payload: { id: roleId, body: { permissions: ["staff.view"] } } });
 
+const deactivate = (employeeId: string): TPostRpcCall => ({ fn: "update_employee", payload: { id: employeeId, body: { active: false } } });
+
 const readAdminIds = async () => {
   const { rows } = await sql<{ id: string }>`
     select e.id
@@ -51,7 +53,7 @@ const readAdminIds = async () => {
 
 beforeAll(async () => {
   seeded = await openSeededApp();
-  const { app, db } = seeded;
+  const { db } = seeded;
   ownerId = await readEmployeeId({ db, username: "owner" });
   multiId = await readEmployeeId({ db, username: "multi" });
   const inactiveId = await readEmployeeId({ db, username: "washer" });
@@ -59,17 +61,19 @@ beforeAll(async () => {
   await db.insertInto("employee_permission_overrides").values({ employee_id: inactiveId, permission: "staff.roles", effect: "grant" }).execute();
   await insertRole({ db, id: OWNER_ADMIN_ROLE_ID, name: "Admin A" });
   await insertRole({ db, id: MULTI_ADMIN_ROLE_ID, name: "Admin B" });
-  ownerCookies = await logInCookies({ app, username: "owner" });
-  multiCookies = await logInCookies({ app, username: "multi" });
 });
 
 beforeEach(async () => {
-  const { db } = seeded;
-  await resetRolePermissions({ db, roleId: OWNER_ADMIN_ROLE_ID, permissions: ["staff.view", "staff.roles"] });
-  await resetRolePermissions({ db, roleId: MULTI_ADMIN_ROLE_ID, permissions: ["staff.view", "staff.roles"] });
+  const { app, db } = seeded;
+  await setActive({ db, employeeId: ownerId, isActive: true });
+  await setActive({ db, employeeId: multiId, isActive: true });
+  await resetRolePermissions({ db, roleId: OWNER_ADMIN_ROLE_ID, permissions: ["staff.view", "staff.manage", "staff.roles"] });
+  await resetRolePermissions({ db, roleId: MULTI_ADMIN_ROLE_ID, permissions: ["staff.view", "staff.manage", "staff.roles"] });
   await db.updateTable("employees").set({ role_id: OWNER_ADMIN_ROLE_ID }).where("id", "=", ownerId).execute();
   await db.updateTable("employees").set({ role_id: MULTI_ADMIN_ROLE_ID }).where("id", "=", multiId).execute();
   await db.deleteFrom("employee_permission_overrides").where("employee_id", "in", [ownerId, multiId]).execute();
+  ownerCookies = await logInCookies({ app, username: "owner" });
+  multiCookies = await logInCookies({ app, username: "multi" });
 });
 
 afterAll(async () => {
@@ -90,6 +94,19 @@ describe("two admins who each take away the other's staff.roles at the same time
       second: () => moveToWasher(ownerId),
     },
     { title: "each empties the other's role", first: () => takeRolesFrom(MULTI_ADMIN_ROLE_ID), second: () => takeRolesFrom(OWNER_ADMIN_ROLE_ID) },
+    { title: "each deactivates the other", first: () => deactivate(multiId), second: () => deactivate(ownerId) },
+    { title: "one deactivates the other before being moved to washer", first: () => deactivate(multiId), second: () => moveToWasher(ownerId) },
+    { title: "one is moved to washer before deactivating the other", first: () => moveToWasher(multiId), second: () => deactivate(ownerId) },
+    {
+      title: "one deactivates the other before the first one's role is emptied",
+      first: () => deactivate(multiId),
+      second: () => takeRolesFrom(OWNER_ADMIN_ROLE_ID),
+    },
+    {
+      title: "one empties the other's role before being deactivated",
+      first: () => takeRolesFrom(MULTI_ADMIN_ROLE_ID),
+      second: () => deactivate(ownerId),
+    },
   ])("leaves one admin when $title", async ({ first, second }) => {
     const { app, db } = seeded;
     const held = await holdAdminGuard(db);
@@ -102,16 +119,18 @@ describe("two admins who each take away the other's staff.roles at the same time
       return response;
     };
 
-    const pending = Promise.all([send(first(), ownerCookies), send(second(), multiCookies)]);
+    const firstPending = send(first(), ownerCookies);
+    const isFirstWaiting = await waitForLockWait({ db, isSettled: () => hasSettled });
+    const secondPending = send(second(), multiCookies);
     const areBothWaiting = await waitForLockWait({ db, isSettled: () => hasSettled, waiters: 2 });
     await held.commit().execute();
-    const responses = await pending;
+    const responses = await Promise.all([firstPending, secondPending]);
 
     const adminIds = await readAdminIds();
     const winnerIds = [ownerId, multiId].filter((_id, index) => responses[index]?.statusCode === 200);
     const refusals = responses.filter(({ statusCode }) => statusCode !== 200);
-    expect(areBothWaiting).toBe(true);
-    expect(responses.map(({ statusCode }) => statusCode).toSorted()).toEqual([200, 409]);
+    expect([isFirstWaiting, areBothWaiting]).toEqual([true, true]);
+    expect(responses.map(({ statusCode }) => statusCode)).toEqual([200, 409]);
     expect(refusals.map((refusal) => refusal.json())).toEqual([LAST_OWNER]);
     expect(adminIds).toEqual(winnerIds);
   });

@@ -3,8 +3,10 @@ import type { TRpcName } from "@wrs/contract/rpc/kinds";
 import type { TRpcEntry } from "./defineRpc.ts";
 import { employeeRpc } from "./employee.ts";
 import { identityRpc } from "./identity.ts";
+import { payPlanRpc } from "./payPlan.ts";
 import { roleRpc } from "./role.ts";
+import { settingRpc } from "./setting.ts";
 
 export type TRpcRegistry = Partial<Record<TRpcName, TRpcEntry>>;
 
-export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = { ...identityRpc, ...employeeRpc, ...roleRpc };
+export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = { ...identityRpc, ...employeeRpc, ...payPlanRpc, ...roleRpc, ...settingRpc };

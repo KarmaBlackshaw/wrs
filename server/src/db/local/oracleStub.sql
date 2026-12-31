@@ -21,7 +21,7 @@ create table auth.users (
   id uuid primary key,
   aud varchar(255),
   role varchar(255),
-  email varchar(255) unique,
+  email varchar(255) constraint users_email_partial_key unique,
   encrypted_password varchar(255),
   email_confirmed_at timestamptz,
   raw_app_meta_data jsonb,

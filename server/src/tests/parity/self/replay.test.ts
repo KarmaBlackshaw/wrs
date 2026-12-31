@@ -16,7 +16,7 @@ test("every call recorded from the push_ops test files gives the same answer and
   const different = runs.filter(({ recordingDifference, result }) => recordingDifference != null || result != null);
 
   expect(calls.filter(({ isNested }) => isNested)).toHaveLength(8);
-  expect(cases).toHaveLength(calls.length - exclusions.length);
+  expect(cases).toHaveLength(calls.length - exclusions.filter(({ fn }) => fn === "push_ops").length);
   expect(runs.filter(({ oldOutcome }) => oldOutcome == null)).toEqual([]);
   expect(different.map(formatCaseRun)).toEqual([]);
 });

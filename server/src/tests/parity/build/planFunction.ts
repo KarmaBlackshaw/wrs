@@ -2,6 +2,7 @@ import { readFunctionFacts } from "../oldSql/readFunctionFacts.ts";
 import type { TSignature } from "../run/types.ts";
 import type { TExclusion, TFunctionCases, TFunctionFacts, TOldObject, TParityCase } from "../types.ts";
 import { buildCases } from "./buildCases.ts";
+import { toExclusionGrounds } from "./toExclusionGrounds.ts";
 
 type TPlanFunctionOptions = {
   fn: string;
@@ -36,8 +37,11 @@ export const planFunction = (options: TPlanFunctionOptions): TFunctionPlan => {
     startedAt,
   });
 
-  const isExcluded = ({ name, recording }: TParityCase) =>
-    recording?.hasOwnTriggers === true && exclusions.some((exclusion) => exclusion.fn === fn && exclusion.caseName === name);
+  const isExcluded = ({ name, recording }: TParityCase) => {
+    const grounds = toExclusionGrounds(recording);
+
+    return exclusions.some((exclusion) => exclusion.fn === fn && exclusion.caseName === name && grounds.includes(exclusion.reasonKind));
+  };
 
   return { fn, facts, hasArguments: parameters.length > 0, hasBaseCase, recorded, cases: cases.filter((parityCase) => !isExcluded(parityCase)) };
 };
