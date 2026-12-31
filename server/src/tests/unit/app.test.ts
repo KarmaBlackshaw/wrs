@@ -68,6 +68,12 @@ const expectRawReply = (reply: string, statusLine: string) => {
 };
 
 describe("buildApp", () => {
+  test("ends a request that takes longer than two minutes to arrive", () => {
+    const app = startApp();
+
+    expect(app.server.requestTimeout).toBe(120_000);
+  });
+
   test("keeps the connection details of a dropped connection out of the log", () => {
     const pool = createPool(UNREACHABLE_DATABASE_URL);
     const lines: string[] = [];

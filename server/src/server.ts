@@ -12,9 +12,13 @@ if (problem != null) {
 
 const app = buildApp({ pool: createPool(env.DATABASE_URL), logger: true });
 
-closeWithGrace({ delay: DRAIN_MS + 2_000, logger: app.log }, async ({ err, signal }) => {
+const logFailure = (failure: unknown) => {
+  app.log.error(typeof failure === "string" ? failure : { err: failure });
+};
+
+closeWithGrace({ delay: DRAIN_MS + 2_000, logger: { error: logFailure } }, async ({ err, signal }) => {
   if (err) {
-    app.log.error(err);
+    logFailure(err);
   }
 
   app.log.info({ signal }, "server closing");

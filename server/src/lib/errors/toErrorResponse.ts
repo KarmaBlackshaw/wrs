@@ -1,9 +1,17 @@
+import { DatabaseError } from "pg";
 import { clientErrorResponse, type TErrorResponse } from "./clientErrorResponse.ts";
 import { DomainError } from "./domainError.ts";
+import { toDatabaseErrorResponse } from "./toDatabaseErrorResponse.ts";
+
+const INTERNAL_ERROR: TErrorResponse = { statusCode: 500, body: { code: "internal", message: "Something went wrong." } };
 
 export const toErrorResponse = (error: unknown): TErrorResponse => {
   if (error instanceof DomainError) {
     return { statusCode: error.statusCode, body: error.body };
+  }
+
+  if (error instanceof DatabaseError) {
+    return toDatabaseErrorResponse(error) ?? INTERNAL_ERROR;
   }
 
   if (
@@ -19,5 +27,5 @@ export const toErrorResponse = (error: unknown): TErrorResponse => {
     return clientErrorResponse(error.statusCode);
   }
 
-  return { statusCode: 500, body: { code: "internal", message: "Something went wrong." } };
+  return INTERNAL_ERROR;
 };

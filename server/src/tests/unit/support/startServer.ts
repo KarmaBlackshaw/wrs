@@ -5,9 +5,11 @@ import type { TestContext } from "vitest";
 
 const SERVER_DIR = fileURLToPath(new URL("../../../..", import.meta.url));
 
-export const startServer = ({ port, databaseUrl, onTestFinished }: { port: string; databaseUrl: string; onTestFinished: TestContext["onTestFinished"] }) => {
+type TStartServerOptions = { port: string; databaseUrl: string; onTestFinished: TestContext["onTestFinished"]; nodeArgs?: string[] };
+
+export const startServer = ({ port, databaseUrl, onTestFinished, nodeArgs = [] }: TStartServerOptions) => {
   const env = { PATH: process.env.PATH, HOST: "127.0.0.1", PORT: port, DATABASE_URL: databaseUrl };
-  const child = spawn(process.execPath, ["src/server.ts"], { cwd: SERVER_DIR, env });
+  const child = spawn(process.execPath, [...nodeArgs, "src/server.ts"], { cwd: SERVER_DIR, env });
 
   onTestFinished(() => {
     child.kill("SIGKILL");

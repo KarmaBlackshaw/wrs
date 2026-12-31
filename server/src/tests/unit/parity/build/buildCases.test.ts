@@ -1,5 +1,7 @@
+import { rpcContract } from "@wrs/contract/rpc/index";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
+import { rpcRegistry } from "../../../../rpc/index.ts";
 import { buildCases } from "../../../parity/build/buildCases.ts";
 import { casesByFunction } from "../../../parity/cases/index.ts";
 import { BASE_STATE_HASH } from "../../../parity/constants/parity.ts";
@@ -386,8 +388,11 @@ describe("buildCases", () => {
     expect(names.slice(0, 2)).toEqual(["written: twice", "written: twice 2"]);
   });
 
-  test("starts with an empty seam", () => {
-    expect(parityTarget.size).toBe(0);
-    expect(casesByFunction).toEqual({});
+  test("has a handler and cases for exactly the ported functions", () => {
+    const ported = Object.keys(rpcContract).sort();
+
+    expect(Object.keys(rpcRegistry).sort()).toEqual(ported);
+    expect([...parityTarget.keys()].sort()).toEqual(ported);
+    expect(Object.keys(casesByFunction).sort()).toEqual(ported);
   });
 });

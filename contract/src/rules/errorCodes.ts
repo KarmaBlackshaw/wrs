@@ -59,4 +59,5 @@ export const ERROR_CODES = [
   "role.duplicate_name",
   "role.builtin",
   "role.in_use",
+  "rpc.not_ported",
 ] as const;
