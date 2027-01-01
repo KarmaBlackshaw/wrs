@@ -1,34 +1,14 @@
 import { rpcContract } from "@wrs/contract/rpc/index";
-import { OWNER_ID } from "../constants/employees.ts";
-import type { TCasesByFunction, TJson, TJsonObject, TRaceCall } from "../types.ts";
+import type { TCasesByFunction, TJson, TJsonObject } from "../types.ts";
 import { AS_OWNER } from "./support/asOwner.ts";
-import { SETUP_TIME } from "./support/setupTime.ts";
-
-const toBusinessId = (n: number) => `00000000-0000-4000-a410-${String(n).padStart(12, "0")}`;
-const toCategoryId = (n: number) => `00000000-0000-4000-a420-${String(n).padStart(12, "0")}`;
-const toTagId = (n: number) => `00000000-0000-4000-a430-${String(n).padStart(12, "0")}`;
-const toReceiptId = (n: number) => `00000000-0000-4000-a440-${String(n).padStart(12, "0")}`;
-const toFileId = (n: number) => `00000000-0000-4000-a450-${String(n).padStart(12, "0")}`;
-
-const toBusinessStatement = (n: number, name: string) =>
-  `insert into public.receipt_businesses (id, created_at, updated_at, name)
-    values ('${toBusinessId(n)}', '${SETUP_TIME}', '${SETUP_TIME}', '${name}')`;
-
-const toCategoryStatement = (n: number, name: string, parent?: number) =>
-  `insert into public.receipt_categories (id, created_at, updated_at, parent_id, name)
-    values ('${toCategoryId(n)}', '${SETUP_TIME}', '${SETUP_TIME}', ${parent == null ? "null" : `'${toCategoryId(parent)}'`}, '${name}')`;
-
-const toTagStatement = (n: number, name: string) =>
-  `insert into public.receipt_tags (id, created_at, updated_at, name)
-    values ('${toTagId(n)}', '${SETUP_TIME}', '${SETUP_TIME}', '${name}')`;
-
-const toReceiptStatements = (n: number, { business, category, tags = [] }: { business?: number; category?: number; tags?: readonly number[] }) => [
-  `insert into public.receipts (id, created_at, updated_at, file_id, business_id, category_id, merchant, receipt_date, total, created_by)
-    values ('${toReceiptId(n)}', '${SETUP_TIME}', '${SETUP_TIME}', '${toFileId(n)}', ${business == null ? "null" : `'${toBusinessId(business)}'`}, ${
-      category == null ? "null" : `'${toCategoryId(category)}'`
-    }, 'Shop', '2026-01-02', 100, '${OWNER_ID}')`,
-  ...tags.map((tag) => `insert into public.receipt_tag_links (receipt_id, tag_id) values ('${toReceiptId(n)}', '${toTagId(tag)}')`),
-];
+import { toBusinessId } from "./support/toBusinessId.ts";
+import { toBusinessStatement } from "./support/toBusinessStatement.ts";
+import { toCategoryId } from "./support/toCategoryId.ts";
+import { toCategoryStatement } from "./support/toCategoryStatement.ts";
+import { toRaceCall } from "./support/toRaceCall.ts";
+import { toReceiptStatements } from "./support/toReceiptStatements.ts";
+import { toTagId } from "./support/toTagId.ts";
+import { toTagStatement } from "./support/toTagStatement.ts";
 
 const USED_OPTIONS = [
   toBusinessStatement(1, "Depot"),
@@ -140,8 +120,6 @@ const toUpdateCases = ({
   toUpdateCase("an unknown id with a good name", unknownId, { name: "Renamed" }),
   toUpdateCase("a null id with a good name", null, { name: "Renamed" }),
 ];
-
-const toRaceCall = (fn: string, args: TJsonObject): TRaceCall => ({ fn, args, ...AS_OWNER });
 
 const toCreateRaceCall = (fn: string, name: string, parent?: number) =>
   toRaceCall(fn, { body: parent == null ? { name } : { name, parentId: toCategoryId(parent) } });

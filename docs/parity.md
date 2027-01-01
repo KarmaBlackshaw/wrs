@@ -103,7 +103,7 @@ The command exits with 0 only when every function that has a handler is ported, 
 
 ## The two lists
 
-**`exemptions.ts`** names error codes that can never happen. Each entry gives the function, the code, the file and line that show why (`path:line`, and that line must exist), the reason and a hash of the old SQL. The tool only checks that the cited file and line exist and are non-empty, so a reviewer must read the line and verify that it proves the error cannot happen. An entry stops being valid when that SQL changes or when a case produces the code. The codes for login and permission (`unauthorized`, `auth.role_not_held`, `auth.role_forbidden`) cannot be on this list. One entry is on the list now: `update_employee` for `reference.not_found`.
+**`exemptions.ts`** names error codes that can never happen. Each entry gives the function, the code, the file and line that show why (`path:line`, and that line must exist), the reason and a hash of the old SQL. The tool only checks that the cited file and line exist and are non-empty, so a reviewer must read the line and verify that it proves the error cannot happen. An entry stops being valid when that SQL changes or when a case produces the code. The codes for login and permission (`unauthorized`, `auth.role_not_held`, `auth.role_forbidden`) cannot be on this list. Two entries are on the list now: `update_employee` for `reference.not_found`, and `update_receipt` for `file.type_not_allowed`.
 
 To get the hash of an entry:
 
@@ -159,7 +159,9 @@ The list has two `push_ops` calls (`own_trigger`, not yet covered) and one `crea
 
 ## Time
 
-A full run on 1 January 2027, with 33 of 163 functions ported, took 269.8 seconds with 10,048 cases (6,224 on both sides and 3,824 on the old side only) on a 12-core computer that was busy with other work. The four file and attachment functions have most of the new cases, because every permission case runs for each of the 13 record types.
+A full run on 1 January 2027, with 39 of 163 functions ported, took 261.9 seconds with 11,185 cases (7,492 on both sides and 3,693 on the old side only) on a busy 12-core computer.
+
+Another full run that day, with 33 of 163 functions ported, took 269.8 seconds with 10,048 cases (6,224 on both sides and 3,824 on the old side only) on a 12-core computer that was busy with other work. The four file and attachment functions have most of the new cases, because every permission case runs for each of the 13 record types.
 
 Another full run that day, with 29 of 163 functions ported, took 427.1 seconds with 6,580 cases (2,504 on both sides and 4,076 on the old side only) on a busy 12-core computer (load average about 40 to 60, with a build and a lint run beside it). Another full run an hour earlier took 258.9 seconds. A run the same day with 19 ported took 100.5 seconds. Earlier, two full runs on 1 January 2027 with 12 of 163 functions ported took 139 and 125 seconds on the same 12-core computer while busy (load average above 20), with 5,545 cases each (1,189 on both sides and 4,356 on the old side only). Before any function was ported, on a quieter computer, a full run took about 41 seconds for 4,629 cases.
 
