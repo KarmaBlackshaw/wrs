@@ -12,6 +12,7 @@ import { toDeliveryStatement } from "./support/toDeliveryStatement.ts";
 import { toPageQueryCases } from "./support/toPageQueryCases.ts";
 import { toRoleStatements } from "./support/toRoleStatements.ts";
 import { toSearchCases } from "./support/toSearchCases.ts";
+import { toSettingStatement } from "./support/toSettingStatement.ts";
 
 type TCaseOptions = { setup?: readonly string[]; actor?: { actorId: string; workspace: string }; now?: string };
 
@@ -80,8 +81,7 @@ const toCoverageStatements = ({ n, customer, rider = SECOND_RIDER_ID, from, unti
     values ('${toRowId("a728", n)}', '${toCustomerId(customer)}', '${rider}')`,
 ];
 
-const toLimitStatement = (value: string, from: string) =>
-  `insert into public.settings (key, value, effective_from) values ('customer.creditLimit', '${value}', '${from}')`;
+const toLimitStatement = (value: number | null, effectiveFrom: string) => toSettingStatement({ key: "customer.creditLimit", value, effectiveFrom });
 
 const toCase = (name: string, args: TJsonObject, { setup = [], actor = AS_OWNER, now = NOW }: TCaseOptions = {}) => ({
   name,
@@ -273,15 +273,15 @@ const toLimitSetup = (...settings: readonly string[]) => [...LIMIT_CUSTOMERS, ..
 
 const LIMITS = [
   { name: "no credit limit setting", setup: toLimitSetup() },
-  { name: "a credit limit setting of null", setup: toLimitSetup(toLimitStatement("null", SETUP_TIME)) },
-  { name: "a setting that starts exactly now counts", setup: toLimitSetup(toLimitStatement("1000", SETUP_TIME), toLimitStatement("2000", NOW)) },
+  { name: "a credit limit setting of null", setup: toLimitSetup(toLimitStatement(null, SETUP_TIME)) },
+  { name: "a setting that starts exactly now counts", setup: toLimitSetup(toLimitStatement(1000, SETUP_TIME), toLimitStatement(2000, NOW)) },
   {
     name: "a setting that starts one millisecond later does not count",
-    setup: toLimitSetup(toLimitStatement("1000", SETUP_TIME), toLimitStatement("2000", ONE_MS_LATER)),
+    setup: toLimitSetup(toLimitStatement(1000, SETUP_TIME), toLimitStatement(2000, ONE_MS_LATER)),
   },
-  { name: "of two past settings the newer one counts", setup: toLimitSetup(toLimitStatement("3000", SETUP_TIME), toLimitStatement("2000", DAYS_AGO_1)) },
-  { name: "a newer setting of null hides the older number", setup: toLimitSetup(toLimitStatement("3000", SETUP_TIME), toLimitStatement("null", DAYS_AGO_1)) },
-  { name: "a setting with a fraction is rounded", setup: toLimitSetup(toLimitStatement("1000.5", SETUP_TIME)) },
+  { name: "of two past settings the newer one counts", setup: toLimitSetup(toLimitStatement(3000, SETUP_TIME), toLimitStatement(2000, DAYS_AGO_1)) },
+  { name: "a newer setting of null hides the older number", setup: toLimitSetup(toLimitStatement(3000, SETUP_TIME), toLimitStatement(null, DAYS_AGO_1)) },
+  { name: "a setting with a fraction is rounded", setup: toLimitSetup(toLimitStatement(1000.5, SETUP_TIME)) },
 ];
 
 const toFilterCustomer = (n: number, changes: Omit<Parameters<typeof toCustomerStatement>[0], "n">) =>
@@ -529,9 +529,9 @@ const GET_CASES = [
   toGetCase("a third container code on neither side", { id: toCustomerId(4), setup: CONTAINERS }),
   toGetCase("a movement with a customer on both sides", { id: toCustomerId(5), setup: CONTAINERS }),
   toGetCase("the limit from a setting that starts exactly now", {
-    setup: toLimitSetup(toLimitStatement("1000", SETUP_TIME), toLimitStatement("2000", NOW)),
+    setup: toLimitSetup(toLimitStatement(1000, SETUP_TIME), toLimitStatement(2000, NOW)),
   }),
-  toGetCase("a limit of zero over the setting", { id: toCustomerId(2), setup: toLimitSetup(toLimitStatement("2000", SETUP_TIME)) }),
+  toGetCase("a limit of zero over the setting", { id: toCustomerId(2), setup: toLimitSetup(toLimitStatement(2000, SETUP_TIME)) }),
   toGetCase("an unknown customer", { id: toCustomerId(999) }),
   toGetCase("a known id in capitals", { id: toCustomerId(1).toUpperCase(), setup: FULL_CUSTOMER }),
   toGetCase("an unknown id in capitals", { id: toCustomerId(999).toUpperCase() }),
