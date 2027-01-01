@@ -159,7 +159,9 @@ The list has two `push_ops` calls (`own_trigger`, not yet covered) and one `crea
 
 ## Time
 
-A full run on 1 January 2027, with 54 of 163 functions ported, took 149.2 seconds with 12,220 cases (8,774 on both sides and 3,446 on the old side only) on a 12-core computer (load average about 8 to 13).
+A full run on 1 January 2027, with 60 of 163 functions ported, took 843.8 seconds with 13,322 cases (10,077 on both sides and 3,245 on the old side only) on a busy 12-core computer (load average about 30 to 80, with browser tests running beside it). A run an hour earlier took 534.9 seconds.
+
+Another full run that day, with 54 of 163 functions ported, took 149.2 seconds with 12,220 cases (8,774 on both sides and 3,446 on the old side only) on a 12-core computer (load average about 8 to 13).
 
 An earlier full run that day, with 47 of 163 functions ported, took 405.4 seconds with 11,751 cases (8,188 on both sides and 3,563 on the old side only) on a busy 12-core computer.
 
@@ -197,7 +199,8 @@ The first ten ported functions have 1,130 cases, 113 each on average. Half of th
 - `ctx.workspace` is set only when the request names a workspace that the employee holds. A function with `activeEmployee` access that read `app.actor().workspace` in the old SQL needs `ctx.workspace ?? ctx.actor.workspaces[0]`.
 - A deadlock or a lock timeout answers 500 from the old SQL and 503 from Node, so a race that ends that way differs.
 - The `Transaction` a handler gets has no `savepoint()` method. `push_ops` needs savepoints, so it must run them as SQL.
-- The database accepts any container code, and a recorded call in `sync.test.sql` has one that is neither `round` nor `slim`. A response with a product or a container type uses `storedProductSchema` or `storedContainerTypeSchema`. The arguments stay limited to the two codes.
+- The database accepts any container code, and a recorded call in `sync.test.sql` has one that is neither `round` nor `slim`. A response with a product or a container type uses `storedProductSchema` or `storedContainerTypeSchema`. A movement, a holding or a count uses `storedContainerMovementSchema`, `storedHoldingSchema` or `storedContainerCountSchema`. The arguments stay limited to the two codes.
+- Who holds how many containers comes from `containerHoldings(asOf?)` in `server/src/domain/container/`. Use it as a subquery, join people to it or filter it. Do not use `arrival`, `departure` or `side` as names in `asOf`. `stationHoldings()` gives one row for each container type. Write a movement with `insertMovement`, after `lockContainerType` in its own statement, and lock several types in the order of their code. `insertMovement` takes only `station` and `external` today, so the port that first moves containers to or from a rider or customer extends it.
 - The price of a product at a moment is `priceAt` in `server/src/domain/product/`. It can be used inside a larger select. A time in a JSON list goes through `isoText` in `server/src/lib/dates/`.
 - The price for a customer and a quantity is `priceFor` in `server/src/domain/pricing/`. It can be used inside a larger select; give `productId` with its table name, and do not use `special`, `buyer`, `tier`, `applied`, `base` or `current` as the alias of that table. It answers null when there is no price. The phone uses `contract/src/rules/priceFor.ts`, and `server/src/tests/db/domain/pricing/priceFor.test.ts` keeps the two equal: add an example there when either changes.
 - Some old functions check their input one field at a time and look rows up in between, so a bad later field must not hide a missing row. Their server entry takes `body` as `z.unknown()` and reads each part with `toBodyReader` in `server/src/lib/validation/`, as `create_receipt` does. A field that is added to the contract later must also be added to one of those parts.

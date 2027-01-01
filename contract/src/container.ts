@@ -37,6 +37,8 @@ export const containerMovementSchema = z.object({
   updatedAt: isoDateTimeSchema,
 });
 
+export const storedContainerMovementSchema = containerMovementSchema.extend({ containerType: z.string() });
+
 export const movementListQuerySchema = pageQuerySchema.extend({
   ...dateRangeQuerySchema.shape,
   type: movementTypeSchema.optional(),
@@ -61,6 +63,8 @@ export const holdingSchema = z.object({
   empty: z.number().int(),
 });
 
+export const storedHoldingSchema = holdingSchema.extend({ containerType: z.string() });
+
 export const holdingListQuerySchema = pageQuerySchema.extend({
   locationKind: locationKindSchema.optional(),
   containerType: containerTypeCodeSchema.optional(),
@@ -82,6 +86,8 @@ export const containerCountSchema = z.object({
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
 });
+
+export const storedContainerCountSchema = containerCountSchema.extend({ containerType: z.string() });
 
 export const containerCountListQuerySchema = pageQuerySchema.merge(dateRangeQuerySchema);
 
