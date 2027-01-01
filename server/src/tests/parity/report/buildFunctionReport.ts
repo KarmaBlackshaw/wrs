@@ -4,11 +4,12 @@ import { formatCount } from "./formatCount.ts";
 import { formatDifference } from "./formatDifference.ts";
 import { isCountedRun } from "./isCountedRun.ts";
 import { readProducedCodes } from "./readProducedCodes.ts";
+import { readSchemaProblems } from "./readSchemaProblems.ts";
 import { readUndecidedPermissions } from "./readUndecidedPermissions.ts";
 import { readUnreachedMessages } from "./readUnreachedMessages.ts";
 import { toCaseResult } from "./toCaseResult.ts";
 
-type TFunctionReportInput = { evidence: TFunctionEvidence } & Pick<TParityReport, "exemptions" | "exclusions">;
+type TFunctionReportInput = { evidence: TFunctionEvidence } & Pick<TParityReport, "exemptions" | "exclusions" | "ignoredKeys">;
 
 const MIN_CASES = 5;
 
@@ -18,8 +19,8 @@ const countVerdicts = (results: readonly TCaseResult[]) => ({
   unhandled: results.filter(({ verdict }) => verdict === "unhandled").length,
 });
 
-export const buildFunctionReport = ({ evidence, exemptions, exclusions }: TFunctionReportInput): TFunctionReport => {
-  const { fn, hasHandler, hasSchema, schemaProblems = [], hasBaseCase, runs, races, requiredCodes, isLocking } = evidence;
+export const buildFunctionReport = ({ evidence, exemptions, exclusions, ignoredKeys }: TFunctionReportInput): TFunctionReport => {
+  const { fn, hasHandler, schema, hasArguments, hasBaseCase, runs, races, requiredCodes, isLocking } = evidence;
   const { unreadableSites, unreadablePermissions } = evidence;
   const results = runs.map((run) => toCaseResult({ run, hasHandler })).filter((result) => result != null);
   const ofSource = (source: TCaseSource) => results.filter(({ parityCase }) => parityCase.source === source);
@@ -40,9 +41,12 @@ export const buildFunctionReport = ({ evidence, exemptions, exclusions }: TFunct
   const unreachedMessages = hasHandler ? readUnreachedMessages(evidence) : [];
   const undecidedPermissions = hasHandler ? readUndecidedPermissions(evidence) : [];
 
+  const validIgnoredKeys = ignoredKeys.filter((entry) => entry.fn === fn && entry.problem == null);
+  const schemaProblems = schema ? readSchemaProblems({ schema, hasArguments, runs, ignoredKeys: validIgnoredKeys }) : [];
+
   const checks = [
     { isMet: hasHandler, reason: `no handler (${formatCount(oldSideRuns.length, "case")} ran on the old side)` },
-    { isMet: hasSchema, reason: "no schema" },
+    { isMet: schema != null, reason: "no schema" },
     ...schemaProblems.map((reason) => ({ isMet: false, reason })),
     { isMet: hasBaseCase, reason: "no base case" },
     { isMet: failed === 0, reason: `${formatCount(failed, "case")} failed` },

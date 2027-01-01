@@ -8,6 +8,7 @@ export const toReport = ({ evidence, ...input }: { evidence?: Partial<TFunctionE
     drift: [],
     exemptions: [],
     exclusions: [],
+    ignoredKeys: [],
     hasProofFile: () => true,
     isFullRun: true,
     seconds: 1.25,

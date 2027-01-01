@@ -1,5 +1,6 @@
 import type { TCasesByFunction } from "../types.ts";
 import { attachmentCases } from "./attachment.ts";
+import { consumableCases } from "./consumable.ts";
 import { containerCases } from "./container.ts";
 import { containerTypeCases } from "./containerType.ts";
 import { customerCases } from "./customer.ts";
@@ -14,9 +15,11 @@ import { receiptCases } from "./receipt.ts";
 import { receiptOptionCases } from "./receiptOption.ts";
 import { roleCases } from "./role.ts";
 import { settingCases } from "./setting.ts";
+import { stockEntryCases } from "./stockEntry.ts";
 
 export const casesByFunction: TCasesByFunction = {
   ...attachmentCases,
+  ...consumableCases,
   ...containerCases,
   ...containerTypeCases,
   ...customerCases,
@@ -31,4 +34,5 @@ export const casesByFunction: TCasesByFunction = {
   ...receiptOptionCases,
   ...roleCases,
   ...settingCases,
+  ...stockEntryCases,
 };

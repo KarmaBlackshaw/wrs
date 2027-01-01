@@ -3,7 +3,6 @@ import { toExclusionGrounds } from "../build/toExclusionGrounds.ts";
 import { raceFunctions } from "../run/raceFunctions.ts";
 import { runCases } from "../run/runCases.ts";
 import type { TCasesByFunction, TFunctionEvidence, TParityTarget, TState, TTemplates } from "../types.ts";
-import { readSchemaProblems } from "./readSchemaProblems.ts";
 
 type TReadEvidenceOptions = {
   serverUrl: string;
@@ -38,14 +37,13 @@ export const readEvidence = async ({ plans, startedAt, ...shared }: TReadEvidenc
 
   const functions = plans.map(({ fn, facts, hasArguments, hasBaseCase, recorded }): TFunctionEvidence => {
     const ownRuns = runs.filter(({ parityCase }) => parityCase.fn === fn);
-    const schema = casesByFunction[fn]?.args;
 
     return {
       ...facts,
       fn,
       hasHandler: target.has(fn),
-      hasSchema: schema != null,
-      schemaProblems: schema ? readSchemaProblems({ schema, hasArguments, runs: ownRuns }) : [],
+      schema: casesByFunction[fn]?.args,
+      hasArguments,
       hasBaseCase,
       runs: ownRuns,
       recorded: recorded.map(({ name, recording }) => ({ name, grounds: toExclusionGrounds(recording) })),

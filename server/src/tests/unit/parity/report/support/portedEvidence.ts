@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { TFunctionEvidence } from "../../../../parity/types.ts";
 import { toError } from "./toError.ts";
 import { toRun } from "./toRun.ts";
@@ -12,7 +13,8 @@ export const portedEvidence: TFunctionEvidence = {
   isLocking: true,
   closureHash: "h1",
   hasHandler: true,
-  hasSchema: true,
+  schema: z.object({ name: z.string(), amount: z.int() }).partial(),
+  hasArguments: false,
   hasBaseCase: true,
   runs: [
     ...[1, 2, 3].map((n) => toRun({ name: `recorded ${n}` })),
