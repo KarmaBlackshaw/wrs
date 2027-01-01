@@ -78,6 +78,7 @@ describe("detectMime HEIC brand lists", () => {
     ["major mif1 with heic", "mif1", ["mif1", "heic"]],
     ["major mif1 with miaf only", "mif1", ["miaf"]],
     ["major msf1 with hevc", "msf1", ["hevc"]],
+    ["major msf1 with miaf only", "msf1", ["miaf"]],
   ])("%s is image/heic", (_name, major, compatible) => {
     expect(detectMime(toFtypHead({ major, compatible }))).toBe("image/heic");
   });

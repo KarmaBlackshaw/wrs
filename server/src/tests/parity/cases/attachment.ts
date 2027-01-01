@@ -82,8 +82,8 @@ const toListedAttachmentRows = (rows: { id: string; recordType: TAttachmentRecor
 const SAME_TIME_SETUP = [
   ...TWO_SUPPLIER_SETUP,
   ...toListedAttachmentRows([
-    { id: SECOND_ATTACHMENT_ID, recordType: "supplier", recordId: RECORD_ID, fileId: SECOND_FILE_ID },
-    { id: ATTACHMENT_ID, recordType: "supplier", recordId: RECORD_ID, fileId: FILE_ID },
+    { id: SECOND_ATTACHMENT_ID, recordType: "supplier", recordId: RECORD_ID, fileId: FILE_ID },
+    { id: ATTACHMENT_ID, recordType: "supplier", recordId: RECORD_ID, fileId: SECOND_FILE_ID },
   ]),
 ];
 

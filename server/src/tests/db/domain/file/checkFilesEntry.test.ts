@@ -10,6 +10,7 @@ import { ENV_PROBLEM_HEADING } from "../../../../constants/env.ts";
 import type { TDatabase } from "../../../../db/createDb.ts";
 import { toFilePath } from "../../../../domain/file/toFilePath.ts";
 import { makeFilesDir } from "../../../unit/support/makeFilesDir.ts";
+import { deleteFileRows } from "../../support/deleteFileRows.ts";
 import { insertFileObject } from "../../support/insertFileObject.ts";
 import { openSeededDb } from "../../support/openSeededDb.ts";
 
@@ -68,6 +69,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   filesDir = await makeFilesDir();
+  await deleteFileRows(seeded.db);
   await seeded.db.deleteFrom("file_objects").execute();
   await seeded.db.insertInto("file_objects").values(seededObjects).execute();
 });

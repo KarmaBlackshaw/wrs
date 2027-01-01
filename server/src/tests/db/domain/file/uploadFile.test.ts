@@ -185,6 +185,39 @@ describe("uploadFile stores", () => {
     await expectNothingStored();
   });
 
+  test("an employee turned inactive while the body arrives is refused with sessionExpired and nothing is stored", async () => {
+    onTestFinished(async () => {
+      await setActive({ db: seeded.db, employeeId: cashierId, isActive: true });
+    });
+
+    async function* source() {
+      yield PNG_BYTES;
+      await setActive({ db: seeded.db, employeeId: cashierId, isActive: false });
+    }
+
+    await expect(upload({ source: source(), employeeId: cashierId })).rejects.toMatchObject({ statusCode: 401, body: { code: "unauthorized" } });
+
+    await expectNothingStored();
+  });
+
+  test("the row's created_at is the database time of the upload", async () => {
+    const readNow = async () => {
+      const { rows } = await sql<{ at: string }>`select now()::timestamptz(3)::text as at`.execute(seeded.db);
+
+      return rows[0]?.at;
+    };
+
+    const before = await readNow();
+    await upload({ source: toSource(PNG_BYTES) });
+    const after = await readNow();
+
+    const { rows } = await sql<{ isBetween: boolean }>`
+      select created_at between ${before}::timestamptz and ${after}::timestamptz as "isBetween" from file_objects where id = ${ID}
+    `.execute(seeded.db);
+
+    expect(rows).toEqual([{ isBetween: true }]);
+  });
+
   test("an inactive employee is refused with sessionExpired and the source is not read", async () => {
     await setActive({ db: seeded.db, employeeId: cashierId, isActive: false });
 
@@ -272,6 +305,8 @@ describe("uploadFile crash points", () => {
     const held = await holdAdvisoryKey({ db, key: INSERT_GATE_KEY });
     const pending = startTracked(() => upload({ source: toSource(PNG_BYTES) }));
 
+    const vanished = expect(pending.result).rejects.toMatchObject({ code: "ENOENT" });
+
     try {
       const isWaiting = await waitForLockWait({ db, isSettled: pending.isSettled });
       const [partName] = await listTree(join(filesDir, TEMP_DIR));
@@ -283,7 +318,7 @@ describe("uploadFile crash points", () => {
       await held.commit().execute();
     }
 
-    await expect(pending.result).rejects.toMatchObject({ code: "ENOENT" });
+    await vanished;
 
     const rows = await readRows();
     const files = await listTree(filesDir);
@@ -335,11 +370,12 @@ describe("uploadFile two uploads of one id", () => {
 
   test("A14-a first commits, second gets the unique violation only after that commit", async () => {
     const { held, first, second } = await startBoth();
+    const duplicate = expect(second.result).rejects.toMatchObject({ code: "23505" });
 
     await held.commit().execute();
 
     await first.result;
-    await expect(second.result).rejects.toMatchObject({ code: "23505" });
+    await duplicate;
 
     const rows = await readRows();
 
@@ -351,10 +387,11 @@ describe("uploadFile two uploads of one id", () => {
   test("A14-b first fails, second succeeds and stores its own content", async () => {
     await addCommitFailureOnce(seeded.db);
     const { held, first, second } = await startBoth();
+    const failedCommit = expect(first.result).rejects.toThrow("planted commit failure");
 
     await held.commit().execute();
 
-    await expect(first.result).rejects.toThrow("planted commit failure");
+    await failedCommit;
     await second.result;
 
     const rows = await readRows();
@@ -371,10 +408,12 @@ describe("uploadFile two uploads of one id", () => {
     const pid = await readFileLockPid({ db, id: ID });
 
     expect(pid).toBeDefined();
+    const lostConnection = expect(first.result).rejects.toSatisfy(isLostConnection);
+
     await sql`select pg_terminate_backend(${pid})`.execute(db);
     await held.commit().execute();
 
-    await expect(first.result).rejects.toSatisfy(isLostConnection);
+    await lostConnection;
     await second.result;
 
     const rows = await readRows();

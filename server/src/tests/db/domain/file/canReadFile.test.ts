@@ -1,11 +1,15 @@
 import { sql, type RawBuilder } from "kysely";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { canReadFile } from "../../../../domain/file/canReadFile.ts";
+import { BUILTIN_ROLE_IDS } from "../../support/builtinRoleIds.ts";
 import { insertFile } from "../../support/insertFile.ts";
 import { insertFileObject } from "../../support/insertFileObject.ts";
+import { keepRolePermissions } from "../../support/keepRolePermissions.ts";
 import { openSeededDb } from "../../support/openSeededDb.ts";
 import { readEmployeeId } from "../../support/readEmployeeId.ts";
+import { resetRolePermissions } from "../../support/resetRolePermissions.ts";
 import { runHandler } from "../../support/runHandler.ts";
+import { toPermissionsWithout } from "../../support/toPermissionsWithout.ts";
 
 type TAttachOptions = { fileId: string; recordType: string; recordId: string; createdBy: string; isRemoved?: boolean };
 
@@ -68,6 +72,46 @@ const attach = async ({ fileId, recordType, recordId, createdBy, isRemoved = fal
     })
     .execute();
 };
+
+const EXACT_LINES = [
+  {
+    line: 2,
+    code: "expenses.view" as const,
+    plantFile: async (fileId: string) => {
+      await registerFile({ id: fileId });
+      await plant(insertExpense({ id: toId(302), fileId }));
+    },
+  },
+  {
+    line: 3,
+    code: "payroll.view" as const,
+    plantFile: async (fileId: string) => {
+      await registerFile({ id: fileId });
+      await plant(insertLoan({ id: toId(303), employeeId: riderId, fileId }));
+    },
+  },
+  {
+    line: 4,
+    code: "inventory.view" as const,
+    plantFile: async (fileId: string) => {
+      await registerFile({ id: fileId });
+      await plant(insertLabTest({ id: toId(304), fileId }));
+    },
+  },
+  {
+    line: 5,
+    code: "receipts.view" as const,
+    plantFile: async (fileId: string) => {
+      await registerFile({ id: fileId });
+      await plant(insertReceipt(fileId));
+    },
+  },
+  {
+    line: 6,
+    code: "receipts.manage" as const,
+    plantFile: (fileId: string) => insertFileObject({ db: seeded.db, id: fileId, uploadedBy: riderId }),
+  },
+];
 
 beforeAll(async () => {
   seeded = await openSeededDb();
@@ -244,6 +288,32 @@ describe("canReadFile", () => {
     const result = await readFile({ actorId: cashierId, id: fileId, uploadedBy: cashierId });
 
     expect(result).toBe(true);
+  });
+
+  test.each(EXACT_LINES)("file line $line needs exactly $code", async ({ line, code, plantFile }) => {
+    const fileId = toId(310 + line);
+    const roleId = BUILTIN_ROLE_IDS.washer;
+    await plantFile(fileId);
+    await keepRolePermissions({ db: seeded.db, roleId });
+
+    await resetRolePermissions({ db: seeded.db, roleId, permissions: [code] });
+    const onlyResult = await readFile({ actorId: washerId, id: fileId });
+
+    await resetRolePermissions({ db: seeded.db, roleId, permissions: toPermissionsWithout(code) });
+    const withoutResult = await readFile({ actorId: washerId, id: fileId });
+
+    expect(onlyResult).toBe(true);
+    expect(withoutResult).toBe(false);
+  });
+
+  test("a file with no uploader is refused to an employee with no permissions", async () => {
+    const fileId = toId(115);
+    await insertFileObject({ db: seeded.db, id: fileId });
+    await insertFile({ db: seeded.db, id: fileId, uploadedBy: riderId });
+
+    const result = await readFile({ actorId: helperId, id: fileId, uploadedBy: null });
+
+    expect(result).toBe(false);
   });
 
   test("an unknown file is refused", async () => {

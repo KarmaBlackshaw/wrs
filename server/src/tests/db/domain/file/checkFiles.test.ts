@@ -15,6 +15,7 @@ import { makeFilesDir } from "../../../unit/support/makeFilesDir.ts";
 import { PNG_BYTES } from "../../../unit/support/sampleBytes.ts";
 import { toSource } from "../../../unit/support/toSource.ts";
 import { addCommitGate } from "../../support/addCommitGate.ts";
+import { deleteFileRows } from "../../support/deleteFileRows.ts";
 import { holdAdvisoryKey } from "../../support/holdAdvisoryKey.ts";
 import { holdTransaction } from "../../support/holdTransaction.ts";
 import { insertFile } from "../../support/insertFile.ts";
@@ -29,8 +30,6 @@ const NOW = new Date("2030-06-15T12:00:00.000Z");
 const DAY = 86_400_000;
 
 const COMMIT_GATE_KEY = 7301;
-
-const FILE_RECORD_NAME = "checkFiles.test.png";
 
 const LOCKED_REASON = "The file is locked by an upload. Run the command again.";
 
@@ -68,7 +67,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   filesDir = await makeFilesDir();
-  await seeded.db.deleteFrom("files").where("original_name", "=", FILE_RECORD_NAME).execute();
+  await deleteFileRows(seeded.db);
   await seeded.db.deleteFrom("file_objects").execute();
 });
 
@@ -90,7 +89,7 @@ const putFile = async ({ filesDir: dir, id, ageMs, size = 1 }: TPutFileOptions) 
 
 const putRegisteredFile = async ({ id, size }: { id: string; size: number }) => {
   await insertFileObject({ db: seeded.db, id, size });
-  await insertFile({ db: seeded.db, id, uploadedBy: ownerId, originalName: FILE_RECORD_NAME, size });
+  await insertFile({ db: seeded.db, id, uploadedBy: ownerId, size });
 };
 
 const putKeptUpload = async () => {
@@ -344,6 +343,23 @@ describe("checkFiles", () => {
     expect(report.removed).toEqual([second]);
     expect(existsSync(firstPath)).toBe(true);
     expect(existsSync(secondPath)).toBe(false);
+    expect(toFilesExitCode(report)).toBe(1);
+  });
+
+  test.skipIf(process.platform === "win32")("a file that cannot be read goes into failed, is not listed as missing and the run goes on", async () => {
+    await putKeptUpload();
+    const unreadable = toId(1, "3b");
+    const free = toId(2, "c4");
+    await insertFileObject({ db: seeded.db, id: unreadable, size: 1 });
+    await writeFile(join(filesDir, "3b"), "a file where the id folder should be");
+    const freePath = await putFile({ filesDir, id: free, ageMs: 2 * DAY });
+
+    const report = await check({ shouldRemove: true });
+
+    expect(report.failed).toEqual([{ id: unreadable, reason: expect.stringContaining("ENOTDIR") }]);
+    expect(report.rowsWithoutFile).toEqual([]);
+    expect(report.removed).toEqual([free]);
+    expect(existsSync(freePath)).toBe(false);
     expect(toFilesExitCode(report)).toBe(1);
   });
 

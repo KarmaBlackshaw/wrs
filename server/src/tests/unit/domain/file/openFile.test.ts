@@ -13,6 +13,8 @@ const ID = "7a1e0c52-0b0d-4c1e-9d3a-5f0000000001";
 
 const handles = vi.hoisted((): FileHandle[] => []);
 
+const disk = vi.hoisted(() => ({ isStatFailing: false }));
+
 vi.mock("../../../../db/runInTransaction.ts", () => ({
   runInTransaction: async () => ({ id: "7a1e0c52-0b0d-4c1e-9d3a-5f0000000001", mime: "image/png", size: 1, uploaded_by: null }),
 }));
@@ -24,7 +26,11 @@ vi.mock("node:fs/promises", async (importOriginal) => {
     ...actual,
     open: async (path: string, flags: string) => {
       const handle = await actual.open(path, flags);
-      vi.spyOn(handle, "stat").mockRejectedValue(Object.assign(new Error("i/o error"), { code: "EIO" }));
+
+      if (disk.isStatFailing) {
+        vi.spyOn(handle, "stat").mockRejectedValue(Object.assign(new Error("i/o error"), { code: "EIO" }));
+      }
+
       handles.push(handle);
 
       return handle;
@@ -32,18 +38,35 @@ vi.mock("node:fs/promises", async (importOriginal) => {
   };
 });
 
-describe("openFile when stat rejects", () => {
-  test("closes the handle and rethrows", async () => {
-    const filesDir = await makeTempDir();
-    const path = toFilePath(filesDir, ID);
-    await mkdir(dirname(path), { recursive: true });
-    await writeFile(path, "x");
-    const db = createDb(createPool(UNREACHABLE_DATABASE_URL));
-    onTestFinished(() => db.destroy());
+const openStored = async (content: string) => {
+  handles.length = 0;
+  const filesDir = await makeTempDir();
+  const path = toFilePath(filesDir, ID);
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, content);
+  const db = createDb(createPool(UNREACHABLE_DATABASE_URL));
+  onTestFinished(() => db.destroy());
 
-    const opening = openFile({ db, filesDir, employeeId: ID, id: ID, log: { error: vi.fn() } });
+  return openFile({ db, filesDir, employeeId: ID, id: ID, log: { error: vi.fn() } });
+};
+
+describe("openFile closes the handle it does not stream", () => {
+  test("when stat rejects, and rethrows", async () => {
+    disk.isStatFailing = true;
+
+    const opening = openStored("x");
 
     await expect(opening).rejects.toMatchObject({ code: "EIO" });
+    expect(handles).toHaveLength(1);
+    expect(handles[0]?.fd).toBe(-1);
+  });
+
+  test("when the size on disk differs from the row", async () => {
+    disk.isStatFailing = false;
+
+    const opening = openStored("xx");
+
+    await expect(opening).rejects.toMatchObject({ statusCode: 404 });
     expect(handles).toHaveLength(1);
     expect(handles[0]?.fd).toBe(-1);
   });

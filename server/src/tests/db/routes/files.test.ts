@@ -326,6 +326,19 @@ describe("POST /api/files/:id statuses and bytes", () => {
     expect(row).toMatchObject({ mime: "image/png" });
   });
 
+  test("a deleted upload id takes other bytes, and they are what opens", async () => {
+    const id = toId(51);
+
+    const first = await upload({ id, bytes: PNG_BYTES });
+    const deleted = await call({ method: "DELETE", id, cookies: ownerCookies });
+    const second = await upload({ id, bytes: PDF_BYTES, contentType: "application/pdf" });
+    const downloaded = await call({ method: "GET", id, cookies: ownerCookies });
+
+    expect([first.status, deleted.status, second.status, downloaded.status]).toEqual([204, 204, 204, 200]);
+    expect(downloaded.headers["content-type"]).toBe("application/pdf");
+    expect(downloaded.body.equals(PDF_BYTES)).toBe(true);
+  });
+
   test("no cookie, an ended session, and an inactive employee are 401 and nothing is written", async () => {
     const { app, db } = opened;
     const [noCookieId, endedId, inactiveId] = [toId(60), toId(61), toId(62)];

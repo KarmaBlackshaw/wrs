@@ -32,7 +32,9 @@ const PAST_REQUEST_LIMIT_MS = 130_000;
 
 const ONE_MIB = 1024 * 1024;
 
-const CUT_METHODS = ["GET", "DELETE"] as const;
+const REST_MIB = 32;
+
+const CUT_METHODS = ["GET", "DELETE", "POST"] as const;
 
 const INVALID_REQUEST = { code: "validation", message: "The request is invalid." };
 
@@ -83,13 +85,15 @@ const openClient = async (port: number) => {
 
   await once(socket, "connect");
 
-  const readReply = async () => {
-    while (!isClosed && !isReplyComplete(received.join(""))) {
+  const readUntil = async (isEnough: (reply: string) => boolean) => {
+    while (!isClosed && !isEnough(received.join(""))) {
       await setImmediate();
     }
 
     return received.join("");
   };
+
+  const readReply = () => readUntil(isReplyComplete);
 
   const waitForClose = async () => {
     while (!isClosed) {
@@ -97,7 +101,7 @@ const openClient = async (port: number) => {
     }
   };
 
-  return { socket, readReply, waitForClose };
+  return { socket, readReply, readUntil, waitForClose };
 };
 
 const useFakeTimers = () => {
@@ -347,7 +351,35 @@ describe("time limits of the real app with a faked setTimeout", () => {
     await expect(own.app.close()).resolves.toBeUndefined();
   });
 
-  test.each(CUT_METHODS)("only POST /api/files/:id lifts the timer: %s with an unfinished body is cut with 408", async (method) => {
+  test("after an early answer the server reads the rest of the body, so the client can finish sending it", async () => {
+    const own = await startOwnApp();
+    const cookies = await logInCookies({ app: own.app, username: "owner" });
+    const { socket, readReply, readUntil } = await openClient(own.port);
+    const headers = { cookie: toCookieHeader(cookies), "content-type": "image/png", "transfer-encoding": "chunked" };
+    const frame = toChunkFrame(Buffer.alloc(ONE_MIB, 0x2a));
+
+    socket.on("error", () => {});
+    socket.write(toRequestHead({ method: "POST", path: `/api/files/${toId(14)}`, headers }));
+
+    for (let sent = 0; sent <= MAX_FILE_BYTES; sent += ONE_MIB) {
+      const isFlushed = socket.write(frame);
+
+      if (!isFlushed) {
+        await once(socket, "drain");
+      }
+    }
+
+    const reply = await readReply();
+    const rest = Buffer.concat([...Array.from({ length: REST_MIB }, () => frame), Buffer.from("0\r\n\r\n")]);
+    socket.write(rest);
+    socket.write(toRequestHead({ method: "GET", path: "/api/health", headers: {} }));
+    const replies = await readUntil((text) => text.includes("HTTP/1.1 200"));
+
+    expect(reply.startsWith("HTTP/1.1 422")).toBe(true);
+    expect(replies).toContain("HTTP/1.1 200");
+  });
+
+  test.each(CUT_METHODS)("the timer is not lifted before the session check: %s with an unfinished body is cut with 408", async (method) => {
     const own = await startOwnApp();
     own.pool.options.max = 1;
     const cookies = await logInCookies({ app: own.app, username: "owner" });
