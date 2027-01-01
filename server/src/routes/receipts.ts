@@ -48,6 +48,10 @@ export const receiptRoutes: FastifyPluginAsync<TReceiptRouteOptions> = async (ap
       },
     });
 
+    if (signal.aborted) {
+      return undefined;
+    }
+
     const image = await readScanImage({ filesDir, id: photo.id, size: photo.size, log: request.log });
     const fields = await readScanFields({ readReceipt: reader, image, mime, signal, log: request.log });
 

@@ -129,6 +129,14 @@ const openOtherApp = async (reader?: TReceiptReader) => {
 
 const readErrorLines = () => lines.filter((line) => line.includes('"level":50'));
 
+const readHandlePrototype = async (fileId: string) => {
+  const handle = await open(toFilePath(opened.filesDir, fileId));
+  const prototype: FileHandle = Object.getPrototypeOf(handle);
+  await handle.close();
+
+  return prototype;
+};
+
 beforeAll(async () => {
   fake = await startFakeGemini();
 
@@ -397,15 +405,35 @@ describe("who may scan which file", () => {
 
   test("a file above 10 MB is 422 without reading it", async () => {
     const fileId = await plantPhoto({ bytes: new Uint8Array(MAX_FILE_BYTES + 1) });
-    const handle = await open(toFilePath(opened.filesDir, fileId));
-    const prototype: FileHandle = Object.getPrototypeOf(handle);
-    await handle.close();
-    const readBytes = vi.spyOn(prototype, "readFile");
+    const readBytes = vi.spyOn(await readHandlePrototype(fileId), "readFile");
     onTestFinished(() => readBytes.mockRestore());
 
     await expectRefused({ fileId }, 422, { code: "file.too_large", message: "The file is larger than 10 MB." });
 
     expect(readBytes).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    { name: "a good scan", size: JPEG_BYTES.length, status: 200 },
+    { name: "a file above 10 MB", size: MAX_FILE_BYTES + 1, status: 422 },
+  ])("the file handle is closed after $name", async ({ size, status }) => {
+    const fileId = await plantPhoto({ bytes: new Uint8Array(size) });
+    const prototype = await readHandlePrototype(fileId);
+    const statHandle = vi.spyOn(prototype, "stat");
+    onTestFinished(() => statHandle.mockRestore());
+
+    const response = await scan({ fileId });
+
+    expect(response.status).toBe(status);
+    expect(statHandle.mock.contexts).toEqual([expect.objectContaining({ fd: -1 })]);
+  });
+
+  test("an id in capitals is scanned", async () => {
+    const fileId = await plantPhoto();
+
+    const response = await scan({ fileId: fileId.toUpperCase() });
+
+    expect(response).toEqual({ status: 200, body: SCANNED });
   });
 
   test("a file of 10 MB is scanned", async () => {
@@ -486,6 +514,37 @@ describe("while Google is answering", () => {
     expect(answers).toEqual(Array.from({ length: HANGING_SCANS }, () => ({ status: 200, body: SCANNED })));
   });
 
+  test("the database connection is free while the photo is read", async () => {
+    const fileId = await plantPhoto();
+    fake.answerWith(toFields(FIELDS));
+    let release = () => {};
+
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+
+    const readBytes = vi.spyOn(await readHandlePrototype(fileId), "readFile").mockImplementationOnce(async function (this: FileHandle) {
+      await gate;
+
+      return this.readFile();
+    });
+
+    onTestFinished(() => {
+      release();
+      readBytes.mockRestore();
+    });
+
+    const scanned = scan({ fileId });
+    await vi.waitFor(() => expect(readBytes).toHaveBeenCalled(), { timeout: PROMPT_LIMIT_MS });
+
+    expect(opened.pool.totalCount).toBeGreaterThan(0);
+    expect(opened.pool.idleCount).toBe(opened.pool.totalCount);
+
+    release();
+    const response = await scanned;
+    expect(response).toEqual({ status: 200, body: SCANNED });
+  });
+
   test("a client that leaves closes the call to Google, and no error is logged", async () => {
     const fileId = await plantPhoto();
     const leave = await startScan(fileId);
@@ -498,9 +557,11 @@ describe("while Google is answering", () => {
     expect(readErrorLines()).toEqual([]);
   });
 
-  test("a client that leaves during the database part prevents the call", async () => {
+  test("a client that leaves during the database part prevents the read and the call", async () => {
     const fileId = await plantPhoto();
     fake.answerWith(toFields(FIELDS));
+    const readBytes = vi.spyOn(await readHandlePrototype(fileId), "readFile");
+    onTestFinished(() => readBytes.mockRestore());
     const held = await holdTransaction(opened.db);
     await sql`lock table files in access exclusive mode`.execute(held);
     const leave = await startScan(fileId);
@@ -512,6 +573,7 @@ describe("while Google is answering", () => {
     const later = await scan({ fileId });
 
     expect(later.status).toBe(200);
+    expect(readBytes).toHaveBeenCalledTimes(1);
     expect(fake.requests).toHaveLength(1);
     expect(readErrorLines()).toEqual([]);
   });
