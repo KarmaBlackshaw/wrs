@@ -8,6 +8,7 @@ import { fileRpc } from "./file.ts";
 import { identityRpc } from "./identity.ts";
 import { payPlanRpc } from "./payPlan.ts";
 import { productRpc } from "./product.ts";
+import { receiptRpc } from "./receipt.ts";
 import { receiptOptionRpc } from "./receiptOption.ts";
 import { roleRpc } from "./role.ts";
 import { settingRpc } from "./setting.ts";
@@ -22,6 +23,7 @@ export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
   ...identityRpc,
   ...payPlanRpc,
   ...productRpc,
+  ...receiptRpc,
   ...receiptOptionRpc,
   ...roleRpc,
   ...settingRpc,
