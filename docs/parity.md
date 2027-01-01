@@ -167,7 +167,7 @@ Three entries are on the list now: `create_consumable` for `body.extra`, `update
 
 ## Time
 
-@@FULLRUN@@
+A full run on 1 January 2027, with 66 of 163 functions ported, took 613.8 seconds with 14,402 cases (11,347 on both sides and 3,055 on the old side only) on a busy 12-core computer (load average about 45 to 80).
 
 Another full run that day, with 61 of 163 functions ported, took 395.3 seconds with 13,423 cases (10,192 on both sides and 3,231 on the old side only) on a busy 12-core computer (load average about 30 to 40).
 
@@ -183,7 +183,7 @@ Another full run that day, with 33 of 163 functions ported, took 269.8 seconds w
 
 Another full run that day, with 29 of 163 functions ported, took 427.1 seconds with 6,580 cases (2,504 on both sides and 4,076 on the old side only) on a busy 12-core computer (load average about 40 to 60, with a build and a lint run beside it). Another full run an hour earlier took 258.9 seconds. A run the same day with 19 ported took 100.5 seconds. Earlier, two full runs on 1 January 2027 with 12 of 163 functions ported took 139 and 125 seconds on the same 12-core computer while busy (load average above 20), with 5,545 cases each (1,189 on both sides and 4,356 on the old side only). Before any function was ported, on a quieter computer, a full run took about 41 seconds for 4,629 cases.
 
-The first ten ported functions have 1,130 cases, 113 each on average. Half of them are permission and access cases, and most of those come from written cases. `list_employee_options` alone has 323, because it checks five permissions. If the other 102 functions get between 40 and 110 cases each, a full run has about 14,300 to 21,400 cases. Functions that run once for each record type need far more. Expect between 5 and 10 minutes. This is a rough estimate from runs on a busy computer.
+The first ten ported functions have 1,130 cases, 113 each on average. Half of them are permission and access cases, and most of those come from written cases. `list_employee_options` alone has 323, because it checks five permissions. If the other 97 functions get between 40 and 110 cases each, a full run has about 15,200 to 22,000 cases. Functions that run once for each record type need far more. Expect between 5 and 15 minutes. This is a rough estimate from runs on a busy computer.
 
 ## What the server already does
 
