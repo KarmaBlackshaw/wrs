@@ -145,9 +145,9 @@ Run `npm run files:check` with the server running or stopped. It reads `FILES_DI
 - names in the folder it does not know
 - how many uploads have no file record yet. A phone may still send that call, so these are never removed
 
-`npm run files:check -- --remove` deletes only files without a row that have not changed for 24 hours. It takes the same per-file lock as an upload, so a file that is being stored is never removed. It removes nothing when the database lists no uploads but the folder holds files, which usually means a wrong or empty database.
+`npm run files:check -- --remove` deletes only files without a row that have not changed for 24 hours. It takes the same per-file lock as an upload, so a file that is being stored is never removed. It removes nothing when the database knows none of the files in the folder, which usually means a wrong or empty database.
 
-Exit code `0` means nothing was found, or only recent files, unknown names and unattached uploads. Exit code `1` means a row without a file, a file record without an upload row, a refused removal, a wrong size, an old file without a row that is still there, or a file it could not check or remove.
+Exit code `0` means nothing was found, every old file without a row was removed, or only recent files, unknown names and unattached uploads. Exit code `1` means a row without a file, a file record without an upload row, a refused removal, a wrong size, an old file without a row that is still there, or a file it could not check or remove.
 
 After you restore a backup, run it without `--remove` first. A restore can bring back an older database next to newer files, and those files would look old and unregistered.
 

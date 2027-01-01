@@ -53,7 +53,7 @@ describe("server process", () => {
     const [code] = await server.closed;
 
     expect(code).toBe(1);
-    expect(server.output.stderr).toBe("The server did not start. Fix these environment variables:\n  PORT: must be a whole number from 1 to 65535\n");
+    expect(server.output.stderr).toBe("Cannot start. Fix these environment variables:\n  PORT: must be a whole number from 1 to 65535\n");
     expect(server.output.stdout).toBe("");
     expect(server.output.stderr).not.toContain("hunter2");
   });

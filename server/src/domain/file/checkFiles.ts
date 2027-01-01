@@ -17,20 +17,20 @@ const LOCK_TIMEOUT_CODE = "55P03";
 const LOCKED_REASON = "The file is locked by an upload. Run the command again.";
 
 export const checkFiles = async ({ db, filesDir, shouldRemove, now }: TCheckFilesOptions) => {
-  const { stored, unknownNames } = await listStoredFiles(filesDir);
+  const { stored, unknownNames, unreadableFolders } = await listStoredFiles(filesDir);
   const objects = await db.selectFrom("file_objects").select(["id", "size"]).execute();
   const registered = await db.selectFrom("files").select("id").execute();
 
   const objectIds = new Set(objects.map(({ id }) => id));
   const registeredIds = new Set(registered.map(({ id }) => id));
   const candidates = [...new Set([...stored.map(({ id }) => id), ...objectIds, ...registeredIds])].toSorted();
-  const isRemoveRefused = shouldRemove && objects.length === 0 && stored.length > 0;
+  const isRemoveRefused = shouldRemove && stored.length > 0 && !stored.some(({ id }) => objectIds.has(id));
 
   const report: TFilesReport = {
     filesWithoutRow: [],
     recentFilesWithoutRow: [],
     removed: [],
-    failed: [],
+    failed: unreadableFolders,
     rowsWithoutFile: [],
     filesRowsWithoutUpload: [],
     wrongSizes: [],

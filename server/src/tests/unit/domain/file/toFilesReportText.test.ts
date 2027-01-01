@@ -1,23 +1,10 @@
 import { describe, expect, test } from "vitest";
-import type { TFilesReport } from "../../../../domain/file/TFilesReport.ts";
 import { toFilesReportText } from "../../../../domain/file/toFilesReportText.ts";
-
-const EMPTY: TFilesReport = {
-  filesWithoutRow: [],
-  recentFilesWithoutRow: [],
-  removed: [],
-  failed: [],
-  rowsWithoutFile: [],
-  filesRowsWithoutUpload: [],
-  wrongSizes: [],
-  unknownNames: [],
-  unregisteredCount: 0,
-  isRemoveRefused: false,
-};
+import { EMPTY_REPORT } from "../../support/emptyFilesReport.ts";
 
 describe("toFilesReportText", () => {
   test("an empty report is the title and Nothing found.", () => {
-    expect(toFilesReportText(EMPTY)).toBe("Files check\nNothing found.\n");
+    expect(toFilesReportText(EMPTY_REPORT)).toBe("Files check\nNothing found.\n");
   });
 
   test.each([
@@ -28,18 +15,18 @@ describe("toFilesReportText", () => {
     { field: "filesRowsWithoutUpload", heading: "File records without an upload row:" },
     { field: "unknownNames", heading: "Names in the files folder that this program does not know:" },
   ])("prints the $field group with sorted lines under its heading", ({ field, heading }) => {
-    const text = toFilesReportText({ ...EMPTY, [field]: ["b", "a"] });
+    const text = toFilesReportText({ ...EMPTY_REPORT, [field]: ["b", "a"] });
 
     expect(text).toBe(`Files check\n${heading}\n  a\n  b\n`);
   });
 
   test("says why nothing was removed and names the likely cause", () => {
-    const text = toFilesReportText({ ...EMPTY, filesWithoutRow: ["a"], isRemoveRefused: true });
+    const text = toFilesReportText({ ...EMPTY_REPORT, filesWithoutRow: ["a"], isRemoveRefused: true });
 
     expect(text).toBe(
       [
         "Files check",
-        "Nothing was removed: the database lists no uploads, but the files folder holds files. DATABASE_URL probably points to the wrong database, or the database is empty.",
+        "Nothing was removed: the database knows none of the files in the folder. DATABASE_URL or FILES_DIR probably points to the wrong place, or the database is empty.",
         "Files without a database row, older than 24 hours:",
         "  a",
         "",
@@ -48,27 +35,27 @@ describe("toFilesReportText", () => {
   });
 
   test("prints a wrong size line with both sizes", () => {
-    const text = toFilesReportText({ ...EMPTY, wrongSizes: [{ id: "a", expected: 10, actual: 11 }] });
+    const text = toFilesReportText({ ...EMPTY_REPORT, wrongSizes: [{ id: "a", expected: 10, actual: 11 }] });
 
     expect(text).toBe("Files check\nDatabase rows whose file has another size:\n  a: row 10 bytes, file 11 bytes\n");
   });
 
   test("prints a failure line with its reason", () => {
-    const text = toFilesReportText({ ...EMPTY, failed: [{ id: "a", reason: "EPERM: operation not permitted" }] });
+    const text = toFilesReportText({ ...EMPTY_REPORT, failed: [{ id: "a", reason: "EPERM: operation not permitted" }] });
 
     expect(text).toBe("Files check\nCould not check or remove:\n  a: EPERM: operation not permitted\n");
   });
 
   test("prints no heading for an empty group", () => {
-    const text = toFilesReportText({ ...EMPTY, removed: ["a"] });
+    const text = toFilesReportText({ ...EMPTY_REPORT, removed: ["a"] });
 
     expect(text).not.toContain("Database rows without a file:");
     expect(text).not.toContain("Nothing found.");
   });
 
   test("prints the unregistered count only when it is above zero", () => {
-    expect(toFilesReportText({ ...EMPTY, unregisteredCount: 2 })).toBe("Files check\nUploads not yet attached to a file record: 2\n");
-    expect(toFilesReportText(EMPTY)).not.toContain("Uploads not yet attached");
+    expect(toFilesReportText({ ...EMPTY_REPORT, unregisteredCount: 2 })).toBe("Files check\nUploads not yet attached to a file record: 2\n");
+    expect(toFilesReportText(EMPTY_REPORT)).not.toContain("Uploads not yet attached");
   });
 
   test("prints the groups in the documented order and ends with one newline", () => {

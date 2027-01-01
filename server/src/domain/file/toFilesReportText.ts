@@ -6,7 +6,7 @@ export const toFilesReportText = (report: TFilesReport) => {
 
   const refusalLines = report.isRemoveRefused
     ? [
-        "Nothing was removed: the database lists no uploads, but the files folder holds files. DATABASE_URL probably points to the wrong database, or the database is empty.",
+        "Nothing was removed: the database knows none of the files in the folder. DATABASE_URL or FILES_DIR probably points to the wrong place, or the database is empty.",
       ]
     : [];
 

@@ -7,7 +7,6 @@ import { TEMP_DIR } from "../../../../constants/file.ts";
 import type { TDatabase } from "../../../../db/createDb.ts";
 import { checkFiles } from "../../../../domain/file/checkFiles.ts";
 import { lockFile } from "../../../../domain/file/lockFile.ts";
-import type { TFilesReport } from "../../../../domain/file/TFilesReport.ts";
 import { toFilePath } from "../../../../domain/file/toFilePath.ts";
 import { toFilesExitCode } from "../../../../domain/file/toFilesExitCode.ts";
 import { uploadFile } from "../../../../domain/file/uploadFile.ts";
@@ -24,6 +23,7 @@ import { openSeededDb } from "../../support/openSeededDb.ts";
 import { readEmployeeId } from "../../support/readEmployeeId.ts";
 import { startTracked } from "../../support/startTracked.ts";
 import { waitForLockWait } from "../../support/waitForLockWait.ts";
+import { EMPTY_REPORT } from "../../../unit/support/emptyFilesReport.ts";
 
 const NOW = new Date("2030-06-15T12:00:00.000Z");
 
@@ -32,19 +32,6 @@ const DAY = 86_400_000;
 const COMMIT_GATE_KEY = 7301;
 
 const LOCKED_REASON = "The file is locked by an upload. Run the command again.";
-
-const EMPTY_REPORT: TFilesReport = {
-  filesWithoutRow: [],
-  recentFilesWithoutRow: [],
-  removed: [],
-  failed: [],
-  rowsWithoutFile: [],
-  filesRowsWithoutUpload: [],
-  wrongSizes: [],
-  unknownNames: [],
-  unregisteredCount: 0,
-  isRemoveRefused: false,
-};
 
 const toId = (slot: number, head = "7a") => `${head}1e0c52-0b0d-4c1e-9d3a-5f${String(slot).padStart(10, "0")}`;
 
@@ -233,6 +220,34 @@ describe("checkFiles", () => {
 
     expect(report).toEqual({ ...EMPTY_REPORT, filesWithoutRow: ids, isRemoveRefused: true });
     expect(paths.map((path) => existsSync(path))).toEqual([true, true]);
+    expect(toFilesExitCode(report)).toBe(1);
+  });
+
+  test("refuses to remove anything when the uploads in the database are none of the files in the folder", async () => {
+    await seeded.db.insertInto("file_objects").values(seededObjects).execute();
+    const id = toId(1, "3b");
+    const path = await putFile({ filesDir, id, ageMs: 3 * DAY });
+
+    const report = await check({ shouldRemove: true });
+
+    expect(report.isRemoveRefused).toBe(true);
+    expect(report.removed).toEqual([]);
+    expect(existsSync(path)).toBe(true);
+    expect(toFilesExitCode(report)).toBe(1);
+  });
+
+  test.skipIf(process.platform === "win32" || process.getuid?.() === 0)("reports an id folder it cannot list and checks the other folders", async () => {
+    await putKeptUpload();
+    const free = toId(2, "c4");
+    const locked = join(filesDir, "3b");
+    await putFile({ filesDir, id: free, ageMs: 2 * DAY });
+    await mkdir(locked);
+    await chmod(locked, 0o000);
+    onTestFinished(() => chmod(locked, 0o700));
+
+    const report = await check({ shouldRemove: true });
+
+    expect(report).toEqual({ ...EMPTY_REPORT, failed: [{ id: "3b", reason: expect.stringContaining("EACCES") }], removed: [free] });
     expect(toFilesExitCode(report)).toBe(1);
   });
 

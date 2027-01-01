@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { chmod, mkdir, stat, utimes, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readdir, stat, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, onTestFinished, test } from "vitest";
 import { prepareFilesDir } from "../../../../domain/file/prepareFilesDir.ts";
@@ -66,6 +66,21 @@ describe("prepareFilesDir", () => {
     const tree = await listTree(join(dir, "tmp"));
     expect(problem).toBeUndefined();
     expect(tree).toEqual([running]);
+  });
+
+  test("an old .part that cannot be removed does not stop the start or the removal of the others", async () => {
+    const dir = await makeTempDir();
+    const stuck = `${randomUUID()}.part`;
+    const stuckPath = join(dir, "tmp", stuck);
+    await mkdir(stuckPath, { recursive: true });
+    await utimes(stuckPath, new Date(NOW.getTime() - 2 * DAY), new Date(NOW.getTime() - 2 * DAY));
+    await putTempFile({ dir, name: `${randomUUID()}.part`, ageMs: 2 * DAY });
+
+    const problem = await prepareFilesDir(dir, NOW);
+
+    const names = await readdir(join(dir, "tmp"));
+    expect(problem).toBeUndefined();
+    expect(names).toEqual([stuck]);
   });
 
   test("leaves the id folders alone", async () => {

@@ -1,19 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { TFilesReport } from "../../../../domain/file/TFilesReport.ts";
 import { toFilesExitCode } from "../../../../domain/file/toFilesExitCode.ts";
-
-const EMPTY: TFilesReport = {
-  filesWithoutRow: [],
-  recentFilesWithoutRow: [],
-  removed: [],
-  failed: [],
-  rowsWithoutFile: [],
-  filesRowsWithoutUpload: [],
-  wrongSizes: [],
-  unknownNames: [],
-  unregisteredCount: 0,
-  isRemoveRefused: false,
-};
+import { EMPTY_REPORT } from "../../support/emptyFilesReport.ts";
 
 describe("toFilesExitCode", () => {
   test.each([
@@ -29,6 +16,6 @@ describe("toFilesExitCode", () => {
     { name: "an old file without a row", patch: { filesWithoutRow: ["a"] }, code: 1 },
     { name: "a failure", patch: { failed: [{ id: "a", reason: "busy" }] }, code: 1 },
   ])("gives $code for $name", ({ patch, code }) => {
-    expect(toFilesExitCode({ ...EMPTY, ...patch })).toBe(code);
+    expect(toFilesExitCode({ ...EMPTY_REPORT, ...patch })).toBe(code);
   });
 });

@@ -92,7 +92,7 @@ describe("endIdleResponse", () => {
         finished.resolve();
       }
 
-      void sleep(READ_PAUSE_MS).then(() => socket.resume());
+      setTimeout(() => socket.resume(), READ_PAUSE_MS);
     });
 
     socket.once("close", () => finished.resolve());

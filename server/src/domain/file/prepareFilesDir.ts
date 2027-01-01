@@ -24,7 +24,7 @@ export const prepareFilesDir = async (filesDir: string, now: Date) => {
       const found = await readStats(path);
 
       if (found.kind === "found" && now.getTime() - found.stats.mtimeMs >= LEFTOVER_MIN_AGE_MS) {
-        await rm(path, { force: true });
+        await Promise.allSettled([rm(path, { force: true })]);
       }
     };
 

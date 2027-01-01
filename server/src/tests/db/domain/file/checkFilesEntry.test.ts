@@ -135,7 +135,7 @@ describe("files:check entry", () => {
     const { code, stdout } = await runEntry({ args: ["--remove"] });
 
     expect(code).toBe(1);
-    expect(stdout).toContain("Nothing was removed: the database lists no uploads");
+    expect(stdout).toContain("Nothing was removed: the database knows none of the files");
     expect(stdout).not.toContain("Removed:");
     expect(existsSync(path)).toBe(true);
   });
