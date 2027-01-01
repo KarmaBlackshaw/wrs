@@ -171,6 +171,12 @@ const ALL_PAID = [
   toPart({ seq: 2, principalPart: 2000, isPaid: true }),
 ];
 
+const DUE_OUT_OF_ORDER = [
+  toLoanStatement({ n: 1, status: "released" }),
+  toInstallmentStatement({ loan: 1, seq: 1, due: "2026-09-01", principalPart: 50_000, interestPart: 2000 }),
+  toInstallmentStatement({ loan: 1, seq: 2, due: "2026-08-01", principalPart: 50_001, interestPart: 2000 }),
+];
+
 const LIST_CASES = [
   ...toPageQueryCases({ numberSearch: 5 }),
   ...STATUSES.map((status) => toListCase(`only ${status} loans`, { status }, { setup: ONE_OF_EACH })),
@@ -183,6 +189,7 @@ const LIST_CASES = [
   toListCase("page 2 of loans with one time", { page: 2, pageSize: 2 }, { setup: AT_ONE_TIME }),
   toListCase("the lowest unpaid part and the balance", {}, { setup: PARTLY_PAID }),
   toListCase("every part paid", {}, { setup: ALL_PAID }),
+  toListCase("the next payment follows seq, not the due day", {}, { setup: DUE_OUT_OF_ORDER }),
   toListCase("a bad page and a bad status", { page: 0, status: "open" }),
   toListCase("a bad status and a bad search", { q: "a".repeat(101), status: "open" }),
   ...toMemberAccessCases({
@@ -227,6 +234,7 @@ const SCHEDULE_CASES = [
   toPreviewOf("months over the end of a year", {}, { now: "2026-11-30T15:59:59.999Z" }),
   toPreviewOf("month ends from 31 January 2026", {}, { now: "2026-01-31T04:00:00.000Z" }),
   toPreviewOf("month ends from 31 January of a leap year", {}, { now: "2028-01-31T04:00:00.000Z" }),
+  toPreviewOf("a month end in Manila that is the day before in UTC", { termMonths: 1 }, { now: "2026-03-30T16:00:00.000Z" }),
   toPreviewOf("an advance is due today", ADVANCE, { now: "2026-06-29T16:00:00.000Z" }),
   toPreviewOf("a loan without a method but with a term", { method: null }),
   toPreviewOf("a loan with a method but without a term", { termMonths: null }),

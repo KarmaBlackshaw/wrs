@@ -25,6 +25,7 @@ test.each([
   { id: 3, startsAt: "2026-06-29T15:59:59.999Z", termMonths: 1, dues: ["2026-07-29"] },
   { id: 4, startsAt: "2026-06-29T16:00:00.000Z", termMonths: 1, dues: ["2026-07-30"] },
   { id: 5, startsAt: "2026-11-30T15:59:59.999Z", termMonths: 3, dues: ["2026-12-30", "2027-01-30", "2027-02-28"] },
+  { id: 6, startsAt: "2026-03-30T16:00:00.000Z", termMonths: 1, dues: ["2026-04-30"] },
 ])("a loan of $termMonths months from $startsAt is due on $dues", async ({ id, startsAt, termMonths, dues }) => {
   const loanId = `7a1e0c52-0b0d-4c1e-9d3a-5f00000261${id.toString().padStart(2, "0")}`;
   await insertLoan({ db: seeded.db, id: loanId, employeeId: ownerId, termMonths });

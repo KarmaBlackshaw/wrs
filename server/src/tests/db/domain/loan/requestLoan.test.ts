@@ -69,6 +69,13 @@ test.each([50_000, 200_000])("an override of %i in the pay plan wins over the se
   await expect(request(id, advance(maxLoanAmountOverride + 1))).rejects.toMatchObject(toOverMax("principal", maxLoanAmountOverride));
 });
 
+test("an override of zero in the pay plan allows no amount", async () => {
+  const id = await addEmployee();
+  await insertPayPlan({ db: seeded.db, employeeId: id, maxLoanAmountOverride: 0 });
+
+  await expect(request(id, advance(1))).rejects.toMatchObject(toOverMax("principal", 0));
+});
+
 test("a plan that starts today in Manila counts from midnight there", async () => {
   const id = await addEmployee();
   await insertPayPlan({ db: seeded.db, employeeId: id, effectiveFrom: "2026-06-16", maxLoanAmountOverride: 50_000 });
@@ -153,6 +160,15 @@ test("the longest term is allowed and one month more is refused", async () => {
   });
 
   await expect(request(id, { type: "loan", principal: 600, termMonths: 7 })).rejects.toMatchObject(toOverMax("termMonths", 6));
+});
+
+test("a rate counts from the moment it starts, not a millisecond before", async () => {
+  const id = await addEmployee();
+  const loan: TLoanRequest = { type: "loan", principal: 600, termMonths: 1 };
+  await insertSetting({ db: seeded.db, key: "loan.interestRatePct", value: 5, effectiveFrom: LATER });
+
+  await expect(request(id, loan)).resolves.toMatchObject({ ratePct: 2 });
+  await expect(request(id, loan, LATER)).resolves.toMatchObject({ ratePct: 5 });
 });
 
 test("a rate with more decimals is rounded when it is saved", async () => {

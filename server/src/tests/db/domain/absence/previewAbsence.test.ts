@@ -197,6 +197,29 @@ test("only active riders who may drive, are present and work on the first day ca
   expect(riders.map(({ id }) => id)).toEqual([freeId, grantedId, backId, leavingId, restsSecondDayId, laterPlanId]);
 });
 
+test("the plan of the first day decides who rests, also when the plan changes before the last day", async () => {
+  const { db } = seeded;
+  const absentId = await addEmployee();
+  const riderId = await addEmployee();
+  await insertPayPlan({ db, employeeId: riderId, effectiveTo: SATURDAY });
+  await insertPayPlan({ db, employeeId: riderId, effectiveFrom: SUNDAY, restWeekday: 6 });
+
+  const { riders } = await preview(absentId);
+
+  expect(riders.map(({ id }) => id)).toEqual([riderId]);
+});
+
+test("an absent employee who is no longer active still gets a proposal", async () => {
+  const absentId = await addEmployee();
+  const riderId = await addEmployee();
+  const customerId = await addCustomer(absentId);
+  await seeded.db.updateTable("employees").set({ active: false }).where("id", "=", absentId).execute();
+
+  const { assignments } = await preview(absentId);
+
+  expect(assignments).toMatchObject([{ customerId, coveringRiderId: riderId }]);
+});
+
 test("the days are checked before the employee, and an unknown employee is refused", async () => {
   const unknownId = toId(99);
 

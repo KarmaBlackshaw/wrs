@@ -229,6 +229,9 @@ const CREATE_CASES = [
     }
   ),
   toCreateCase("one customer with two riders", { coverage: [toCover(1, SECOND_RIDER_ID), toCover(1, MULTI_ID)] }),
+  toCreateCase("a customer of another rider before a repeated customer", {
+    coverage: [toCover(3, MULTI_ID), toCover(1, SECOND_RIDER_ID), toCover(1, MULTI_ID)],
+  }),
   toCreateCase("one customer once in capitals", {
     coverage: [toCover(1, SECOND_RIDER_ID), { customerId: toCustomerId(1).toUpperCase(), coveringRiderId: MULTI_ID }],
   }),

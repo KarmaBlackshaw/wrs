@@ -39,8 +39,9 @@ export const exemptions: readonly TExemption[] = [
   {
     fn: "request_loan",
     code: "not_found",
-    proof: "supabase/migrations/20261210151124_loans.sql:163",
-    reason: "request_loan calls app.get_loan only with the id it just inserted",
+    proof: "supabase/migrations/20261210151124_loans.sql:273",
+    reason:
+      "request_loan calls app.get_loan only with an id it just inserted: line 273 after the insert at line 270, and line 250 after the insert at line 247",
     closureHash: "776e53dbcbc57e5b269e7cc12cd629889acd4c4caf5ca4aa4db488f781b922e9",
   },
 ];
