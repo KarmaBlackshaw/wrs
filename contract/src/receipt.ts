@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema, pageOf, pageQuerySchema } from "./common.ts";
+import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema, pageOf, pageQuerySchema, trimmedTextSchema } from "./common.ts";
 
 export const receiptScopeSchema = z.enum(["all", "personal", "business"]);
 
@@ -56,44 +56,40 @@ export const receiptNameSchema = z.object({ name: nameSchema.max(100) });
 export const receiptTagNameSchema = z.object({ name: nameSchema.max(50) });
 export const receiptCategoryCreateSchema = receiptNameSchema.extend({ parentId: idSchema.optional() });
 
+export const receiptDetailsSchema = z.object({
+  merchant: trimmedTextSchema({ min: 1, max: 255 }),
+  date: isoDateSchema.refine((date) => date >= "2000-01-01"),
+  total: moneySchema.min(1),
+  tax: moneySchema.min(0).nullable().optional(),
+  note: trimmedTextSchema({ max: 1000 }).nullable().optional(),
+  tagIds: z.array(idSchema).max(20).nullable().optional(),
+});
+
+const linksShape = { businessId: idSchema.nullable().optional(), categoryId: idSchema.nullable().optional() };
+
 export const receiptCreateSchema = z
-  .object({
-    fileId: idSchema,
-    businessId: idSchema.nullable().optional(),
-    categoryId: idSchema.nullable().optional(),
-    merchant: nameSchema.max(255),
-    date: isoDateSchema,
-    total: moneySchema.min(1),
-    tax: moneySchema.optional(),
-    note: z.string().trim().max(1000).nullable().optional(),
-    tagIds: z.array(idSchema).max(20).optional(),
-  })
+  .object({ fileId: idSchema, ...linksShape, ...receiptDetailsSchema.shape })
   .refine(({ tax, total }) => tax == null || tax <= total, { message: "Tax can't exceed the total", path: ["tax"] });
 
-export const receiptUpdateSchema = z
-  .object({
-    businessId: idSchema.nullable(),
-    categoryId: idSchema.nullable(),
-    merchant: nameSchema.max(255),
-    date: isoDateSchema,
-    total: moneySchema.min(1),
-    tax: moneySchema,
-    note: z.string().trim().max(1000).nullable(),
-    tagIds: z.array(idSchema).max(20),
-  })
-  .partial();
+export const receiptUpdateSchema = z.object({ ...linksShape, ...receiptDetailsSchema.partial().shape });
 
-export const receiptFilterSchema = z.object({
-  q: z.string().trim().max(100).optional(),
+const filterFields = z.object({
+  from: isoDateSchema.optional(),
+  to: isoDateSchema.optional(),
+  q: trimmedTextSchema({ max: 100 }).optional(),
   scope: receiptScopeSchema.optional(),
   businessId: idSchema.optional(),
   categoryId: idSchema.optional(),
   tagId: idSchema.optional(),
-  from: isoDateSchema.optional(),
-  to: isoDateSchema.optional(),
 });
 
-export const receiptListQuerySchema = pageQuerySchema.extend(receiptFilterSchema.shape);
+const isRangeInOrder = ({ from, to }: { from?: string; to?: string }) => !from || !to || from <= to;
+
+export const receiptFilterSchema = filterFields.refine(isRangeInOrder, { path: ["to"] });
+export const receiptListQuerySchema = pageQuerySchema
+  .omit({ q: true })
+  .extend(filterFields.shape)
+  .refine(isRangeInOrder, { path: ["to"] });
 
 export const receiptPageSchema = pageOf(receiptSchema).extend({
   totals: z.object({ total: z.number().int(), tax: z.number().int() }),
@@ -130,6 +126,7 @@ export type TReceiptOptions = z.infer<typeof receiptOptionsSchema>;
 export type TReceipt = z.infer<typeof receiptSchema>;
 export type TReceiptName = z.infer<typeof receiptNameSchema>;
 export type TReceiptCategoryCreate = z.infer<typeof receiptCategoryCreateSchema>;
+export type TReceiptDetails = z.infer<typeof receiptDetailsSchema>;
 export type TReceiptCreate = z.infer<typeof receiptCreateSchema>;
 export type TReceiptUpdate = z.infer<typeof receiptUpdateSchema>;
 export type TReceiptFilter = z.infer<typeof receiptFilterSchema>;
