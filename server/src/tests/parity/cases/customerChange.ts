@@ -196,6 +196,11 @@ const CREATE_CASES = [
 
   toCreateCase("the same name in another letter case", { firstName: "jOSÉ", lastName: "PARITY" }),
   toCreateCase("the same accented name in lower case", { firstName: "josé", lastName: "parity" }),
+  toCreateCase(
+    "the same name with a letter that only JavaScript lowers",
+    { firstName: "\u{16EA0}", lastName: "Parity" },
+    { setup: [toCustomerStatement({ n: 9120, firstName: "\u{16EA0}", lastName: "Parity" })] }
+  ),
   toCreateCase("the same name after trimming", { firstName: "  José ", lastName: " Parity  " }),
   toCreateCase("the same name without the accent", { firstName: "Jose", lastName: "Parity" }),
   toCreateCase("only the first name is the same", { firstName: "José" }),
