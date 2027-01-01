@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import type { TReceipt, TReceiptPage, TReceiptReport, TReceiptReportGroup } from "@wrs/contract/receipt";
 
-import { filePath, fileUploadedAnswer, IS_NODE, scanPathOrSkip } from "../../support/backend.ts";
+import { filePath, fileUploadedAnswer, IS_NODE, scanPath } from "../../support/backend.ts";
 import type { TSupabaseMock } from "../../support/test.ts";
 
 export const TINY_PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
@@ -164,10 +164,10 @@ export const SCAN_UNAVAILABLE = {
 
 export async function mockReceiptScan(page: Page, response: { status: number; body: unknown } = SCAN_UNAVAILABLE) {
   const calls: unknown[] = [];
-  const scanPath = scanPathOrSkip();
+  const path = scanPath();
 
   await page.route(
-    (url) => url.pathname === scanPath,
+    (url) => url.pathname === path,
     (route) => {
       calls.push(route.request().postDataJSON());
 

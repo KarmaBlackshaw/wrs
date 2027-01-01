@@ -6,7 +6,13 @@ const DATABASE_URL = "postgres://user:password@127.0.0.1:5432/wrs";
 
 const FILES_DIR = "/srv/wrs/files";
 
-const DEFAULTS = { env: { HOST: "127.0.0.1", PORT: 3000, DATABASE_URL, FILES_DIR } };
+const MODEL = { RECEIPT_OCR_MODEL: "gemini-4-hydrogen" };
+
+const DEFAULTS = { env: { HOST: "127.0.0.1", PORT: 3000, DATABASE_URL, FILES_DIR, ...MODEL } };
+
+const KEY_LINE = "  GEMINI_API_KEY: must hold only visible ASCII characters, with no spaces";
+
+const MODEL_LINE = "  RECEIPT_OCR_MODEL: must hold only letters, digits, dots and dashes";
 
 const HEADING = ENV_PROBLEM_HEADING;
 
@@ -35,12 +41,12 @@ describe("readEnv", () => {
 
   test("reads the given values", () => {
     expect(readEnv({ HOST: "0.0.0.0", PORT: "8080", DATABASE_URL, FILES_DIR })).toEqual({
-      env: { HOST: "0.0.0.0", PORT: 8080, DATABASE_URL, FILES_DIR },
+      env: { HOST: "0.0.0.0", PORT: 8080, DATABASE_URL, FILES_DIR, ...MODEL },
     });
   });
 
   test.each(["0.0.0.0", "::1"])("accepts HOST=%s", (host) => {
-    expect(readEnv({ HOST: host, DATABASE_URL, FILES_DIR })).toEqual({ env: { HOST: host, PORT: 3000, DATABASE_URL, FILES_DIR } });
+    expect(readEnv({ HOST: host, DATABASE_URL, FILES_DIR })).toEqual({ env: { HOST: host, PORT: 3000, DATABASE_URL, FILES_DIR, ...MODEL } });
   });
 
   test.each(["localhost", "station.local"])("refuses HOST=%s", (host) => {
@@ -87,7 +93,7 @@ describe("readEnv", () => {
   });
 
   test.each(["postgresql://127.0.0.1/wrs", "postgres://localhost/wrs?host=/var/run/postgresql"])("accepts DATABASE_URL=%s", (url) => {
-    expect(readEnv({ DATABASE_URL: url, FILES_DIR })).toEqual({ env: { HOST: "127.0.0.1", PORT: 3000, DATABASE_URL: url, FILES_DIR } });
+    expect(readEnv({ DATABASE_URL: url, FILES_DIR })).toEqual({ env: { HOST: "127.0.0.1", PORT: 3000, DATABASE_URL: url, FILES_DIR, ...MODEL } });
   });
 
   test("refuses a missing FILES_DIR", () => {
@@ -113,5 +119,32 @@ describe("readEnv", () => {
 
     expect(problem).toBe(FILES_DIR_PROBLEM);
     expect(problem).not.toContain("hunter2");
+  });
+
+  test.each(["", "   ", "\t\n"])("treats a blank scan setting %j as unset", (blank) => {
+    const { env } = readEnv({ DATABASE_URL, FILES_DIR, GEMINI_API_KEY: blank, RECEIPT_OCR_MODEL: blank });
+
+    expect(env?.GEMINI_API_KEY).toBeUndefined();
+    expect(env?.RECEIPT_OCR_MODEL).toBe("gemini-4-hydrogen");
+  });
+
+  test("trims the key and the model", () => {
+    const { env } = readEnv({ DATABASE_URL, FILES_DIR, GEMINI_API_KEY: "  test-key-not-real\n", RECEIPT_OCR_MODEL: " gemini-2.5-Flash " });
+
+    expect(env).toMatchObject({ GEMINI_API_KEY: "test-key-not-real", RECEIPT_OCR_MODEL: "gemini-2.5-Flash" });
+  });
+
+  test.each(["hunter2 hunter2", "hunter2\nhunter2", "hunter2\u0001", "hunter2\u007f", "hunter2\u00e9"])(
+    "refuses GEMINI_API_KEY=%j without printing it",
+    (key) => {
+      const { problem } = readEnv({ DATABASE_URL, FILES_DIR, GEMINI_API_KEY: key });
+
+      expect(problem).toBe(`${HEADING}\n${KEY_LINE}`);
+      expect(problem).not.toContain("hunter2");
+    }
+  );
+
+  test.each(["models/x", "gemini 2", "gemini?alt=sse", "gemini:stream", "gemini_2", "gemini#x"])("refuses RECEIPT_OCR_MODEL=%s", (model) => {
+    expect(readEnv({ DATABASE_URL, FILES_DIR, RECEIPT_OCR_MODEL: model })).toEqual({ problem: `${HEADING}\n${MODEL_LINE}` });
   });
 });

@@ -1,6 +1,7 @@
 import { lookupIdSchema } from "@wrs/contract/rpc/args";
 import { rpcContract, type TPortedRpcName } from "@wrs/contract/rpc/index";
 import { z } from "zod";
+import { authorizeReceiptScan } from "../domain/receipt/authorizeReceiptScan.ts";
 import { createReceipt } from "../domain/receipt/createReceipt.ts";
 import { deleteReceipt } from "../domain/receipt/deleteReceipt.ts";
 import { getReceiptReport } from "../domain/receipt/getReceiptReport.ts";
@@ -39,6 +40,10 @@ export const receiptRpc = {
   delete_receipt: defineRpc(rpcContract.delete_receipt, {
     access: { kind: "anyOf", permissions: ["receipts.manage"] },
     handle: deleteReceipt,
+  }),
+  authorize_receipt_scan: defineRpc(rpcContract.authorize_receipt_scan, {
+    access: { kind: "anyOf", permissions: ["receipts.manage"] },
+    handle: authorizeReceiptScan,
   }),
   get_receipt_report: defineRpc(rpcContract.get_receipt_report, {
     access: { kind: "anyOf", permissions: ["receipts.view"] },

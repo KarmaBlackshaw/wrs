@@ -1,15 +1,12 @@
-import type { Stats } from "node:fs";
-import { open, type FileHandle } from "node:fs/promises";
 import type { FastifyBaseLogger } from "fastify";
 import { checkAccess } from "../../access/checkAccess.ts";
 import { FILE_ACCESS } from "../../constants/file.ts";
 import { runInTransaction } from "../../db/runInTransaction.ts";
 import { makeCtx } from "../../lib/context/makeCtx.ts";
-import { hasErrorCode } from "../../lib/errors/hasErrorCode.ts";
 import { notFound } from "../../lib/errors/notFound.ts";
 import { canReadFile } from "./canReadFile.ts";
+import { openStoredFile } from "./openStoredFile.ts";
 import type { TFileCall } from "./TFileCall.ts";
-import { toFilePath } from "./toFilePath.ts";
 
 type TOpenFileCall = TFileCall & { log: Pick<FastifyBaseLogger, "error"> };
 
@@ -37,32 +34,9 @@ export const openFile = async ({ db, filesDir, employeeId, id, log }: TOpenFileC
     throw notFound();
   }
 
-  const path = toFilePath(filesDir, id);
-  let handle: FileHandle;
+  const handle = await openStoredFile({ filesDir, id, size: row.size, log });
 
-  try {
-    handle = await open(path, "r");
-  } catch (error) {
-    if (hasErrorCode(error, "ENOENT")) {
-      log.error({ id }, "The file of this row is missing on disk.");
-      throw notFound();
-    }
-
-    throw error;
-  }
-
-  let stats: Stats;
-
-  try {
-    stats = await handle.stat();
-  } catch (error) {
-    await handle.close();
-    throw error;
-  }
-
-  if (!stats.isFile() || stats.size !== row.size) {
-    await handle.close();
-    log.error({ id, rowSize: row.size, diskSize: stats.size }, "The file on disk has another size than its row.");
+  if (handle === undefined) {
     throw notFound();
   }
 
