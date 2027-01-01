@@ -12,6 +12,7 @@ const CONSUMABLE_ID = "7a1e0c52-0b0d-4c1e-9d3a-5f0000000301";
 const FIRST_ID = "7a1e0c52-0b0d-4c1e-9d3a-5f0000000302";
 const SECOND_ID = "7a1e0c52-0b0d-4c1e-9d3a-5f0000000303";
 const THIRD_ID = "7a1e0c52-0b0d-4c1e-9d3a-5f0000000304";
+const INACTIVE_ID = "7a1e0c52-0b0d-4c1e-9d3a-5f0000000305";
 const UNKNOWN_ID = "7a1e0c52-0b0d-4c1e-9d3a-5f0000000399";
 
 let seeded: Awaited<ReturnType<typeof openSeededApp>>;
@@ -35,6 +36,8 @@ beforeAll(async () => {
   await insertProduct({ db, id: FIRST_ID, name: "First" });
   await insertProduct({ db, id: SECOND_ID, name: "Second" });
   await insertProduct({ db, id: THIRD_ID, name: "Third" });
+  await insertProduct({ db, id: INACTIVE_ID, name: "Retired" });
+  await db.updateTable("products").set({ active: false }).where("id", "=", INACTIVE_ID).execute();
   ownerCookies = await logInCookies({ app, username: "owner" });
 });
 
@@ -76,5 +79,25 @@ test("a list with an unknown product is refused and leaves the old list", async 
   const stored = await readUsages();
   expect(response.statusCode).toBe(422);
   expect(response.json()).toEqual({ code: "reference.not_found", message: "Product not found.", details: { field: "usages.1.productId" } });
+  expect(stored).toEqual([{ productId: FIRST_ID, qty: 1 }]);
+});
+
+test("an inactive product is accepted", async () => {
+  const response = await put([{ productId: INACTIVE_ID, qty: 2 }]);
+
+  const stored = await readUsages();
+  expect(response.statusCode).toBe(200);
+  expect(stored).toEqual([{ productId: INACTIVE_ID, qty: 2 }]);
+});
+
+test("one product in lower and upper case is a repeat", async () => {
+  const response = await put([
+    { productId: SECOND_ID, qty: 2 },
+    { productId: SECOND_ID.toUpperCase(), qty: 3 },
+  ]);
+
+  const stored = await readUsages();
+  expect(response.statusCode).toBe(422);
+  expect(response.json()).toEqual({ code: "validation", message: "Each product can appear only once.", details: { field: "usages" } });
   expect(stored).toEqual([{ productId: FIRST_ID, qty: 1 }]);
 });

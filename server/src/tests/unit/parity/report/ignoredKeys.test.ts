@@ -131,6 +131,16 @@ describe("buildReport ignored keys", () => {
     expect(report.functions[0]).toMatchObject({ status: "not ported", reasons: [EXTRA_REASON] });
   });
 
+  it("silences nothing with an entry of another function", () => {
+    const run = toRun({ name: "extra" });
+    const runs = [...portedEvidence.runs, { ...run, parityCase: { ...run.parityCase, args: { extra: "x" } } }];
+    const ignoredKeys = [{ fn: "other", path: "extra", reason: "never read", closureHash: "h1" }];
+
+    const report = toReport({ evidence: { runs }, ignoredKeys, isFullRun: false });
+
+    expect(report.functions[0]?.reasons).toEqual(["args does not declare extra"]);
+  });
+
   it("does not ask a function without a schema whether it declares the key", () => {
     const report = toReport({ evidence: { ...toEvidence(extraCall), schema: undefined }, ignoredKeys: [extraEntry] });
 
