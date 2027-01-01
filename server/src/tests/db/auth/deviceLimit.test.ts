@@ -2,6 +2,7 @@ import { describe, expect, inject, onTestFinished, test } from "vitest";
 import { buildApp } from "../../../app.ts";
 import { DEVICE_ATTEMPTS } from "../../../constants/auth.ts";
 import { createPool } from "../../../db/createPool.ts";
+import { UNUSED_FILES_DIR } from "../../unit/support/unusedFilesDir.ts";
 
 type TGuessOptions = { app: ReturnType<typeof buildApp>; remoteAddress: string; forwardedFor: string; username: string };
 
@@ -14,7 +15,7 @@ const HANG_TIMEOUT_MS = 300_000;
 const ALL_REFUSED = Array.from({ length: DEVICE_ATTEMPTS }, () => 401);
 
 const startApp = () => {
-  const app = buildApp({ pool: createPool(inject("nodeUrl")) });
+  const app = buildApp({ pool: createPool(inject("nodeUrl")), filesDir: UNUSED_FILES_DIR });
   onTestFinished(() => app.close());
 
   return app;

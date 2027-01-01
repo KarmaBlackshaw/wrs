@@ -1,6 +1,6 @@
 import type { TReceiptListQuery } from "@wrs/contract/receipt";
 
-import { filePathOrSkip } from "../../support/backend.ts";
+import { fileNotFoundAnswer, filePath } from "../../support/backend.ts";
 import { expect, test } from "../../support/test.ts";
 import { runRowAction } from "../../support/rowActions.ts";
 import { SERVER_ERROR, SERVER_ERROR_TEXT } from "../back-office/errors.ts";
@@ -210,7 +210,7 @@ test.describe("Owner receipts list", () => {
     await expect(page.getByTestId(row(JOLLIBEE.id))).toBeVisible();
 
     const popup = page.waitForEvent("popup");
-    const photoPath = filePathOrSkip(JOLLIBEE.fileId);
+    const photoPath = filePath(JOLLIBEE.fileId);
     const download = page.waitForRequest((request) => request.url().includes(photoPath));
 
     await runRowAction(page.getByTestId(row(JOLLIBEE.id)), "photo");
@@ -220,17 +220,11 @@ test.describe("Owner receipts list", () => {
   });
 
   test("a photo that can't be fetched shows an error toast", async ({ page, qaGuard }) => {
-    const photoPath = filePathOrSkip(JOLLIBEE.fileId);
+    const photoPath = filePath(JOLLIBEE.fileId);
 
     qaGuard.expect({ kind: "http", status: 404, url: new RegExp(photoPath) });
 
-    await page.route(new RegExp(photoPath), (route) =>
-      route.fulfill({
-        status: 404,
-        contentType: "application/json",
-        body: JSON.stringify({ statusCode: "404", error: "not_found", message: "Object not found" }),
-      })
-    );
+    await page.route(new RegExp(photoPath), (route) => route.fulfill(fileNotFoundAnswer()));
 
     await page.goto(ROUTE);
     await expect(page.getByTestId(row(JOLLIBEE.id))).toBeVisible();

@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { filePathOrSkip } from "../../support/backend.ts";
+import { fileNotFoundAnswer, filePath } from "../../support/backend.ts";
 import { expect, test } from "../../support/test.ts";
 import { SERVER_ERROR, SERVER_ERROR_TEXT } from "../back-office/errors.ts";
 import { HARDWARE, JOLLIBEE, SHELL, serveReceiptPhotos, withReceipts, withReportItems } from "./support.ts";
@@ -76,17 +76,11 @@ test.describe("Owner receipts report sheet", () => {
   });
 
   test("a receipt photo that can't be fetched is left out and the PDF still builds", async ({ page, qaGuard }) => {
-    const photoPath = filePathOrSkip(SHELL.fileId);
+    const photoPath = filePath(SHELL.fileId);
 
     qaGuard.expect({ kind: "http", status: 404, url: new RegExp(photoPath) });
 
-    await page.route(new RegExp(photoPath), (route) =>
-      route.fulfill({
-        status: 404,
-        contentType: "application/json",
-        body: JSON.stringify({ statusCode: "404", error: "not_found", message: "Object not found" }),
-      })
-    );
+    await page.route(new RegExp(photoPath), (route) => route.fulfill(fileNotFoundAnswer()));
 
     await page.goto(ROUTE);
     await expect(page.getByTestId("panel-count")).toHaveText("3 records");

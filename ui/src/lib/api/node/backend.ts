@@ -1,6 +1,9 @@
+import { FILE_MIMES } from "@wrs/contract/rules/fileMimes";
+import { MAX_FILE_BYTES } from "@wrs/contract/rules/fileLimits";
+
 import { ApiError } from "@/lib/api/apiError";
 import type { TBackend } from "@/lib/api/backend";
-import { postJson, readAnswer } from "@/lib/api/node/http";
+import { postJson, readAnswer, readBlob, sendRequest } from "@/lib/api/node/http";
 import { sendRpc } from "@/lib/offlineRpc";
 
 const SESSION_CHANNEL = "wrs-session";
@@ -18,26 +21,33 @@ async function rejectNotPorted(): Promise<never> {
   throw new ApiError({ status: 501, code: "rpc.not_ported", message: "This is not available yet." });
 }
 
+async function signOutOnExpiry<T>(request: () => Promise<T>): Promise<T> {
+  const auth = useAuthStore();
+  const employeeId = auth.me?.id;
+
+  try {
+    const data = await request();
+
+    return data;
+  } catch (caught) {
+    if (isUnauthorized(caught) && employeeId != null && auth.me?.id === employeeId) {
+      notifySignedOut?.();
+      channel?.postMessage(SIGNED_OUT_MESSAGE);
+    }
+
+    throw caught;
+  }
+}
+
 export const nodeBackend: TBackend = {
   rpc: async ({ fn, args, signal }) => {
     const body = JSON.stringify(args);
     const auth = useAuthStore();
-    const employeeId = auth.me?.id;
     const workspace = auth.activeWorkspace;
     const send = () => postJson({ path: `/api/rpc/${fn}`, body, workspace, signal });
+    const data = await signOutOnExpiry(() => readAnswer(() => sendRpc({ fn, body, workspace, send })));
 
-    try {
-      const data = await readAnswer(() => sendRpc({ fn, body, workspace, send }));
-
-      return data;
-    } catch (caught) {
-      if (isUnauthorized(caught) && employeeId != null && auth.me?.id === employeeId) {
-        notifySignedOut?.();
-        channel?.postMessage(SIGNED_OUT_MESSAGE);
-      }
-
-      throw caught;
-    }
+    return data;
   },
 
   login: async ({ username, password }) => {
@@ -67,8 +77,28 @@ export const nodeBackend: TBackend = {
     channel?.postMessage(SIGNED_OUT_MESSAGE);
   },
 
-  putFileObject: rejectNotPorted,
-  getFileBlob: rejectNotPorted,
-  removeFile: rejectNotPorted,
+  putFileObject: async ({ id, file }) => {
+    if (file.size > MAX_FILE_BYTES) {
+      throw new ApiError({ status: 422, code: "file.too_large", message: "The file is larger than 10 MB." });
+    }
+
+    const headers = new Headers({ "content-type": file.type });
+    const data = await signOutOnExpiry(() => readAnswer(() => sendRequest({ path: `/api/files/${id}`, method: "POST", headers, body: file })));
+
+    return data;
+  },
+
+  getFileBlob: async (id) => {
+    const blob = await signOutOnExpiry(() => readBlob(() => sendRequest({ path: `/api/files/${id}`, method: "GET" })));
+    const type = FILE_MIMES.find((mime) => mime === blob.type) ?? "application/octet-stream";
+
+    return new Blob([blob], { type });
+  },
+
+  removeFile: async (id) => {
+    const data = await signOutOnExpiry(() => readAnswer(() => sendRequest({ path: `/api/files/${id}`, method: "DELETE" })));
+
+    return data;
+  },
   scanReceipt: rejectNotPorted,
 };

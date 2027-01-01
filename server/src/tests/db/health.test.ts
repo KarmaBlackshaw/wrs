@@ -3,6 +3,7 @@ import { sql } from "kysely";
 import { describe, expect, inject, test } from "vitest";
 import { buildApp } from "../../app.ts";
 import { createPool } from "../../db/createPool.ts";
+import { UNUSED_FILES_DIR } from "../unit/support/unusedFilesDir.ts";
 import { openOwnDb } from "./support/openOwnDb.ts";
 
 const CLOSE_WAIT_MS = 500;
@@ -11,7 +12,7 @@ describe("health on a real database", () => {
   test("answers 200 and adds no log line, and close waits for a busy connection before it ends the pool", async () => {
     const lines: string[] = [];
     const pool = createPool(inject("nodeUrl"));
-    const app = buildApp({ pool, logger: { stream: { write: (line) => void lines.push(line) } } });
+    const app = buildApp({ pool, filesDir: UNUSED_FILES_DIR, logger: { stream: { write: (line) => void lines.push(line) } } });
 
     const response = await app.inject({ url: "/api/health" });
     const busy = await pool.connect();

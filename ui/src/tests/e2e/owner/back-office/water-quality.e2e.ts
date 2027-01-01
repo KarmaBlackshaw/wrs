@@ -1,9 +1,30 @@
-import { filePathOrSkip } from "../../support/backend.ts";
+import type { Page } from "@playwright/test";
+
+import { filePath, IS_NODE } from "../../support/backend.ts";
 import { expect, test } from "../../support/test.ts";
 import { SERVER_ERROR, SERVER_ERROR_TEXT } from "./errors.ts";
 
 const TINY_PDF =
   "%PDF-1.1\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 72 72]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF";
+
+const HTML_BODY = "<script>alert(1)</script>";
+
+async function captureBlobs(page: Page) {
+  await page.addInitScript(() => {
+    const blobs: Blob[] = [];
+    const createObjectUrl = URL.createObjectURL.bind(URL);
+
+    URL.createObjectURL = (source) => {
+      if (source instanceof Blob) {
+        blobs.push(source);
+      }
+
+      return createObjectUrl(source);
+    };
+
+    Reflect.set(window, "e2eBlobs", blobs);
+  });
+}
 
 test.describe("Owner water quality", () => {
   test.beforeEach(async ({ page, capturedAt }) => {
@@ -41,20 +62,7 @@ test.describe("Owner water quality", () => {
   });
 
   test("opening a lab result downloads the PDF from storage into a new tab", async ({ page, supa }) => {
-    await page.addInitScript(() => {
-      const blobs: Blob[] = [];
-      const createObjectUrl = URL.createObjectURL.bind(URL);
-
-      URL.createObjectURL = (source) => {
-        if (source instanceof Blob) {
-          blobs.push(source);
-        }
-
-        return createObjectUrl(source);
-      };
-
-      Reflect.set(window, "e2eBlobs", blobs);
-    });
+    await captureBlobs(page);
 
     supa.rpc("list_water_readings", "water/readings");
     supa.rpc("list_lab_tests", "water/lab-tests");
@@ -67,8 +75,8 @@ test.describe("Owner water quality", () => {
     expect(labTest).toBeDefined();
     supa.file(labTest?.fileId ?? "", { contentType: "application/pdf", body: TINY_PDF });
 
-    const filePath = filePathOrSkip(labTest?.fileId);
-    const requested = page.waitForRequest((request) => request.url().includes(filePath));
+    const pdfPath = filePath(labTest?.fileId);
+    const requested = page.waitForRequest((request) => request.url().includes(pdfPath));
     const popup = page.waitForEvent("popup");
 
     await page.getByTestId(`water-lab-test-file-${labTest?.id}`).click();
@@ -114,5 +122,45 @@ test.describe("Owner water quality", () => {
     const [reading] = supa.fixture("list_water_readings", "water/readings").items;
 
     await expect(page.getByTestId(`cell-${reading?.id}-tds`)).toBeVisible();
+  });
+});
+
+test.describe("Node file download", () => {
+  test.skip(!IS_NODE, "These checks cover the Node server transport");
+
+  test.beforeEach(async ({ page, capturedAt }) => {
+    await page.clock.setFixedTime(capturedAt);
+  });
+
+  test("a file the server types as HTML is opened as application/octet-stream", async ({ page, supa }) => {
+    await captureBlobs(page);
+
+    supa.rpc("list_water_readings", "water/readings");
+    supa.rpc("list_lab_tests", "water/lab-tests");
+
+    await page.goto("/owner/inventory/water-quality");
+    await expect(page.getByTestId("water-chart-caption")).toBeVisible();
+
+    const [labTest] = supa.fixture("list_lab_tests", "water/lab-tests").items;
+
+    expect(labTest).toBeDefined();
+    supa.file(labTest?.fileId ?? "", { contentType: "text/html", body: HTML_BODY });
+
+    const popup = page.waitForEvent("popup");
+
+    await page.getByTestId(`water-lab-test-file-${labTest?.id}`).click();
+
+    await popup;
+
+    await expect
+      .poll(() =>
+        page.evaluate(async () => {
+          const blobs = Reflect.get(window, "e2eBlobs");
+          const [first] = Array.isArray(blobs) ? blobs : [];
+
+          return first instanceof Blob ? { type: first.type, text: await first.text() } : undefined;
+        })
+      )
+      .toEqual({ type: "application/octet-stream", text: HTML_BODY });
   });
 });

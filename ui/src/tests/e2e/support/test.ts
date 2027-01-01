@@ -6,7 +6,7 @@ import type { TMe, TWorkspace } from "@wrs/contract/auth";
 
 import type { TApiReturns } from "../../../types/database.ts";
 import { AUTH_STATE_KEY, AUTH_STORAGE_KEY } from "../../../constants/auth.ts";
-import { API_URL_PATTERN, AUTH_PREFIX, authPath, filePathOrSkip, rpcPath, toWire, type TAuthEndpoint } from "./backend.ts";
+import { API_URL_PATTERN, AUTH_PREFIX, authPath, filePath, rpcPath, toWire, type TAuthEndpoint } from "./backend.ts";
 import { extendQa, readFixture, scrubJson, writeFixture } from "./qa-support.mjs";
 import { READ_RPC, scrubRpc, type TRpc, type TRpcArgs } from "./rpc.ts";
 import { E2E_USERS, type TE2EUser } from "./users.ts";
@@ -332,7 +332,7 @@ function createSupabaseMock() {
     },
     file(objectId: string, { contentType, body }: { contentType: string; body: string | Buffer }) {
       mocks.push({
-        path: filePathOrSkip(objectId),
+        path: filePath(objectId),
         isLive: false,
         matches: () => true,
         respond: () => ({ status: 200, headers: { "content-type": contentType }, raw: body }),

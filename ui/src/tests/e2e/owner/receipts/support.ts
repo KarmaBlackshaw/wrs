@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import type { TReceipt, TReceiptPage, TReceiptReport, TReceiptReportGroup } from "@wrs/contract/receipt";
 
-import { filePathOrSkip, scanPathOrSkip } from "../../support/backend.ts";
+import { filePath, fileUploadedAnswer, IS_NODE, scanPathOrSkip } from "../../support/backend.ts";
 import type { TSupabaseMock } from "../../support/test.ts";
 
 export const TINY_PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
@@ -117,7 +117,7 @@ export function echoCreatedFile(supa: TSupabaseMock) {
 export async function mockReceiptStorage(page: Page) {
   const uploads: string[] = [];
   const removals: string[][] = [];
-  const filesPath = filePathOrSkip();
+  const filesPath = filePath();
 
   await page.route(
     (url) => url.pathname.startsWith(filesPath),
@@ -130,7 +130,15 @@ export async function mockReceiptStorage(page: Page) {
 
         uploads.push(id);
 
-        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ Id: id, Key: `files/${id}` }) });
+        return route.fulfill(fileUploadedAnswer(id));
+      }
+
+      if (request.method() === "DELETE" && IS_NODE) {
+        const id = pathname.split("/").at(-1) ?? "";
+
+        removals.push([id]);
+
+        return route.fulfill({ status: 204 });
       }
 
       if (request.method() === "DELETE") {

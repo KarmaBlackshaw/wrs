@@ -57,6 +57,7 @@ About `setup` and written calls:
 - `setup` runs with triggers and foreign keys off. A delete does not remove child rows, and an update does not move `updated_at`.
 - A call to a function with a permission rule needs a `workspace`, or it answers 403 `auth.role_not_held`.
 - A written call that succeeds cannot send a key that the `args` schema does not name, even when the old function ignores the key. The function then counts as not ported, with `args does not declare`. Leave such a case out.
+- A setup that needs an upload uses `toUploadStatement` (`server/src/tests/parity/cases/support/toUploadStatement.ts`). It writes `storage.objects` on the old side only, and the tool rebuilds `public.file_objects` on the Node side from it. Give it a fixed id.
 
 From one successful call, the base case, the tool makes more cases. The base case is the recorded call whose response holds the most values. If two are equal, it is the first one recorded. If no recorded call succeeds, it is your first written case. The tool makes these:
 
@@ -158,9 +159,13 @@ The list has two `push_ops` calls (`own_trigger`, not yet covered) and one `crea
 
 ## Time
 
-A full run on 1 January 2027, with 37 of 163 functions ported, took 83.9 seconds with 7,137 cases (3,191 on both sides and 3,946 on the old side only) on a 12-core computer with a load average of about 8. The same run an hour earlier took 588.0 seconds while the load average was about 90 to 110. An earlier run that day, with 29 ported, took 427.1 seconds with 6,580 cases (2,504 on both sides and 4,076 on the old side only) on a busy 12-core computer (load average about 40 to 60, with a build and a lint run beside it). Another full run an hour earlier took 258.9 seconds. A run the same day with 19 ported took 100.5 seconds. Earlier, two full runs on 1 January 2027 with 12 of 163 functions ported took 139 and 125 seconds on the same 12-core computer while busy (load average above 20), with 5,545 cases each (1,189 on both sides and 4,356 on the old side only). Before any function was ported, on a quieter computer, a full run took about 41 seconds for 4,629 cases.
+A full run on 1 January 2027, with 41 of 163 functions ported, took 225.1 seconds with 10,605 cases (6,911 on both sides and 3,694 on the old side only) on a busy 12-core computer (load average about 30 to 40). A run of this branch before the file functions were merged took 83.9 seconds at a load average of about 8 and 588.0 seconds at about 100.
 
-The first ten ported functions have 1,130 cases, 113 each on average. Half of them are permission and access cases, and most of those come from written cases. `list_employee_options` alone has 323, because it checks five permissions. If the other 151 functions get between 40 and 110 cases each, a full run has about 7,000 to 18,000 cases. Expect between 2 and 10 minutes, depending mostly on what else the computer does.
+An earlier full run that day, with 33 of 163 functions ported, took 269.8 seconds with 10,048 cases (6,224 on both sides and 3,824 on the old side only) on a 12-core computer that was busy with other work. The four file and attachment functions have most of the new cases, because every permission case runs for each of the 13 record types.
+
+Another full run that day, with 29 of 163 functions ported, took 427.1 seconds with 6,580 cases (2,504 on both sides and 4,076 on the old side only) on a busy 12-core computer (load average about 40 to 60, with a build and a lint run beside it). Another full run an hour earlier took 258.9 seconds. A run the same day with 19 ported took 100.5 seconds. Earlier, two full runs on 1 January 2027 with 12 of 163 functions ported took 139 and 125 seconds on the same 12-core computer while busy (load average above 20), with 5,545 cases each (1,189 on both sides and 4,356 on the old side only). Before any function was ported, on a quieter computer, a full run took about 41 seconds for 4,629 cases.
+
+The first ten ported functions have 1,130 cases, 113 each on average. Half of them are permission and access cases, and most of those come from written cases. `list_employee_options` alone has 323, because it checks five permissions. If the other 122 functions get between 40 and 110 cases each, a full run has about 11,800 to 20,300 cases. Functions that run once for each record type need far more. Expect between 5 and 10 minutes. This is a rough estimate from runs on a busy computer.
 
 ## What the server already does
 

@@ -5,6 +5,7 @@ import { buildApp } from "../../app.ts";
 import { createPool } from "../../db/createPool.ts";
 import { rpcRegistry } from "../../rpc/index.ts";
 import { UNREACHABLE_DATABASE_URL } from "./support/unreachableDatabaseUrl.ts";
+import { UNUSED_FILES_DIR } from "./support/unusedFilesDir.ts";
 
 const METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] as const;
 
@@ -38,7 +39,7 @@ const readRoutes = async () => {
   };
 
   subscribe(FASTIFY_CREATED, recordRoutes);
-  const app = buildApp({ pool: createPool(UNREACHABLE_DATABASE_URL) });
+  const app = buildApp({ pool: createPool(UNREACHABLE_DATABASE_URL), filesDir: UNUSED_FILES_DIR });
   unsubscribe(FASTIFY_CREATED, recordRoutes);
   onTestFinished(() => app.close());
 
@@ -65,11 +66,20 @@ describe("route list", () => {
     expect(refused).toEqual(expect.arrayContaining(["POST /api/auth/logout", "POST /api/rpc/:fn"]));
   });
 
-  test("lets only the identity functions and the catalog lists choose access without a permission", () => {
+  test("lets only the identity and file functions and the catalog lists choose access without a permission", () => {
     const names = Object.entries(rpcRegistry)
       .filter(([, entry]) => OWN_ACCESS_KINDS.includes(entry.access.kind))
       .map(([name]) => name);
 
-    expect(names.sort()).toEqual(["get_me", "get_offline_functions", "list_container_types", "list_products"]);
+    expect(names.sort()).toEqual([
+      "create_attachment",
+      "create_file",
+      "delete_attachment",
+      "get_me",
+      "get_offline_functions",
+      "list_attachments",
+      "list_container_types",
+      "list_products",
+    ]);
   });
 });

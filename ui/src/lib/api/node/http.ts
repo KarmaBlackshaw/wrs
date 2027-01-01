@@ -8,6 +8,8 @@ const GATEWAY_STATUSES = new Set([502, 503, 504]);
 
 export type TPostJson = { path: string; body: string; workspace?: TWorkspace; signal?: AbortSignal };
 
+export type TSendRequest = { path: string; method: "GET" | "POST" | "DELETE"; headers?: Headers; body?: BodyInit; signal?: AbortSignal };
+
 function parseJson(text: string): unknown {
   try {
     return JSON.parse(text);
@@ -27,15 +29,8 @@ async function hasErrorCode(response: Response) {
   }
 }
 
-export async function postJson({ path, body, workspace, signal }: TPostJson) {
-  const headers = new Headers({ "content-type": "application/json" });
-
-  if (workspace != null) {
-    headers.set("x-workspace", workspace);
-  }
-
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
-  const response = await fetch(path, { method: "POST", headers, body, signal: signal != null ? AbortSignal.any([signal, timeout]) : timeout });
+export async function sendRequest({ path, method, headers, body, signal }: TSendRequest) {
+  const response = await fetch(path, { method, headers, body, signal });
 
   if (GATEWAY_STATUSES.has(response.status)) {
     const isFromServer = await hasErrorCode(response.clone());
@@ -44,6 +39,19 @@ export async function postJson({ path, body, workspace, signal }: TPostJson) {
       throw new TypeError("The server did not answer.");
     }
   }
+
+  return response;
+}
+
+export async function postJson({ path, body, workspace, signal }: TPostJson) {
+  const headers = new Headers({ "content-type": "application/json" });
+
+  if (workspace != null) {
+    headers.set("x-workspace", workspace);
+  }
+
+  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  const response = await sendRequest({ path, method: "POST", headers, body, signal: signal != null ? AbortSignal.any([signal, timeout]) : timeout });
 
   return response;
 }
@@ -75,6 +83,35 @@ export async function readAnswer(send: () => Promise<Response>) {
 
     return body;
   }
+
+  if (isQueued(body)) {
+    throw new QueuedError();
+  }
+
+  throw toEnvelopeError({ body, status });
+}
+
+async function receiveBlob(send: () => Promise<Response>) {
+  try {
+    const response = await send();
+    const isOk = response.ok;
+    const blob = isOk ? await response.blob() : undefined;
+    const text = isOk ? "" : await response.text();
+
+    return { status: response.status, blob, text };
+  } catch {
+    throw networkError();
+  }
+}
+
+export async function readBlob(send: () => Promise<Response>) {
+  const { status, blob, text } = await receiveBlob(send);
+
+  if (blob != null) {
+    return blob;
+  }
+
+  const body = parseJson(text);
 
   if (isQueued(body)) {
     throw new QueuedError();

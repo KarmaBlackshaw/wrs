@@ -24,10 +24,28 @@ export function authPath(endpoint: TAuthEndpoint) {
   return IS_NODE ? NODE_AUTH_PATHS[endpoint] : `${AUTH_PREFIX}${endpoint}`;
 }
 
-export function filePathOrSkip(id?: string) {
-  test.skip(IS_NODE, "The Node server has no file routes until PR 09");
+export type TRouteAnswer = { status: number; contentType?: string; body?: string };
 
-  return id != null ? `/storage/v1/object/files/${id}` : "/storage/v1/object/files";
+export function filePath(id?: string) {
+  const base = IS_NODE ? "/api/files" : "/storage/v1/object/files";
+
+  return id != null ? `${base}/${id}` : base;
+}
+
+export function fileUploadedAnswer(id: string): TRouteAnswer {
+  if (IS_NODE) {
+    return { status: 204 };
+  }
+
+  return { status: 200, contentType: "application/json", body: JSON.stringify({ Id: id, Key: `files/${id}` }) };
+}
+
+export function fileNotFoundAnswer(): TRouteAnswer {
+  if (IS_NODE) {
+    return { status: 404, contentType: "application/json", body: JSON.stringify({ code: "not_found", message: "Not found." }) };
+  }
+
+  return { status: 404, contentType: "application/json", body: JSON.stringify({ statusCode: "404", error: "not_found", message: "Object not found" }) };
 }
 
 export function scanPathOrSkip() {

@@ -7,11 +7,14 @@ import { applyState } from "../state/applyState.ts";
 import { diffMappedRows } from "../state/diffMappedRows.ts";
 import { readMappedRows } from "../state/readMappedRows.ts";
 import type { TLock, TRowChange, TRowDiff, TState } from "../types.ts";
+import { SETUP_TIME } from "../cases/support/setupTime.ts";
+import { toUploadStatement } from "../cases/support/toUploadStatement.ts";
 
 const EMPTY_STATE: TState = { hash: "base", changes: [] };
 const SUPPLIER_ID = "22222222-2222-4222-8222-222222222222";
 const UPLOAD_ID = "33333333-3333-4333-8333-333333333333";
 const BIG_UPLOAD_ID = "44444444-4444-4444-8444-444444444444";
+const NO_TYPE_ID = "55555555-5555-4555-8555-555555555555";
 const SETTING_KEY = "parity.null";
 const INSERT_SUPPLIER = `insert into public.suppliers (id, created_at, updated_at, name) values ('${SUPPLIER_ID}', '2026-01-01', '2026-01-01', 'Acme')`;
 const SUPPLIER_LOCK = { kind: "row", table: "public.suppliers", key: SUPPLIER_ID };
@@ -162,6 +165,52 @@ describe("applyState", () => {
     expect(notes).toEqual([expect.stringContaining(BIG_UPLOAD_ID)]);
     expect(nodeTables["public.file_objects"]).toHaveLength(4);
     expect(Object.keys(mapped["public.file_objects"] ?? {})).toHaveLength(4);
+  });
+
+  test("keeps an upload with no type and gives it an empty type", async () => {
+    const sides = await openSides();
+
+    const state = await recordState(sides.oracle, [`insert into storage.objects (bucket_id, name, metadata) values ('files', '${NO_TYPE_ID}', '{"size": 3}')`]);
+
+    const { notes, undo } = await applyState({ ...sides, state });
+    const nodeTables = await readTables(sides.node);
+    const mapped = await readMappedRows(sides.oracle);
+    await undo();
+
+    expect(notes).toEqual([]);
+    expect(nodeTables["public.file_objects"]).toHaveLength(5);
+    expect(Object.keys(mapped["public.file_objects"] ?? {})).toHaveLength(5);
+  });
+
+  test("a setup upload reaches both sides", async () => {
+    const sides = await openSides();
+    const setup = [toUploadStatement({ id: UPLOAD_ID, mime: "image/png", size: 3 })];
+
+    const readNodeUpload = async () => {
+      const { rows } = await sql<{ id: string; mime: string; size: number; is_setup_time: boolean }>`
+        select id, mime, size, created_at = ${SETUP_TIME}::timestamptz as is_setup_time from public.file_objects where id = ${UPLOAD_ID}
+      `.execute(sides.node);
+
+      return rows;
+    };
+
+    const readOracleUploads = async () => {
+      const { rows } = await sql<{ name: string }>`select name from storage.objects where name = ${UPLOAD_ID}`.execute(sides.oracle);
+
+      return rows;
+    };
+
+    const { undo } = await applyState({ ...sides, state: EMPTY_STATE, setup });
+    const nodeRows = await readNodeUpload();
+    const oracleRows = await readOracleUploads();
+    await undo();
+    const nodeRowsAfter = await readNodeUpload();
+    const oracleRowsAfter = await readOracleUploads();
+
+    expect(nodeRows).toEqual([{ id: UPLOAD_ID, mime: "image/png", size: 3, is_setup_time: true }]);
+    expect(oracleRows).toEqual([{ name: UPLOAD_ID }]);
+    expect(nodeRowsAfter).toEqual([]);
+    expect(oracleRowsAfter).toEqual([]);
   });
 });
 

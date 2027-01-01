@@ -3,7 +3,7 @@ import type { TDatabase } from "../../../db/createDb.ts";
 import { toSourceQuery } from "../../../db/local/toSourceQuery.ts";
 import type { TCells, TMappedRows } from "../types.ts";
 
-export const IS_STORABLE_UPLOAD = "((metadata ->> 'mimetype') is not null and (metadata ->> 'size') ~ '^[0-9]+$')";
+export const IS_STORABLE_UPLOAD = "((metadata ->> 'size') ~ '^[0-9]+$')";
 
 export const MAPPED_TABLES = [
   { table: "public.employee_credentials", key: "employee_id", query: toSourceQuery("employee_credentials") },

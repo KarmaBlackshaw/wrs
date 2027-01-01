@@ -1,6 +1,8 @@
 import closeWithGrace from "close-with-grace";
 import { buildApp, DRAIN_MS } from "./app.ts";
+import { ENV_PROBLEM_HEADING } from "./constants/env.ts";
 import { createPool } from "./db/createPool.ts";
+import { prepareFilesDir } from "./domain/file/prepareFilesDir.ts";
 import { readEnv } from "./env.ts";
 
 const { env, problem } = readEnv(process.env);
@@ -10,7 +12,14 @@ if (problem != null) {
   process.exit(1);
 }
 
-const app = buildApp({ pool: createPool(env.DATABASE_URL), logger: true });
+const filesProblem = await prepareFilesDir(env.FILES_DIR, new Date());
+
+if (filesProblem !== undefined) {
+  console.error(`${ENV_PROBLEM_HEADING}\n${filesProblem}`);
+  process.exit(1);
+}
+
+const app = buildApp({ pool: createPool(env.DATABASE_URL), filesDir: env.FILES_DIR, logger: true });
 
 const logFailure = (failure: unknown) => {
   app.log.error(typeof failure === "string" ? failure : { err: failure });
