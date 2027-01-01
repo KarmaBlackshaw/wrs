@@ -163,7 +163,7 @@ A full run on 1 January 2027, with 33 of 163 functions ported, took 269.8 second
 
 Another full run that day, with 29 of 163 functions ported, took 427.1 seconds with 6,580 cases (2,504 on both sides and 4,076 on the old side only) on a busy 12-core computer (load average about 40 to 60, with a build and a lint run beside it). Another full run an hour earlier took 258.9 seconds. A run the same day with 19 ported took 100.5 seconds. Earlier, two full runs on 1 January 2027 with 12 of 163 functions ported took 139 and 125 seconds on the same 12-core computer while busy (load average above 20), with 5,545 cases each (1,189 on both sides and 4,356 on the old side only). Before any function was ported, on a quieter computer, a full run took about 41 seconds for 4,629 cases.
 
-The first ten ported functions have 1,130 cases, 113 each on average. Half of them are permission and access cases, and most of those come from written cases. `list_employee_options` alone has 323, because it checks five permissions. If the other 151 functions get between 40 and 110 cases each, a full run has about 7,000 to 18,000 cases. Expect between 2 and 7 minutes. This is a rough estimate from two runs on a busy computer.
+The first ten ported functions have 1,130 cases, 113 each on average. Half of them are permission and access cases, and most of those come from written cases. `list_employee_options` alone has 323, because it checks five permissions. If the other 130 functions get between 40 and 110 cases each, a full run has about 11,400 to 20,500 cases. Functions that run once for each record type need far more. Expect between 5 and 10 minutes. This is a rough estimate from runs on a busy computer.
 
 ## What the server already does
 
