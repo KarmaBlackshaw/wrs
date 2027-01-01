@@ -6,6 +6,7 @@ import { fileRpc } from "./file.ts";
 import { identityRpc } from "./identity.ts";
 import type { TRpcName } from "./kinds.ts";
 import { payPlanRpc } from "./payPlan.ts";
+import { pricingRpc } from "./pricing.ts";
 import { productRpc } from "./product.ts";
 import { receiptOptionRpc } from "./receiptOption.ts";
 import { roleRpc } from "./role.ts";
@@ -18,6 +19,7 @@ export const rpcContract = {
   ...fileRpc,
   ...identityRpc,
   ...payPlanRpc,
+  ...pricingRpc,
   ...productRpc,
   ...receiptOptionRpc,
   ...roleRpc,

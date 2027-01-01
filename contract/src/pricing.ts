@@ -5,6 +5,8 @@ import { MONEY_MAX } from "./rules/moneyLimits.ts";
 const amountSchema = z.number().int().min(0).max(MONEY_MAX);
 const quantitySchema = z.number().int().min(1).max(MONEY_MAX);
 
+const effectiveFromSchema = isoDateTimeSchema.max(149);
+
 export const customerTypeSchema = z.enum(["retail", "wholesale"]);
 
 export const priceTierSchema = z.object({
@@ -16,17 +18,19 @@ export const priceTierSchema = z.object({
   effectiveFrom: isoDateTimeSchema,
 });
 
-export const priceTierSetSchema = z.object({
-  customerType: customerTypeSchema.nullable().optional(),
-  minQty: quantitySchema,
-  amount: amountSchema,
-  effectiveFrom: isoDateTimeSchema.optional(),
-});
+export const priceTierSetSchema = z
+  .object({
+    customerType: customerTypeSchema.nullable().optional(),
+    minQty: quantitySchema,
+    amount: amountSchema,
+    effectiveFrom: effectiveFromSchema.optional(),
+  })
+  .refine(({ customerType, minQty }) => customerType != null || minQty >= 2, { path: ["minQty"] });
 
 export const priceTierRemoveSchema = z.object({
   customerType: customerTypeSchema.nullable().optional(),
   minQty: quantitySchema,
-  effectiveFrom: isoDateTimeSchema.optional(),
+  effectiveFrom: effectiveFromSchema.optional(),
 });
 
 export const customerPriceSchema = z.object({
@@ -49,10 +53,10 @@ export const customerTypeResultSchema = z.object({ customerId: idSchema, custome
 export const customerPriceSetSchema = z.object({
   productId: idSchema,
   amount: amountSchema,
-  effectiveFrom: isoDateTimeSchema.optional(),
+  effectiveFrom: effectiveFromSchema.optional(),
 });
 
-export const customerPriceRemoveSchema = z.object({ productId: idSchema, effectiveFrom: isoDateTimeSchema.optional() });
+export const customerPriceRemoveSchema = z.object({ productId: idSchema, effectiveFrom: effectiveFromSchema.optional() });
 
 export const customerPriceRemovedSchema = z.object({ customerId: idSchema, productId: idSchema });
 

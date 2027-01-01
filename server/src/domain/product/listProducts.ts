@@ -1,6 +1,6 @@
 import type { TProductListQuery } from "@wrs/contract/product";
 import type { TCtx } from "../../lib/context/makeCtx.ts";
-import { DomainError } from "../../lib/errors/domainError.ts";
+import { roleForbidden } from "../../lib/errors/roleForbidden.ts";
 import { selectProducts } from "./selectProducts.ts";
 import { toProduct } from "./toProduct.ts";
 
@@ -8,7 +8,7 @@ export const listProducts = async (ctx: TCtx, { query: { includeInactive } }: { 
   const shouldIncludeInactive = includeInactive === "yes";
 
   if (shouldIncludeInactive && !ctx.can("inventory.view")) {
-    throw new DomainError({ statusCode: 403, code: "auth.role_forbidden", message: "Your role can't do this." });
+    throw roleForbidden();
   }
 
   const rows = await selectProducts(ctx)
