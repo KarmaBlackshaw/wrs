@@ -158,9 +158,9 @@ The list has two `push_ops` calls (`own_trigger`, not yet covered) and one `crea
 
 ## Time
 
-A full run on 1 January 2027, with 29 of 163 functions ported, took 427.1 seconds with 6,580 cases (2,504 on both sides and 4,076 on the old side only) on a busy 12-core computer (load average about 40 to 60, with a build and a lint run beside it). Another full run an hour earlier took 258.9 seconds. A run the same day with 19 ported took 100.5 seconds. Earlier, two full runs on 1 January 2027 with 12 of 163 functions ported took 139 and 125 seconds on the same 12-core computer while busy (load average above 20), with 5,545 cases each (1,189 on both sides and 4,356 on the old side only). Before any function was ported, on a quieter computer, a full run took about 41 seconds for 4,629 cases.
+A full run on 1 January 2027, with 37 of 163 functions ported, took 83.9 seconds with 7,137 cases (3,191 on both sides and 3,946 on the old side only) on a 12-core computer with a load average of about 8. The same run an hour earlier took 588.0 seconds while the load average was about 90 to 110. An earlier run that day, with 29 ported, took 427.1 seconds with 6,580 cases (2,504 on both sides and 4,076 on the old side only) on a busy 12-core computer (load average about 40 to 60, with a build and a lint run beside it). Another full run an hour earlier took 258.9 seconds. A run the same day with 19 ported took 100.5 seconds. Earlier, two full runs on 1 January 2027 with 12 of 163 functions ported took 139 and 125 seconds on the same 12-core computer while busy (load average above 20), with 5,545 cases each (1,189 on both sides and 4,356 on the old side only). Before any function was ported, on a quieter computer, a full run took about 41 seconds for 4,629 cases.
 
-The first ten ported functions have 1,130 cases, 113 each on average. Half of them are permission and access cases, and most of those come from written cases. `list_employee_options` alone has 323, because it checks five permissions. If the other 151 functions get between 40 and 110 cases each, a full run has about 7,000 to 18,000 cases. Expect between 2 and 7 minutes. This is a rough estimate from two runs on a busy computer.
+The first ten ported functions have 1,130 cases, 113 each on average. Half of them are permission and access cases, and most of those come from written cases. `list_employee_options` alone has 323, because it checks five permissions. If the other 151 functions get between 40 and 110 cases each, a full run has about 7,000 to 18,000 cases. Expect between 2 and 10 minutes, depending mostly on what else the computer does.
 
 ## What the server already does
 
@@ -188,6 +188,8 @@ The first ten ported functions have 1,130 cases, 113 each on average. Half of th
 - `ctx.workspace` is set only when the request names a workspace that the employee holds. A function with `activeEmployee` access that read `app.actor().workspace` in the old SQL needs `ctx.workspace ?? ctx.actor.workspaces[0]`.
 - A deadlock or a lock timeout answers 500 from the old SQL and 503 from Node, so a race that ends that way differs.
 - The `Transaction` a handler gets has no `savepoint()` method. `push_ops` needs savepoints, so it must run them as SQL.
+- The database accepts any container code, and a recorded call in `sync.test.sql` has one that is neither `round` nor `slim`. A response with a product or a container type uses `storedProductSchema` or `storedContainerTypeSchema`. The arguments stay limited to the two codes.
+- The price of a product at a moment is `priceAt` in `server/src/domain/product/`. It can be used inside a larger select. A time in a JSON list goes through `isoText` in `server/src/lib/dates/`.
 - `get_loan_schedule` needs a written case that reaches its permission check: the owner reads a loan of another employee.
 
 ## Removing it

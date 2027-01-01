@@ -12,6 +12,8 @@ export const containerTypeSchema = z.object({
   depositAmount: moneySchema,
 });
 
+export const storedContainerTypeSchema = containerTypeSchema.extend({ code: z.string() });
+
 export const containerTypeUpdateSchema = z.object({ depositAmount: moneySchema });
 
 export const containerMovementSchema = z.object({
