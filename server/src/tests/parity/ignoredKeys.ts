@@ -44,4 +44,11 @@ export const ignoredKeys: readonly TIgnoredKey[] = [
       "the old SQL never reads it: app.expense_input reads only the keys it names (supabase/migrations/20261210151106_expenses.sql:48-114), and supabase/tests/database/expenses.test.sql:428 sends it and succeeds",
     closureHash: "181aaa6af73f8976375401bc86139110bd38a02a669745b9cbad9eb1f1d215bf",
   },
+  {
+    fn: "create_walk_in_sale",
+    path: "body.depositMethod",
+    reason:
+      "the old SQL never reads it on a save: app.record_sale removes it before app.prepare_sale (supabase/migrations/20261210085811_walk_in_sale.sql:359), and supabase/tests/database/walk_in_sale.test.sql:443-444 sends a bogus one and the sale is saved",
+    closureHash: "25e7437b4d2a781f138c8eee9cfce47825d679f0bc43abcfde8605b91f98fc91",
+  },
 ];

@@ -101,9 +101,9 @@ export const containerReturnBodySchema = z.object({
 });
 
 export const containerReturnQuoteSchema = z.object({
-  lines: z.array(z.object({ containerType: containerTypeCodeSchema, qty: z.number().int(), refund: moneySchema })),
-  refund: moneySchema,
-  depositOnFile: moneySchema,
+  lines: z.array(z.object({ containerType: containerTypeCodeSchema, qty: z.number().int(), refund: z.number().int() })),
+  refund: z.number().int(),
+  depositOnFile: z.number().int(),
   isWaived: z.boolean(),
 });
 

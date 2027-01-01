@@ -2,8 +2,10 @@ import type { z } from "zod";
 import { attachmentRpc } from "./attachment.ts";
 import { consumableRpc } from "./consumable.ts";
 import { containerRpc } from "./container.ts";
+import { containerReturnRpc } from "./containerReturn.ts";
 import { containerTypeRpc } from "./containerType.ts";
 import { customerRpc } from "./customer.ts";
+import { depositRpc } from "./deposit.ts";
 import { drawerRpc } from "./drawer.ts";
 import { employeeRpc } from "./employee.ts";
 import { expenseRpc } from "./expense.ts";
@@ -20,18 +22,22 @@ import { purchaseOrderRpc } from "./purchaseOrder.ts";
 import { receiptRpc } from "./receipt.ts";
 import { receiptOptionRpc } from "./receiptOption.ts";
 import { roleRpc } from "./role.ts";
+import { saleRpc } from "./sale.ts";
 import { settingRpc } from "./setting.ts";
 import { stockEntryRpc } from "./stockEntry.ts";
 import { supplierRpc } from "./supplier.ts";
 import { waiverRequestRpc } from "./waiverRequest.ts";
+import { walkInSaleRpc } from "./walkInSale.ts";
 import { waterReadingRpc } from "./waterReading.ts";
 
 export const rpcContract = {
   ...attachmentRpc,
   ...consumableRpc,
   ...containerRpc,
+  ...containerReturnRpc,
   ...containerTypeRpc,
   ...customerRpc,
+  ...depositRpc,
   ...drawerRpc,
   ...employeeRpc,
   ...expenseRpc,
@@ -47,10 +53,12 @@ export const rpcContract = {
   ...receiptRpc,
   ...receiptOptionRpc,
   ...roleRpc,
+  ...saleRpc,
   ...settingRpc,
   ...stockEntryRpc,
   ...supplierRpc,
   ...waiverRequestRpc,
+  ...walkInSaleRpc,
   ...waterReadingRpc,
 } satisfies Partial<Record<TRpcName, { args: z.ZodType; result: z.ZodType }>>;
 

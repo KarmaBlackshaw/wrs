@@ -1,0 +1,31 @@
+import { randomUUID } from "node:crypto";
+import type { TDepositKind } from "@wrs/contract/deposit";
+import type { Kysely } from "kysely";
+import type { TDatabase } from "../../../db/createDb.ts";
+import { readEmployeeId } from "./readEmployeeId.ts";
+
+type TInsertDepositEntryOptions = {
+  db: Kysely<TDatabase>;
+  customerId: string;
+  amount: number;
+  containerType?: string;
+  kind?: TDepositKind;
+};
+
+export const insertDepositEntry = async ({ db, customerId, amount, containerType = "round", kind = "collected" }: TInsertDepositEntryOptions) => {
+  const createdBy = await readEmployeeId({ db, username: "owner" });
+
+  await db
+    .insertInto("deposit_entries")
+    .values({
+      id: randomUUID(),
+      customer_id: customerId,
+      container_type: containerType,
+      qty: 1,
+      amount,
+      kind,
+      created_by: createdBy,
+      created_at: "2026-01-01T00:00:00Z",
+    })
+    .execute();
+};

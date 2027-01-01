@@ -2,15 +2,16 @@ import { randomUUID } from "node:crypto";
 import type { TMovementType } from "@wrs/contract/container";
 import type { TCtx } from "../../lib/context/makeCtx.ts";
 
-type TMovementPlace = "station" | "external";
+type TMovementPlace = "station" | "external" | "customer";
 
-type TInsertMovementOptions = {
+export type TInsertMovementOptions = {
   type: TMovementType;
   containerType: string;
   qty: number;
   isFull: boolean;
   from: TMovementPlace;
   to: TMovementPlace;
+  customerId?: string;
   refType: string;
   refId: string;
   reason?: string;
@@ -18,7 +19,7 @@ type TInsertMovementOptions = {
 
 export const insertMovement = async (
   { trx, actor, now }: Pick<TCtx, "trx" | "actor" | "now">,
-  { type, containerType, qty, isFull, from, to, refType, refId, reason }: TInsertMovementOptions
+  { type, containerType, qty, isFull, from, to, customerId, refType, refId, reason }: TInsertMovementOptions
 ) => {
   const id = randomUUID();
 
@@ -33,6 +34,7 @@ export const insertMovement = async (
       full: isFull,
       from_location: from,
       to_location: to,
+      customer_id: customerId,
       ref_type: refType,
       ref_id: refId,
       reason,

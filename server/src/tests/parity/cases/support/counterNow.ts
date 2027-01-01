@@ -1,0 +1,1 @@
+export const COUNTER_NOW = "2026-06-15T04:00:00.000Z";
