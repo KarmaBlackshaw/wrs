@@ -3,6 +3,7 @@ import { attachmentRpc } from "./attachment.ts";
 import { consumableRpc } from "./consumable.ts";
 import { containerRpc } from "./container.ts";
 import { containerTypeRpc } from "./containerType.ts";
+import { customerRpc } from "./customer.ts";
 import { employeeRpc } from "./employee.ts";
 import { fileRpc } from "./file.ts";
 import { identityRpc } from "./identity.ts";
@@ -25,6 +26,7 @@ export const rpcContract = {
   ...consumableRpc,
   ...containerRpc,
   ...containerTypeRpc,
+  ...customerRpc,
   ...employeeRpc,
   ...fileRpc,
   ...identityRpc,

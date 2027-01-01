@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { containerTypeCodeSchema } from "./container.ts";
-import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema, pageQuerySchema } from "./common.ts";
+import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema, pageQuerySchema, trimmedTextSchema } from "./common.ts";
 import { DELIVERY_INTERVAL_DAYS } from "./rules/customerLimits.ts";
 
 export const customerStatusSchema = z.enum(["pending", "active"]);
@@ -36,6 +36,10 @@ export const customerSchema = z.object({
   updatedAt: isoDateTimeSchema,
 });
 
+export const storedCustomerSchema = customerSchema.extend({
+  heldByType: z.object({ round: z.number().int(), slim: z.number().int() }).catchall(z.number().int()),
+});
+
 export const creditAgingSchema = z.object({
   buckets: z.array(z.object({ bucket: agingBucketSchema, total: moneySchema, customers: z.array(customerSchema) })),
   grandTotal: moneySchema,
@@ -53,9 +57,9 @@ const deliveryIntervalDaysSchema = z.number().int().min(DELIVERY_INTERVAL_DAYS.m
 
 export const customerCreateSchema = z.object({
   id: idSchema.optional(),
-  firstName: z.string().trim().min(1).max(255),
-  lastName: z.string().trim().min(1).max(255),
-  phone: z.string().trim().min(1).max(32),
+  firstName: trimmedTextSchema({ min: 1, max: 255 }),
+  lastName: trimmedTextSchema({ min: 1, max: 255 }),
+  phone: trimmedTextSchema({ min: 1, max: 32 }),
   address: z.string().trim().min(1),
   riderId: idSchema.optional(),
   deliveryIntervalDays: deliveryIntervalDaysSchema.optional(),
@@ -63,9 +67,9 @@ export const customerCreateSchema = z.object({
 });
 
 export const customerUpdateSchema = customerCreateSchema
-  .pick({ firstName: true, lastName: true, phone: true, address: true, deliveryIntervalDays: true })
+  .pick({ firstName: true, lastName: true, phone: true, address: true })
   .partial()
-  .extend({ riderId: idSchema.nullable().optional() });
+  .extend({ riderId: idSchema.nullable().optional(), deliveryIntervalDays: deliveryIntervalDaysSchema.optional() });
 
 export const customerCreditBodySchema = z.object({ enabled: z.boolean(), limitOverride: moneySchema.min(0).nullable() });
 

@@ -1,12 +1,12 @@
 import type { TCtx } from "../../lib/context/makeCtx.ts";
 import { isoText } from "../../lib/dates/isoText.ts";
-import { customerNotFound } from "../../lib/errors/customerNotFound.ts";
+import { customerIdNotFound } from "../../lib/errors/customerIdNotFound.ts";
 
 export const getCustomerPricing = async ({ trx, now }: TCtx, { customer_id: customerId }: { customer_id: string | null }) => {
   const customer = await trx.selectFrom("customers").select(["id", "customer_type as customerType"]).where("id", "=", customerId).executeTakeFirst();
 
   if (!customer) {
-    throw customerNotFound(customerId);
+    throw customerIdNotFound(customerId);
   }
 
   const prices = await trx
