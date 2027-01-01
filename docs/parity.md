@@ -236,6 +236,12 @@ The first ten ported functions have 1,130 cases, 113 each on average. Half of th
 - Parity cannot see the order of two charges with the same time, because the response only shows the day of the oldest unpaid one. A change to that order needs a database test of `creditFifo`.
 - `customerNotFound()` answers without details, as the customer functions do. The pricing functions answer with the id, through `customerIdNotFound`. `lockCustomer` takes the error to throw as its third argument. A function that answers 422 `reference.not_found` for an unknown customer passes its own.
 - `get_loan_schedule` needs a written case that reaches its permission check: the owner reads a loan of another employee.
+- `lockOpenDrawer` in `server/src/domain/drawer/` is the old `app.require_open`. It returns only the id. Call it before any write that puts money in a drawer, and read sums in a later statement. Sales and container returns call it. Trips call it only when the money handed over is above 0, after the trip lock. Payments call it only when there is no trip. No database rule stops a write that skips it.
+- Voids ask whether one given session is still open. `assertAmountEditable` in `server/src/domain/expense/` holds that lock, so extract it then. Lock the expense before the session.
+- `recordExpense` is the old `app.record_expense`. `release_loan` calls it without `drawerSessionId`. It does not check its body, so parse it with `expenseCreateSchema` first: a long employee name must answer 400 `note`.
+- `selectDrawerSessions` and `drawerBreakdown` serve the reports. Do not use the alias `drawer` around them: the filter inside then matches every session, so the parts are wrong with no error. A closed session shows its stored expected cash, which can differ from its parts. Sums can pass 2147483647, so give their result schemas `z.number().int()`.
+- `objectBody` in `contract/src/rpc/args.ts` is for an old function that names a field, not `body`, when the body is not an object.
+- A case in which the old SQL answers 500, such as a number outside its column, counts as unhandled and stops a function from being ported. Cover it in `server/src/tests/db/` instead.
 
 ## Removing it
 

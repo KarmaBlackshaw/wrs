@@ -3,6 +3,8 @@ import { dateRangeQuerySchema, idSchema, isoDateTimeSchema, moneySchema, pageQue
 import { expenseSchema } from "./expense.ts";
 import { paymentMethodSchema } from "./payment.ts";
 
+const sumSchema = z.number().int();
+
 export const drawerSessionSchema = z.object({
   id: idSchema,
   cashierId: idSchema,
@@ -11,7 +13,7 @@ export const drawerSessionSchema = z.object({
   openingCash: moneySchema,
   closedAt: isoDateTimeSchema.nullable(),
   countedCash: moneySchema.nullable(),
-  expectedCash: moneySchema,
+  expectedCash: sumSchema,
   variance: moneySchema.nullable(),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
@@ -19,14 +21,14 @@ export const drawerSessionSchema = z.object({
 
 export const drawerBreakdownSchema = z.object({
   opening: moneySchema,
-  cashWalkIns: moneySchema,
-  cashDeposits: moneySchema,
-  cashPayments: moneySchema,
-  riderRemittances: moneySchema,
-  drawerExpenses: moneySchema,
-  depositRefunds: moneySchema,
-  voidRefunds: moneySchema,
-  expected: moneySchema,
+  cashWalkIns: sumSchema,
+  cashDeposits: sumSchema,
+  cashPayments: sumSchema,
+  riderRemittances: sumSchema,
+  drawerExpenses: sumSchema,
+  depositRefunds: sumSchema,
+  voidRefunds: sumSchema,
+  expected: sumSchema,
 });
 
 export const drawerCurrentSchema = z.object({ session: drawerSessionSchema, breakdown: drawerBreakdownSchema, expenses: z.array(expenseSchema) }).nullable();
