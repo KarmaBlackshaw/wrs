@@ -6,6 +6,7 @@ import { insertConsumable } from "../../support/insertConsumable.ts";
 import { insertDrawerSession } from "../../support/insertDrawerSession.ts";
 import { insertExpense } from "../../support/insertExpense.ts";
 import { insertExpenseCategory } from "../../support/insertExpenseCategory.ts";
+import { insertFile } from "../../support/insertFile.ts";
 import { logInCookies } from "../../support/logInCookies.ts";
 import { openSeededApp } from "../../support/openSeededApp.ts";
 import { postRpc } from "../../support/postRpc.ts";
@@ -20,6 +21,8 @@ let consumableId: string;
 let sessionId: string;
 let expenseId: string;
 const categoryId = randomUUID();
+const otherConsumableId = randomUUID();
+const unknownId = randomUUID();
 
 const update = (body: TExpenseUpdate) => postRpc({ app: seeded.app, cookies: ownerCookies, fn: "update_expense", payload: { id: expenseId, body } });
 
@@ -68,6 +71,7 @@ beforeAll(async () => {
   ownerCookies = await logInCookies({ app, username: "owner" });
   cashierCookies = await logInCookies({ app, username: "cashier" });
   await insertExpenseCategory({ db, id: categoryId, name: "Updating" });
+  await insertConsumable({ db, id: otherConsumableId, name: "Other cap" });
 });
 
 beforeEach(async () => {
@@ -79,7 +83,19 @@ beforeEach(async () => {
   expenseId = randomUUID();
   await insertConsumable({ db, id: consumableId, name: `Cap ${consumableId}` });
   await insertDrawerSession({ db, id: sessionId, cashierId, openingCash: 1000 });
-  await insertExpense({ db, id: expenseId, categoryId, paidBy: cashierId, amount: 500, source: "drawer", drawerSessionId: sessionId, consumableId, qty: 2 });
+
+  await insertExpense({
+    db,
+    id: expenseId,
+    categoryId,
+    paidBy: cashierId,
+    amount: 500,
+    source: "drawer",
+    drawerSessionId: sessionId,
+    consumableId,
+    qty: 2,
+    note: "ice",
+  });
 
   await db
     .insertInto("stock_entries")
@@ -164,4 +180,105 @@ test("a quantity outside its column answers 500 and writes nothing", async () =>
   const entries = await readEntries();
   expect(response.statusCode).toBe(500);
   expect(entries).toEqual([]);
+});
+
+const NO_PAIR = { consumable_id: null, qty: null };
+const SESSION_CLOSED = { code: "expense.session_closed" };
+const REFERENCE = { code: "reference.not_found", message: "Referenced record not found." };
+const NO_CONSUMABLE = { code: "reference.not_found", message: "Consumable not found.", details: { field: "consumableId" } };
+
+const toHalfPair = (field: "consumableId" | "qty") => ({ code: "validation", message: "Consumable and qty go together.", details: { field } });
+
+const readRow = () => seeded.db.selectFrom("expenses").selectAll().where("id", "=", expenseId).executeTakeFirstOrThrow();
+
+const readWritten = () =>
+  seeded.db.selectFrom("stock_entries").select(["consumable_id", "kind", "qty"]).where("ref_id", "=", expenseId).orderBy("qty").execute();
+
+test.each([
+  { name: "a closed drawer before half a pair", stored: NO_PAIR, isClosed: true, body: { qty: 2 }, status: 409, error: SESSION_CLOSED },
+  { name: "a closed drawer before an unknown category", isClosed: true, body: { amount: 900, categoryId: unknownId }, status: 409, error: SESSION_CLOSED },
+  { name: "a new quantity alone on a closed drawer", isClosed: true, body: { qty: 3 }, status: 409, error: SESSION_CLOSED },
+  { name: "a new consumable alone on a closed drawer", isClosed: true, body: { consumableId: otherConsumableId }, status: 409, error: SESSION_CLOSED },
+  { name: "a quantity that only rounds to the stored one on a closed drawer", isClosed: true, body: { qty: 2.0004 }, status: 409, error: SESSION_CLOSED },
+  { name: "a new amount for a drawer expense with no session", stored: { drawer_session_id: null }, body: { amount: 900 }, status: 409, error: SESSION_CLOSED },
+  {
+    name: "a missing consumable before an unknown category",
+    stored: NO_PAIR,
+    body: { qty: 2, categoryId: unknownId },
+    status: 422,
+    error: toHalfPair("consumableId"),
+  },
+  { name: "a missing quantity", stored: NO_PAIR, body: { consumableId: otherConsumableId }, status: 422, error: toHalfPair("qty") },
+  { name: "an unknown category", body: { categoryId: unknownId }, status: 422, error: { ...REFERENCE, details: { field: "categoryId" } } },
+  { name: "an unknown file", body: { receiptFileId: unknownId }, status: 422, error: { ...REFERENCE, details: { field: "receiptFileId" } } },
+  { name: "an unknown consumable", body: { consumableId: unknownId }, status: 422, error: NO_CONSUMABLE },
+  {
+    name: "an unknown category before an unknown file",
+    body: { categoryId: unknownId, receiptFileId: unknownId },
+    status: 422,
+    error: { ...REFERENCE, details: { field: "categoryId" } },
+  },
+  {
+    name: "an unknown category before an unknown consumable",
+    body: { categoryId: unknownId, consumableId: unknownId },
+    status: 422,
+    error: { ...REFERENCE, details: { field: "categoryId" } },
+  },
+  {
+    name: "an unknown file before an unknown consumable",
+    body: { receiptFileId: unknownId, consumableId: unknownId },
+    status: 422,
+    error: { ...REFERENCE, details: { field: "receiptFileId" } },
+  },
+])("refuses $name and changes nothing", async ({ stored, isClosed, body, status, error }) => {
+  if (stored) {
+    await seeded.db.updateTable("expenses").set(stored).where("id", "=", expenseId).execute();
+  }
+
+  if (isClosed) {
+    await closeStored();
+  }
+
+  const before = await readRow();
+
+  const response = await update(body);
+
+  const after = await readRow();
+  const written = await readWritten();
+  expect(response.statusCode).toBe(status);
+  expect(response.json()).toMatchObject(error);
+  expect(after).toEqual(before);
+  expect(written).toEqual([]);
+});
+
+test("a changed consumable takes the stored quantity off the stored consumable", async () => {
+  await update({ consumableId: otherConsumableId, qty: 5 });
+
+  const written = await readWritten();
+
+  expect(written).toEqual([
+    { consumable_id: consumableId, kind: "expense_reversal", qty: -2 },
+    { consumable_id: otherConsumableId, kind: "restock", qty: 5 },
+  ]);
+});
+
+test("a null note and receipt clear the stored ones and the date stays", async () => {
+  const receiptFileId = randomUUID();
+  await insertFile({ db: seeded.db, id: receiptFileId, uploadedBy: cashierId });
+  await seeded.db.updateTable("expenses").set({ receipt_file_id: receiptFileId }).where("id", "=", expenseId).execute();
+
+  await update({ note: null, receiptFileId: null });
+
+  const row = await readRow();
+  expect(row).toMatchObject({ note: null, receipt_file_id: null, date: "2026-01-01" });
+});
+
+test("an owner expense takes a new amount without a drawer session", async () => {
+  await seeded.db.updateTable("expenses").set({ source: "owner", drawer_session_id: null }).where("id", "=", expenseId).execute();
+
+  const response = await update({ amount: 900 });
+
+  const row = await readRow();
+  expect(response.statusCode).toBe(200);
+  expect(row.amount).toBe(900);
 });

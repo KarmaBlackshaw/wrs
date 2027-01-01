@@ -236,3 +236,26 @@ test("the list join gives each session its own parts", async () => {
 
   expect(Object.fromEntries(rows.map(({ id, expectedCash }) => [id, expectedCash]))).toEqual({ [first]: 5_345_322, [second]: 2_346_322 });
 });
+
+test("an outer query aliased drawer gets each session's own parts", async () => {
+  const first = await openSessionWithParts({ openingCash: 1000, parts: { ...PARTS, walkIn: 5_000_000 } });
+  const second = await openSessionWithParts({ openingCash: 2000, parts: PARTS });
+
+  const rows = await seeded.db
+    .selectFrom("drawer_sessions as drawer")
+    .innerJoinLateral(
+      (eb) => drawerBreakdown(eb.ref("drawer.id")).as("b"),
+      (join) => join.onTrue()
+    )
+    .select("drawer.id")
+    .selectAll("b")
+    .where("drawer.id", "in", [first, second])
+    .execute();
+
+  expect(rows).toHaveLength(2);
+
+  expect(Object.fromEntries(rows.map(({ id, ...breakdown }) => [id, breakdown]))).toEqual({
+    [first]: { ...BREAKDOWN, opening: 1000, cashWalkIns: 5_000_000, expected: 5_345_322 },
+    [second]: { ...BREAKDOWN, opening: 2000, expected: 2_346_322 },
+  });
+});

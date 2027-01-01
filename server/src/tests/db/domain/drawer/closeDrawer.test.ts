@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "kysely";
 import { afterAll, beforeAll, beforeEach, expect, onTestFinished, test } from "vitest";
+import { closeDrawer } from "../../../../domain/drawer/closeDrawer.ts";
 import { holdTransaction } from "../../support/holdTransaction.ts";
 import { insertDrawerSession } from "../../support/insertDrawerSession.ts";
 import { insertExpense } from "../../support/insertExpense.ts";
@@ -9,7 +10,10 @@ import { logInCookies } from "../../support/logInCookies.ts";
 import { openSeededApp } from "../../support/openSeededApp.ts";
 import { postRpc } from "../../support/postRpc.ts";
 import { readEmployeeId } from "../../support/readEmployeeId.ts";
+import { runHandler } from "../../support/runHandler.ts";
 import { sendTwoWhileHeld } from "../../support/sendTwoWhileHeld.ts";
+import { startTracked } from "../../support/startTracked.ts";
+import { waitForLockWait } from "../../support/waitForLockWait.ts";
 
 let seeded: Awaited<ReturnType<typeof openSeededApp>>;
 let ownerId: string;
@@ -83,6 +87,34 @@ test.each([
   expect(rows).toEqual(shortages.map((cash) => ({ employee_id: ownerId, source: "drawer", cash, containers: 0 })));
 });
 
+test("a close and its shortage take the call time", async () => {
+  const { db } = seeded;
+  const now = new Date("2026-06-30T17:00:00Z");
+
+  await runHandler({ db, actorId: ownerId, now, run: (ctx) => closeDrawer(ctx, { body: { countedCash: 900 } }) });
+
+  const session = await readSession();
+  const shortage = await db.selectFrom("shortages").select("created_at").where("ref_id", "=", sessionId).executeTakeFirstOrThrow();
+  expect(session.closed_at).toEqual(now);
+  expect(shortage.created_at).toEqual(now);
+});
+
+test("a delete_expense does not wait behind a close of its drawer", async () => {
+  const { app, db } = seeded;
+  const expenseId = randomUUID();
+  await insertExpense({ db, id: expenseId, categoryId, paidBy: ownerId, amount: 100, source: "drawer", drawerSessionId: sessionId });
+  const held = await holdTransaction(db);
+  await held.selectFrom("drawer_sessions").select("id").where("id", "=", sessionId).forUpdate().execute();
+
+  const deletion = startTracked(() => postRpc({ app, cookies, fn: "delete_expense", payload: { id: expenseId } }));
+  const isWaiting = await waitForLockWait({ db, isSettled: deletion.isSettled });
+  await held.commit().execute();
+  const response = await deletion.result;
+
+  expect(isWaiting).toBe(false);
+  expect(response.statusCode).toBe(200);
+});
+
 test("two closes of one drawer write one shortage", async () => {
   const { db } = seeded;
   const held = await holdTransaction(db);
@@ -108,7 +140,7 @@ test("a close whose shortage insert fails leaves the drawer open", async () => {
 });
 
 test.each([
-  { name: "an expected cash above the integer limit", sale: 2_147_483_647, expense: 0, counted: 0 },
+  { name: "an expected cash above the integer limit", sale: 2_147_483_647, expense: 0, counted: 2_147_483_647 },
   { name: "a variance above the integer limit", sale: 0, expense: 1300, counted: 2_147_483_647 },
 ])("a close with $name fails and changes nothing", async ({ sale, expense, counted }) => {
   const { db } = seeded;

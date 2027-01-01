@@ -2,14 +2,18 @@ import { randomUUID } from "node:crypto";
 import type { TPermission } from "@wrs/contract/permission";
 import { sql } from "kysely";
 import { afterAll, beforeAll, beforeEach, describe, expect, onTestFinished, test } from "vitest";
+import { createExpense } from "../../../../domain/expense/createExpense.ts";
+import { toBodyReader } from "../../../../lib/validation/toBodyReader.ts";
 import { rpcRegistry } from "../../../../rpc/index.ts";
 import { holdTransaction } from "../../support/holdTransaction.ts";
 import { insertConsumable } from "../../support/insertConsumable.ts";
 import { insertDrawerSession } from "../../support/insertDrawerSession.ts";
 import { insertExpenseCategory } from "../../support/insertExpenseCategory.ts";
+import { insertFile } from "../../support/insertFile.ts";
 import { logInCookies } from "../../support/logInCookies.ts";
 import { openSeededApp } from "../../support/openSeededApp.ts";
 import { readEmployeeId } from "../../support/readEmployeeId.ts";
+import { runHandler } from "../../support/runHandler.ts";
 import { sendTwoWhileHeld } from "../../support/sendTwoWhileHeld.ts";
 
 let seeded: Awaited<ReturnType<typeof openSeededApp>>;
@@ -19,6 +23,7 @@ let cashierCookies: Record<string, string>;
 let consumableId: string;
 let sessionId: string;
 const categoryId = randomUUID();
+const unknownId = randomUUID();
 
 const postAsCashier = (fn: "create_expense" | "close_drawer", body: object) =>
   seeded.app.inject({
@@ -167,5 +172,69 @@ test("a quantity outside its column answers 500 and writes nothing", async () =>
 
   const stored = await readStored();
   expect(response.statusCode).toBe(500);
+  expect(stored).toEqual({ expenses: [], entries: [] });
+});
+
+test("files the expense on the Manila day of the call, with its note and receipt", async () => {
+  const { db } = seeded;
+  const ownerId = await readEmployeeId({ db, username: "owner" });
+  const receiptFileId = randomUUID();
+  await insertFile({ db, id: receiptFileId, uploadedBy: ownerId });
+  const readBody = toBodyReader({ body: { categoryId, amount: 300, note: "  ice  ", receiptFileId } });
+
+  const expense = await runHandler({ db, actorId: ownerId, now: new Date("2026-06-30T17:00:00Z"), run: (ctx) => createExpense(ctx, { readBody }) });
+
+  expect(expense).toMatchObject({ date: "2026-07-01", createdAt: "2026-06-30T17:00:00.000Z", note: "ice", receiptFileId, paidBy: ownerId });
+});
+
+const REFERENCE = { code: "reference.not_found", message: "Referenced record not found." };
+const NO_CONSUMABLE = { code: "reference.not_found", message: "Consumable not found.", details: { field: "consumableId" } };
+
+test.each([
+  { name: "an unknown category", changes: { categoryId: unknownId }, status: 422, error: { ...REFERENCE, details: { field: "categoryId" } } },
+  { name: "an unknown file", changes: { receiptFileId: unknownId }, status: 422, error: { ...REFERENCE, details: { field: "receiptFileId" } } },
+  { name: "an unknown consumable", changes: { consumableId: unknownId }, status: 422, error: NO_CONSUMABLE },
+  {
+    name: "an unknown category and file",
+    changes: { categoryId: unknownId, receiptFileId: unknownId },
+    status: 422,
+    error: { ...REFERENCE, details: { field: "categoryId" } },
+  },
+  {
+    name: "an unknown category and consumable",
+    changes: { categoryId: unknownId, consumableId: unknownId },
+    status: 422,
+    error: { ...REFERENCE, details: { field: "categoryId" } },
+  },
+  {
+    name: "an unknown file and consumable",
+    changes: { receiptFileId: unknownId, consumableId: unknownId },
+    status: 422,
+    error: { ...REFERENCE, details: { field: "receiptFileId" } },
+  },
+  {
+    name: "a bad body and no open drawer",
+    changes: { amount: 0 },
+    isDrawerClosed: true,
+    status: 400,
+    error: { code: "validation", details: { field: "amount" } },
+  },
+  {
+    name: "no open drawer and an unknown category",
+    changes: { categoryId: unknownId },
+    isDrawerClosed: true,
+    status: 409,
+    error: { code: "drawer.not_open" },
+  },
+])("refuses $name and writes nothing", async ({ changes, isDrawerClosed, status, error }) => {
+  if (isDrawerClosed) {
+    await seeded.db.updateTable("drawer_sessions").set({ closed_at: "2026-01-02T00:00:00Z" }).where("id", "=", sessionId).execute();
+  }
+
+  const response = await postAsCashier("create_expense", { categoryId, amount: 300, consumableId, qty: 2, ...changes });
+
+  const stored = await readStored();
+  expect(response.statusCode).toBe(status);
+  expect(response.json()).toMatchObject(error);
   expect(stored).toEqual({ expenses: [], entries: [] });
 });

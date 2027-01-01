@@ -1,9 +1,13 @@
+import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { openDrawer } from "../../../../domain/drawer/openDrawer.ts";
 import { holdTransaction } from "../../support/holdTransaction.ts";
+import { insertDrawerSession } from "../../support/insertDrawerSession.ts";
 import { logInCookies } from "../../support/logInCookies.ts";
 import { openSeededApp } from "../../support/openSeededApp.ts";
 import { postRpc } from "../../support/postRpc.ts";
 import { readEmployeeId } from "../../support/readEmployeeId.ts";
+import { runHandler } from "../../support/runHandler.ts";
 import { sendTwoWhileHeld } from "../../support/sendTwoWhileHeld.ts";
 
 let seeded: Awaited<ReturnType<typeof openSeededApp>>;
@@ -34,4 +38,29 @@ test("two opens by one cashier leave one drawer", async () => {
   expect(responses.map(({ statusCode }) => statusCode)).toEqual([200, 409]);
   expect(responses[1]?.json()).toMatchObject({ code: "drawer.open_exists", details: { drawerSessionId: sessions[0]?.id } });
   expect(sessions).toHaveLength(1);
+});
+
+test("a closed drawer does not block an open, and the new one starts at the call time", async () => {
+  const { db } = seeded;
+  const now = new Date("2026-06-30T17:00:00Z");
+  const cashierId = await readEmployeeId({ db, username: "cashier" });
+
+  await db
+    .updateTable("drawer_sessions")
+    .set({ closed_at: "2026-01-02T00:00:00Z" })
+    .where("cashier_id", "=", cashierId)
+    .where("closed_at", "is", null)
+    .execute();
+
+  await insertDrawerSession({ db, id: randomUUID(), cashierId, closedAt: "2026-01-02T00:00:00Z" });
+
+  const session = await runHandler({
+    db,
+    actorId: cashierId,
+    workspace: "cashier",
+    now,
+    run: (ctx) => openDrawer(ctx, { body: { openingCash: 500 } }),
+  });
+
+  expect(session).toMatchObject({ cashierId, openedAt: now.toISOString(), createdAt: now.toISOString(), closedAt: null });
 });

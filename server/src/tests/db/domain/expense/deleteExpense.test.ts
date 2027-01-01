@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
+import { deleteExpense } from "../../../../domain/expense/deleteExpense.ts";
 import { holdTransaction } from "../../support/holdTransaction.ts";
 import { insertConsumable } from "../../support/insertConsumable.ts";
 import { insertDrawerSession } from "../../support/insertDrawerSession.ts";
@@ -9,7 +10,10 @@ import { logInCookies } from "../../support/logInCookies.ts";
 import { openSeededApp } from "../../support/openSeededApp.ts";
 import { postRpc } from "../../support/postRpc.ts";
 import { readEmployeeId } from "../../support/readEmployeeId.ts";
+import { runHandler } from "../../support/runHandler.ts";
 import { sendTwoWhileHeld } from "../../support/sendTwoWhileHeld.ts";
+import { startTracked } from "../../support/startTracked.ts";
+import { waitForLockWait } from "../../support/waitForLockWait.ts";
 
 let seeded: Awaited<ReturnType<typeof openSeededApp>>;
 let cashierId: string;
@@ -93,4 +97,32 @@ test("a closed drawer keeps its expected cash", async () => {
   const session = await db.selectFrom("drawer_sessions").select(["expected_cash", "variance"]).where("id", "=", sessionId).executeTakeFirstOrThrow();
   expect(response.statusCode).toBe(200);
   expect(session).toEqual({ expected_cash: 500, variance: -100 });
+});
+
+test("records the caller and the time of the call", async () => {
+  const { db } = seeded;
+  const ownerId = await readEmployeeId({ db, username: "owner" });
+  await insertDrawerSession({ db, id: sessionId, cashierId });
+  await insertStored(sessionId);
+
+  await runHandler({ db, actorId: ownerId, now: new Date("2026-06-30T17:00:00Z"), run: (ctx) => deleteExpense(ctx, { id: expenseId }) });
+
+  const row = await db.selectFrom("expenses").select(["deleted_by", "deleted_at"]).where("id", "=", expenseId).executeTakeFirstOrThrow();
+  expect(row).toEqual({ deleted_by: ownerId, deleted_at: new Date("2026-06-30T17:00:00Z") });
+});
+
+test("does not wait for a drawer session that another call holds", async () => {
+  const { db } = seeded;
+  await insertDrawerSession({ db, id: sessionId, cashierId });
+  await insertStored(sessionId);
+  const held = await holdTransaction(db);
+  await held.selectFrom("drawer_sessions").select("id").where("id", "=", sessionId).forUpdate().execute();
+
+  const call = startTracked(remove);
+  const isWaiting = await waitForLockWait({ db, isSettled: call.isSettled });
+  await held.commit().execute();
+  const response = await call.result;
+
+  expect(isWaiting).toBe(false);
+  expect(response.statusCode).toBe(200);
 });
