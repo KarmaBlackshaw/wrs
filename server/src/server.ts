@@ -3,6 +3,7 @@ import { buildApp, DRAIN_MS } from "./app.ts";
 import { ENV_PROBLEM_HEADING } from "./constants/env.ts";
 import { createPool } from "./db/createPool.ts";
 import { prepareFilesDir } from "./domain/file/prepareFilesDir.ts";
+import { createReceiptReader } from "./domain/receipt/createReceiptReader.ts";
 import { readEnv } from "./env.ts";
 
 const { env, problem } = readEnv(process.env);
@@ -19,7 +20,9 @@ if (filesProblem !== undefined) {
   process.exit(1);
 }
 
-const app = buildApp({ pool: createPool(env.DATABASE_URL), filesDir: env.FILES_DIR, logger: true });
+const readReceipt = env.GEMINI_API_KEY ? createReceiptReader({ apiKey: env.GEMINI_API_KEY, model: env.RECEIPT_OCR_MODEL }) : undefined;
+
+const app = buildApp({ pool: createPool(env.DATABASE_URL), filesDir: env.FILES_DIR, logger: true, readReceipt });
 
 const logFailure = (failure: unknown) => {
   app.log.error(typeof failure === "string" ? failure : { err: failure });

@@ -5,6 +5,7 @@ import { AS_OWNER } from "./support/asOwner.ts";
 import { ATTACHMENT_ID, RECORD_ID } from "./support/attachmentIds.ts";
 import { CASHIER_ID } from "./support/employeeIds.ts";
 import { SETUP_TIME } from "./support/setupTime.ts";
+import { STAFF_ACTORS } from "./support/staffActors.ts";
 import { toAttachmentCreateCall } from "./support/toAttachmentCreateCall.ts";
 import { toAttachmentRowStatement } from "./support/toAttachmentRowStatement.ts";
 import { toBusinessId } from "./support/toBusinessId.ts";
@@ -12,6 +13,7 @@ import { toBusinessStatement } from "./support/toBusinessStatement.ts";
 import { toCategoryId } from "./support/toCategoryId.ts";
 import { toCategoryStatement } from "./support/toCategoryStatement.ts";
 import { toFileRowStatement } from "./support/toFileRowStatement.ts";
+import { toOverrideStatements } from "./support/toOverrideStatements.ts";
 import { toPageQueryCases } from "./support/toPageQueryCases.ts";
 import { toRaceCall } from "./support/toRaceCall.ts";
 import { toReceiptFileId } from "./support/toReceiptFileId.ts";
@@ -596,7 +598,61 @@ const DELETE_RACES: TRace[] = [
   { name: "the receipt is deleted, then its photo is attached", setup: ATTACH_RACE_SETUP, first: DELETE_RECEIPT_CALL, second: ATTACH_CALL },
 ];
 
+const toScanCase = (name: string, body: TJson, { setup = CREATE_SETUP, actor = AS_OWNER }: { setup?: readonly string[]; actor?: typeof AS_OWNER } = {}) => ({
+  name,
+  args: { body },
+  setup,
+  ...actor,
+});
+
+const SCAN_BODY = { fileId: PHOTO_ID };
+
+const SCAN_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf", "image/heic"];
+
+const LETTERED_PHOTO_ID = "abcdefab-cdef-4abc-8def-abcdefabcdef";
+
+const LETTERED_PHOTO_SETUP = [toFileRowStatement({ id: LETTERED_PHOTO_ID })];
+
+const CASHIER_MAY_MANAGE = toOverrideStatements({ employeeId: CASHIER_ID, effect: "grant", codes: ["receipts.manage"] });
+
+const OWNER_MAY_NOT_MANAGE = toOverrideStatements({ employeeId: OWNER_ID, effect: "remove", codes: ["receipts.manage"] });
+
+const AS_CASHIER = { actorId: CASHIER_ID, workspace: "cashier" };
+
+const SCAN_CASES = [
+  toScanCase("a photo", SCAN_BODY),
+  toScanCase("a null body", null),
+  toScanCase("a body that is a list", [SCAN_BODY]),
+  toScanCase("a body that is a text", PHOTO_ID),
+  toScanCase("a body with more keys and no photo id", { mime: "image/png", extra: 1 }),
+  toScanCase("no photo id", {}),
+  toScanCase("a null photo id", { fileId: null }),
+  toScanCase("a photo id that is a number", { fileId: 5 }),
+  toScanCase("a photo id that is a list", { fileId: [PHOTO_ID] }),
+  toScanCase("a photo id that is not an id", { fileId: "x" }),
+  toScanCase("a photo id without hyphens", { fileId: PHOTO_ID.replaceAll("-", "") }),
+  toScanCase("a photo id in braces", { fileId: `{${PHOTO_ID}}` }),
+  toScanCase("a photo id with spaces around it", { fileId: ` ${PHOTO_ID} ` }),
+  toScanCase("a photo id with a line break after it", { fileId: `${PHOTO_ID}\n` }),
+  toScanCase("a photo id with an unknown version", { fileId: "00000000-0000-9000-8000-000000000001" }),
+  toScanCase("a photo id with an unknown variant", { fileId: "00000000-0000-4000-c000-000000000001" }),
+  toScanCase("the photo id of only zeros", { fileId: "00000000-0000-0000-0000-000000000000" }),
+  toScanCase("the photo id of only f in capitals", { fileId: "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF" }),
+  toScanCase("a photo id in capitals", { fileId: LETTERED_PHOTO_ID.toUpperCase() }, { setup: LETTERED_PHOTO_SETUP }),
+  toScanCase("an unknown photo", { fileId: toReceiptFileId(UNKNOWN_NUMBER) }),
+  ...SCAN_TYPES.map((mime) => toScanCase(`a file of type ${mime}`, SCAN_BODY, { setup: toPhotoSetup({ mime }) })),
+  toScanCase("a photo that another employee uploaded", SCAN_BODY, { setup: toPhotoSetup({ uploadedBy: CASHIER_ID }) }),
+  toScanCase("a photo that a receipt uses", SCAN_BODY, { setup: USED_PHOTO_SETUP }),
+  ...STAFF_ACTORS.flatMap(({ role, actor }) => [
+    toScanCase(`a ${role} may not scan`, SCAN_BODY, { actor }),
+    toScanCase(`a ${role} with a bad body`, null, { actor }),
+  ]),
+  toScanCase("a cashier granted receipts.manage", SCAN_BODY, { setup: [...CREATE_SETUP, ...CASHIER_MAY_MANAGE], actor: AS_CASHIER }),
+  toScanCase("the owner with receipts.manage taken away", SCAN_BODY, { setup: [...CREATE_SETUP, ...OWNER_MAY_NOT_MANAGE] }),
+];
+
 export const receiptCases: TCasesByFunction = {
+  authorize_receipt_scan: { ...rpcContract.authorize_receipt_scan, cases: SCAN_CASES, races: [] },
   create_receipt: { ...rpcContract.create_receipt, cases: CREATE_CASES, races: CREATE_RACES },
   get_receipt: { ...rpcContract.get_receipt, cases: GET_CASES, races: [] },
   update_receipt: { ...rpcContract.update_receipt, cases: UPDATE_CASES, races: UPDATE_RACES },

@@ -14,6 +14,7 @@ type TStartServerOptions = {
   onTestFinished: TestContext["onTestFinished"];
   nodeArgs?: string[];
   filesDir?: string;
+  extraEnv?: Record<string, string>;
 };
 
 const makeServerFilesDir = (onTestFinished: TestContext["onTestFinished"]) => {
@@ -26,9 +27,9 @@ const makeServerFilesDir = (onTestFinished: TestContext["onTestFinished"]) => {
   return dir;
 };
 
-export const startServer = ({ port, databaseUrl, onTestFinished, nodeArgs = [], filesDir }: TStartServerOptions) => {
+export const startServer = ({ port, databaseUrl, onTestFinished, nodeArgs = [], filesDir, extraEnv }: TStartServerOptions) => {
   const env = { PATH: process.env.PATH, HOST: "127.0.0.1", PORT: port, DATABASE_URL: databaseUrl, FILES_DIR: filesDir ?? makeServerFilesDir(onTestFinished) };
-  const child = spawn(process.execPath, [...nodeArgs, "src/server.ts"], { cwd: SERVER_DIR, env });
+  const child = spawn(process.execPath, [...nodeArgs, "src/server.ts"], { cwd: SERVER_DIR, env: { ...env, ...extraEnv } });
 
   onTestFinished(() => {
     child.kill("SIGKILL");
