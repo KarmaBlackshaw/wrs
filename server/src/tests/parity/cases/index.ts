@@ -5,6 +5,7 @@ import { employeeCases } from "./employee.ts";
 import { fileCases } from "./file.ts";
 import { identityCases } from "./identity.ts";
 import { payPlanCases } from "./payPlan.ts";
+import { pricingCases } from "./pricing.ts";
 import { productCases } from "./product.ts";
 import { receiptCases } from "./receipt.ts";
 import { receiptOptionCases } from "./receiptOption.ts";
@@ -18,6 +19,7 @@ export const casesByFunction: TCasesByFunction = {
   ...fileCases,
   ...identityCases,
   ...payPlanCases,
+  ...pricingCases,
   ...productCases,
   ...receiptCases,
   ...receiptOptionCases,
