@@ -3,6 +3,7 @@ import type { TRpcName } from "@wrs/contract/rpc/kinds";
 import { attachmentRpc } from "./attachment.ts";
 import { containerRpc } from "./container.ts";
 import { containerTypeRpc } from "./containerType.ts";
+import { customerRpc } from "./customer.ts";
 import type { TRpcEntry } from "./defineRpc.ts";
 import { employeeRpc } from "./employee.ts";
 import { fileRpc } from "./file.ts";
@@ -21,6 +22,7 @@ export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
   ...attachmentRpc,
   ...containerRpc,
   ...containerTypeRpc,
+  ...customerRpc,
   ...employeeRpc,
   ...fileRpc,
   ...identityRpc,
