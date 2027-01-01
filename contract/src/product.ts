@@ -20,6 +20,8 @@ export const productSchema = z.object({
   updatedAt: isoDateTimeSchema,
 });
 
+export const storedProductSchema = productSchema.extend({ containerType: z.string().nullable() });
+
 export const priceSchema = z.object({ productId: idSchema, amount: moneySchema, effectiveFrom: isoDateTimeSchema });
 
 export const productCreateSchema = z.object({
@@ -42,7 +44,7 @@ export const productVariationCreateSchema = z.object({
   price: moneySchema,
 });
 
-export const priceCreateSchema = z.object({ amount: moneySchema, effectiveFrom: isoDateTimeSchema });
+export const priceCreateSchema = z.object({ amount: moneySchema, effectiveFrom: isoDateTimeSchema.max(149) });
 
 export const productListQuerySchema = z.object({ includeInactive: z.enum(["yes", "no"]).optional() });
 

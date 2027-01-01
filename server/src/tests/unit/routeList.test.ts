@@ -66,11 +66,20 @@ describe("route list", () => {
     expect(refused).toEqual(expect.arrayContaining(["POST /api/auth/logout", "POST /api/rpc/:fn"]));
   });
 
-  test("lets only the identity and file functions choose access without a permission", () => {
+  test("lets only the identity and file functions and the catalog lists choose access without a permission", () => {
     const names = Object.entries(rpcRegistry)
       .filter(([, entry]) => OWN_ACCESS_KINDS.includes(entry.access.kind))
       .map(([name]) => name);
 
-    expect(names.sort()).toEqual(["create_attachment", "create_file", "delete_attachment", "get_me", "get_offline_functions", "list_attachments"]);
+    expect(names.sort()).toEqual([
+      "create_attachment",
+      "create_file",
+      "delete_attachment",
+      "get_me",
+      "get_offline_functions",
+      "list_attachments",
+      "list_container_types",
+      "list_products",
+    ]);
   });
 });
