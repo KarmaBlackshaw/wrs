@@ -61,7 +61,7 @@ export const expenseListQuerySchema = pageQuerySchema.extend({
   categoryId: idSchema.optional(),
 });
 
-export const expensePageSchema = pageOf(expenseSchema).extend({ totals: z.object({ amount: moneySchema }) });
+export const expensePageSchema = pageOf(expenseSchema).extend({ totals: z.object({ amount: z.number().int() }) });
 
 export type TExpenseSource = z.infer<typeof expenseSourceSchema>;
 export type TExpenseCategory = z.infer<typeof expenseCategorySchema>;
