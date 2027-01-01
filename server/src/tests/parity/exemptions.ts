@@ -71,4 +71,20 @@ export const exemptions: readonly TExemption[] = [
     reason: "app.request_waiver calls app.get_waiver_request only with an id it just found or just inserted, and the only request kind is waiver",
     closureHash: "d19442701f42232a87e16a10b36be401b80ff3137b2dfbeee78f35c9833e74af",
   },
+  {
+    fn: "request_loan",
+    code: "not_found",
+    proof: "supabase/migrations/20261210151124_loans.sql:273",
+    reason:
+      "request_loan calls app.get_loan only with an id it just inserted: line 273 after the insert at line 270, and line 250 after the insert at line 247",
+    closureHash: "776e53dbcbc57e5b269e7cc12cd629889acd4c4caf5ca4aa4db488f781b922e9",
+  },
+  {
+    fn: "release_loan",
+    code: "drawer.not_open",
+    proof: "supabase/migrations/20261211150310_permission_branches_money.sql:126",
+    reason:
+      "release_loan passes is_drawer false to app.record_expense at line 126, and app.require_open runs there only inside 'if is_drawer' (line 17 of the same file)",
+    closureHash: "1903c19e2829871428cb74046ebb132b4fc4b34cf1d6f1df143227ed6e830bf5",
+  },
 ];

@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { absenceRpc } from "./absence.ts";
 import { attachmentRpc } from "./attachment.ts";
 import { consumableRpc } from "./consumable.ts";
 import { containerRpc } from "./container.ts";
@@ -11,6 +12,7 @@ import { fileRpc } from "./file.ts";
 import { identityRpc } from "./identity.ts";
 import type { TRpcName } from "./kinds.ts";
 import { labTestRpc } from "./labTest.ts";
+import { loanRpc } from "./loan.ts";
 import { maintenanceRpc } from "./maintenance.ts";
 import { meterReadingRpc } from "./meterReading.ts";
 import { payPlanRpc } from "./payPlan.ts";
@@ -27,6 +29,7 @@ import { waiverRequestRpc } from "./waiverRequest.ts";
 import { waterReadingRpc } from "./waterReading.ts";
 
 export const rpcContract = {
+  ...absenceRpc,
   ...attachmentRpc,
   ...consumableRpc,
   ...containerRpc,
@@ -38,6 +41,7 @@ export const rpcContract = {
   ...fileRpc,
   ...identityRpc,
   ...labTestRpc,
+  ...loanRpc,
   ...maintenanceRpc,
   ...meterReadingRpc,
   ...payPlanRpc,
