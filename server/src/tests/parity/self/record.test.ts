@@ -76,6 +76,23 @@ describe("recordCalls", () => {
     expect(rows).toEqual([]);
   });
 
+  test("sees a login without an employee at the create_employee call that fails on it, and not at an earlier call", async () => {
+    const { calls } = await record("create_employee");
+
+    const seen = calls
+      .filter(({ file, fn }) => file === "employees_write.test.sql" && fn === "create_employee")
+      .map(({ outcome, hasOrphanLogin }) => ({
+        sqlstate: outcome.kind === "error" ? outcome.error.sqlstate : undefined,
+        constraint: outcome.kind === "error" ? outcome.error.constraint : undefined,
+        hasOrphanLogin,
+      }));
+
+    const failed = seen.findIndex(({ constraint }) => constraint === "employees_id_fkey");
+
+    expect(seen[failed]).toEqual({ sqlstate: "23503", constraint: "employees_id_fkey", hasOrphanLogin: true });
+    expect(seen.slice(0, failed).map(({ hasOrphanLogin }) => hasOrphanLogin)).toContain(false);
+  });
+
   test("records null for a function that returns nothing, and an error without the fields it lacks", async () => {
     const { calls } = await record("delete_role");
     const outcomes = calls.filter(({ fn }) => fn === "delete_role").map(({ outcome, changes }) => ({ outcome, hasChanges: changes.length > 0 }));

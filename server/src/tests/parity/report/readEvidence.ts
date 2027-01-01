@@ -1,4 +1,5 @@
 import type { TFunctionPlan } from "../build/planFunction.ts";
+import { toExclusionGrounds } from "../build/toExclusionGrounds.ts";
 import { raceFunctions } from "../run/raceFunctions.ts";
 import { runCases } from "../run/runCases.ts";
 import type { TCasesByFunction, TFunctionEvidence, TParityTarget, TState, TTemplates } from "../types.ts";
@@ -47,7 +48,7 @@ export const readEvidence = async ({ plans, startedAt, ...shared }: TReadEvidenc
       schemaProblems: schema ? readSchemaProblems({ schema, hasArguments, runs: ownRuns }) : [],
       hasBaseCase,
       runs: ownRuns,
-      recorded: recorded.map(({ name, recording }) => ({ name, hasOwnTriggers: recording?.hasOwnTriggers ?? false })),
+      recorded: recorded.map(({ name, recording }) => ({ name, grounds: toExclusionGrounds(recording) })),
       races: races.get(fn) ?? [],
     };
   });

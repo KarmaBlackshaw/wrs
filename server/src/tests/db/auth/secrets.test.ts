@@ -7,14 +7,29 @@ import { createDb, type TDatabase } from "../../../db/createDb.ts";
 import { defineRpc } from "../../../rpc/defineRpc.ts";
 import type { TRpcRegistry } from "../../../rpc/index.ts";
 import { rpcRoutes } from "../../../routes/rpc.ts";
+import { logInCookies } from "../support/logInCookies.ts";
 import { openSeededApp } from "../support/openSeededApp.ts";
+import { postRpc, type TPostRpcCall } from "../support/postRpc.ts";
 import { readEmployeeId } from "../support/readEmployeeId.ts";
 import { readPasswordHash } from "../support/readPasswordHash.ts";
 import { SEEDED_PASSWORD } from "../support/seededPassword.ts";
+import { toEmployeeBody } from "../support/toEmployeeBody.ts";
 
 const WRONG_PASSWORD = "not-the-password-7x";
 
 const TOY_FAILURE = "The toy statement failed.";
+
+const WRITE_FAILURE = "The credentials write failed.";
+
+const BCRYPT_HASH = /\$2[aby]\$\d{2}\$/;
+
+const STAFF_PASSWORDS = {
+  created: "created-secret-1k",
+  changed: "changed-secret-2k",
+  duplicate: "duplicate-secret-3k",
+  failedCreate: "failed-create-secret-4k",
+  failedChange: "failed-change-secret-5k",
+};
 
 const TOY_REGISTRY: TRpcRegistry = {
   get_offline_functions: defineRpc(
@@ -85,5 +100,43 @@ describe("passwords and session tokens", () => {
     expect(secrets.filter((secret) => log.includes(secret))).toEqual([]);
     expect(secrets.filter((secret) => bodies.includes(secret))).toEqual([]);
     expect(log).not.toContain(JSON.stringify([...tokenHash]));
+  });
+
+  test("stay out of every log line and body when staff passwords are written, refused or fail to be written", async () => {
+    const cookies = await logInCookies({ app: seeded.app, username: "owner" });
+    const call = (rpc: TPostRpcCall) => postRpc({ app: seeded.app, cookies, ...rpc });
+    const create = (username: string, password: string) => call({ fn: "create_employee", payload: { body: toEmployeeBody({ username, password }) } });
+    const change = (id: string, password: string) => call({ fn: "set_employee_password", payload: { id, body: { password } } });
+
+    const created = await create("secretive", STAFF_PASSWORDS.created);
+    const employeeId = await readEmployeeId({ db, username: "secretive" });
+    const createdHash = await readPasswordHash({ db, employeeId });
+    const changed = await change(employeeId, STAFF_PASSWORDS.changed);
+    const changedHash = await readPasswordHash({ db, employeeId });
+    const duplicate = await create("secretive", STAFF_PASSWORDS.duplicate);
+
+    await sql`
+      create function public.refuse_credentials() returns trigger language plpgsql as
+      $$ begin raise exception using message = ${sql.lit(WRITE_FAILURE)}, detail = new.password_hash; end $$
+    `.execute(db);
+
+    await sql`
+      create trigger refuse_credentials before insert or update on public.employee_credentials
+      for each row execute function public.refuse_credentials()
+    `.execute(db);
+
+    const failedCreate = await create("unwritten", STAFF_PASSWORDS.failedCreate);
+    const failedChange = await change(employeeId, STAFF_PASSWORDS.failedChange);
+
+    const responses = [created, changed, duplicate, failedCreate, failedChange];
+    const log = lines.join("");
+    const bodies = responses.map((response) => response.body).join("");
+    const secrets = [...Object.values(STAFF_PASSWORDS), createdHash, changedHash];
+    expect(responses.map((response) => response.statusCode)).toEqual([200, 200, 409, 500, 500]);
+    expect(log.split(WRITE_FAILURE).length).toBeGreaterThan(2);
+    expect(secrets.filter((secret) => log.includes(secret))).toEqual([]);
+    expect(secrets.filter((secret) => bodies.includes(secret))).toEqual([]);
+    expect(BCRYPT_HASH.test(log)).toBe(false);
+    expect(BCRYPT_HASH.test(bodies)).toBe(false);
   });
 });

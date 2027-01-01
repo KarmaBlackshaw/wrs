@@ -55,6 +55,7 @@ begin
     'mode', coalesce(current_setting('wrs.mode', true), ''),
     'sequences', (select coalesce(jsonb_object_agg(s.sequencename, s.last_value), '{}') from pg_sequences s where s.schemaname = 'public'),
     'triggerCount', parity.trigger_count(),
+    'hasOrphanLogin', exists (select 1 from auth.users u where not exists (select 1 from public.employees e where e.id = u.id)),
     'depth', start_call.depth,
     'stateHash', state_hash
   ));

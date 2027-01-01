@@ -50,8 +50,8 @@ type TSettingEntryMember<K extends TSettingKey> = z.ZodObject<{
 
 type TSettingWriteMember<K extends TSettingKey> = z.ZodObject<{
   key: z.ZodLiteral<K>;
-  value: TSettingValueSchemas[K];
   effectiveFrom: typeof isoDateSchema;
+  value: TSettingValueSchemas[K];
 }>;
 
 const settingEntryMember = <K extends TSettingKey>(key: K): { [P in K]: TSettingEntryMember<P> }[K] =>
@@ -63,7 +63,7 @@ const settingEntryMember = <K extends TSettingKey>(key: K): { [P in K]: TSetting
   });
 
 const settingWriteMember = <K extends TSettingKey>(key: K): { [P in K]: TSettingWriteMember<P> }[K] =>
-  z.object({ key: z.literal(key), value: settingValueSchemas[key], effectiveFrom: isoDateSchema });
+  z.object({ key: z.literal(key), effectiveFrom: isoDateSchema, value: settingValueSchemas[key] });
 
 export const settingEntrySchema = z.discriminatedUnion("key", nonEmpty(settingKeys.map(settingEntryMember)));
 export const settingWriteSchema = z.discriminatedUnion("key", nonEmpty(settingKeys.map(settingWriteMember)));

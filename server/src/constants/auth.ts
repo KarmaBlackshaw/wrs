@@ -10,6 +10,8 @@ export const PASSWORD_COST = 12;
 
 export const PASSWORD_QUEUE_LIMIT = 20;
 
+export const DEVICE_LOGINS_AT_ONCE = 3;
+
 export const DEVICE_ATTEMPTS = 30;
 
 export const NAME_ATTEMPTS = 10;
