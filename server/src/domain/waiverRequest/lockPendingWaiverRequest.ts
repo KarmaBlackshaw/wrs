@@ -1,6 +1,6 @@
 import type { Transaction } from "kysely";
 import type { TDatabase } from "../../db/createDb.ts";
-import { DomainError } from "../../lib/errors/domainError.ts";
+import { requestAlreadyDecided } from "../../lib/errors/requestAlreadyDecided.ts";
 import { waiverRequestNotFound } from "../../lib/errors/waiverRequestNotFound.ts";
 
 export const lockPendingWaiverRequest = async (trx: Transaction<TDatabase>, id: string | null) => {
@@ -17,12 +17,7 @@ export const lockPendingWaiverRequest = async (trx: Transaction<TDatabase>, id: 
   }
 
   if (request.status !== "pending") {
-    throw new DomainError({
-      statusCode: 409,
-      code: "approval.not_pending",
-      message: "This request has already been decided.",
-      details: { status: request.status },
-    });
+    throw requestAlreadyDecided(request.status);
   }
 
   return { id: request.id, customerId: request.customerId };
