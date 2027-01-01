@@ -57,7 +57,7 @@ To check the app against the running server:
 
 1. Log in as `owner`, `cashier`, `rider1`, `rider2`, `washer`, `helper` and `multi` (see [Logins](#logins)). Each one sees the menus of its own workspaces.
 2. Reload. You stay logged in. Log out, reload, and you get the login form.
-3. Log in as `owner` and open Inventory, Suppliers. The list says "This is not available yet."
+3. Log in as `owner` and open People, Payroll. The list says "This is not available yet."
 4. Stop `npm run dev:server`, then add a supplier. The app says it saved offline and shows one pending item.
 
 That pending item cannot be sent until `push_ops` is ported, and it blocks logout. Clear the site data in the browser when you are done.
