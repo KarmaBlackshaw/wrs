@@ -4,6 +4,7 @@ import { rpcRegistry } from "../../../rpc/index.ts";
 it.each([
   ["list_loans", ["payroll.view"]],
   ["reject_loan", ["payroll.manage"]],
+  ["release_loan", ["payroll.manage"]],
   ["create_absence", ["payroll.manage"]],
   ["preview_absence", ["payroll.manage"]],
 ] as const)("%s allows exactly the permissions of the old gate", (fn, permissions) => {

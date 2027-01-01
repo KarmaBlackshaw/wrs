@@ -2,6 +2,7 @@ import { rpcContract, type TPortedRpcName } from "@wrs/contract/rpc/index";
 import { getLoanSchedule } from "../domain/loan/getLoanSchedule.ts";
 import { listLoans } from "../domain/loan/listLoans.ts";
 import { rejectLoan } from "../domain/loan/rejectLoan.ts";
+import { releaseLoan } from "../domain/loan/releaseLoan.ts";
 import { requestLoan } from "../domain/loan/requestLoan.ts";
 import { defineRpc, type TRpcEntry } from "./defineRpc.ts";
 
@@ -21,5 +22,9 @@ export const loanRpc = {
   reject_loan: defineRpc(rpcContract.reject_loan, {
     access: { kind: "anyOf", permissions: ["payroll.manage"] },
     handle: rejectLoan,
+  }),
+  release_loan: defineRpc(rpcContract.release_loan, {
+    access: { kind: "anyOf", permissions: ["payroll.manage"] },
+    handle: releaseLoan,
   }),
 } satisfies Partial<Record<TPortedRpcName, TRpcEntry>>;

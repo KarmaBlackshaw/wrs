@@ -1,8 +1,12 @@
 import type { TLoanMethod, TLoanStatus } from "@wrs/contract/loan";
 import { rpcContract } from "@wrs/contract/rpc/index";
+import { OWNER_ID } from "../constants/employees.ts";
 import type { TCasesByFunction, TJson, TJsonObject, TRaceCall, TWrittenCase } from "../types.ts";
 import { AS_OWNER } from "./support/asOwner.ts";
+import { CLEAR_DRAWER } from "./support/clearDrawer.ts";
 import { CASHIER_ID, RIDER_ID, SECOND_RIDER_ID, WASHER_ID } from "./support/employeeIds.ts";
+import { toDrawerSessionStatement } from "./support/toDrawerSessionStatement.ts";
+import { toFileRowStatement } from "./support/toFileRowStatement.ts";
 import { toInstallmentStatement } from "./support/toInstallmentStatement.ts";
 import { toLoanId } from "./support/toLoanId.ts";
 import { toLoanStatement, type TLoanSetup } from "./support/toLoanStatement.ts";
@@ -274,6 +278,100 @@ const REJECT_CASES = [
   }),
 ];
 
+const IOU_FILE_ID = "00000000-0000-4000-b520-000000000002";
+const LETTERED_FILE_ID = "00000000-0000-4000-b520-0000000000ab";
+
+const IOU_FILE = toFileRowStatement({ id: IOU_FILE_ID });
+
+const toCategoryChange = (change: string) => `update public.expense_categories set ${change} where lower(name) = 'loans and advances'`;
+
+const NO_CATEGORY = toCategoryChange("name = 'Loans'");
+
+const toName = (lastName: string) => `update public.employees set first_name = 'A', last_name = '${lastName}' where id = '${RIDER_ID}'`;
+
+const toReleaseCase = (
+  name: string,
+  { id = toLoanId(1), body = { authorizationFileId: IOU_FILE_ID }, setup = [OWN_LOAN], ...options }: TCaseOptions & { id?: string | null; body?: TJson } = {}
+) => toCase(name, { id, body }, { ...options, setup: [...CLEAR_LOANS, IOU_FILE, ...setup] });
+
+const toReleaseOf = (name: string, loan: Omit<TLoanSetup, "n">, options: TCaseOptions = {}) =>
+  toReleaseCase(name, { ...options, setup: [toLoanStatement({ n: 1, ...loan }), ...(options.setup ?? [])] });
+
+const NOTE_LIMITS: readonly (readonly [string, Omit<TLoanSetup, "n">, number])[] = [
+  ["a loan", {}, 246],
+  ["an advance", ADVANCE, 243],
+];
+
+const NOTE_CASES = NOTE_LIMITS.flatMap(([name, loan, length]) => [
+  toReleaseOf(`${name} with a note of 255 characters`, loan, { setup: [toName("b".repeat(length))] }),
+  toReleaseOf(`${name} with a note of 256 characters`, loan, { setup: [toName("b".repeat(length + 1))] }),
+]);
+
+const RELEASE_DAYS: readonly (readonly [string, string, number])[] = [
+  ["before midnight in Manila", "2026-06-29T15:59:59.999Z", 1],
+  ["from midnight in Manila", "2026-06-29T16:00:00.000Z", 1],
+  ["over the end of a year", "2026-11-30T15:59:59.999Z", 3],
+  ["on 31 January", "2026-01-31T04:00:00.000Z", 3],
+  ["on 31 January of a leap year", "2028-01-31T04:00:00.000Z", 3],
+  ["on a month end in Manila that is the day before in UTC", "2026-03-30T16:00:00.000Z", 1],
+];
+
+const BAD_FILES: readonly (readonly [string, TJson])[] = [
+  ["a null body", null],
+  ["a body that is a list", []],
+  ["no file id", {}],
+  ["a null file id", { authorizationFileId: null }],
+  ["a file id that is a number", { authorizationFileId: 5 }],
+  ["a file id that is not a uuid", { authorizationFileId: "iou" }],
+];
+
+const RELEASE_CASES = [
+  toReleaseCase("a flat loan"),
+  toReleaseOf("a diminishing loan", { method: "diminishing", principal: 1875, ratePct: 9.04 }),
+  toReleaseOf("an advance", ADVANCE),
+  ...RELEASE_DAYS.map(([name, now, termMonths]) => toReleaseOf(`a loan released ${name}`, { termMonths }, { now })),
+  toReleaseOf("an advance released from midnight in Manila", ADVANCE, { now: "2026-06-29T16:00:00.000Z" }),
+  ...NOTE_CASES,
+  toReleaseCase("from the cashier workspace with an open drawer", {
+    actor: { actorId: OWNER_ID, workspace: "cashier" },
+    setup: [OWN_LOAN, ...CLEAR_DRAWER, toDrawerSessionStatement({ n: 1, cashierId: OWNER_ID, openingCash: 5000 })],
+  }),
+  toReleaseCase("a category in capitals", { setup: [OWN_LOAN, toCategoryChange("name = 'LOANS AND ADVANCES'")] }),
+  toReleaseCase("a category that is not active", { setup: [OWN_LOAN, toCategoryChange("active = false")] }),
+  toReleaseCase("without the category", { setup: [OWN_LOAN, NO_CATEGORY] }),
+  toReleaseCase("an unknown loan, file and category", {
+    id: UNKNOWN_LOAN_ID,
+    body: { authorizationFileId: UNKNOWN_LOAN_ID },
+    setup: [NO_CATEGORY],
+  }),
+  ...DECIDED.map((status) =>
+    toReleaseCase(`a loan that is ${status}, without file and category`, {
+      body: { authorizationFileId: UNKNOWN_LOAN_ID },
+      setup: [toLoanStatement({ n: 1, status }), NO_CATEGORY],
+    })
+  ),
+  toReleaseCase("an unknown file and no category", { body: { authorizationFileId: UNKNOWN_LOAN_ID }, setup: [OWN_LOAN, NO_CATEGORY] }),
+  toReleaseCase("an unknown file", { body: { authorizationFileId: UNKNOWN_LOAN_ID } }),
+  toReleaseCase("a file id in capitals", {
+    body: { authorizationFileId: LETTERED_FILE_ID.toUpperCase() },
+    setup: [OWN_LOAN, toFileRowStatement({ id: LETTERED_FILE_ID })],
+  }),
+  ...BAD_FILES.map(([name, body]) => toReleaseCase(name, { body })),
+  toReleaseCase("an unknown loan and a null file id", { id: UNKNOWN_LOAN_ID, body: { authorizationFileId: null } }),
+  toReleaseCase("an unknown loan", { id: UNKNOWN_LOAN_ID }),
+  toReleaseCase("a null loan id", { id: null }),
+  toReleaseCase("a loan id in capitals", { id: toLoanId(1).toUpperCase() }),
+  toReleaseCase("a loan id that is not a uuid", { id: "loan" }),
+  ...toMemberAccessCases({
+    permission: "payroll.manage",
+    call: (name, options) => toReleaseCase(name, { ...options, setup: [...(options.setup ?? []), OWN_LOAN] }),
+  }),
+];
+
+const RELEASE_SETUP = [...CLEAR_LOANS, IOU_FILE, OWN_LOAN];
+
+const RELEASE_CALL = toCall("release_loan", { id: toLoanId(1), body: { authorizationFileId: IOU_FILE_ID } });
+
 const toRejectCall = (n: number, reason = "Too soon") => toCall("reject_loan", { id: toLoanId(n), body: { reason } });
 
 const TWO_LOANS = [toLoanStatement({ n: 1 }), toLoanStatement({ n: 2 })];
@@ -293,6 +391,21 @@ export const loanCases: TCasesByFunction = {
     ...rpcContract.get_loan_schedule,
     cases: SCHEDULE_CASES,
     races: [],
+  },
+  release_loan: {
+    ...rpcContract.release_loan,
+    cases: RELEASE_CASES,
+    races: [
+      { name: "two releases of one loan", setup: RELEASE_SETUP, first: RELEASE_CALL, second: RELEASE_CALL },
+      { name: "a release before a reject", setup: RELEASE_SETUP, first: RELEASE_CALL, second: toRejectCall(1) },
+      { name: "a reject before a release", setup: RELEASE_SETUP, first: toRejectCall(1), second: RELEASE_CALL },
+      {
+        name: "the schedule does not wait for a release",
+        setup: RELEASE_SETUP,
+        first: RELEASE_CALL,
+        second: toCall("get_loan_schedule", { id: toLoanId(1) }),
+      },
+    ],
   },
   reject_loan: {
     ...rpcContract.reject_loan,
