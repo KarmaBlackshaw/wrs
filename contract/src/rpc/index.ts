@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import { attachmentRpc } from "./attachment.ts";
+import { containerRpc } from "./container.ts";
 import { containerTypeRpc } from "./containerType.ts";
 import { employeeRpc } from "./employee.ts";
 import { fileRpc } from "./file.ts";
@@ -15,6 +16,7 @@ import { settingRpc } from "./setting.ts";
 
 export const rpcContract = {
   ...attachmentRpc,
+  ...containerRpc,
   ...containerTypeRpc,
   ...employeeRpc,
   ...fileRpc,
