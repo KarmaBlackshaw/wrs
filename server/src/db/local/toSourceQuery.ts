@@ -6,7 +6,7 @@ const SOURCE_QUERIES = new Map([
   ],
   [
     "file_objects",
-    "select name::uuid as id, created_at::timestamptz(3), owner_id::uuid as uploaded_by, metadata ->> 'mimetype' as mime, (metadata ->> 'size')::int as size from storage.objects where bucket_id = 'files'",
+    "select name::uuid as id, created_at::timestamptz(3), owner_id::uuid as uploaded_by, coalesce(metadata ->> 'mimetype', '') as mime, (metadata ->> 'size')::int as size from storage.objects where bucket_id = 'files'",
   ],
   ["sessions", "select where false"],
 ]);

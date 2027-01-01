@@ -3,6 +3,7 @@ import { describe, expect, onTestFinished, test } from "vitest";
 import { buildApp } from "../../../app.ts";
 import { DEVICE_LOGINS_AT_ONCE } from "../../../constants/auth.ts";
 import { createPool } from "../../../db/createPool.ts";
+import { UNUSED_FILES_DIR } from "../../unit/support/unusedFilesDir.ts";
 import { attemptLogIn } from "../support/attemptLogIn.ts";
 import { holdTransaction } from "../support/holdTransaction.ts";
 import { openSeededApp } from "../support/openSeededApp.ts";
@@ -48,7 +49,7 @@ describe("the login places of a device after a dropped connection", () => {
   test("are free again after the database connection is cut", async () => {
     const { url, db } = await openSeededDb();
     const proxy = await startDbProxy(url);
-    const app = buildApp({ pool: createPool(proxy.url) });
+    const app = buildApp({ pool: createPool(proxy.url), filesDir: UNUSED_FILES_DIR });
 
     onTestFinished(async () => {
       proxy.close();

@@ -16,6 +16,7 @@
     "build": "npm run build -w ui",
     "test": "npm run test --workspaces --if-present",
     "parity": "npm run parity -w server --",
+    "files:check": "npm run files:check -w server --",
     "prepare": "husky",
     "setup": "node scripts/setup.ts",
     "dev": "npm run dev -w ui",

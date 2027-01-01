@@ -14,5 +14,14 @@ export const fileSchema = z.object({
   createdAt: isoDateTimeSchema,
 });
 
+export const fileCreateBodySchema = z.object({
+  id: idSchema,
+  originalName: z.string(),
+  mime: z.unknown().optional(),
+  size: z.unknown().optional(),
+  uploadedBy: z.unknown().optional(),
+});
+
 export type TFileMime = z.infer<typeof fileMimeSchema>;
 export type TFile = z.infer<typeof fileSchema>;
+export type TFileCreateBody = z.infer<typeof fileCreateBodySchema>;

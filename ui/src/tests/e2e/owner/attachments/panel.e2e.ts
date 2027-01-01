@@ -1,7 +1,8 @@
-import type { Page } from "@playwright/test";
+import type { Page, Request } from "@playwright/test";
 import type { TAttachment, TAttachmentList } from "@wrs/contract/attachment";
+import { MAX_FILE_BYTES } from "@wrs/contract/rules/fileLimits";
 
-import { filePathOrSkip } from "../../support/backend.ts";
+import { filePath, fileUploadedAnswer, IS_NODE } from "../../support/backend.ts";
 import { expect, test, type TSupabaseMock } from "../../support/test.ts";
 import { SERVER_ERROR } from "../back-office/errors.ts";
 
@@ -46,7 +47,7 @@ function listOf(items: (supa: TSupabaseMock) => TAttachment[], { canAdd = true }
 
 function trackStorage(page: Page) {
   const urls: string[] = [];
-  const filesPath = filePathOrSkip();
+  const filesPath = filePath();
 
   page.on("request", (request) => {
     if (request.url().includes(`${filesPath}/`)) {
@@ -60,7 +61,7 @@ function trackStorage(page: Page) {
 async function mockUpload(page: Page) {
   const uploads: { id: string; contentType: string | undefined }[] = [];
 
-  await page.route(`**${filePathOrSkip()}/*`, async (route) => {
+  await page.route(`**${filePath()}/*`, async (route) => {
     const request = route.request();
 
     if (request.method() !== "POST") {
@@ -71,7 +72,7 @@ async function mockUpload(page: Page) {
 
     uploads.push({ id, contentType: request.headers()["content-type"]?.split(";")[0] });
 
-    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ Id: id, Key: `files/${id}` }) });
+    return route.fulfill(fileUploadedAnswer(id));
   });
 
   return uploads;
@@ -116,8 +117,8 @@ test.describe("Owner attachment panel on a purchase order", () => {
 
     supa.file(pdf.fileId, { contentType: "application/pdf", body: PDF_BYTES });
 
-    const filePath = filePathOrSkip(pdf.fileId);
-    const requested = page.waitForRequest((request) => request.url().includes(filePath));
+    const pdfPath = filePath(pdf.fileId);
+    const requested = page.waitForRequest((request) => request.url().includes(pdfPath));
     const popup = page.waitForEvent("popup");
 
     await page.getByTestId("attachment-thumb-open").click();
@@ -229,13 +230,59 @@ test.describe("Owner attaching files", () => {
 
     await expect(page.getByTestId("attachment-thumb-name")).toHaveText("invoice.pdf");
     expect(uploads).toHaveLength(1);
-    expect(uploads[0]?.contentType).toBe("multipart/form-data");
+    expect(uploads[0]?.contentType).toBe(IS_NODE ? "application/pdf" : "multipart/form-data");
 
     const fileId = uploads[0]?.id;
 
     expect(supa.calls("create_file")).toEqual([{ body: { id: fileId, originalName: "invoice.pdf" } }]);
     expect(supa.calls("create_attachment")).toEqual([{ body: { recordType: "purchase_order", recordId: ORDERED_PO, fileId } }]);
     expect(supa.calls("list_attachments")).toHaveLength(2);
+  });
+
+  test("a file over 10 MB is refused before any upload", async ({ page, supa, qaGuard }) => {
+    mockOrder(supa);
+    mockRegistration(supa);
+
+    const uploads: string[] = [];
+    const filesPath = filePath();
+
+    if (!IS_NODE) {
+      qaGuard.expect({ kind: "http", status: 413, url: /\/storage\/v1\/object\/files\// });
+    }
+
+    await page.route(`**${filesPath}/*`, async (route) => {
+      const request = route.request();
+
+      if (request.method() !== "POST") {
+        return route.fallback();
+      }
+
+      const id = new URL(request.url()).pathname.split("/").at(-1) ?? "";
+
+      uploads.push(id);
+
+      if (IS_NODE) {
+        return route.fulfill(fileUploadedAnswer(id));
+      }
+
+      return route.fulfill({
+        status: 413,
+        contentType: "application/json",
+        body: JSON.stringify({ statusCode: "413", error: "Payload too large", message: "The object exceeded the maximum allowed size" }),
+      });
+    });
+
+    await page.goto(`/owner/inventory/purchase-orders/${ORDERED_PO}`);
+    await expect(page.getByTestId("attachment-panel-choose-file")).toBeVisible();
+
+    const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.getByTestId("attachment-panel-choose-file").click()]);
+
+    await chooser.setFiles({ name: "counter.png", mimeType: "image/png", buffer: Buffer.alloc(MAX_FILE_BYTES + 1) });
+
+    await expect(page.getByTestId("toast-message")).toHaveText("The file is larger than 10 MB.");
+    expect(uploads).toHaveLength(IS_NODE ? 0 : 1);
+    expect(supa.calls("create_file")).toEqual([]);
+    expect(supa.calls("create_attachment")).toEqual([]);
   });
 
   test("several picked files are attached one after the other and the list reloads once", async ({ page, supa }) => {
@@ -294,6 +341,55 @@ test.describe("Owner attaching files", () => {
     expect(supa.calls("create_file")).toHaveLength(1);
     expect(supa.calls("create_attachment")).toHaveLength(1);
     await expect(page.getByTestId("attachment-thumb")).toHaveCount(0);
+  });
+});
+
+test.describe("Node attachment upload", () => {
+  test.skip(!IS_NODE, "These checks cover the Node server transport");
+
+  test("an upload answered with 401 sends the person to login and registers nothing", async ({ page, supa, qaGuard }) => {
+    mockOrder(supa);
+    mockRegistration(supa);
+    qaGuard.expect({ kind: "http", status: 401, url: /\/api\/files\// });
+
+    await page.route(`**${filePath()}/*`, (route) =>
+      route.fulfill({
+        status: 401,
+        contentType: "application/json",
+        body: JSON.stringify({ code: "unauthorized", message: "Your session has expired. Log in again." }),
+      })
+    );
+
+    const rpcInFlight = new Set<Request>();
+
+    page.on("request", (request) => {
+      if (request.url().includes("/api/rpc/")) {
+        rpcInFlight.add(request);
+      }
+    });
+
+    page.on("requestfinished", (request) => rpcInFlight.delete(request));
+    page.on("requestfailed", (request) => rpcInFlight.delete(request));
+
+    let isLoginPageHeld = false;
+
+    await page.route("**/src/pages/login.vue", async (route) => {
+      isLoginPageHeld = true;
+      await expect.poll(() => rpcInFlight.size).toBe(0);
+      await route.continue();
+    });
+
+    await page.goto(`/owner/inventory/purchase-orders/${ORDERED_PO}`);
+    await expect(page.getByTestId("attachment-panel-choose-file")).toBeVisible();
+
+    const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.getByTestId("attachment-panel-choose-file").click()]);
+
+    await chooser.setFiles({ name: "invoice.pdf", mimeType: "application/pdf", buffer: PDF_BYTES });
+
+    await expect(page).toHaveURL(new RegExp(`/login\\?redirect=/owner/inventory/purchase-orders/${ORDERED_PO}$`));
+    await expect(page.getByTestId("login-title")).toHaveText("Log in");
+    expect(isLoginPageHeld).toBe(true);
+    expect(supa.calls("create_file")).toEqual([]);
   });
 });
 

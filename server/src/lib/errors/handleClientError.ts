@@ -1,11 +1,10 @@
 import { STATUS_CODES } from "node:http";
 import type { Socket } from "node:net";
-import type { ConnectionError } from "fastify";
 import { clientErrorResponse } from "./clientErrorResponse.ts";
 
 const PARSER_STATUSES: Partial<Record<string, number>> = { HPE_HEADER_OVERFLOW: 431, ERR_HTTP_REQUEST_TIMEOUT: 408 };
 
-export const handleClientError = (error: ConnectionError, socket: Socket) => {
+export const handleClientError = (error: Error & { code: string }, socket: Socket) => {
   if (error.code === "ECONNRESET" || !socket.writable) {
     socket.destroy();
 

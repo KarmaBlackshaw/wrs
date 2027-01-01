@@ -4,10 +4,12 @@ import { text } from "node:stream/consumers";
 import { setImmediate, setTimeout as sleep } from "node:timers/promises";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { buildApp, DRAIN_MS } from "../../app.ts";
+import { UPLOAD_DRAIN_MS } from "../../constants/file.ts";
 import { createPool } from "../../db/createPool.ts";
 import { DomainError } from "../../lib/errors/domainError.ts";
 import { listenOnFreePort } from "./support/listenOnFreePort.ts";
 import { UNREACHABLE_DATABASE_URL } from "./support/unreachableDatabaseUrl.ts";
+import { UNUSED_FILES_DIR } from "./support/unusedFilesDir.ts";
 
 const INVALID = { code: "validation", message: "The request is invalid." };
 
@@ -16,7 +18,7 @@ const NOT_FOUND = { code: "not_found", message: "Not found." };
 const INTERNAL = { code: "internal", message: "Something went wrong." };
 
 const buildUnreachableApp = (options?: Pick<Parameters<typeof buildApp>[0], "logger">) =>
-  buildApp({ pool: createPool(UNREACHABLE_DATABASE_URL), logger: options?.logger });
+  buildApp({ pool: createPool(UNREACHABLE_DATABASE_URL), filesDir: UNUSED_FILES_DIR, logger: options?.logger });
 
 const startApp = () => {
   const app = buildUnreachableApp();
@@ -67,17 +69,21 @@ const expectRawReply = (reply: string, statusLine: string) => {
   expect(JSON.parse(payload)).toEqual(INVALID);
 };
 
+const toUnfinishedPost = ({ path, type }: { path: string; type: string }) =>
+  `POST ${path} HTTP/1.1\r\nHost: x\r\nContent-Type: ${type}\r\nContent-Length: 1000000\r\n\r\n`;
+
 describe("buildApp", () => {
-  test("ends a request that takes longer than two minutes to arrive", () => {
+  test("reads files without a request time limit and leaves the header time limit at one minute", () => {
     const app = startApp();
 
-    expect(app.server.requestTimeout).toBe(120_000);
+    expect(app.server.requestTimeout).toBe(0);
+    expect(app.server.headersTimeout).toBe(60_000);
   });
 
   test("keeps the connection details of a dropped connection out of the log", () => {
     const pool = createPool(UNREACHABLE_DATABASE_URL);
     const lines: string[] = [];
-    const app = buildApp({ pool, logger: { stream: { write: (line) => void lines.push(line) } } });
+    const app = buildApp({ pool, filesDir: UNUSED_FILES_DIR, logger: { stream: { write: (line) => void lines.push(line) } } });
     onTestFinished(() => app.close());
 
     pool.emit("error", Object.assign(new Error("Connection terminated"), { client: { host: "db.internal", user: "station" } }));
@@ -103,7 +109,7 @@ describe("buildApp", () => {
     const { holder, port } = await listenOnFreePort();
     const accepted: Socket[] = [];
     holder.on("connection", (socket) => accepted.push(socket));
-    const app = buildApp({ pool: createPool(`postgres://postgres:hunter2@127.0.0.1:${port}/wrs`) });
+    const app = buildApp({ pool: createPool(`postgres://postgres:hunter2@127.0.0.1:${port}/wrs`), filesDir: UNUSED_FILES_DIR });
 
     onTestFinished(async () => {
       for (const socket of accepted) {
@@ -401,5 +407,76 @@ describe("buildApp", () => {
     vi.advanceTimersByTime(DRAIN_MS);
 
     await expect(closing).resolves.toBeUndefined();
+  });
+
+  test.each([
+    {
+      name: "without a session",
+      type: "image/png",
+      status: "401 Unauthorized",
+      error: { code: "unauthorized", message: "Your session has expired. Log in again." },
+    },
+    {
+      name: "with a wrong content type",
+      type: "text/plain",
+      status: "415 Unsupported Media Type",
+      error: { code: "validation", message: "This content type is not supported." },
+    },
+  ])("answers an unfinished upload $name at once, then cuts the connection after the drain limit", async ({ type, status, error }) => {
+    const app = buildUnreachableApp();
+    const socket = await openSocket(app);
+    const arrived = once(app.server, "request");
+
+    socket.write(`${toUnfinishedPost({ path: "/api/files/00000000-0000-4000-8000-0000000f0001", type })}abc`);
+
+    await arrived;
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+
+    const head = Promise.withResolvers<string>();
+    let received = "";
+
+    socket.on("data", (chunk) => {
+      received += chunk;
+
+      if (received.includes("\r\n\r\n") && received.endsWith("}")) {
+        head.resolve(received);
+      }
+    });
+
+    const reply = await head.promise;
+    const closed = once(socket, "close");
+    vi.advanceTimersByTime(UPLOAD_DRAIN_MS);
+    await closed;
+
+    const [statusLine = "", ...rest] = reply.split("\r\n");
+    expect(statusLine).toBe(`HTTP/1.1 ${status}`);
+    expect(JSON.parse(rest.at(-1) ?? "")).toEqual(error);
+    expect(socket.destroyed).toBe(true);
+  });
+
+  test("leaves an unfinished upload outside the file routes open past the drain limit", async () => {
+    const app = buildUnreachableApp();
+    const socket = await openSocket(app);
+    const arrived = once(app.server, "request");
+    const answered = once(socket, "data");
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+
+    socket.write(`${toUnfinishedPost({ path: "/api/nothing", type: "image/png" })}abc`);
+
+    const [request] = await arrived;
+    const [reply] = await answered;
+    await setImmediate();
+    vi.advanceTimersByTime(UPLOAD_DRAIN_MS);
+
+    expect(String(reply)).toContain("HTTP/1.1 404");
+    expect(request.destroyed).toBe(false);
   });
 });
