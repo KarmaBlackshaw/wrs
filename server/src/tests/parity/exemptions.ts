@@ -64,4 +64,11 @@ export const exemptions: readonly TExemption[] = [
     reason: "list_drawer_sessions summarises only rows it just selected",
     closureHash: "152c92fd6c72460cd4b6b3dc7659493fe0b8e2f4f245868fe6710b7eae82b406",
   },
+  {
+    fn: "create_waiver_request",
+    code: "not_found",
+    proof: "supabase/migrations/20261210085803_waiver.sql:55",
+    reason: "app.request_waiver calls app.get_waiver_request only with an id it just found or just inserted, and the only request kind is waiver",
+    closureHash: "d19442701f42232a87e16a10b36be401b80ff3137b2dfbeee78f35c9833e74af",
+  },
 ];

@@ -103,7 +103,7 @@ The command exits with 0 only when every function that has a handler is ported, 
 
 ## The three lists
 
-**`exemptions.ts`** names error codes that can never happen. Each entry gives the function, the code, the file and line that show why (`path:line`, and that line must exist), the reason and a hash of the old SQL. The tool only checks that the cited file and line exist and are non-empty, so a reviewer must read the line and verify that it proves the error cannot happen. An entry stops being valid when that SQL changes or when a case produces the code. The codes for login and permission (`unauthorized`, `auth.role_not_held`, `auth.role_forbidden`) cannot be on this list. Four entries are on the list now: `update_employee` for `reference.not_found`, `update_receipt` for `file.type_not_allowed`, and `create_customer` for `customer.interval_required` and `not_found`.
+**`exemptions.ts`** names error codes that can never happen. Each entry gives the function, the code, the file and line that show why (`path:line`, and that line must exist), the reason and a hash of the old SQL. The tool only checks that the cited file and line exist and are non-empty, so a reviewer must read the line and verify that it proves the error cannot happen. An entry stops being valid when that SQL changes or when a case produces the code. The codes for login and permission (`unauthorized`, `auth.role_not_held`, `auth.role_forbidden`) cannot be on this list. Ten entries are on the list now: `update_employee` for `reference.not_found`, `update_receipt` for `file.type_not_allowed`, `create_customer` for `customer.interval_required` and `not_found`, and `not_found` for each of `create_waiver_request`, `open_drawer`, `close_drawer`, `get_current_drawer`, `list_drawer_sessions` and `create_expense`.
 
 To get the hash of an entry:
 
@@ -133,7 +133,7 @@ An entry removes only that one reason. The same cases run and are compared in th
 
 An entry is invalid when no recorded call that the old function accepts sends the key and meets `when` (a written or generated call does not count), when the `args` schema declares the key for those calls, when the old SQL has changed, or, in a full run, when there is no such function. An invalid entry removes nothing and the command fails. Get the hash as for an exemption: the report prints it under "Ignored keys". Before you copy a new hash, check that the old SQL still ignores the key. The report lists every entry there with its reason, also when the function is ported.
 
-Five entries are on the list now: `create_consumable` for `body.extra`, `update_consumable` for `body.foo`, `create_stock_entry` for `body.counted` on a restock, and `update_customer` for `body.id` and `body.allowDuplicateName`.
+Six entries are on the list now: `create_consumable` for `body.extra`, `update_consumable` for `body.foo`, `create_stock_entry` for `body.counted` on a restock, `update_customer` for `body.id` and `body.allowDuplicateName`, and `update_expense` for `body.foo`.
 
 ## When the old SQL changes
 
@@ -151,7 +151,7 @@ Five entries are on the list now: `create_consumable` for `body.extra`, `update_
 ## What it cannot see
 
 - **A value read before the lock.** A handler that reads a balance, then locks the row, then uses the balance it read earlier holds the right lock and still loses money. Only a race shows this, and the automatic race sends the same call twice. Write your own `races` for every function that changes money or stock, with two different calls on the same row.
-- **The order in which rows are locked.** The wrong order can make two calls block each other.
+- **The order in which rows are locked.** The wrong order can make two calls block each other. A race cannot show it: the second call starts only after the first has finished and still holds its locks. A lock order needs a database test in `server/src/tests/db/`.
 - **A read through a second connection.** Only a write through one is found.
 - **A permission that no case shows.** The report lists these in a note, but a wrong check of one passes. See the note `no case shows what these permissions decide:` above.
 - **Parts of the old SQL without an error message.** The tool does not tell you which lines no case reached. Read the old function and write a case for each branch.
@@ -167,7 +167,9 @@ Five entries are on the list now: `create_consumable` for `body.extra`, `update_
 
 ## Time
 
-A full run on 2 January 2027, with 93 of 163 functions ported, took 641.3 seconds with 20,141 cases (17,855 on both sides and 2,286 on the old side only) on a busy 12-core computer (load average about 45 to 120).
+A full run on 2 January 2027, with 100 of 163 functions ported, took 436.5 seconds with 21,170 cases (19,095 on both sides and 2,075 on the old side only) on a busy 12-core computer (load average about 30 to 70, with browser tests running beside it).
+
+Another full run that day, with 93 of 163 functions ported, took 641.3 seconds with 20,141 cases (17,855 on both sides and 2,286 on the old side only) on a busy 12-core computer (load average about 45 to 120).
 
 Another full run that day, with 81 of 163 functions ported, took 1,407.7 seconds with 18,822 cases (16,300 on both sides and 2,522 on the old side only) on a very busy 12-core computer (load average about 80 to 130).
 
@@ -235,11 +237,16 @@ The first ten ported functions have 1,130 cases, 113 each on average. Half of th
 - The unpaid part of each charge, oldest first, comes from `creditFifo`. `rider_outstanding`, `receivable_entries`, `aging_totals` and the credit aging report need it at a moment. Add `asOf?: Expression<Date>` for them, with `created_at <= asOf` on all five sources: deliveries, walk-in sales, raising adjustments, payments and lowering adjustments. A row that was voided after the moment stays left out, because the old function only looks at `voided_at is null`. Then list the names inside `creditFifo` that `asOf` must not use.
 - Parity cannot see the order of two charges with the same time, because the response only shows the day of the oldest unpaid one. A change to that order needs a database test of `creditFifo`.
 - `customerNotFound()` answers without details, as the customer functions do. The pricing functions answer with the id, through `customerIdNotFound`. `lockCustomer` takes the error to throw as its third argument. A function that answers 422 `reference.not_found` for an unknown customer passes its own.
+- `recordDeposit` in `server/src/domain/deposit/` writes one deposit row for each line, and nothing for an empty list. It checks nothing else. It only takes `kind: "waived"`. The port of the walk-in sale or the container return widens `kind` to also take `collected` and `refunded`, which need a `method` and can have a `drawerSessionId`.
+- `releaseCustomer` in `server/src/domain/customer/` has no record mode yet. `push_ops` needs two things. It checks `trips.drive` itself, reads the payload with `customerReleaseBodySchema` and then calls `releaseCustomer`. And the two times differ: `push_ops` gives the time the rider did it as `ctx.now`, so `released` or `released_early` is judged at that time, but the ownership row takes the server's time. Add `appliedAt` (the server's time) and use it for `recordOwnership` only.
+- A waiver request in a response comes from `readWaiverRequest` in `server/src/domain/waiverRequest/`. The approvals list needs the same shape. `createWaiverRequest` is there for `push_ops` too. Neither checks a permission.
+- `approveWaiverRequest` locks the request, then the customer, then takes a key share on the container types. A function that locks a customer and also locks container types `for update` must lock the customer first.
+- `commitDistribution` and `updateCustomer` lock a customer and then take a key share on the rider. The old `create_absence` locks the employee first and then the customers, so the two can block each other. The old SQL has the same risk. Check it when the absences are ported.
 - `get_loan_schedule` needs a written case that reaches its permission check: the owner reads a loan of another employee.
 - `lockOpenDrawer` in `server/src/domain/drawer/` is the old `app.require_open`. It returns only the id. Call it before any write that puts money in a drawer, and read sums in a later statement. Sales and container returns call it. Trips call it only when the money handed over is above 0, after the trip lock. Payments call it only when there is no trip. No database rule stops a write that skips it.
-- Voids ask whether one given session is still open. `assertAmountEditable` in `server/src/domain/expense/` holds that lock, so extract it then. Lock the expense before the session.
-- `recordExpense` is the old `app.record_expense`. `release_loan` calls it without `drawerSessionId`. It does not check its body, so parse it with `expenseCreateSchema` first: a long employee name must answer 400 `note`.
-- `selectDrawerSessions` and `drawerBreakdown` serve the reports. Do not use the alias `drawer` around them: the filter inside then matches every session, so the parts are wrong with no error. A closed session shows its stored expected cash, which can differ from its parts. Sums can pass 2147483647, so give their result schemas `z.number().int()`.
+- Voids ask whether one given session is still open. `assertAmountEditable` in `server/src/domain/expense/` holds that lock, so extract it then. Lock the expense before the session. Voids also need the old `app.void_refund_drawer`, which locks any open session and prefers the one of the person who asked. It is not ported.
+- `recordExpense` is the old `app.record_expense`. `release_loan` calls it without `drawerSessionId`. It does not check its body, so read it with `toBodyReader` and `expenseCreateSchema` first: a long employee name must answer 400 `note`. A caller that passes `drawerSessionId` must call `lockOpenDrawer` itself.
+- `selectDrawerSessions` and `drawerBreakdown` serve the reports. A closed session shows its stored expected cash, which can differ from its parts. Sums can pass 2147483647, so give their result schemas `z.number().int()`.
 - `objectBody` in `contract/src/rpc/args.ts` is for an old function that names a field, not `body`, when the body is not an object.
 - A case in which the old SQL answers 500, such as a number outside its column, counts as unhandled and stops a function from being ported. Cover it in `server/src/tests/db/` instead.
 
