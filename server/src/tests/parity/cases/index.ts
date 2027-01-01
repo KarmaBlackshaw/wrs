@@ -4,6 +4,7 @@ import { consumableCases } from "./consumable.ts";
 import { containerCases } from "./container.ts";
 import { containerTypeCases } from "./containerType.ts";
 import { customerCases } from "./customer.ts";
+import { customerAssignmentCases } from "./customerAssignment.ts";
 import { customerChangeCases } from "./customerChange.ts";
 import { employeeCases } from "./employee.ts";
 import { fileCases } from "./file.ts";
@@ -19,6 +20,7 @@ import { receiptOptionCases } from "./receiptOption.ts";
 import { roleCases } from "./role.ts";
 import { settingCases } from "./setting.ts";
 import { stockEntryCases } from "./stockEntry.ts";
+import { waiverRequestCases } from "./waiverRequest.ts";
 import { waterReadingCases } from "./waterReading.ts";
 
 export const casesByFunction: TCasesByFunction = {
@@ -27,6 +29,7 @@ export const casesByFunction: TCasesByFunction = {
   ...containerCases,
   ...containerTypeCases,
   ...customerCases,
+  ...customerAssignmentCases,
   ...customerChangeCases,
   ...employeeCases,
   ...fileCases,
@@ -42,5 +45,6 @@ export const casesByFunction: TCasesByFunction = {
   ...roleCases,
   ...settingCases,
   ...stockEntryCases,
+  ...waiverRequestCases,
   ...waterReadingCases,
 };

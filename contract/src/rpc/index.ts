@@ -19,6 +19,7 @@ import { receiptOptionRpc } from "./receiptOption.ts";
 import { roleRpc } from "./role.ts";
 import { settingRpc } from "./setting.ts";
 import { stockEntryRpc } from "./stockEntry.ts";
+import { waiverRequestRpc } from "./waiverRequest.ts";
 import { waterReadingRpc } from "./waterReading.ts";
 
 export const rpcContract = {
@@ -41,6 +42,7 @@ export const rpcContract = {
   ...roleRpc,
   ...settingRpc,
   ...stockEntryRpc,
+  ...waiverRequestRpc,
   ...waterReadingRpc,
 } satisfies Partial<Record<TRpcName, { args: z.ZodType; result: z.ZodType }>>;
 

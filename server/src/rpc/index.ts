@@ -20,6 +20,7 @@ import { receiptOptionRpc } from "./receiptOption.ts";
 import { roleRpc } from "./role.ts";
 import { settingRpc } from "./setting.ts";
 import { stockEntryRpc } from "./stockEntry.ts";
+import { waiverRequestRpc } from "./waiverRequest.ts";
 import { waterReadingRpc } from "./waterReading.ts";
 
 export type TRpcRegistry = Partial<Record<TRpcName, TRpcEntry>>;
@@ -44,5 +45,6 @@ export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
   ...roleRpc,
   ...settingRpc,
   ...stockEntryRpc,
+  ...waiverRequestRpc,
   ...waterReadingRpc,
 };

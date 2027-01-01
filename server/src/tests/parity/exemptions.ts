@@ -29,4 +29,11 @@ export const exemptions: readonly TExemption[] = [
     reason: "create_customer calls get_customer only with the id it just inserted, or with the id it just found by phone",
     closureHash: "56d33a168f1a28c41a878c6d3ece73f58f90586a8d02ab6d9396e60777aa76d0",
   },
+  {
+    fn: "create_waiver_request",
+    code: "not_found",
+    proof: "supabase/migrations/20261210085803_waiver.sql:55",
+    reason: "app.request_waiver calls app.get_waiver_request only with an id it just found or just inserted, and the only request kind is waiver",
+    closureHash: "d19442701f42232a87e16a10b36be401b80ff3137b2dfbeee78f35c9833e74af",
+  },
 ];

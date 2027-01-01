@@ -3,8 +3,14 @@ import {
   customerCreateSchema,
   customerCreditBodySchema,
   customerListQuerySchema,
+  customerOwnershipListQuerySchema,
+  customerOwnershipSchema,
+  customerReleaseBodySchema,
   customerUpdateSchema,
   customerWaiverBodySchema,
+  distributeCommitSchema,
+  distributePreviewBodySchema,
+  distributeProposalSchema,
   storedCustomerSchema,
 } from "../customer.ts";
 import { pageOf } from "../common.ts";
@@ -18,4 +24,11 @@ export const customerRpc = {
   approve_customer: { args: z.strictObject({ id: lookupIdSchema }), result: storedCustomerSchema },
   set_customer_credit: { args: z.strictObject({ id: lookupIdSchema, body: customerCreditBodySchema }), result: storedCustomerSchema },
   set_customer_deposit_waiver: { args: z.strictObject({ id: lookupIdSchema, body: customerWaiverBodySchema }), result: storedCustomerSchema },
+  list_customer_ownerships: {
+    args: z.strictObject({ id: lookupIdSchema, ...queryArgs(customerOwnershipListQuerySchema).shape }),
+    result: pageOf(customerOwnershipSchema),
+  },
+  release_customer: { args: z.strictObject({ id: lookupIdSchema, body: customerReleaseBodySchema }), result: storedCustomerSchema },
+  preview_distribution: { args: z.strictObject({ body: distributePreviewBodySchema }), result: distributeProposalSchema },
+  commit_distribution: { args: z.strictObject({ body: distributeCommitSchema }), result: z.null() },
 };
