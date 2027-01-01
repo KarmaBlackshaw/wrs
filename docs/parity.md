@@ -103,7 +103,7 @@ The command exits with 0 only when every function that has a handler is ported, 
 
 ## The three lists
 
-**`exemptions.ts`** names error codes that can never happen. Each entry gives the function, the code, the file and line that show why (`path:line`, and that line must exist), the reason and a hash of the old SQL. The tool only checks that the cited file and line exist and are non-empty, so a reviewer must read the line and verify that it proves the error cannot happen. An entry stops being valid when that SQL changes or when a case produces the code. The codes for login and permission (`unauthorized`, `auth.role_not_held`, `auth.role_forbidden`) cannot be on this list. Four entries are on the list now: `update_employee` for `reference.not_found`, `update_receipt` for `file.type_not_allowed`, and `create_customer` for `customer.interval_required` and `not_found`.
+**`exemptions.ts`** names error codes that can never happen. Each entry gives the function, the code, the file and line that show why (`path:line`, and that line must exist), the reason and a hash of the old SQL. The tool only checks that the cited file and line exist and are non-empty, so a reviewer must read the line and verify that it proves the error cannot happen. An entry stops being valid when that SQL changes or when a case produces the code. The codes for login and permission (`unauthorized`, `auth.role_not_held`, `auth.role_forbidden`) cannot be on this list. Five entries are on the list now: `update_employee` for `reference.not_found`, `update_receipt` for `file.type_not_allowed`, `create_customer` for `customer.interval_required` and `not_found`, and `create_waiver_request` for `not_found`.
 
 To get the hash of an entry:
 
@@ -151,7 +151,7 @@ Five entries are on the list now: `create_consumable` for `body.extra`, `update_
 ## What it cannot see
 
 - **A value read before the lock.** A handler that reads a balance, then locks the row, then uses the balance it read earlier holds the right lock and still loses money. Only a race shows this, and the automatic race sends the same call twice. Write your own `races` for every function that changes money or stock, with two different calls on the same row.
-- **The order in which rows are locked.** The wrong order can make two calls block each other.
+- **The order in which rows are locked.** The wrong order can make two calls block each other. A race cannot show it: the second call starts only after the first has finished and still holds its locks. A lock order needs a database test in `server/src/tests/db/`.
 - **A read through a second connection.** Only a write through one is found.
 - **A permission that no case shows.** The report lists these in a note, but a wrong check of one passes. See the note `no case shows what these permissions decide:` above.
 - **Parts of the old SQL without an error message.** The tool does not tell you which lines no case reached. Read the old function and write a case for each branch.
@@ -167,7 +167,9 @@ Five entries are on the list now: `create_consumable` for `body.extra`, `update_
 
 ## Time
 
-A full run on 2 January 2027, with 93 of 163 functions ported, took 641.3 seconds with 20,141 cases (17,855 on both sides and 2,286 on the old side only) on a busy 12-core computer (load average about 45 to 120).
+A full run on 2 January 2027, with 100 of 163 functions ported, took 436.5 seconds with 21,170 cases (19,095 on both sides and 2,075 on the old side only) on a busy 12-core computer (load average about 30 to 70, with browser tests running beside it).
+
+Another full run that day, with 93 of 163 functions ported, took 641.3 seconds with 20,141 cases (17,855 on both sides and 2,286 on the old side only) on a busy 12-core computer (load average about 45 to 120).
 
 Another full run that day, with 81 of 163 functions ported, took 1,407.7 seconds with 18,822 cases (16,300 on both sides and 2,522 on the old side only) on a very busy 12-core computer (load average about 80 to 130).
 
@@ -235,6 +237,11 @@ The first ten ported functions have 1,130 cases, 113 each on average. Half of th
 - The unpaid part of each charge, oldest first, comes from `creditFifo`. `rider_outstanding`, `receivable_entries`, `aging_totals` and the credit aging report need it at a moment. Add `asOf?: Expression<Date>` for them, with `created_at <= asOf` on all five sources: deliveries, walk-in sales, raising adjustments, payments and lowering adjustments. A row that was voided after the moment stays left out, because the old function only looks at `voided_at is null`. Then list the names inside `creditFifo` that `asOf` must not use.
 - Parity cannot see the order of two charges with the same time, because the response only shows the day of the oldest unpaid one. A change to that order needs a database test of `creditFifo`.
 - `customerNotFound()` answers without details, as the customer functions do. The pricing functions answer with the id, through `customerIdNotFound`. `lockCustomer` takes the error to throw as its third argument. A function that answers 422 `reference.not_found` for an unknown customer passes its own.
+- `recordDeposit` in `server/src/domain/deposit/` writes one deposit row for each line, and nothing for an empty list. It checks nothing else. It only takes `kind: "waived"`. The port of the walk-in sale or the container return widens `kind` to also take `collected` and `refunded`, which need a `method` and can have a `drawerSessionId`.
+- `releaseCustomer` in `server/src/domain/customer/` has no record mode yet. `push_ops` needs two things. It checks `trips.drive` itself, reads the payload with `customerReleaseBodySchema` and then calls `releaseCustomer`. And the two times differ: `push_ops` gives the time the rider did it as `ctx.now`, so `released` or `released_early` is judged at that time, but the ownership row takes the server's time. Add `appliedAt` (the server's time) and use it for `recordOwnership` only.
+- A waiver request in a response comes from `readWaiverRequest` in `server/src/domain/waiverRequest/`. The approvals list needs the same shape. `createWaiverRequest` is there for `push_ops` too. Neither checks a permission.
+- `approveWaiverRequest` locks the request, then the customer, then takes a key share on the container types. A function that locks a customer and also locks container types `for update` must lock the customer first.
+- `commitDistribution` and `updateCustomer` lock a customer and then take a key share on the rider. The old `create_absence` locks the employee first and then the customers, so the two can block each other. The old SQL has the same risk. Check it when the absences are ported.
 - `get_loan_schedule` needs a written case that reaches its permission check: the owner reads a loan of another employee.
 
 ## Removing it

@@ -5,7 +5,7 @@ import { customerDuplicatePhone } from "../../lib/errors/customerDuplicatePhone.
 import { roleForbidden } from "../../lib/errors/roleForbidden.ts";
 import type { TReadBody } from "../../lib/validation/toBodyReader.ts";
 import { assertCustomerNameIsFree } from "./assertCustomerNameIsFree.ts";
-import { assertEligibleRider } from "./assertEligibleRider.ts";
+import { assertEligibleRiders } from "./assertEligibleRiders.ts";
 import { findCustomerIdByPhone } from "./findCustomerIdByPhone.ts";
 import { readCustomer } from "./readCustomer.ts";
 import { recordOwnership } from "./recordOwnership.ts";
@@ -32,7 +32,7 @@ export const createCustomer = async (ctx: TCtx, { readBody }: { readBody: TReadB
   const assignedRiderId = isOwnerPath ? (riderId ?? null) : null;
 
   if (assignedRiderId) {
-    await assertEligibleRider(trx, assignedRiderId);
+    await assertEligibleRiders(trx, { riderIds: [assignedRiderId], field: "riderId" });
   }
 
   const created = await trx

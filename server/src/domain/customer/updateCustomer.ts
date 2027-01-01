@@ -1,13 +1,12 @@
 import type { TCustomerUpdate, TOwnershipEvent } from "@wrs/contract/customer";
-import { isEarlyRelease } from "@wrs/contract/rules/isEarlyRelease";
 import type { TCtx } from "../../lib/context/makeCtx.ts";
-import { toManilaIsoDate } from "../../lib/dates/toManilaIsoDate.ts";
 import { customerDuplicatePhone } from "../../lib/errors/customerDuplicatePhone.ts";
-import { assertEligibleRider } from "./assertEligibleRider.ts";
+import { assertEligibleRiders } from "./assertEligibleRiders.ts";
 import { findCustomerIdByPhone } from "./findCustomerIdByPhone.ts";
 import { lockCustomer } from "./lockCustomer.ts";
 import { readCustomer } from "./readCustomer.ts";
 import { recordOwnership } from "./recordOwnership.ts";
+import { toReleaseEvent } from "./toReleaseEvent.ts";
 
 export const updateCustomer = async (ctx: TCtx, { id, body }: { id: string | null; body: TCustomerUpdate }) => {
   const { trx, now } = ctx;
@@ -25,7 +24,7 @@ export const updateCustomer = async (ctx: TCtx, { id, body }: { id: string | nul
   const isRiderChange = riderId !== undefined && (riderId?.toLowerCase() ?? null) !== customer.riderId;
 
   if (isRiderChange && riderId) {
-    await assertEligibleRider(trx, riderId);
+    await assertEligibleRiders(trx, { riderIds: [riderId], field: "riderId" });
   }
 
   let event: TOwnershipEvent | undefined;
@@ -35,7 +34,7 @@ export const updateCustomer = async (ctx: TCtx, { id, body }: { id: string | nul
       event = customer.riderId ? "reassigned" : "assigned";
     } else {
       const current = await readCustomer(ctx, customer.id);
-      event = isEarlyRelease(current, toManilaIsoDate(now)) ? "released_early" : "released";
+      event = toReleaseEvent(current, now);
     }
   }
 

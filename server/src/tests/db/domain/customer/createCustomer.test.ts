@@ -80,3 +80,15 @@ test("the rider workspace is refused, also for a rider who may sell at the count
   expect(savedFromRider).toEqual([]);
   expect(accepted.statusCode).toBe(200);
 });
+
+test("a refused rider is reported under riderId", async () => {
+  const { app, db } = seeded;
+  const cashierId = await readEmployeeId({ db, username: "cashier" });
+  const cookies = await logInCookies({ app, username: "owner" });
+  const body = { ...toBody({ firstName: "Dina", phone: "0917 000 1503" }), riderId: cashierId };
+
+  const response = await postRpc({ app, cookies, fn: "create_customer", payload: { body } });
+
+  expect(response.statusCode).toBe(422);
+  expect(response.json()).toMatchObject({ code: "reference.not_found", details: { field: "riderId", riderId: cashierId } });
+});
