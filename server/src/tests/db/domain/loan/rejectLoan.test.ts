@@ -47,6 +47,21 @@ test("the trimmed reason, the employee and the time are saved", async () => {
   expect(loan).toMatchObject({ status: "rejected", approvedByName: "Demo Owner", decidedAt: NOW.toISOString(), releasedAt: null });
 });
 
+test("a rejection changes no other requested loan of the employee", async () => {
+  const { db } = seeded;
+  const id = toLoanId(3);
+  const otherId = toLoanId(4);
+  await insertLoan({ db, id, employeeId: ownerId });
+  await insertLoan({ db, id: otherId, employeeId: ownerId });
+  const readRow = () => db.selectFrom("loans").selectAll().where("id", "=", otherId).executeTakeFirstOrThrow();
+  const before = await readRow();
+
+  await reject(id);
+
+  const after = await readRow();
+  expect(after).toEqual(before);
+});
+
 test.each<{ status: TLoanStatus; n: number }>([
   { status: "approved", n: 11 },
   { status: "rejected", n: 12 },

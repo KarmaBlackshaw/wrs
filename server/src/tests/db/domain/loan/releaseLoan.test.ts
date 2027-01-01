@@ -107,6 +107,12 @@ const readDecision = (id: string) =>
     .where("id", "=", id)
     .executeTakeFirstOrThrow();
 
+const closeDrawers = async () => {
+  await seeded.db.updateTable("drawer_sessions").set({ closed_at: "2026-01-02T00:00:00Z" }).where("closed_at", "is", null).execute();
+};
+
+const readLoanRow = (id: string) => seeded.db.selectFrom("loans").selectAll().where("id", "=", id).executeTakeFirstOrThrow();
+
 const UNTOUCHED = { status: "requested", authorizationFileId: null, approvedBy: null, releasedAt: null, decidedAt: null, decisionReason: null };
 
 const expectNothingSaved = async (loanId: string) => {
@@ -181,7 +187,21 @@ test("the loan is saved as released by the employee, and returned with the balan
     decisionReason: null,
     balance: 900,
     nextInstallment: installments[0],
+    preview: { totalInterest: 54, installment: 318 },
   });
+});
+
+test("a release changes no other requested loan of the employee", async () => {
+  const id = await addLoan();
+  const otherId = await addLoan();
+  const before = await readLoanRow(otherId);
+
+  await release(id);
+
+  const after = await readLoanRow(otherId);
+  const installments = await readInstallments(otherId);
+  expect(after).toEqual(before);
+  expect(installments).toEqual([]);
 });
 
 test.each<{ type: TLoanType; note: string }>([
@@ -214,7 +234,7 @@ test.each<{ type: TLoanType; note: string }>([
 
 test("a release from the cashier workspace is paid by the owner and leaves the open drawer as it was", async () => {
   const { db } = seeded;
-  await db.updateTable("drawer_sessions").set({ closed_at: "2026-01-02T00:00:00Z" }).where("closed_at", "is", null).execute();
+  await closeDrawers();
   await insertDrawerSession({ db, id: randomUUID(), cashierId: ownerId, openingCash: 5000 });
   const readDrawer = () => runHandler({ db, actorId: ownerId, workspace: "cashier", run: (ctx) => getCurrentDrawer(ctx) });
   const before = await readDrawer();
@@ -227,6 +247,17 @@ test("a release from the cashier workspace is paid by the owner and leaves the o
   expect(expenses).toMatchObject([{ source: "owner", drawerSessionId: null }]);
   expect(before?.breakdown.expected).toBe(5000);
   expect(after?.breakdown.expected).toBe(5000);
+});
+
+test("a release from the cashier workspace needs no open drawer", async () => {
+  await closeDrawers();
+  const id = await addLoan();
+
+  const loan = await release(id, { workspace: "cashier" });
+
+  const expenses = await readExpenses();
+  expect(loan.status).toBe("released");
+  expect(expenses).toMatchObject([{ source: "owner", drawerSessionId: null, paidBy: ownerId }]);
 });
 
 test("payroll.manage is enough, also without any expense permission", async () => {
