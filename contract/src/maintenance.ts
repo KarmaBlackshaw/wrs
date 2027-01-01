@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { idSchema, isoDateSchema, isoDateTimeSchema, pageQuerySchema } from "./common.ts";
 
+const INTEGER_MAX = 2_147_483_647;
+
 export const maintenanceStatusSchema = z.enum(["ok", "due", "overdue"]);
 
 export const maintenanceItemSchema = z.object({
@@ -17,7 +19,7 @@ export const maintenanceItemSchema = z.object({
 export const maintenanceLogBodySchema = z.object({
   consumableId: idSchema,
   at: isoDateTimeSchema,
-  meterLiters: z.number().int().min(0),
+  meterLiters: z.number().int().min(0).max(INTEGER_MAX),
 });
 
 export const meterReadingSchema = z.object({
@@ -30,7 +32,7 @@ export const meterReadingSchema = z.object({
   updatedAt: isoDateTimeSchema,
 });
 
-export const meterReadingBodySchema = z.object({ liters: z.number().int().min(0) });
+export const meterReadingBodySchema = z.object({ liters: z.number().int().min(0).max(INTEGER_MAX) });
 
 export const meterReadingListQuerySchema = pageQuerySchema.extend({ date: isoDateSchema.optional() });
 

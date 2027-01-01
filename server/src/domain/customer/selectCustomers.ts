@@ -3,6 +3,7 @@ import { sql } from "kysely";
 import { jsonObjectFrom } from "kysely/helpers/postgres";
 import type { TCtx } from "../../lib/context/makeCtx.ts";
 import { manilaDate } from "../../lib/dates/manilaDate.ts";
+import { settingAt } from "../setting/settingAt.ts";
 import { customerBalances } from "./customerBalances.ts";
 
 export const selectCustomers = ({ trx, now }: Pick<TCtx, "trx" | "now">) => {
@@ -24,19 +25,7 @@ export const selectCustomers = ({ trx, now }: Pick<TCtx, "trx" | "now">) => {
       "c.delivery_interval_days as deliveryIntervalDays",
       "c.credit_enabled as creditEnabled",
       "c.credit_limit as creditLimitOverride",
-      eb.fn
-        .coalesce(
-          "c.credit_limit",
-          eb
-            .selectFrom("settings as s")
-            .select((inner) => sql<number | null>`(${inner.ref("s.value")} #>> '{}')::numeric::integer`.as("creditLimit"))
-            .where("s.key", "=", "customer.creditLimit")
-            .where("s.effective_from", "<=", now)
-            .orderBy("s.effective_from", "desc")
-            .limit(1)
-            .$asScalar()
-        )
-        .as("creditLimit"),
+      eb.fn.coalesce("c.credit_limit", sql<number | null>`(${settingAt("customer.creditLimit", now)} #>> '{}')::numeric::integer`).as("creditLimit"),
       "c.deposit_waived as depositWaived",
       "b.heldByType",
       "b.containersHeld",

@@ -92,7 +92,7 @@ export const customerBalances = () => {
       sql<Record<string, number>>`coalesce(${ref("h.heldByType")}, '{}'::jsonb)`.as("heldByType"),
       sql<number>`coalesce(${ref("h.total")}, 0)`.as("containersHeld"),
       "d.lastDeliveredAt",
-      sql<string | null>`${manilaDate(ref("d.lastDeliveredAt").$notNull())} + ${ref("c.delivery_interval_days")}`.as("nextDueOn"),
+      sql<string | null>`${manilaDate(ref("d.lastDeliveredAt"))} + ${ref("c.delivery_interval_days")}`.as("nextDueOn"),
       "u.oldestUnpaidOn",
     ]);
 };

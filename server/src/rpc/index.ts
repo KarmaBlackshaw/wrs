@@ -9,6 +9,9 @@ import type { TRpcEntry } from "./defineRpc.ts";
 import { employeeRpc } from "./employee.ts";
 import { fileRpc } from "./file.ts";
 import { identityRpc } from "./identity.ts";
+import { labTestRpc } from "./labTest.ts";
+import { maintenanceRpc } from "./maintenance.ts";
+import { meterReadingRpc } from "./meterReading.ts";
 import { payPlanRpc } from "./payPlan.ts";
 import { pricingRpc } from "./pricing.ts";
 import { productRpc } from "./product.ts";
@@ -17,6 +20,7 @@ import { receiptOptionRpc } from "./receiptOption.ts";
 import { roleRpc } from "./role.ts";
 import { settingRpc } from "./setting.ts";
 import { stockEntryRpc } from "./stockEntry.ts";
+import { waterReadingRpc } from "./waterReading.ts";
 
 export type TRpcRegistry = Partial<Record<TRpcName, TRpcEntry>>;
 
@@ -29,6 +33,9 @@ export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
   ...employeeRpc,
   ...fileRpc,
   ...identityRpc,
+  ...labTestRpc,
+  ...maintenanceRpc,
+  ...meterReadingRpc,
   ...payPlanRpc,
   ...pricingRpc,
   ...productRpc,
@@ -37,4 +44,5 @@ export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
   ...roleRpc,
   ...settingRpc,
   ...stockEntryRpc,
+  ...waterReadingRpc,
 };
