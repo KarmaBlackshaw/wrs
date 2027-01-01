@@ -18,11 +18,17 @@ const addItem = async ({ id = randomUUID(), ...item }: { id?: string; intervalLi
   return id;
 };
 
-const addLog = async ({ consumableId, at = CREATED_AT, meterLiters = 0 }: { consumableId: string; at?: string; meterLiters?: number }) => {
+type TLog = { consumableId: string; id?: string; at?: string; createdAt?: string; meterLiters?: number };
+
+const addLog = async ({ consumableId, id = randomUUID(), at = CREATED_AT, createdAt = CREATED_AT, meterLiters = 0 }: TLog) => {
   await seeded.db
     .insertInto("maintenance_logs")
-    .values({ id: randomUUID(), consumable_id: consumableId, at, meter_liters: meterLiters, logged_by: ownerId, created_at: CREATED_AT })
+    .values({ id, consumable_id: consumableId, at, meter_liters: meterLiters, logged_by: ownerId, created_at: createdAt })
     .execute();
+};
+
+const addReading = async (liters: number) => {
+  await seeded.db.insertInto("meter_readings").values({ id: randomUUID(), liters, at: CREATED_AT, logged_by: ownerId, created_at: CREATED_AT }).execute();
 };
 
 const list = () => runHandler({ db: seeded.db, actorId: ownerId, now: NOW, run: listMaintenance });
@@ -48,7 +54,7 @@ test.each([
   { litersSince: 999, status: "due" },
   { litersSince: 1000, status: "overdue" },
 ])("$litersSince of 1000 litres is $status", async ({ litersSince, status }) => {
-  await seeded.db.insertInto("meter_readings").values({ id: randomUUID(), liters: 2000, at: CREATED_AT, logged_by: ownerId, created_at: CREATED_AT }).execute();
+  await addReading(2000);
   const consumableId = await addItem({ intervalLiters: 1000 });
   await addLog({ consumableId, meterLiters: 2000 - litersSince });
 
@@ -77,6 +83,46 @@ test("an item that was never replaced is overdue", async () => {
   const items = await list();
 
   expect(items).toMatchObject([{ lastReplacedAt: null, litersSince: null, daysSince: null, status: "overdue" }]);
+});
+
+test("a replacement dated after now is not counted yet", async () => {
+  const consumableId = await addItem({});
+  await addLog({ consumableId, at: "2026-06-01T00:00:00.000Z" });
+  await addLog({ consumableId, at: "2026-06-15T16:00:00.001Z" });
+
+  const items = await list();
+
+  expect(items).toMatchObject([{ lastReplacedAt: "2026-06-01T00:00:00.000Z" }]);
+});
+
+test("of two replacements at one time the later created one counts", async () => {
+  await addReading(2000);
+  const consumableId = await addItem({});
+  await addLog({ consumableId, id: "7a1e0c52-0b0d-4c1e-9d3a-5f0000000413", createdAt: "2026-01-03T00:00:00Z", meterLiters: 1900 });
+  await addLog({ consumableId, id: "7a1e0c52-0b0d-4c1e-9d3a-5f0000000414", createdAt: "2026-01-02T00:00:00Z", meterLiters: 100 });
+
+  const items = await list();
+
+  expect(items).toMatchObject([{ litersSince: 100 }]);
+});
+
+test("a meter below the replacement counts zero litres, not a negative number", async () => {
+  await addReading(100);
+  const consumableId = await addItem({ intervalLiters: 1000 });
+  await addLog({ consumableId, meterLiters: 500 });
+
+  const items = await list();
+
+  expect(items).toMatchObject([{ litersSince: 0 }]);
+});
+
+test("a replacement with no meter reading at all counts zero litres", async () => {
+  const consumableId = await addItem({ intervalLiters: 1000 });
+  await addLog({ consumableId });
+
+  const items = await list();
+
+  expect(items).toMatchObject([{ litersSince: 0, status: "ok" }]);
 });
 
 test("items created at one instant come back by id", async () => {

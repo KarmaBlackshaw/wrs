@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import type { TMaintenanceLogBody } from "@wrs/contract/maintenance";
 import { sql } from "kysely";
 import type { TCtx } from "../../lib/context/makeCtx.ts";
-import { isoText } from "../../lib/dates/isoText.ts";
 import { DomainError } from "../../lib/errors/domainError.ts";
 import { referenceNotFound } from "../../lib/errors/referenceNotFound.ts";
 import { lockConsumable } from "../consumable/lockConsumable.ts";
@@ -12,7 +11,10 @@ import { toMaintenanceItem } from "./toMaintenanceItem.ts";
 
 export const createMaintenanceLog = async (ctx: TCtx, { body: { consumableId, at, meterLiters } }: { body: TMaintenanceLogBody }) => {
   const { trx, actor, now } = ctx;
-  const { replacedAt } = await trx.selectNoFrom(isoText(sql<Date>`date_trunc('milliseconds', ${at}::timestamptz)`).as("replacedAt")).executeTakeFirstOrThrow();
+  const replacedAt = sql<Date>`date_trunc('milliseconds', ${at}::timestamptz)`;
+
+  await trx.selectNoFrom(replacedAt.as("replacedAt")).execute();
+
   const consumable = await lockConsumable(trx, consumableId);
 
   if (!consumable) {

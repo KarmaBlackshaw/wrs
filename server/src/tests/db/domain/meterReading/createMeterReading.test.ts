@@ -64,6 +64,17 @@ test("a reading equal to the last is accepted", async () => {
   expect(response.json()).toMatchObject({ liters: 100 });
 });
 
+test("the newest reading is the latest by time, not the one created last", async () => {
+  await seeded.db
+    .insertInto("meter_readings")
+    .values({ id: randomUUID(), liters: 50, at: "2026-01-04T00:00:00.000Z", logged_by: ownerId, created_at: "2026-01-06T00:00:00.000Z" })
+    .execute();
+
+  const response = await log(99);
+
+  expect(response.json()).toMatchObject({ code: "meter.below_last", details: { liters: 99, last: 100 } });
+});
+
 test("a reading logged in the past is compared with the newest one", async () => {
   await expect(logInThePast(99)).rejects.toMatchObject({ body: { code: "meter.below_last", details: { liters: 99, last: 100 } } });
   await expect(logInThePast(100)).resolves.toMatchObject({ liters: 100, at: "2025-12-01T00:00:00.000Z" });

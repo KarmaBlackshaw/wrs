@@ -33,7 +33,7 @@ export const measureMaintenance = (asOf: Date) =>
         sql<number | null>`case when ${lastAt} is not null then greatest(0, coalesce(${latestMeterLiters(asOf)}, 0) - ${ref("last.meter_liters")}) end`.as(
           "litersSince"
         ),
-        sql<number | null>`case when ${lastAt} is not null then greatest(0, ${manilaDate(asOf)} - ${manilaDate(sql<Date>`${lastAt}`)}) end`.as("daysSince"),
+        sql<number | null>`case when ${lastAt} is not null then greatest(0, ${manilaDate(asOf)} - ${manilaDate(lastAt)}) end`.as("daysSince"),
       ];
     })
     .where("c.kind", "=", "maintenance");

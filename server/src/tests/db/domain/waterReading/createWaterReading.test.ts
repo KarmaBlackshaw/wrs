@@ -1,3 +1,4 @@
+import type { TWaterReadingBody } from "@wrs/contract/water";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { createWaterReading } from "../../../../domain/waterReading/createWaterReading.ts";
 import { openSeededDb } from "../../support/openSeededDb.ts";
@@ -16,8 +17,8 @@ const addRange = async (value: { min: number; max: number }, effectiveFrom: stri
     .execute();
 };
 
-const log = (tds: number, now = "2026-06-15T04:00:00.000Z") =>
-  runHandler({ db, actorId: ownerId, now: new Date(now), run: (ctx) => createWaterReading(ctx, { body: { tds } }) });
+const log = (body: TWaterReadingBody, now = "2026-06-15T04:00:00.000Z") =>
+  runHandler({ db, actorId: ownerId, now: new Date(now), run: (ctx) => createWaterReading(ctx, { body }) });
 
 beforeAll(async () => {
   ({ db } = await openSeededDb());
@@ -41,23 +42,29 @@ test.each([
 ])("$tds against a range of 5 to 10", async ({ tds, isOutOfRange }) => {
   await addRange({ min: 5, max: 10 }, RANGE_START);
 
-  const reading = await log(tds);
+  const reading = await log({ tds });
 
   expect(reading.isOutOfRange).toBe(isOutOfRange);
 });
 
 test("a reading without a range is not out of range", async () => {
-  const reading = await log(9999);
+  const reading = await log({ tds: 9999 });
 
   expect(reading.isOutOfRange).toBe(false);
+});
+
+test("the ph is saved and returned", async () => {
+  const reading = await log({ tds: 7, ph: 6.5 });
+
+  expect(reading.ph).toBe(6.5);
 });
 
 test("a reading takes the range in force at its own time", async () => {
   await addRange({ min: 0, max: 20 }, "2026-01-01T00:00:00.000Z");
   await addRange({ min: 0, max: 10 }, RANGE_START);
 
-  const before = await log(12, "2026-06-09T23:59:59.999Z");
-  const atStart = await log(12, RANGE_START);
+  const before = await log({ tds: 12 }, "2026-06-09T23:59:59.999Z");
+  const atStart = await log({ tds: 12 }, RANGE_START);
 
   expect(before.isOutOfRange).toBe(false);
   expect(atStart.isOutOfRange).toBe(true);

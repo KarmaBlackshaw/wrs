@@ -1,5 +1,5 @@
 import type { TLabTestListQuery } from "@wrs/contract/water";
-import { expect, onTestFinished, test } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { listLabTests } from "../../../../domain/labTest/listLabTests.ts";
 import { insertFile } from "../../support/insertFile.ts";
 import { openSeededDb } from "../../support/openSeededDb.ts";
@@ -19,20 +19,35 @@ const TESTS = [
   { id: CREATED_LATER_ID, date: "2026-06-01", created_at: "2026-06-03T00:00:00Z" },
 ];
 
-test("tests sort by date, creation and id across pages, and only the first of a type has a status", async () => {
-  const { db } = await openSeededDb();
-  onTestFinished(() => db.destroy());
-  const ownerId = await readEmployeeId({ db, username: "owner" });
-  await insertFile({ db, id: FILE_ID, uploadedBy: ownerId });
-  await db.deleteFrom("lab_tests").execute();
+let db: Awaited<ReturnType<typeof openSeededDb>>["db"];
+let ownerId: string;
 
+const addTests = async (tests: { id: string; date: string; created_at: string; type?: string }[]) => {
   await db
     .insertInto("lab_tests")
-    .values(TESTS.map((row) => ({ ...row, type: "Bacteria", result: "Passed", file_id: FILE_ID, next_due: "2026-07-15", created_by: ownerId })))
+    .values(tests.map((row) => ({ type: "Bacteria", ...row, result: "Passed", file_id: FILE_ID, next_due: "2026-07-15", created_by: ownerId })))
     .execute();
+};
 
-  const list = (query: TLabTestListQuery) =>
-    runHandler({ db, actorId: ownerId, now: new Date("2026-06-15T04:00:00.000Z"), run: (ctx) => listLabTests(ctx, { query }) });
+const list = (query: TLabTestListQuery) =>
+  runHandler({ db, actorId: ownerId, now: new Date("2026-06-15T04:00:00.000Z"), run: (ctx) => listLabTests(ctx, { query }) });
+
+beforeAll(async () => {
+  ({ db } = await openSeededDb());
+  ownerId = await readEmployeeId({ db, username: "owner" });
+  await insertFile({ db, id: FILE_ID, uploadedBy: ownerId });
+});
+
+beforeEach(async () => {
+  await db.deleteFrom("lab_tests").execute();
+});
+
+afterAll(async () => {
+  await db.destroy();
+});
+
+test("tests sort by date, creation and id across pages, and only the first of a type has a status", async () => {
+  await addTests(TESTS);
 
   const first = await list({ page: 1, pageSize: 2 });
   const second = await list({ page: 2, pageSize: 2 });
@@ -50,6 +65,22 @@ test("tests sort by date, creation and id across pages, and only the first of a 
     items: [
       { id: LOWER_ID, dueStatus: null },
       { id: OLDER_ID, dueStatus: null },
+    ],
+  });
+});
+
+test("each type has its own latest test with a status", async () => {
+  await addTests([
+    { id: LOWER_ID, date: "2026-06-01", created_at: "2026-06-02T00:00:00Z" },
+    { id: HIGHER_ID, type: "Minerals", date: "2026-05-01", created_at: "2026-05-02T00:00:00Z" },
+  ]);
+
+  const page = await list({});
+
+  expect(page).toMatchObject({
+    items: [
+      { id: LOWER_ID, dueStatus: "not_due" },
+      { id: HIGHER_ID, dueStatus: "not_due" },
     ],
   });
 });

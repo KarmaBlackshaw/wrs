@@ -13,17 +13,17 @@ const NOW = new Date("2026-06-15T04:00:00.000Z");
 let db: Awaited<ReturnType<typeof openSeededDb>>["db"];
 let ownerId: string;
 
-const addReminderDays = async (days: number) => {
+const addReminderDays = async (days: number, effectiveFrom = "2026-01-01T00:00:00Z") => {
   await db
     .insertInto("settings")
-    .values({ key: "labTest.reminderDays", value: JSON.stringify(days), effective_from: "2026-01-01T00:00:00Z" })
+    .values({ key: "labTest.reminderDays", value: JSON.stringify(days), effective_from: effectiveFrom })
     .execute();
 };
 
-const save = (changes: Partial<TLabTestBody>) => {
+const save = (changes: Partial<TLabTestBody>, now = NOW) => {
   const body = { type: "Bacteria", date: "2026-06-15", result: "Passed", fileId: FILE_ID, nextDue: "2026-07-15", ...changes };
 
-  return runHandler({ db, actorId: ownerId, now: NOW, run: (ctx) => createLabTest(ctx, { body }) });
+  return runHandler({ db, actorId: ownerId, now, run: (ctx) => createLabTest(ctx, { body }) });
 };
 
 beforeAll(async () => {
@@ -61,6 +61,30 @@ test.each([
   const labTest = await save({ nextDue });
 
   expect(labTest.dueStatus).toBe(dueStatus);
+});
+
+test("a future-dated test is not the latest of its type", async () => {
+  await save({ date: "2026-06-16" });
+
+  const current = await save({ date: "2026-06-14" });
+
+  expect(current.dueStatus).toBe("not_due");
+});
+
+test("the due status counts from the Manila day", async () => {
+  const labTest = await save({ date: "2026-06-01", nextDue: "2026-06-15" }, new Date("2026-06-15T16:00:00.000Z"));
+
+  expect(labTest.dueStatus).toBe("overdue");
+});
+
+test("the reminder days are the ones in force now, not older or later ones", async () => {
+  await addReminderDays(30);
+  await addReminderDays(1, "2026-06-01T00:00:00Z");
+  await addReminderDays(30, "2026-06-16T00:00:00Z");
+
+  const labTest = await save({ nextDue: "2026-06-25" });
+
+  expect(labTest.dueStatus).toBe("not_due");
 });
 
 test("an unknown file is refused and nothing is saved", async () => {
