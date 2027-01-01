@@ -126,14 +126,15 @@ export type TParityReport = {
   drift: { object: string; change: "changed" | "new" | "missing"; functions: string[] }[];
   exemptions: (TExemption & { problem?: string })[];
   exclusions: (TExclusion & { problem?: string })[];
+  ignoredKeys: (TIgnoredKey & { problem?: string })[];
   recordingDifferences: TCaseResult[];
   seconds: number;
 };
 export type TFunctionEvidence = TFunctionFacts & {
   fn: string;
   hasHandler: boolean;
-  hasSchema: boolean;
-  schemaProblems?: string[];
+  schema?: z.ZodType;
+  hasArguments: boolean;
   hasBaseCase: boolean;
   runs: TCaseRun[];
   recorded: { name: string; grounds: TExclusionReasonKind[] }[];
@@ -144,6 +145,7 @@ export type TReportInput = {
   drift: TParityReport["drift"];
   exemptions: readonly TExemption[];
   exclusions: readonly TExclusion[];
+  ignoredKeys: readonly TIgnoredKey[];
   hasProofFile: (proof: string) => boolean;
   isFullRun: boolean;
   seconds: number;
@@ -160,3 +162,5 @@ export type TExclusionReasonKind = "own_trigger" | "orphan_login";
 export type TExclusion = { fn: string; caseName: string; reason: string } & (
   { reasonKind: "own_trigger"; coveredBy?: string } | { reasonKind: "orphan_login"; coveredBy: string }
 );
+export type TKeyCondition = { path: string; value: string | number | boolean | null };
+export type TIgnoredKey = { fn: string; path: string; when?: TKeyCondition; reason: string; closureHash: string };

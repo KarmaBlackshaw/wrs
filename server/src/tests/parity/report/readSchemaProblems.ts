@@ -1,12 +1,13 @@
 import type { z } from "zod";
 import { findUndeclaredKeys } from "../build/findUndeclaredKeys.ts";
-import type { TCaseRun } from "../types.ts";
+import type { TCaseRun, TIgnoredKey } from "../types.ts";
 import { formatCount } from "./formatCount.ts";
 import { isCountedRun } from "./isCountedRun.ts";
+import { isConditionMet } from "./isConditionMet.ts";
 
-type TSchemaProblemsOptions = { schema: z.ZodType; hasArguments: boolean; runs: readonly TCaseRun[] };
+type TSchemaProblemsOptions = { schema: z.ZodType; hasArguments: boolean; runs: readonly TCaseRun[]; ignoredKeys: readonly TIgnoredKey[] };
 
-export const readSchemaProblems = ({ schema, hasArguments, runs }: TSchemaProblemsOptions): string[] => {
+export const readSchemaProblems = ({ schema, hasArguments, runs, ignoredKeys }: TSchemaProblemsOptions): string[] => {
   const accepted = runs.filter((run) => isCountedRun(run) && run.oldOutcome?.kind === "ok").map(({ parityCase }) => parityCase);
 
   const refused = accepted.flatMap(({ name, args }) => {
@@ -16,7 +17,10 @@ export const readSchemaProblems = ({ schema, hasArguments, runs }: TSchemaProble
     return issue ? [`${name}: ${issue.path.join(".") || "args"}: ${issue.message}`] : [];
   });
 
-  const undeclaredKeys = [...new Set(accepted.flatMap(({ args }) => findUndeclaredKeys({ schema, args })))];
+  const reportedKeys = accepted.flatMap(({ args }) =>
+    findUndeclaredKeys({ schema, args }).filter((path) => !ignoredKeys.some((entry) => entry.path === path && isConditionMet({ args, when: entry.when })))
+  );
+  const undeclaredKeys = [...new Set(reportedKeys)];
   const hasGenerated = runs.some(({ parityCase }) => parityCase.source === "generated");
 
   return [

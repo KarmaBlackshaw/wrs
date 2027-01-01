@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { toExclusionGrounds } from "../../../parity/build/toExclusionGrounds.ts";
 import { toExitCode } from "../../../parity/report/toExitCode.ts";
 import type { TCaseRun, TExclusion, TExemption, TFunctionEvidence, TJsonObject, TRecording } from "../../../parity/types.ts";
@@ -24,7 +25,7 @@ const reasonCases: TReasonCase[] = [
     status: "not ported",
     reasons: ["no handler (14 cases ran on the old side)"],
   },
-  { name: "no schema", evidence: { hasSchema: false }, status: "not ported", reasons: ["no schema"] },
+  { name: "no schema", evidence: { schema: undefined }, status: "not ported", reasons: ["no schema"] },
   { name: "no base case", evidence: { hasBaseCase: false }, status: "not ported", reasons: ["no base case"] },
   {
     name: "a failed case",
@@ -61,9 +62,9 @@ const reasonCases: TReasonCase[] = [
   },
   {
     name: "a problem in the schema",
-    evidence: { schemaProblems: ["args does not declare note"] },
+    evidence: { schema: z.object({}) },
     status: "not ported",
-    reasons: ["args does not declare note"],
+    reasons: ["args does not declare name"],
   },
   {
     name: "an unreadable permission check of the caller",
@@ -174,7 +175,7 @@ describe("buildReport pass bar", () => {
   });
 
   it("gives every reason that applies to a function without cases", () => {
-    const evidence = { hasHandler: false, hasSchema: false, hasBaseCase: false, runs: [], recorded: [], races: [] };
+    const evidence = { hasHandler: false, schema: undefined, hasBaseCase: false, runs: [], recorded: [], races: [] };
 
     expect(toReport({ evidence }).functions[0]?.reasons).toEqual([
       "no handler (0 cases ran on the old side)",

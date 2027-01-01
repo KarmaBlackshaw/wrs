@@ -40,7 +40,7 @@ export const checkToy = async ({ toy, fn, functionCases, handler }: TCheckToyOpt
     startedAt: STARTED_AT,
   });
 
-  const report = buildReport({ functions, drift: [], exemptions: [], exclusions: [], hasProofFile: () => false, isFullRun: true, seconds: 1 });
+  const report = buildReport({ functions, drift: [], exemptions: [], exclusions: [], ignoredKeys: [], hasProofFile: () => false, isFullRun: true, seconds: 1 });
 
   return { evidence: functions[0], checked: report.functions[0] };
 };
