@@ -14,11 +14,13 @@ import { meterReadingRpc } from "./meterReading.ts";
 import { payPlanRpc } from "./payPlan.ts";
 import { pricingRpc } from "./pricing.ts";
 import { productRpc } from "./product.ts";
+import { purchaseOrderRpc } from "./purchaseOrder.ts";
 import { receiptRpc } from "./receipt.ts";
 import { receiptOptionRpc } from "./receiptOption.ts";
 import { roleRpc } from "./role.ts";
 import { settingRpc } from "./setting.ts";
 import { stockEntryRpc } from "./stockEntry.ts";
+import { supplierRpc } from "./supplier.ts";
 import { waterReadingRpc } from "./waterReading.ts";
 
 export const rpcContract = {
@@ -36,11 +38,13 @@ export const rpcContract = {
   ...payPlanRpc,
   ...pricingRpc,
   ...productRpc,
+  ...purchaseOrderRpc,
   ...receiptRpc,
   ...receiptOptionRpc,
   ...roleRpc,
   ...settingRpc,
   ...stockEntryRpc,
+  ...supplierRpc,
   ...waterReadingRpc,
 } satisfies Partial<Record<TRpcName, { args: z.ZodType; result: z.ZodType }>>;
 

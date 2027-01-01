@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema, pageQuerySchema } from "./common.ts";
+import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema, pageQuerySchema, trimmedTextSchema } from "./common.ts";
 
 export const purchaseOrderStatusSchema = z.enum(["draft", "ordered", "partly_received", "received", "cancelled"]);
 
@@ -60,35 +60,54 @@ export const purchaseOrderDetailSchema = purchaseOrderSchema.extend({
   receipts: z.array(purchaseReceiptSchema),
 });
 
+export const PURCHASE_LINES_MAX = 100;
+export const purchaseQtySchema = z
+  .number()
+  .min(0.001)
+  .max(9_999_999.999)
+  .refine((qty) => Number(qty.toFixed(3)) === qty);
+export const purchaseCostSchema = moneySchema.min(0);
+
 export const purchaseOrderLineInputSchema = z
   .object({
-    productId: idSchema.optional(),
-    consumableId: idSchema.optional(),
-    qty: z.number().min(0.001).max(9999999.999),
-    unitCost: moneySchema,
+    productId: idSchema.nullable().optional(),
+    consumableId: idSchema.nullable().optional(),
+    qty: purchaseQtySchema,
+    unitCost: purchaseCostSchema,
   })
   .refine((line) => (line.productId == null) !== (line.consumableId == null));
+
+export const rawPurchaseLinesSchema = z.array(z.unknown()).min(1).max(PURCHASE_LINES_MAX);
+
+const notesSchema = trimmedTextSchema({ max: 500 }).nullable().optional();
 
 export const purchaseOrderCreateSchema = z.object({
   supplierId: idSchema,
   expectedOn: isoDateSchema.nullable().optional(),
-  notes: z.string().trim().max(500).nullable().optional(),
-  lines: z.array(purchaseOrderLineInputSchema).min(1).max(100),
+  notes: notesSchema,
+  lines: z.array(purchaseOrderLineInputSchema).min(1).max(PURCHASE_LINES_MAX),
 });
 
 export const purchaseOrderUpdateSchema = purchaseOrderCreateSchema.partial();
 
-export const purchaseReceiveBodySchema = z.object({
-  notes: z.string().trim().max(500).nullable().optional(),
-  lines: z
-    .array(z.object({ lineId: idSchema, qty: z.number().min(0.001).max(9999999.999), unitCost: moneySchema.optional() }))
-    .min(1)
-    .max(100),
+export const purchaseReceiptLineInputSchema = z.object({
+  lineId: idSchema,
+  qty: purchaseQtySchema,
+  unitCost: purchaseCostSchema.nullable().optional(),
 });
 
-export const purchaseOrderListQuerySchema = pageQuerySchema.extend({
+export const purchaseReceiveBodySchema = z.object({
+  notes: notesSchema,
+  lines: z.array(purchaseReceiptLineInputSchema).min(1).max(PURCHASE_LINES_MAX),
+});
+
+const { q: searchSchema, ...pagingShape } = pageQuerySchema.shape;
+
+export const purchaseOrderListQuerySchema = z.object({
+  ...pagingShape,
   status: purchaseOrderStatusSchema.optional(),
   supplierId: idSchema.optional(),
+  q: searchSchema,
 });
 
 export type TPurchaseOrderStatus = z.infer<typeof purchaseOrderStatusSchema>;

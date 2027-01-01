@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { idSchema, isoDateTimeSchema, pageQuerySchema } from "./common.ts";
+import { idSchema, isoDateTimeSchema, pageQuerySchema, trimmedTextSchema } from "./common.ts";
 
 export const supplierSchema = z.object({
   id: idSchema,
@@ -15,18 +15,25 @@ export const supplierSchema = z.object({
 
 export const supplierOptionSchema = z.object({ id: idSchema, name: z.string() });
 
+const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+$/;
+
 export const supplierCreateSchema = z.object({
-  name: z.string().trim().min(1).max(255),
-  contactName: z.string().trim().max(255).nullable().optional(),
-  phone: z.string().trim().max(32).nullable().optional(),
-  email: z.string().trim().max(255).nullable().optional(),
-  terms: z.string().trim().max(255).nullable().optional(),
+  name: trimmedTextSchema({ min: 1, max: 255 }),
+  contactName: trimmedTextSchema({ max: 255 }).nullable().optional(),
+  phone: trimmedTextSchema({ max: 32 }).nullable().optional(),
+  email: trimmedTextSchema({ max: 255 })
+    .refine((email) => email === "" || EMAIL_PATTERN.test(email))
+    .nullable()
+    .optional(),
+  terms: trimmedTextSchema({ max: 255 }).nullable().optional(),
   active: z.boolean().optional(),
 });
 
 export const supplierUpdateSchema = supplierCreateSchema.partial();
 
-export const supplierListQuerySchema = pageQuerySchema.extend({ includeInactive: z.enum(["yes", "no"]).optional() });
+const { q: searchSchema, ...pagingShape } = pageQuerySchema.shape;
+
+export const supplierListQuerySchema = z.object({ ...pagingShape, includeInactive: z.enum(["yes", "no"]).optional(), q: searchSchema });
 
 export type TSupplier = z.infer<typeof supplierSchema>;
 export type TSupplierOption = z.infer<typeof supplierOptionSchema>;
