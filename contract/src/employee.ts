@@ -1,8 +1,16 @@
 import { z } from "zod";
-import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema, pageQuerySchema } from "./common.ts";
+import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema, pageQuerySchema, trimmedTextSchema } from "./common.ts";
 import { permissionSchema } from "./permission.ts";
 import { roleRefSchema } from "./role.ts";
-import { DEDUCTION_CAP_PCT, PASSWORD_MIN_LENGTH } from "./rules/employeeLimits.ts";
+import {
+  DEDUCTION_CAP_PCT,
+  NAME_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  PHONE_MAX_LENGTH,
+  PTO_DAYS_MAX,
+  QUOTA_MAX,
+  USERNAME_MAX_LENGTH,
+} from "./rules/employeeLimits.ts";
 
 export const payFrequencySchema = z.enum(["daily", "weekly", "semi_monthly", "monthly"]);
 export const rateBasisSchema = z.enum(["per_day", "per_period"]);
@@ -33,19 +41,20 @@ export const employeeOptionsQuerySchema = z.object({
 });
 
 export const employeeCreateSchema = z.object({
-  firstName: z.string().trim().min(1),
-  lastName: z.string().trim().min(1),
-  phone: z.string().trim().optional(),
-  username: z.string().trim().min(1),
+  firstName: trimmedTextSchema({ min: 1, max: NAME_MAX_LENGTH }),
+  lastName: trimmedTextSchema({ min: 1, max: NAME_MAX_LENGTH }),
+  phone: trimmedTextSchema({ max: PHONE_MAX_LENGTH }).optional(),
+  username: trimmedTextSchema({ min: 1, max: USERNAME_MAX_LENGTH }),
   password: z.string().min(PASSWORD_MIN_LENGTH),
   roleId: idSchema,
   hireDate: isoDateSchema,
 });
 
 export const employeeUpdateSchema = z.object({
-  firstName: z.string().trim().min(1).optional(),
-  lastName: z.string().trim().min(1).optional(),
-  phone: z.string().trim().optional(),
+  firstName: trimmedTextSchema({ min: 1, max: NAME_MAX_LENGTH }).optional(),
+  lastName: trimmedTextSchema({ min: 1, max: NAME_MAX_LENGTH }).optional(),
+  phone: trimmedTextSchema({ max: PHONE_MAX_LENGTH }).optional(),
+  roleId: z.never().optional(),
   active: z.boolean().optional(),
   hireDate: isoDateSchema.optional(),
 });
@@ -92,11 +101,11 @@ export const payPlanCreateSchema = z.object({
   frequency: payFrequencySchema,
   rateBasis: rateBasisSchema,
   baseRate: moneySchema.min(0),
-  quota: z.number().int().min(0).optional(),
+  quota: z.number().int().min(0).max(QUOTA_MAX).optional(),
   incentivePerContainer: moneySchema.min(0).optional(),
   deductionCapPct: z.number().min(DEDUCTION_CAP_PCT.min).max(DEDUCTION_CAP_PCT.max).optional(),
   restWeekday: restWeekdaySchema.optional(),
-  ptoDaysOverride: z.number().int().min(0).optional(),
+  ptoDaysOverride: z.number().int().min(0).max(PTO_DAYS_MAX).optional(),
   maxLoanAmountOverride: moneySchema.min(0).optional(),
   effectiveFrom: isoDateSchema,
 });

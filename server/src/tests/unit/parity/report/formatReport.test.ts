@@ -39,12 +39,24 @@ describe("formatReport", () => {
     expect(text).toContain("  pay, bad: unhandled\n    connection lost");
   });
 
+  it("shows the excluded call of a ported function with its reason", () => {
+    const text = formatReport(
+      toReport({
+        evidence: { recorded: [{ name: "recorded 1", grounds: ["orphan_login"] }] },
+        exclusions: [{ fn: "pay", caseName: "recorded 1", reasonKind: "orphan_login", reason: "login without an employee", coveredBy: "written: a" }],
+      })
+    );
+
+    expect(text).toContain("1 of 1 ported\npay: ported\n");
+    expect(text).toContain("Exclusions: 1\n  pay, recorded 1: login without an employee, covered by written: a\n");
+  });
+
   it("prints drift, every exemption and every exclusion with its problem", () => {
     const text = formatReport(
       toReport({
         drift: [{ object: "function app.page_bounds", change: "changed", functions: ["list_sales", "get_me"] }],
         exemptions: [{ fn: "gone", code: "conflict", proof: "a.sql:1", reason: "cannot happen", closureHash: "h" }],
-        exclusions: [{ fn: "pay", caseName: "recorded 1", reason: "fault trigger" }],
+        exclusions: [{ fn: "pay", caseName: "recorded 1", reasonKind: "own_trigger", reason: "fault trigger" }],
       })
     );
     expect(text).toContain("  function app.page_bounds: changed, reached by list_sales, get_me");

@@ -30,7 +30,16 @@ export type TParityCase = {
   permission?: TPermissionChange;
 };
 export type TPermissionChange = { code: string; kept: "all but" | "only"; origin: string };
-export type TRecording = { now: string; transactionTime: string; mode: string; outcome: TOutcome; changes: TRowChange[]; hasOwnTriggers: boolean };
+export type TRecording = {
+  now: string;
+  transactionTime: string;
+  mode: string;
+  outcome: TOutcome;
+  changes: TRowChange[];
+  hasOwnTriggers: boolean;
+  hasOrphanLogin: boolean;
+  oldError?: Pick<TRawError, "sqlstate" | "constraint">;
+};
 
 export type TRawError = { sqlstate: string; message: string; detail?: string; constraint?: string };
 export type TRecordedCall = {
@@ -44,6 +53,7 @@ export type TRecordedCall = {
   mode: string;
   sequences: TSequences;
   hasOwnTriggers: boolean;
+  hasOrphanLogin: boolean;
   isNested: boolean;
   stateHash: string;
   outcome: { kind: "ok"; result: TJson } | { kind: "error"; error: TRawError };
@@ -126,7 +136,7 @@ export type TFunctionEvidence = TFunctionFacts & {
   schemaProblems?: string[];
   hasBaseCase: boolean;
   runs: TCaseRun[];
-  recorded: { name: string; hasOwnTriggers: boolean }[];
+  recorded: { name: string; grounds: TExclusionReasonKind[] }[];
   races: TRaceResult[];
 };
 export type TReportInput = {
@@ -146,4 +156,7 @@ export type TFunctionCases = { args: z.ZodType; result: z.ZodType; cases: readon
 export type TCasesByFunction = Readonly<Partial<Record<string, TFunctionCases>>>;
 
 export type TExemption = { fn: string; code: TErrorCode; proof: string; reason: string; closureHash: string };
-export type TExclusion = { fn: string; caseName: string; reason: string; coveredBy?: string };
+export type TExclusionReasonKind = "own_trigger" | "orphan_login";
+export type TExclusion = { fn: string; caseName: string; reason: string } & (
+  { reasonKind: "own_trigger"; coveredBy?: string } | { reasonKind: "orphan_login"; coveredBy: string }
+);

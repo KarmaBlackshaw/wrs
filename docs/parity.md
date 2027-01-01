@@ -103,7 +103,7 @@ The command exits with 0 only when every function that has a handler is ported, 
 
 ## The two lists
 
-**`exemptions.ts`** names error codes that can never happen. Each entry gives the function, the code, the file and line that show why (`path:line`, and that line must exist), the reason and a hash of the old SQL. An entry stops being valid when that SQL changes or when a case produces the code. The codes for login and permission (`unauthorized`, `auth.role_not_held`, `auth.role_forbidden`) cannot be on this list. The list is empty now.
+**`exemptions.ts`** names error codes that can never happen. Each entry gives the function, the code, the file and line that show why (`path:line`, and that line must exist), the reason and a hash of the old SQL. The tool only checks that the cited file and line exist and are non-empty, so a reviewer must read the line and verify that it proves the error cannot happen. An entry stops being valid when that SQL changes or when a case produces the code. The codes for login and permission (`unauthorized`, `auth.role_not_held`, `auth.role_forbidden`) cannot be on this list. One entry is on the list now: `update_employee` for `reference.not_found`.
 
 To get the hash of an entry:
 
@@ -114,7 +114,18 @@ To get the hash of an entry:
 
 Do the same when the old SQL changes later. Check the proof again before you copy the new hash.
 
-**`exclusions.ts`** names recorded calls that cannot be repeated because their test adds a trigger of its own. Any other call on this list makes the entry invalid, and the call still runs. It has two `push_ops` calls. Before `push_ops` can count as ported, write a case for each one and put its name in `coveredBy` as the report prints it, for example `written: refused by a trigger`. That case must run and pass.
+**`exclusions.ts`** names recorded calls that are left out of the replay. Each entry gives the function, the name of the call, the reason and its kind in `reasonKind`. An entry is valid only when the tool itself saw the facts of its kind while it recorded the call:
+
+- `own_trigger`: the test of the call adds a trigger of its own, and a replay does not have that trigger.
+- `orphan_login`: both of these are true. A login account in `auth.users` had no employee when the call started, and the old SQL answered the call with the foreign key error 23503 on `employees_id_fkey`. A call that succeeds, or that fails with any other error, can never be left out for this reason.
+
+An entry is invalid when its call does not have these facts, or when no recorded call has its name. The command then fails, and the call still runs.
+
+A function with a call left out counts as ported only when a written case covers that call. Put the name of the case in `coveredBy` as the report prints it, for example `written: refused by a trigger`. That case must run and pass. An `orphan_login` entry is invalid without it. The report lists every entry with its reason and its case under "Exclusions", also when the function is ported.
+
+A call recorded under its test's own trigger that is not on the list is reported too. A call with the facts of `orphan_login` that is not on the list runs like any other call.
+
+The list has two `push_ops` calls (`own_trigger`, not yet covered) and one `create_employee` call (`orphan_login`, covered by `written: a taken username in another letter case`). Before `push_ops` can count as ported, write a case for each of its two entries.
 
 ## When the old SQL changes
 
@@ -148,7 +159,7 @@ Do the same when the old SQL changes later. Check the proof again before you cop
 
 ## Time
 
-Two full runs on 1 January 2027, with 12 of 163 functions ported, took 139 and 125 seconds. The computer has 12 cores and was busy with other work, with a load average above 20. Each run had 5,545 cases: 1,189 on both sides and 4,356 on the old side only. Before any function was ported, on a quieter computer, a full run took about 41 seconds for 4,629 cases.
+A full run on 1 January 2027, with 29 of 163 functions ported, took 427.1 seconds with 6,580 cases (2,504 on both sides and 4,076 on the old side only) on a busy 12-core computer (load average about 40 to 60, with a build and a lint run beside it). Another full run an hour earlier took 258.9 seconds. A run the same day with 19 ported took 100.5 seconds. Earlier, two full runs on 1 January 2027 with 12 of 163 functions ported took 139 and 125 seconds on the same 12-core computer while busy (load average above 20), with 5,545 cases each (1,189 on both sides and 4,356 on the old side only). Before any function was ported, on a quieter computer, a full run took about 41 seconds for 4,629 cases.
 
 The first ten ported functions have 1,130 cases, 113 each on average. Half of them are permission and access cases, and most of those come from written cases. `list_employee_options` alone has 323, because it checks five permissions. If the other 151 functions get between 40 and 110 cases each, a full run has about 7,000 to 18,000 cases. Expect between 2 and 7 minutes. This is a rough estimate from two runs on a busy computer.
 
@@ -167,6 +178,7 @@ The first ten ported functions have 1,130 cases, 113 each on average. Half of th
 - A list wraps its query schema in `queryArgs`, pages with `readPage` and searches with `matchesSearch`. The last sort key is the id.
 - Object arguments use `z.strictObject`, an id uses `lookupIdSchema`, and a text with a length limit uses `trimmedTextSchema`, which counts characters as Postgres does. Do not limit `page` with `.max()`. The tool then sends page 2147483647, the old SQL answers 500 for it, and the function cannot become ported. `pageQuerySchema` uses `.refine()`. For a page whose offset overflows, the old SQL answers 500 and Node answers an empty page; this difference is accepted.
 - Check whether the old function raises an error before it reads the body, such as 404 for an unknown id. If it does, use `defineLateBodyRpc` and write the case "unknown id and bad body". The tool changes one argument at a time, so only a written case shows this order.
+- An update that calls an immutable check, such as `set name = app.receipt_name_input(body, 100)`, has no fixed answer for an unknown id with a bad body. The old SQL answers 400 for the first five successful updates on a connection and 404 after that. Do not write this as a case. Write it as a race, which always starts on new connections.
 - A unique index with its own message goes in `DUPLICATE_KEYS` in `server/src/lib/errors/toDatabaseErrorResponse.ts`. No savepoint is needed.
 - Copy the order of the locks from the old function into the pull request. Take each lock with its own statement, and read everything that depends on a lock in a later statement.
 - A new row gets `created_at` from `ctx.now`. Do not insert an empty list, because Kysely then builds invalid SQL.

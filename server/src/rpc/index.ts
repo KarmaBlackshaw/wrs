@@ -5,8 +5,20 @@ import type { TRpcEntry } from "./defineRpc.ts";
 import { employeeRpc } from "./employee.ts";
 import { fileRpc } from "./file.ts";
 import { identityRpc } from "./identity.ts";
+import { payPlanRpc } from "./payPlan.ts";
+import { receiptOptionRpc } from "./receiptOption.ts";
 import { roleRpc } from "./role.ts";
+import { settingRpc } from "./setting.ts";
 
 export type TRpcRegistry = Partial<Record<TRpcName, TRpcEntry>>;
 
-export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = { ...identityRpc, ...employeeRpc, ...roleRpc, ...fileRpc, ...attachmentRpc };
+export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
+  ...attachmentRpc,
+  ...employeeRpc,
+  ...fileRpc,
+  ...identityRpc,
+  ...payPlanRpc,
+  ...receiptOptionRpc,
+  ...roleRpc,
+  ...settingRpc,
+};

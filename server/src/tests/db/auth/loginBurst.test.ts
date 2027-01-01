@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { DEVICE_ATTEMPTS } from "../../../constants/auth.ts";
+import { DEVICE_ATTEMPTS, DEVICE_LOGINS_AT_ONCE } from "../../../constants/auth.ts";
 import { logInCookies } from "../support/logInCookies.ts";
 import { openSeededApp } from "../support/openSeededApp.ts";
 import { postLogin } from "../support/postLogin.ts";
@@ -11,7 +11,10 @@ const HANG_TIMEOUT_MS = 300_000;
 let seeded: Awaited<ReturnType<typeof openSeededApp>>;
 let cookies: Awaited<ReturnType<typeof logInCookies>>;
 
-const guess = (username: string) => postLogin({ app: seeded.app, username, password: "wrong" });
+const toAddress = (index: number) => `10.0.0.${Math.floor(index / DEVICE_LOGINS_AT_ONCE) + 1}`;
+
+const guess = ({ username, remoteAddress }: { username: string; remoteAddress: string }) =>
+  postLogin({ app: seeded.app, username, password: "wrong", remoteAddress });
 
 const countChecked = (statusCodes: number[]) => statusCodes.filter((statusCode) => statusCode === 401).length;
 
@@ -24,14 +27,14 @@ afterAll(async () => {
   await seeded.close();
 });
 
-describe("a burst of logins from one device", () => {
+describe("a burst of logins from several devices", () => {
   test(
     "serves a signed in caller, refuses what cannot wait with 503 and counts only checked guesses",
     async () => {
       const answered: number[] = [];
 
       const guesses = Array.from({ length: DEVICE_ATTEMPTS }, async (_, index) => {
-        const response = await guess(`burst-${index}`);
+        const response = await guess({ username: `burst-${index}`, remoteAddress: toAddress(index) });
         answered.push(response.statusCode);
 
         return response;
@@ -45,11 +48,14 @@ describe("a burst of logins from one device", () => {
       const isBurstPending = answered.length < DEVICE_ATTEMPTS;
       const responses = await Promise.all(guesses);
       const statusCodes = responses.map(({ statusCode }) => statusCode);
-      const checked = countChecked(statusCodes);
+      const busyIndex = statusCodes.indexOf(503);
+      expect(busyIndex).toBeGreaterThanOrEqual(0);
+      const busyAddress = toAddress(busyIndex);
+      const checked = countChecked(statusCodes.filter((_, index) => toAddress(index) === busyAddress));
       const later: number[] = [];
 
       for (let index = checked; index <= DEVICE_ATTEMPTS; index += 1) {
-        const { statusCode } = await guess(`later-${index}`);
+        const { statusCode } = await guess({ username: `later-${index}`, remoteAddress: busyAddress });
         later.push(statusCode);
       }
 

@@ -22,6 +22,7 @@ export const recorderNotice = z.discriminatedUnion("kind", [
     mode: z.string(),
     sequences: z.record(z.string(), z.number().nullable()),
     triggerCount: z.number(),
+    hasOrphanLogin: z.boolean(),
     depth: z.number(),
     stateHash: z.string(),
   }),

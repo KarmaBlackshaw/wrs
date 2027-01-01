@@ -1,12 +1,14 @@
-type TAttemptCounterOptions = { points: number; windowMs: number };
+type TAttemptCounterOptions = { points: number; windowMs?: number };
 
-type TWindow = { held: number; timer: NodeJS.Timeout };
+type TWindow = { held: number; timer: NodeJS.Timeout | undefined };
 
 export const createAttemptCounter = ({ points, windowMs }: TAttemptCounterOptions) => {
   const windows = new Map<string, TWindow>();
 
+  const startTimer = (key: string) => (windowMs == null ? undefined : setTimeout(() => windows.delete(key), windowMs).unref());
+
   const openWindow = (key: string) => {
-    const window = { held: 0, timer: setTimeout(() => windows.delete(key), windowMs).unref() };
+    const window = { held: 0, timer: startTimer(key) };
     windows.set(key, window);
 
     return window;

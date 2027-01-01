@@ -20,6 +20,6 @@ export const portedEvidence: TFunctionEvidence = {
     toRun({ name: "written: a", source: "written" }),
     ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => toRun({ name: `access: ${n}`, source: "access" })),
   ],
-  recorded: [1, 2, 3, 4].map((n) => ({ name: `recorded ${n}`, hasOwnTriggers: false })),
+  recorded: [1, 2, 3, 4].map((n) => ({ name: `recorded ${n}`, grounds: [] })),
   races: [{ name: "automatic", fn: "pay", hasWaited: true, differences: [], notes: [] }],
 };

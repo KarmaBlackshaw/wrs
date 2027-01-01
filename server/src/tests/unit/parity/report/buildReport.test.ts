@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { TCaseRun, TExemption, TFunctionEvidence, TJsonObject } from "../../../parity/types.ts";
+import { toExclusionGrounds } from "../../../parity/build/toExclusionGrounds.ts";
+import { toExitCode } from "../../../parity/report/toExitCode.ts";
+import type { TCaseRun, TExclusion, TExemption, TFunctionEvidence, TJsonObject, TRecording } from "../../../parity/types.ts";
 import { portedEvidence } from "./support/portedEvidence.ts";
 import { toError } from "./support/toError.ts";
 import { toReport } from "./support/toReport.ts";
@@ -109,7 +111,23 @@ const reasonCases: TReasonCase[] = [
   },
 ];
 
-const triggered = { recorded: [{ name: "recorded 1", hasOwnTriggers: true }] };
+const triggered: Partial<TFunctionEvidence> = { recorded: [{ name: "recorded 1", grounds: ["own_trigger"] }] };
+const orphaned: Partial<TFunctionEvidence> = { recorded: [{ name: "recorded 1", grounds: ["orphan_login"] }] };
+const orphanEntry: TExclusion = { fn: "pay", caseName: "recorded 1", reasonKind: "orphan_login", reason: "x", coveredBy: "written: a" };
+
+const ORPHAN_PROBLEM =
+  "only a call that failed on employees_id_fkey while a login account had no employee can be excluded for this reason, so this one still runs";
+
+const orphanRecording: TRecording = {
+  now: "2026-01-01T00:00:00.000Z",
+  transactionTime: "2026-01-01T00:00:00.000Z",
+  mode: "",
+  outcome: { kind: "error", statusCode: 500, body: { code: "internal", message: "x" } },
+  changes: [],
+  hasOwnTriggers: false,
+  hasOrphanLogin: true,
+  oldError: { sqlstate: "23503", constraint: "employees_id_fkey" },
+};
 
 describe("buildReport pass bar", () => {
   it("calls a function ported when every condition holds", () => {
@@ -123,7 +141,7 @@ describe("buildReport pass bar", () => {
   });
 
   it("is not ported with an excluded call that nothing covers", () => {
-    const exclusion = { fn: "pay", caseName: "recorded 1", reason: "fault trigger" };
+    const exclusion: TExclusion = { fn: "pay", caseName: "recorded 1", reasonKind: "own_trigger", reason: "fault trigger" };
     const report = toReport({ evidence: triggered, exclusions: [exclusion] });
     expect(report.functions[0]).toMatchObject({ status: "not ported", reasons: ["1 excluded call without a valid coveredBy: recorded 1"] });
     expect(report.exclusions).toEqual([exclusion]);
@@ -230,12 +248,12 @@ describe("buildReport exemptions", () => {
 
 describe("buildReport exclusions", () => {
   it("rejects a name that was not recorded", () => {
-    const { exclusions } = toReport({ exclusions: [{ fn: "pay", caseName: "gone", reason: "x", coveredBy: "y" }] });
+    const { exclusions } = toReport({ exclusions: [{ fn: "pay", caseName: "gone", reasonKind: "own_trigger", reason: "x", coveredBy: "y" }] });
     expect(exclusions[0]?.problem).toBe("no recorded case has this name");
   });
 
   it("rejects a call recorded without a trigger of the test", () => {
-    const report = toReport({ exclusions: [{ fn: "pay", caseName: "recorded 1", reason: "x", coveredBy: "written: a" }] });
+    const report = toReport({ exclusions: [{ ...orphanEntry, reasonKind: "own_trigger" }] });
     expect(report.exclusions[0]?.problem).toBe("only a call recorded under the test's own trigger can be excluded, so this one still runs");
     expect(report.functions[0]?.status).toBe("not ported");
   });
@@ -246,25 +264,59 @@ describe("buildReport exclusions", () => {
     { name: "failed", coveredBy: "written: b", evidence: { runs: [...runs, toRun({ name: "written: b", source: "written", verdict: "failed" })] } },
     { name: "the handler never ran", coveredBy: "written: b", evidence: { runs: [...runs, withoutResult(toRun({ name: "written: b", source: "written" }))] } },
   ])("rejects an entry whose covering case $name", ({ coveredBy, evidence }) => {
-    const exclusion = { fn: "pay", caseName: "recorded 1", reason: "x", coveredBy };
+    const exclusion: TExclusion = { fn: "pay", caseName: "recorded 1", reasonKind: "own_trigger", reason: "x", coveredBy };
     const report = toReport({ evidence: { ...triggered, ...evidence }, exclusions: [exclusion] });
     expect(report.exclusions[0]?.problem).toBe(`no written case "${coveredBy}" ran and passed`);
     expect(report.functions[0]?.reasons).toContain("1 excluded call without a valid coveredBy: recorded 1");
   });
 
   it("rejects an unknown function in a full run only", () => {
-    const entry = { fn: "gone", caseName: "a", reason: "x" };
+    const entry: TExclusion = { fn: "gone", caseName: "a", reasonKind: "own_trigger", reason: "x" };
     expect(toReport({ exclusions: [entry] }).exclusions[0]?.problem).toBe("no such function");
     expect(toReport({ exclusions: [entry], isFullRun: false }).exclusions).toEqual([entry]);
   });
 
   it("adds a call recorded under the test's own trigger that is not listed", () => {
-    const recorded = [{ name: "recorded 1", hasOwnTriggers: true }];
-    const report = toReport({ evidence: { recorded } });
+    const report = toReport({ evidence: triggered });
     expect(report.exclusions).toMatchObject([{ fn: "pay", caseName: "recorded 1", problem: "not on the exclusion list" }]);
     expect(report.functions[0]?.status).toBe("not ported");
-    const listed = toReport({ evidence: { recorded }, exclusions: [{ fn: "pay", caseName: "recorded 1", reason: "x" }] });
+    const listed = toReport({ evidence: triggered, exclusions: [{ fn: "pay", caseName: "recorded 1", reasonKind: "own_trigger", reason: "x" }] });
     expect(listed.exclusions).toHaveLength(1);
     expect(listed.exclusions[0]?.problem).toBeUndefined();
+  });
+
+  it("accepts an orphan entry whose call has the grounds and whose written case passed", () => {
+    const report = toReport({ evidence: orphaned, exclusions: [orphanEntry] });
+    expect(report.exclusions).toEqual([orphanEntry]);
+    expect(report.functions[0]?.status).toBe("ported");
+    expect(toExitCode({ report, handledFunctions: new Set(["pay"]) })).toBe(0);
+  });
+
+  it.each<{ name: string; change: Partial<TRecording> }>([
+    { name: "a successful call", change: { outcome: { kind: "ok", result: null } } },
+    { name: "a call with another error", change: { oldError: { sqlstate: "23505", constraint: "employees_username_unique" } } },
+  ])("refuses an orphan entry for $name and fails the run", ({ change }) => {
+    const grounds = toExclusionGrounds({ ...orphanRecording, ...change });
+    const report = toReport({ evidence: { recorded: [{ name: "recorded 1", grounds }] }, exclusions: [orphanEntry] });
+    expect(report.exclusions[0]?.problem).toBe(ORPHAN_PROBLEM);
+    expect(report.functions[0]?.status).toBe("not ported");
+    expect(toExitCode({ report, handledFunctions: new Set() })).toBe(1);
+  });
+
+  it("refuses an orphan entry that matches no recorded call and fails the run", () => {
+    const report = toReport({ evidence: orphaned, exclusions: [{ ...orphanEntry, caseName: "gone" }] });
+    expect(report.exclusions[0]?.problem).toBe("no recorded case has this name");
+    expect(toExitCode({ report, handledFunctions: new Set() })).toBe(1);
+  });
+
+  it.each(["written: gone", ""])('refuses an orphan entry covered by "%s", which is no passed written case', (coveredBy) => {
+    const report = toReport({ evidence: orphaned, exclusions: [{ ...orphanEntry, coveredBy }] });
+    expect(report.exclusions[0]?.problem).toBe(`no written case "${coveredBy}" ran and passed`);
+    expect(report.functions[0]?.status).toBe("not ported");
+    expect(toExitCode({ report, handledFunctions: new Set() })).toBe(1);
+  });
+
+  it("does not add an unlisted call that only has the orphan grounds", () => {
+    expect(toReport({ evidence: orphaned }).exclusions).toEqual([]);
   });
 });

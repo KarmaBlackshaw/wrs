@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ATTEMPT_WINDOW_SECONDS, DEVICE_ATTEMPTS, NAME_ATTEMPTS } from "../../../../constants/auth.ts";
+import { ATTEMPT_WINDOW_SECONDS, DEVICE_ATTEMPTS, DEVICE_LOGINS_AT_ONCE, NAME_ATTEMPTS } from "../../../../constants/auth.ts";
 import { createLoginLimiter, type TLoginLimiter } from "../../../../domain/auth/createLoginLimiter.ts";
 import { DomainError } from "../../../../lib/errors/domainError.ts";
 
@@ -14,6 +14,14 @@ const guessWrong = async () => {
 };
 
 const guessRight = async () => "token";
+
+const holdPlaces = ({ limiter, toAddress }: { limiter: TLoginLimiter; toAddress: (index: number) => string }) => {
+  const check = Promise.withResolvers<string>();
+  const run = vi.fn(() => check.promise);
+  const attempts = Array.from({ length: DEVICE_LOGINS_AT_ONCE }, (_, index) => limiter.attempt({ username: `held${index}`, address: toAddress(index) }, run));
+
+  return { check, run, attempts };
+};
 
 const spendWrong = async ({ limiter, count, toKeys }: { limiter: TLoginLimiter; count: number; toKeys: (index: number) => [string, string] }) => {
   for (let index = 0; index < count; index += 1) {
@@ -33,12 +41,12 @@ afterEach(() => {
 });
 
 describe("createLoginLimiter", () => {
-  test("refuses a name after 10 wrong guesses, from any device, without running the check", async () => {
+  test("refuses a name after 10 wrong guesses from one device, without running the check", async () => {
     const limiter = createLoginLimiter();
     const run = vi.fn(guessRight);
-    await spendWrong({ limiter, count: NAME_ATTEMPTS, toKeys: (index) => ["owner", `10.0.0.${index}`] });
+    await spendWrong({ limiter, count: NAME_ATTEMPTS, toKeys: () => ["owner", "10.0.0.1"] });
 
-    const refused = limiter.attempt({ username: "owner", address: "10.0.1.1" }, run);
+    const refused = limiter.attempt({ username: "owner", address: "10.0.0.1" }, run);
 
     await expect(refused).rejects.toMatchObject(REFUSED);
     expect(run).not.toHaveBeenCalled();
@@ -58,12 +66,15 @@ describe("createLoginLimiter", () => {
   test("counts parallel guesses before any of them finishes", async () => {
     const limiter = createLoginLimiter();
     const run = vi.fn(guessWrong);
+    await spendWrong({ limiter, count: NAME_ATTEMPTS - 2, toKeys: () => ["owner", "10.0.0.1"] });
 
-    const results = await Promise.allSettled(Array.from({ length: 15 }, () => limiter.attempt({ username: "owner", address: "10.0.0.1" }, run)));
+    const results = await Promise.allSettled(
+      Array.from({ length: DEVICE_LOGINS_AT_ONCE }, () => limiter.attempt({ username: "owner", address: "10.0.0.1" }, run))
+    );
 
     const refusals = results.filter((result) => result.status === "rejected" && result.reason instanceof DomainError && result.reason.statusCode === 429);
-    expect(run).toHaveBeenCalledTimes(NAME_ATTEMPTS);
-    expect(refusals).toHaveLength(5);
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(refusals).toHaveLength(1);
   });
 
   test("gives both points back after a success", async () => {
@@ -152,7 +163,13 @@ describe("createLoginLimiter", () => {
     const limiter = createLoginLimiter();
     const keys = { username: "owner", address: "10.0.0.1" };
 
-    await Promise.allSettled(Array.from({ length: 8 }, (_, index) => limiter.attempt(keys, index % 2 === 0 ? guessWrong : guessRight)));
+    for (const round of [
+      [guessWrong, guessRight, guessWrong],
+      [guessRight, guessWrong, guessRight],
+      [guessWrong, guessRight],
+    ]) {
+      await Promise.allSettled(round.map((run) => limiter.attempt(keys, run)));
+    }
 
     await spendWrong({ limiter, count: NAME_ATTEMPTS - 4, toKeys: () => ["owner", "10.0.0.1"] });
     const refused = limiter.attempt(keys, guessRight);
@@ -175,18 +192,121 @@ describe("createLoginLimiter", () => {
   });
 
   test.each([
-    { limit: "name", count: 25, toUsername: () => "owner" },
-    { limit: "device", count: 35, toUsername: (index: number) => `name${index}` },
-  ])("keeps no point for an attempt the $limit limit refused", async ({ count, toUsername }) => {
+    { limit: "name", spent: NAME_ATTEMPTS - 1, toUsername: () => "owner" },
+    { limit: "device", spent: DEVICE_ATTEMPTS - 1, toUsername: (index: number) => `name${index}` },
+  ])("keeps no point for an attempt the $limit limit refused", async ({ spent, toUsername }) => {
     const limiter = createLoginLimiter();
+    await spendWrong({ limiter, count: spent, toKeys: (index) => [toUsername(index), "10.0.0.1"] });
 
     const results = await Promise.allSettled(
-      Array.from({ length: count }, (_, index) => limiter.attempt({ username: toUsername(index), address: "10.0.0.1" }, guessRight))
+      Array.from({ length: DEVICE_LOGINS_AT_ONCE }, (_, index) => limiter.attempt({ username: toUsername(index), address: "10.0.0.1" }, guessRight))
     );
 
     const token = await limiter.attempt({ username: toUsername(0), address: "10.0.0.1" }, guessRight);
 
-    expect(results.filter((result) => result.status === "rejected").length).toBeGreaterThan(0);
+    expect(results.filter((result) => result.status === "rejected")).toHaveLength(2);
+    expect(token).toBe("token");
+  });
+
+  test("refuses a fourth attempt at once, without running the check or counting a guess", async () => {
+    const limiter = createLoginLimiter();
+    const held = holdPlaces({ limiter, toAddress: () => "10.0.0.1" });
+    const run = vi.fn(guessWrong);
+
+    const fourth = limiter.attempt({ username: "owner", address: "10.0.0.1" }, run);
+
+    await expect(fourth).rejects.toMatchObject(REFUSED);
+    expect(run).not.toHaveBeenCalled();
+    expect(held.run).toHaveBeenCalledTimes(3);
+    held.check.resolve("token");
+    await Promise.all(held.attempts);
+    await spendWrong({ limiter, count: NAME_ATTEMPTS, toKeys: () => ["owner", "10.0.0.1"] });
+    await spendWrong({ limiter, count: DEVICE_ATTEMPTS - NAME_ATTEMPTS, toKeys: (index) => [`name${index}`, "10.0.0.1"] });
+  });
+
+  test.each([
+    { ending: "a success", run: guessRight },
+    { ending: "a wrong guess", run: guessWrong },
+    {
+      ending: "an inactive account",
+      run: () => Promise.reject(new DomainError({ statusCode: 403, code: "auth.inactive", message: "This account is inactive." })),
+    },
+    { ending: "a thrown error", run: () => Promise.reject(new Error("Connection terminated unexpectedly")) },
+  ])("frees the place after $ending", async ({ run }) => {
+    const limiter = createLoginLimiter();
+    const keys = { username: "owner", address: "10.0.0.1" };
+    await Promise.allSettled(Array.from({ length: DEVICE_LOGINS_AT_ONCE }, () => limiter.attempt(keys, run)));
+
+    const held = holdPlaces({ limiter, toAddress: () => "10.0.0.1" });
+    held.check.resolve("token");
+    const tokens = await Promise.all(held.attempts);
+
+    expect(tokens).toEqual(["token", "token", "token"]);
+  });
+
+  test("frees the place of an attempt the device limit refused", async () => {
+    const limiter = createLoginLimiter();
+    await spendWrong({ limiter, count: DEVICE_ATTEMPTS, toKeys: (index) => [`name${index}`, "10.0.0.1"] });
+
+    for (let index = 0; index < DEVICE_LOGINS_AT_ONCE; index += 1) {
+      const refused = limiter.attempt({ username: "owner", address: "10.0.0.1" }, guessRight);
+
+      await expect(refused).rejects.toMatchObject(REFUSED);
+    }
+
+    await vi.advanceTimersByTimeAsync(WINDOW_MS);
+    const held = holdPlaces({ limiter, toAddress: () => "10.0.0.1" });
+    held.check.resolve("token");
+    const tokens = await Promise.all(held.attempts);
+
+    expect(tokens).toEqual(["token", "token", "token"]);
+  });
+
+  test("runs another device while one device holds all its places", async () => {
+    const limiter = createLoginLimiter();
+    const held = holdPlaces({ limiter, toAddress: () => "10.0.0.1" });
+
+    const token = await limiter.attempt({ username: "owner", address: "10.0.0.2" }, guessRight);
+
+    expect(token).toBe("token");
+    expect(DEVICE_LOGINS_AT_ONCE).toBe(3);
+    held.check.resolve("token");
+    await Promise.all(held.attempts);
+  });
+
+  test("counts the places of one /64 network together", async () => {
+    const limiter = createLoginLimiter();
+    const held = holdPlaces({ limiter, toAddress: (index) => `2001:db8:1:2::${index + 1}` });
+    const run = vi.fn(guessRight);
+
+    const fourth = limiter.attempt({ username: "owner", address: "2001:db8:1:2:ffff::1" }, run);
+
+    await expect(fourth).rejects.toMatchObject(REFUSED);
+    expect(run).not.toHaveBeenCalled();
+    held.check.resolve("token");
+    await Promise.all(held.attempts);
+  });
+
+  test.each([
+    { from: "another device", username: "owner", address: "10.0.0.2" },
+    { from: "the same device under another name", username: "cashier", address: "10.0.0.1" },
+  ])("runs $from when one device used up its guesses on a name", async ({ username, address }) => {
+    const limiter = createLoginLimiter();
+    await spendWrong({ limiter, count: NAME_ATTEMPTS, toKeys: () => ["owner", "10.0.0.1"] });
+
+    const token = await limiter.attempt({ username, address }, guessRight);
+
+    expect(token).toBe("token");
+  });
+
+  test("counts the 30 wrong guesses of one /64 network together", async () => {
+    const limiter = createLoginLimiter();
+    await spendWrong({ limiter, count: DEVICE_ATTEMPTS, toKeys: (index) => [`name${index}`, `2001:db8:1:2::${index + 1}`] });
+
+    const refused = limiter.attempt({ username: "fresh", address: "2001:db8:1:2:ffff::1" }, guessRight);
+
+    await expect(refused).rejects.toMatchObject(REFUSED);
+    const token = await limiter.attempt({ username: "fresh", address: "2001:db8:1:3::1" }, guessRight);
     expect(token).toBe("token");
   });
 });
