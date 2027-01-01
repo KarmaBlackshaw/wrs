@@ -1,6 +1,7 @@
 import type { TPortedRpcName } from "@wrs/contract/rpc/index";
 import type { TRpcName } from "@wrs/contract/rpc/kinds";
 import { attachmentRpc } from "./attachment.ts";
+import { consumableRpc } from "./consumable.ts";
 import { containerRpc } from "./container.ts";
 import { containerTypeRpc } from "./containerType.ts";
 import type { TRpcEntry } from "./defineRpc.ts";
@@ -14,11 +15,13 @@ import { receiptRpc } from "./receipt.ts";
 import { receiptOptionRpc } from "./receiptOption.ts";
 import { roleRpc } from "./role.ts";
 import { settingRpc } from "./setting.ts";
+import { stockEntryRpc } from "./stockEntry.ts";
 
 export type TRpcRegistry = Partial<Record<TRpcName, TRpcEntry>>;
 
 export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
   ...attachmentRpc,
+  ...consumableRpc,
   ...containerRpc,
   ...containerTypeRpc,
   ...employeeRpc,
@@ -31,4 +34,5 @@ export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
   ...receiptOptionRpc,
   ...roleRpc,
   ...settingRpc,
+  ...stockEntryRpc,
 };

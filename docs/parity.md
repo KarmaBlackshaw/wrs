@@ -56,7 +56,7 @@ About `setup` and written calls:
 - Give every new row a fixed `id`, `created_at` and `updated_at`. The tool refuses a setup that differs between the two sides, and Node has no default for `created_at`.
 - `setup` runs with triggers and foreign keys off. A delete does not remove child rows, and an update does not move `updated_at`.
 - A call to a function with a permission rule needs a `workspace`, or it answers 403 `auth.role_not_held`.
-- A written call that succeeds cannot send a key that the `args` schema does not name, even when the old function ignores the key. The function then counts as not ported, with `args does not declare`. Leave such a case out.
+- A written call that succeeds cannot send a key that the `args` schema does not name, even when the old function ignores the key. The function then counts as not ported, with `args does not declare`. Leave such a case out, unless an entry in `ignoredKeys.ts` matches it.
 - A setup that needs an upload uses `toUploadStatement` (`server/src/tests/parity/cases/support/toUploadStatement.ts`). It writes `storage.objects` on the old side only, and the tool rebuilds `public.file_objects` on the Node side from it. Give it a fixed id.
 
 From one successful call, the base case, the tool makes more cases. The base case is the recorded call whose response holds the most values. If two are equal, it is the first one recorded. If no recorded call succeeds, it is your first written case. The tool makes these:
@@ -74,7 +74,7 @@ All of these must be true:
 
 - It has a handler, an `args` schema and a `result` schema.
 - Every case passes, and every response fits the `result` schema. The one exception is described below, under the list.
-- The `args` schema fits the old function. It accepts every recorded or written call that the old function accepts, it names every field those calls use, at every level, and at least one argument case comes out of it if the function has arguments. An empty schema or one that accepts anything does not pass.
+- The `args` schema fits the old function. It accepts every recorded or written call that the old function accepts, it names every field those calls use, at every level, except the keys in `ignoredKeys.ts`, and at least one argument case comes out of it if the function has arguments. An empty schema or one that accepts anything does not pass.
 - It has at least 5 different recorded or written calls, and one of them succeeds. The same call twice counts once. The cases the tool makes itself do not count here.
 - Every error code the old SQL raises itself appears in at least one case, or is on the exemption list. An error that comes from a database constraint is only required where the app has its own code for it, such as `employee.duplicate_username`.
 - Every access and permission case passes, and the tool could read every permission the old function checks for the caller.
@@ -99,9 +99,9 @@ The note `no case shows what these permissions decide:` lists the permissions th
 - **An earlier check already covers it.** `approve_customer` needs `sales.customers_manage` and then calls `get_customer`, which accepts less. No case removes the note.
 - **The check is about another employee**, such as whether a rider may drive. Write a case for an employee with that permission and one for an employee without it, and compare them yourself. The note can stay.
 
-The command exits with 0 only when every function that has a handler is ported, the old SQL is unchanged, the recorded calls still give their recorded answers and both lists below are valid. Functions without a handler are listed as not ported, but they do not make the command fail.
+The command exits with 0 only when every function that has a handler is ported, the old SQL is unchanged, the recorded calls still give their recorded answers and the three lists below are valid. Functions without a handler are listed as not ported, but they do not make the command fail.
 
-## The two lists
+## The three lists
 
 **`exemptions.ts`** names error codes that can never happen. Each entry gives the function, the code, the file and line that show why (`path:line`, and that line must exist), the reason and a hash of the old SQL. The tool only checks that the cited file and line exist and are non-empty, so a reviewer must read the line and verify that it proves the error cannot happen. An entry stops being valid when that SQL changes or when a case produces the code. The codes for login and permission (`unauthorized`, `auth.role_not_held`, `auth.role_forbidden`) cannot be on this list. Two entries are on the list now: `update_employee` for `reference.not_found`, and `update_receipt` for `file.type_not_allowed`.
 
@@ -126,6 +126,14 @@ A function with a call left out counts as ported only when a written case covers
 A call recorded under its test's own trigger that is not on the list is reported too. A call with the facts of `orphan_login` that is not on the list runs like any other call.
 
 The list has two `push_ops` calls (`own_trigger`, not yet covered) and one `create_employee` call (`orphan_login`, covered by `written: a taken username in another letter case`). Before `push_ops` can count as ported, write a case for each of its two entries.
+
+**`ignoredKeys.ts`** names keys that a recorded call sends and the old SQL never reads. Without an entry the report says `args does not declare` and the function cannot be ported. Each entry gives the function, the path of the key as the report prints it (`body.extra`), the reason and a hash of the old SQL. An entry with `when` counts only for calls whose own arguments have exactly that value at that path. `create_stock_entry` ignores `body.counted` only where `body.kind` is `restock`, so the same key on any other kind is still reported. There are no wildcards.
+
+An entry removes only that one reason. The same cases run and are compared in the same way, so Node must still accept the call and give the same answer and rows. The `args` schema of such an object is therefore `z.object`, which drops the key, and not `z.strictObject`.
+
+An entry is invalid when no recorded call that the old function accepts sends the key and meets `when` (a written or generated call does not count), when the `args` schema declares the key for those calls, when the old SQL has changed, or, in a full run, when there is no such function. An invalid entry removes nothing and the command fails. Get the hash as for an exemption: the report prints it under "Ignored keys". Before you copy a new hash, check that the old SQL still ignores the key. The report lists every entry there with its reason, also when the function is ported.
+
+Three entries are on the list now: `create_consumable` for `body.extra`, `update_consumable` for `body.foo`, and `create_stock_entry` for `body.counted` on a restock.
 
 ## When the old SQL changes
 
@@ -159,7 +167,11 @@ The list has two `push_ops` calls (`own_trigger`, not yet covered) and one `crea
 
 ## Time
 
-A full run on 1 January 2027, with 60 of 163 functions ported, took 843.8 seconds with 13,322 cases (10,077 on both sides and 3,245 on the old side only) on a busy 12-core computer (load average about 30 to 80, with browser tests running beside it). A run an hour earlier took 534.9 seconds.
+A full run on 1 January 2027, with 66 of 163 functions ported, took 613.8 seconds with 14,402 cases (11,347 on both sides and 3,055 on the old side only) on a busy 12-core computer (load average about 45 to 80).
+
+Another full run that day, with 61 of 163 functions ported, took 395.3 seconds with 13,423 cases (10,192 on both sides and 3,231 on the old side only) on a busy 12-core computer (load average about 30 to 40).
+
+Another full run that day, with 60 of 163 functions ported, took 843.8 seconds with 13,322 cases (10,077 on both sides and 3,245 on the old side only) on a busy 12-core computer (load average about 30 to 80, with browser tests running beside it). A run an hour earlier took 534.9 seconds.
 
 Another full run that day, with 54 of 163 functions ported, took 149.2 seconds with 12,220 cases (8,774 on both sides and 3,446 on the old side only) on a 12-core computer (load average about 8 to 13).
 
@@ -171,7 +183,7 @@ Another full run that day, with 33 of 163 functions ported, took 269.8 seconds w
 
 Another full run that day, with 29 of 163 functions ported, took 427.1 seconds with 6,580 cases (2,504 on both sides and 4,076 on the old side only) on a busy 12-core computer (load average about 40 to 60, with a build and a lint run beside it). Another full run an hour earlier took 258.9 seconds. A run the same day with 19 ported took 100.5 seconds. Earlier, two full runs on 1 January 2027 with 12 of 163 functions ported took 139 and 125 seconds on the same 12-core computer while busy (load average above 20), with 5,545 cases each (1,189 on both sides and 4,356 on the old side only). Before any function was ported, on a quieter computer, a full run took about 41 seconds for 4,629 cases.
 
-The first ten ported functions have 1,130 cases, 113 each on average. Half of them are permission and access cases, and most of those come from written cases. `list_employee_options` alone has 323, because it checks five permissions. If the other 109 functions get between 40 and 110 cases each, a full run has about 13,100 to 20,800 cases. Functions that run once for each record type need far more. Expect between 5 and 10 minutes. This is a rough estimate from runs on a busy computer.
+The first ten ported functions have 1,130 cases, 113 each on average. Half of them are permission and access cases, and most of those come from written cases. `list_employee_options` alone has 323, because it checks five permissions. If the other 97 functions get between 40 and 110 cases each, a full run has about 15,200 to 22,000 cases. Functions that run once for each record type need far more. Expect between 5 and 15 minutes. This is a rough estimate from runs on a busy computer.
 
 ## What the server already does
 
@@ -186,7 +198,7 @@ The first ten ported functions have 1,130 cases, 113 each on average. Half of th
 - Messages must match exactly. A bad field in `body` or `query` answers 400 `validation` with "Some fields are invalid."
 - Handlers go in `server/src/domain/<domain>/`, `queryArgs` is in `contract/src/rpc/args.ts`, `readPage` and `matchesSearch` in `server/src/lib/lists/`, and `defineLateBodyRpc` in `server/src/rpc/`.
 - A list wraps its query schema in `queryArgs`, pages with `readPage` and searches with `matchesSearch`. The last sort key is the id.
-- Object arguments use `z.strictObject`, an id uses `lookupIdSchema`, and a text with a length limit uses `trimmedTextSchema`, which counts characters as Postgres does. Do not limit `page` with `.max()`. The tool then sends page 2147483647, the old SQL answers 500 for it, and the function cannot become ported. `pageQuerySchema` uses `.refine()`. For a page whose offset overflows, the old SQL answers 500 and Node answers an empty page; this difference is accepted.
+- Object arguments use `z.strictObject`, except an object with a key in `ignoredKeys.ts`. An id uses `lookupIdSchema`, and a text with a length limit uses `trimmedTextSchema`, which counts characters as Postgres does. Do not limit `page` with `.max()`. The tool then sends page 2147483647, the old SQL answers 500 for it, and the function cannot become ported. `pageQuerySchema` uses `.refine()`. For a page whose offset overflows, the old SQL answers 500 and Node answers an empty page; this difference is accepted.
 - Check whether the old function raises an error before it reads the body, such as 404 for an unknown id. If it does, use `defineLateBodyRpc` and write the case "unknown id and bad body". The tool changes one argument at a time, so only a written case shows this order.
 - An update that calls an immutable check, such as `set name = app.receipt_name_input(body, 100)`, has no fixed answer for an unknown id with a bad body. The old SQL answers 400 for the first five successful updates on a connection and 404 after that. Do not write this as a case. Write it as a race, which always starts on new connections.
 - A unique index with its own message goes in `DUPLICATE_KEYS` in `server/src/lib/errors/toDatabaseErrorResponse.ts`. No savepoint is needed.
@@ -200,6 +212,10 @@ The first ten ported functions have 1,130 cases, 113 each on average. Half of th
 - A deadlock or a lock timeout answers 500 from the old SQL and 503 from Node, so a race that ends that way differs.
 - The `Transaction` a handler gets has no `savepoint()` method. `push_ops` needs savepoints, so it must run them as SQL.
 - The database accepts any container code, and a recorded call in `sync.test.sql` has one that is neither `round` nor `slim`. A response with a product or a container type uses `storedProductSchema` or `storedContainerTypeSchema`. A movement, a holding or a count uses `storedContainerMovementSchema`, `storedHoldingSchema` or `storedContainerCountSchema`. The arguments stay limited to the two codes.
+- The stock on hand of a consumable is `stockOnHand` in `server/src/domain/stock/`. Use it inside a select, and never add up quantities in JavaScript. `stockStatus` works out the status in Postgres, because 0.7 × 1.5 in JavaScript is less than 1.05. `roundQty` is the old `app.round_qty`.
+- Maintenance, expenses and voids add stock with `addStockEntry`, which answers 422 `reference.not_found` for an unknown consumable. It does not lock the consumable. Receiving a purchase inserts its stock rows directly in the old SQL, so compare before using it there.
+- The old `app.deduct_usage`, which uses up stock for a sale or a delivery, is not ported. Build it with `roundQty` in the pull request that first calls it.
+- To set stock from a count, call `lockConsumable` first and read `stockOnHand` in a later statement.
 - Who holds how many containers comes from `containerHoldings(asOf?)` in `server/src/domain/container/`. Use it as a subquery, join people to it or filter it. Do not use `arrival`, `departure` or `side` as names in `asOf`. `stationHoldings()` gives one row for each container type. Write a movement with `insertMovement`, after `lockContainerType` in its own statement, and lock several types in the order of their code. `insertMovement` takes only `station` and `external` today, so the port that first moves containers to or from a rider or customer extends it.
 - The price of a product at a moment is `priceAt` in `server/src/domain/product/`. It can be used inside a larger select. A time in a JSON list goes through `isoText` in `server/src/lib/dates/`.
 - The price for a customer and a quantity is `priceFor` in `server/src/domain/pricing/`. It can be used inside a larger select; give `productId` with its table name, and do not use `special`, `buyer`, `tier`, `applied`, `base` or `current` as the alias of that table. It answers null when there is no price. The phone uses `contract/src/rules/priceFor.ts`, and `server/src/tests/db/domain/pricing/priceFor.test.ts` keeps the two equal: add an example there when either changes.

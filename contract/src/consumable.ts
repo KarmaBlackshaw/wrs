@@ -1,5 +1,7 @@
 import { z } from "zod";
-import { idSchema, isoDateTimeSchema, pageQuerySchema } from "./common.ts";
+import { idSchema, isoDateTimeSchema, pageQuerySchema, trimmedTextSchema } from "./common.ts";
+
+const INTERVAL_MAX = 2_147_483_647;
 
 export const consumableKindSchema = z.enum(["per_unit", "maintenance", "general"]);
 export const stockStatusSchema = z.enum(["ok", "soon", "reorder"]);
@@ -27,12 +29,12 @@ export const consumableSchema = z.object({
 });
 
 export const consumableCreateSchema = z.object({
-  name: z.string().trim().min(1).max(255),
-  unit: z.string().trim().min(1).max(16),
+  name: trimmedTextSchema({ min: 1, max: 255 }),
+  unit: trimmedTextSchema({ min: 1, max: 16 }),
   kind: consumableKindSchema,
   reorderLevel: z.number().min(0),
-  intervalLiters: z.number().int().min(1).nullable().optional(),
-  intervalDays: z.number().int().min(1).nullable().optional(),
+  intervalLiters: z.number().int().min(1).max(INTERVAL_MAX).nullable().optional(),
+  intervalDays: z.number().int().min(1).max(INTERVAL_MAX).nullable().optional(),
 });
 
 export const consumableUpdateSchema = consumableCreateSchema.partial();
@@ -56,7 +58,7 @@ export const stockEntrySchema = z.object({
   updatedAt: isoDateTimeSchema,
 });
 
-const reasonSchema = z.string().trim().min(1).max(255);
+const reasonSchema = trimmedTextSchema({ min: 1, max: 255 });
 
 export const stockEntryBodySchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("restock"), consumableId: idSchema, qty: z.number().positive(), reason: reasonSchema.optional() }),

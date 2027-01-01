@@ -6,6 +6,7 @@ import { casesByFunction } from "./cases/index.ts";
 import { exclusions } from "./exclusions.ts";
 import { exemptions } from "./exemptions.ts";
 import { parityTarget } from "./handlers.ts";
+import { ignoredKeys } from "./ignoredKeys.ts";
 import { checkDrift } from "./oldSql/checkDrift.ts";
 import { hashOldObjects } from "./oldSql/hashOldObjects.ts";
 import { readHashes } from "./oldSql/readHashes.ts";
@@ -110,6 +111,7 @@ const runParity = async ({ serverUrl, oracleUrl, nodeUrl }: TDatabases): Promise
     drift,
     exemptions,
     exclusions,
+    ignoredKeys,
     hasProofFile: (proof) => hasProofLine({ proof, root: REPO_ROOT }),
     isFullRun,
     seconds: performance.now() / 1000,

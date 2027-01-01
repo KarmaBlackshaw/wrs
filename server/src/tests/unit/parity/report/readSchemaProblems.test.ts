@@ -19,13 +19,13 @@ describe("readSchemaProblems", () => {
   it("has none for a schema that takes every accepted call", () => {
     const refused = toCall({ name: "refused", args: { amount: "x", extra: 1 }, isRefused: true });
 
-    expect(readSchemaProblems({ schema, hasArguments: true, runs: [good, refused, generated] })).toEqual([]);
+    expect(readSchemaProblems({ schema, hasArguments: true, runs: [good, refused, generated], ignoredKeys: [] })).toEqual([]);
   });
 
   it("names the accepted calls the schema refuses", () => {
     const runs = [good, generated, toCall({ name: "big", args: { amount: 11 } }), toCall({ name: "written: bigger", args: { amount: 12 }, source: "written" })];
 
-    expect(readSchemaProblems({ schema, hasArguments: true, runs })).toEqual([
+    expect(readSchemaProblems({ schema, hasArguments: true, runs, ignoredKeys: [] })).toEqual([
       expect.stringMatching(/^args refuses 2 calls the old function accepts, the first is big: amount: /),
     ]);
   });
@@ -33,11 +33,15 @@ describe("readSchemaProblems", () => {
   it("names the keys the schema does not declare", () => {
     const runs = [generated, toCall({ name: "a", args: { amount: 1, note: "x" } }), toCall({ name: "b", args: { amount: 1, note: "y" } })];
 
-    expect(readSchemaProblems({ schema, hasArguments: true, runs })).toEqual(["args does not declare note"]);
+    expect(readSchemaProblems({ schema, hasArguments: true, runs, ignoredKeys: [] })).toEqual(["args does not declare note"]);
   });
 
   it("needs a generated case only from a function with arguments", () => {
-    expect(readSchemaProblems({ schema: z.any(), hasArguments: true, runs: [good] })).toEqual(["args does not declare amount", "no case came out of args"]);
-    expect(readSchemaProblems({ schema: z.object({}), hasArguments: false, runs: [toCall({ name: "none", args: {} })] })).toEqual([]);
+    expect(readSchemaProblems({ schema: z.any(), hasArguments: true, runs: [good], ignoredKeys: [] })).toEqual([
+      "args does not declare amount",
+      "no case came out of args",
+    ]);
+
+    expect(readSchemaProblems({ schema: z.object({}), hasArguments: false, runs: [toCall({ name: "none", args: {} })], ignoredKeys: [] })).toEqual([]);
   });
 });

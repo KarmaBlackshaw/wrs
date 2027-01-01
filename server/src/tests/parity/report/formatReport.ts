@@ -7,7 +7,7 @@ import { takeFirst } from "./takeFirst.ts";
 const toProblemText = (problem: string | undefined) => (problem == null ? "" : ` INVALID: ${problem}`);
 
 export const formatReport = (report: TParityReport): string => {
-  const { functions, drift, exemptions, exclusions, recordingDifferences, seconds } = report;
+  const { functions, drift, exemptions, exclusions, ignoredKeys, recordingDifferences, seconds } = report;
   const portedCount = functions.filter(({ status }) => status === "ported").length;
 
   const functionLines = functions.flatMap(({ fn, status, hasHandler, reasons, counts, notes }) => [
@@ -28,6 +28,12 @@ export const formatReport = (report: TParityReport): string => {
       `  ${fn}, ${caseName}: ${reason}, ${coveredBy ? `covered by ${coveredBy}` : "not covered"}${toProblemText(problem)}`
   );
 
+  const ignoredKeyLines = ignoredKeys.map(({ fn, path, when, reason, problem }) => {
+    const condition = when ? ` when ${when.path} is ${JSON.stringify(when.value)}` : "";
+
+    return `  ${fn} ${path}${condition}: ${reason}${toProblemText(problem)}`;
+  });
+
   return [
     `${portedCount} of ${functions.length} ported`,
     ...functionLines,
@@ -36,6 +42,7 @@ export const formatReport = (report: TParityReport): string => {
     formatSection({ title: "Recording differences", lines: recordingDifferences.map(formatFailure) }),
     formatSection({ title: "Exemptions", lines: exemptionLines }),
     formatSection({ title: "Exclusions", lines: exclusionLines }),
+    formatSection({ title: "Ignored keys", lines: ignoredKeyLines }),
     `${seconds.toFixed(1)} s`,
   ].join("\n");
 };

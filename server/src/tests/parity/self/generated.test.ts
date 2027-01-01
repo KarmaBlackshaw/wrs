@@ -77,17 +77,27 @@ describe("the report on a function", () => {
       startedAt: "2026-06-01T02:00:00.000Z",
     });
 
-    return { ...facts, fn: FN, hasHandler: true, hasSchema: true, hasBaseCase: true, runs, recorded: [], races: races.get(FN) ?? [] };
+    return {
+      ...facts,
+      fn: FN,
+      hasHandler: true,
+      schema: toyCases[FN].args,
+      hasArguments: true,
+      hasBaseCase: true,
+      runs,
+      recorded: [],
+      races: races.get(FN) ?? [],
+    };
   };
 
   const report = (evidence: TFunctionEvidence) =>
-    buildReport({ functions: [evidence], drift: [], exemptions: [], exclusions: [], hasProofFile: () => true, isFullRun: true, seconds: 1 });
+    buildReport({ functions: [evidence], drift: [], exemptions: [], exclusions: [], ignoredKeys: [], hasProofFile: () => true, isFullRun: true, seconds: 1 });
 
   test("says ported when the handler passes everything, and not ported without a schema", async () => {
     const evidence = await readEvidence(createToyTarget(toy));
     const withSchema = report(evidence);
     const runs = evidence.runs.filter(({ parityCase }) => parityCase.source !== "generated");
-    const withoutSchema = report({ ...evidence, hasSchema: false, runs });
+    const withoutSchema = report({ ...evidence, schema: undefined, runs });
     const handledFunctions = new Set([FN]);
 
     expect(facts.requiredCodes).toEqual(expect.arrayContaining(["auth.role_forbidden", "credit.over_limit", "not_found", "validation"]));

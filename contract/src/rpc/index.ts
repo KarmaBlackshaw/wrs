@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import { attachmentRpc } from "./attachment.ts";
+import { consumableRpc } from "./consumable.ts";
 import { containerRpc } from "./container.ts";
 import { containerTypeRpc } from "./containerType.ts";
 import { employeeRpc } from "./employee.ts";
@@ -13,9 +14,11 @@ import { receiptRpc } from "./receipt.ts";
 import { receiptOptionRpc } from "./receiptOption.ts";
 import { roleRpc } from "./role.ts";
 import { settingRpc } from "./setting.ts";
+import { stockEntryRpc } from "./stockEntry.ts";
 
 export const rpcContract = {
   ...attachmentRpc,
+  ...consumableRpc,
   ...containerRpc,
   ...containerTypeRpc,
   ...employeeRpc,
@@ -28,6 +31,7 @@ export const rpcContract = {
   ...receiptOptionRpc,
   ...roleRpc,
   ...settingRpc,
+  ...stockEntryRpc,
 } satisfies Partial<Record<TRpcName, { args: z.ZodType; result: z.ZodType }>>;
 
 export type TPortedRpcName = keyof typeof rpcContract;

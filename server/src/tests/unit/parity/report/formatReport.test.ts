@@ -16,6 +16,7 @@ describe("formatReport", () => {
       "Recording differences: none",
       "Exemptions: none",
       "Exclusions: none",
+      "Ignored keys: none",
       "1.3 s",
     ]);
   });
@@ -49,6 +50,21 @@ describe("formatReport", () => {
 
     expect(text).toContain("1 of 1 ported\npay: ported\n");
     expect(text).toContain("Exclusions: 1\n  pay, recorded 1: login without an employee, covered by written: a\n");
+  });
+
+  it("prints every ignored key with its condition and problem", () => {
+    const text = formatReport(
+      toReport({
+        ignoredKeys: [
+          { fn: "gone", path: "body.extra", reason: "never read", closureHash: "h" },
+          { fn: "gone", path: "body.counted", when: { path: "body.kind", value: "restock" }, reason: "not read", closureHash: "h" },
+        ],
+      })
+    );
+
+    expect(text).toContain(
+      'Ignored keys: 2\n  gone body.extra: never read INVALID: no such function\n  gone body.counted when body.kind is "restock": not read INVALID: no such function\n'
+    );
   });
 
   it("prints drift, every exemption and every exclusion with its problem", () => {

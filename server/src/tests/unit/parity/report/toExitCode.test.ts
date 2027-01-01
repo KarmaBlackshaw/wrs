@@ -24,6 +24,10 @@ const dirtyReports: { name: string; report: TParityReport }[] = [
     report: toReport({ evidence: unported, exclusions: [{ fn: "gone", caseName: "a", reasonKind: "own_trigger", reason: "b" }] }),
   },
   {
+    name: "an invalid ignored key",
+    report: toReport({ evidence: unported, ignoredKeys: [{ fn: "gone", path: "body.extra", reason: "a", closureHash: "b" }] }),
+  },
+  {
     name: "an unhandled case without a handler",
     report: toReport({ evidence: { ...unported, runs: [...oldSideRuns, toRun({ name: "bad", verdict: "unhandled" })] } }),
   },
@@ -40,7 +44,7 @@ describe("toExitCode", () => {
   });
 
   it("is 1 for a handled function that misses the bar with every case passing", () => {
-    const report = toReport({ evidence: { hasSchema: false } });
+    const report = toReport({ evidence: { schema: undefined } });
     expect(report.functions[0]?.failures).toEqual([]);
     expect(toExitCode({ report, handledFunctions: HANDLED })).toBe(1);
   });
