@@ -167,7 +167,9 @@ Five entries are on the list now: `create_consumable` for `body.extra`, `update_
 
 ## Time
 
-A full run on 2 January 2027, with 93 of 163 functions ported, took 641.3 seconds with 20,141 cases (17,855 on both sides and 2,286 on the old side only) on a busy 12-core computer (load average about 45 to 120).
+A full run on 2 January 2027, with 100 of 163 functions ported, took 436.5 seconds with 21,170 cases (19,095 on both sides and 2,075 on the old side only) on a busy 12-core computer (load average about 30 to 70, with browser tests running beside it).
+
+Another full run that day, with 93 of 163 functions ported, took 641.3 seconds with 20,141 cases (17,855 on both sides and 2,286 on the old side only) on a busy 12-core computer (load average about 45 to 120).
 
 Another full run that day, with 81 of 163 functions ported, took 1,407.7 seconds with 18,822 cases (16,300 on both sides and 2,522 on the old side only) on a very busy 12-core computer (load average about 80 to 130).
 
@@ -236,7 +238,7 @@ The first ten ported functions have 1,130 cases, 113 each on average. Half of th
 - Parity cannot see the order of two charges with the same time, because the response only shows the day of the oldest unpaid one. A change to that order needs a database test of `creditFifo`.
 - `customerNotFound()` answers without details, as the customer functions do. The pricing functions answer with the id, through `customerIdNotFound`. `lockCustomer` takes the error to throw as its third argument. A function that answers 422 `reference.not_found` for an unknown customer passes its own.
 - `recordDeposit` in `server/src/domain/deposit/` writes one deposit row for each line, and nothing for an empty list. It checks nothing else. It only takes `kind: "waived"`. The port of the walk-in sale or the container return widens `kind` to also take `collected` and `refunded`, which need a `method` and can have a `drawerSessionId`.
-- `releaseCustomer` in `server/src/domain/customer/` has no record mode yet. `push_ops` needs two things. It checks `trips.drive` itself, reads the payload with `customerReleaseBodySchema` and then calls `releaseCustomer`. And the ownership row takes the time the rider did it: add `appliedAt` and use it for `recordOwnership` only, because the release is still judged at `ctx.now`.
+- `releaseCustomer` in `server/src/domain/customer/` has no record mode yet. `push_ops` needs two things. It checks `trips.drive` itself, reads the payload with `customerReleaseBodySchema` and then calls `releaseCustomer`. And the two times differ: `push_ops` gives the time the rider did it as `ctx.now`, so `released` or `released_early` is judged at that time, but the ownership row takes the server's time. Add `appliedAt` (the server's time) and use it for `recordOwnership` only.
 - A waiver request in a response comes from `readWaiverRequest` in `server/src/domain/waiverRequest/`. The approvals list needs the same shape. `createWaiverRequest` is there for `push_ops` too. Neither checks a permission.
 - `approveWaiverRequest` locks the request, then the customer, then takes a key share on the container types. A function that locks container types `for update` must lock the customer first.
 - `commitDistribution` and `updateCustomer` lock a customer and then take a key share on the rider. The old `create_absence` locks the employee first and then the customers, so the two can block each other. The old SQL has the same risk. Check it when the absences are ported.

@@ -108,3 +108,16 @@ test("decided requests, another customer's pending one and a given waiver do not
   expect(request).toMatchObject({ customerId, status: "pending", requestedById: cashierId });
   expect(oldIds).not.toContain(request.id);
 });
+
+test("a new request keeps the id it was sent", async () => {
+  const { db } = seeded;
+  const customerId = "7a1e0c52-0b0d-4c1e-9d3a-5f0000002215";
+  const id = "7a1e0c52-0b0d-4c1e-9d3a-5f0000002216";
+  await insertCustomer({ db, id: customerId });
+
+  const request = await create({ id, customerId });
+
+  const rows = await db.selectFrom("approval_requests").select("id").where("customer_id", "=", customerId).execute();
+  expect(request.id).toBe(id);
+  expect(rows).toEqual([{ id }]);
+});

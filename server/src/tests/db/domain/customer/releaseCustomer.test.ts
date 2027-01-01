@@ -20,9 +20,19 @@ let riderId: string;
 const release = (id: string, now = NOW) => runHandler({ db: seeded.db, actorId: ownerId, now, run: (ctx) => releaseCustomer(ctx, { id }) });
 
 const readOwnerships = async (customerId: string) => {
-  const rows = await seeded.db.selectFrom("customer_ownerships").select(["event", "rider_id as riderId"]).where("customer_id", "=", customerId).execute();
+  const rows = await seeded.db
+    .selectFrom("customer_ownerships")
+    .select(["event", "rider_id as riderId", "by_employee_id as byId"])
+    .where("customer_id", "=", customerId)
+    .execute();
 
   return rows;
+};
+
+const readUpdatedAt = async (id: string) => {
+  const { updatedAt } = await seeded.db.selectFrom("customers").select("updated_at as updatedAt").where("id", "=", id).executeTakeFirstOrThrow();
+
+  return updatedAt.toISOString();
 };
 
 beforeAll(async () => {
@@ -49,14 +59,19 @@ test("a release before the due day is early, on the due day it is not", async ()
     await insertDelivery({ db, customerId: id, amount: 500, createdAt: "2026-06-10T02:00:00Z" });
   }
 
+  const updatedBefore = await readUpdatedAt(dueTomorrowId);
+
   const dueTomorrow = await release(dueTomorrowId);
   const dueToday = await release(dueTodayId);
 
+  const updatedAfter = await readUpdatedAt(dueTomorrowId);
   const early = await readOwnerships(dueTomorrowId);
   const onTime = await readOwnerships(dueTodayId);
   expect([dueTomorrow.riderId, dueToday.riderId]).toEqual([null, null]);
-  expect(early).toEqual([{ event: "released_early", riderId: null }]);
-  expect(onTime).toEqual([{ event: "released", riderId: null }]);
+  expect(dueTomorrow.updatedAt).toBe(updatedAfter);
+  expect(updatedAfter).not.toBe(updatedBefore);
+  expect(early).toEqual([{ event: "released_early", riderId: null, byId: ownerId }]);
+  expect(onTime).toEqual([{ event: "released", riderId: null, byId: ownerId }]);
 });
 
 test("a customer without a rider comes back unchanged and nothing is written", async () => {
@@ -85,7 +100,7 @@ test("a release that waits for a new rider clears that rider", async () => {
   const ownerships = await readOwnerships(id);
   expect(isWaiting).toBe(true);
   expect(customer.riderId).toBeNull();
-  expect(ownerships).toEqual([{ event: "released", riderId: null }]);
+  expect(ownerships).toEqual([{ event: "released", riderId: null, byId: ownerId }]);
 });
 
 test("no delivery or no interval is not early, and the rider keeps the other customers", async () => {

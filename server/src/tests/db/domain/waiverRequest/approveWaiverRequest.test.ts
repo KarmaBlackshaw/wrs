@@ -13,6 +13,8 @@ import { openSeededDb } from "../../support/openSeededDb.ts";
 import { readEmployeeId } from "../../support/readEmployeeId.ts";
 import { runHandler } from "../../support/runHandler.ts";
 import { sendTwoWhileHeld } from "../../support/sendTwoWhileHeld.ts";
+import { startTracked } from "../../support/startTracked.ts";
+import { waitForLockWait } from "../../support/waitForLockWait.ts";
 
 const NOW = new Date("2026-06-15T04:00:00Z");
 
@@ -211,4 +213,26 @@ test("create and approve of one customer, both waiting for the customer lock, bo
     { id: requestId, status: "pending" },
     { id: requestId, status: "approved" },
   ]);
+});
+
+test("the request is locked before the customer, and the held containers are read before the customer lock", async () => {
+  const { db } = seeded;
+  const customerId = "7a1e0c52-0b0d-4c1e-9d3a-5f0000002317";
+  const requestId = "7a1e0c52-0b0d-4c1e-9d3a-5f0000002318";
+  await addRequest({ customerId, requestId, held: { round: 2 } });
+  const held = await holdTransaction(db);
+  await held.selectFrom("customers").select("id").where("id", "=", customerId).forUpdate().execute();
+
+  const call = startTracked(() => approve(requestId));
+  const isWaiting = await waitForLockWait({ db, isSettled: call.isSettled });
+  const unlocked = await db.selectFrom("approval_requests").select("id").where("id", "=", requestId).forUpdate().skipLocked().execute();
+  const movement = { db: held, createdBy: ownerId, customerId, type: "to_customer", from: "station", to: "customer", isFull: true } as const;
+  await insertMovementRow({ ...movement, containerType: "round", qty: 3 });
+  await held.commit().execute();
+  await call.result;
+
+  const deposits = await readDeposits(customerId);
+  expect(isWaiting).toBe(true);
+  expect(unlocked).toEqual([]);
+  expect(deposits.map(({ qty }) => qty)).toEqual([2]);
 });

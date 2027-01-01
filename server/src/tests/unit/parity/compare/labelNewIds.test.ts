@@ -3,6 +3,7 @@ import { compareObservations } from "../../../parity/compare/compareObservations
 import { findTie } from "../../../parity/compare/findTie.ts";
 import { isIndependentTie } from "../../../parity/compare/isIndependentTie.ts";
 import { refineLabels } from "../../../parity/compare/refineLabels.ts";
+import { splitTie } from "../../../parity/compare/splitTie.ts";
 import { toIdDocuments } from "../../../parity/compare/toIdDocuments.ts";
 import type { TCells, TJson, TRowDiff } from "../../../parity/types.ts";
 
@@ -79,6 +80,14 @@ describe("which ties are independent", () => {
     ["rows that refer to other tied rows", null, [sale(1), sale(2), line(3, 1), line(4, 2)]],
   ])("not %s", (_, response, rows) => {
     expect(isTieIndependent(response, rows)).toBe(false);
+  });
+
+  test("a split tie gives each tied id its own label", () => {
+    const side = refineLabels(toIdDocuments({ kind: "ok", response: null, rows: toOwnerships(1, 3) }, KNOWN_IDS));
+
+    const { labels } = splitTie(side, findTie(side.labels)?.label ?? "");
+
+    expect(new Set(labels.values()).size).toBe(3);
   });
 
   test("linked tied rows are equal in any order", () => {

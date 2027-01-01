@@ -1,4 +1,4 @@
-import type { TDistributeCommit } from "@wrs/contract/customer";
+import type { TDistributeCommit, TOwnershipEvent } from "@wrs/contract/customer";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { commitDistribution } from "../../../../domain/customer/commitDistribution.ts";
 import { BUILTIN_ROLE_IDS } from "../../support/builtinRoleIds.ts";
@@ -28,10 +28,16 @@ const readRiderId = async (id: string) => {
 };
 
 const readEvents = async (customerId: string) => {
-  const rows = await seeded.db.selectFrom("customer_ownerships").select("event").where("customer_id", "=", customerId).execute();
+  const rows = await seeded.db
+    .selectFrom("customer_ownerships")
+    .select(["event", "rider_id as riderId", "by_employee_id as byId"])
+    .where("customer_id", "=", customerId)
+    .execute();
 
-  return rows.map(({ event }) => event).toSorted();
+  return rows.toSorted((a, b) => `${a.event} ${a.riderId}`.localeCompare(`${b.event} ${b.riderId}`));
 };
+
+const toEvent = (event: TOwnershipEvent, riderId: string) => ({ event, riderId, byId: ownerId });
 
 const holdRows = async (ids: string[]) => {
   const held = await holdTransaction(seeded.db);
@@ -94,7 +100,7 @@ test("a customer listed twice is compared with the rider they had before", async
   const riderId = await readRiderId(freeId);
   const events = await readEvents(freeId);
   expect(riderId).toBe(rider2Id);
-  expect(events).toEqual(["assigned", "assigned"]);
+  expect(events).toEqual([toEvent("assigned", rider1Id), toEvent("assigned", rider2Id)]);
 });
 
 test("customers are locked in id order, not in list order", async () => {
@@ -148,10 +154,8 @@ test("two lists in opposite order that start while a customer is held both finis
   expect(areWaiting).toEqual([true, true]);
   expect(responses).toEqual([null, null]);
 
-  expect([lowEvents, highEvents]).toEqual([
-    ["assigned", "reassigned"],
-    ["assigned", "reassigned"],
-  ]);
+  const moved = [toEvent("assigned", rider1Id), toEvent("reassigned", rider2Id)];
+  expect([lowEvents, highEvents]).toEqual([moved, moved]);
 });
 
 test("a distribution that waits for a release records assigned", async () => {
@@ -168,7 +172,7 @@ test("a distribution that waits for a release records assigned", async () => {
 
   const events = await readEvents(id);
   expect(isWaiting).toBe(true);
-  expect(events).toEqual(["assigned"]);
+  expect(events).toEqual([toEvent("assigned", rider2Id)]);
 });
 
 test("each customer gets the rider paired with it, and nothing else changes", async () => {
@@ -202,8 +206,8 @@ test("each customer gets the rider paired with it, and nothing else changes", as
   expect(after.map(({ rider_id }) => rider_id)).toEqual([rider2Id, rider1Id, rider1Id]);
   expect(after.map(toKept)).toEqual(before.map(toKept));
   expect(after[2]).toEqual(before[2]);
-  expect(freeEvents).toEqual(["assigned", "assigned"]);
-  expect(takenEvents).toEqual(["reassigned"]);
+  expect(freeEvents).toEqual([toEvent("assigned", rider1Id), toEvent("assigned", rider1Id)]);
+  expect(takenEvents).toEqual([toEvent("reassigned", rider2Id)]);
 });
 
 test("refusals name the field and keep the order rider, customer, same rider, with ids in any case", async () => {
