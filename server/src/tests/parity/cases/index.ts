@@ -15,11 +15,15 @@ import { meterReadingCases } from "./meterReading.ts";
 import { payPlanCases } from "./payPlan.ts";
 import { pricingCases } from "./pricing.ts";
 import { productCases } from "./product.ts";
+import { purchaseOrderCases } from "./purchaseOrder.ts";
+import { purchaseOrderStatusCases } from "./purchaseOrderStatus.ts";
+import { purchaseReceivingCases } from "./purchaseReceiving.ts";
 import { receiptCases } from "./receipt.ts";
 import { receiptOptionCases } from "./receiptOption.ts";
 import { roleCases } from "./role.ts";
 import { settingCases } from "./setting.ts";
 import { stockEntryCases } from "./stockEntry.ts";
+import { supplierCases } from "./supplier.ts";
 import { waiverRequestCases } from "./waiverRequest.ts";
 import { waterReadingCases } from "./waterReading.ts";
 
@@ -40,11 +44,15 @@ export const casesByFunction: TCasesByFunction = {
   ...payPlanCases,
   ...pricingCases,
   ...productCases,
+  ...purchaseOrderCases,
+  ...purchaseOrderStatusCases,
+  ...purchaseReceivingCases,
   ...receiptCases,
   ...receiptOptionCases,
   ...roleCases,
   ...settingCases,
   ...stockEntryCases,
+  ...supplierCases,
   ...waiverRequestCases,
   ...waterReadingCases,
 };

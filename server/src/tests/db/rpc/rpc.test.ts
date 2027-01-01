@@ -63,7 +63,7 @@ describe("POST /api/rpc/:fn", () => {
   });
 
   test("answers 501 for a function that is not ported", async () => {
-    const response = await post({ url: "/api/rpc/create_supplier" });
+    const response = await post({ url: "/api/rpc/push_ops" });
 
     expect(response.statusCode).toBe(501);
     expect(response.json()).toEqual({ code: "rpc.not_ported", message: "This is not available yet." });
