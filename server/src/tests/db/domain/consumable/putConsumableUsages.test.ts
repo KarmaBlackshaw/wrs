@@ -87,7 +87,16 @@ test("an inactive product is accepted", async () => {
 
   const stored = await readUsages();
   expect(response.statusCode).toBe(200);
+  expect(response.json()).toMatchObject({ usages: [{ productId: INACTIVE_ID, productName: "Retired", qty: 2 }] });
   expect(stored).toEqual([{ productId: INACTIVE_ID, qty: 2 }]);
+});
+
+test("a product id in capitals is accepted", async () => {
+  const response = await put([{ productId: SECOND_ID.toUpperCase(), qty: 2 }]);
+
+  const stored = await readUsages();
+  expect(response.statusCode).toBe(200);
+  expect(stored).toEqual([{ productId: SECOND_ID, qty: 2 }]);
 });
 
 test("one product in lower and upper case is a repeat", async () => {
