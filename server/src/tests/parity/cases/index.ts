@@ -1,6 +1,7 @@
 import type { TCasesByFunction } from "../types.ts";
 import { attachmentCases } from "./attachment.ts";
 import { consumableCases } from "./consumable.ts";
+import { containerCases } from "./container.ts";
 import { containerTypeCases } from "./containerType.ts";
 import { employeeCases } from "./employee.ts";
 import { fileCases } from "./file.ts";
@@ -17,6 +18,7 @@ import { stockEntryCases } from "./stockEntry.ts";
 export const casesByFunction: TCasesByFunction = {
   ...attachmentCases,
   ...consumableCases,
+  ...containerCases,
   ...containerTypeCases,
   ...employeeCases,
   ...fileCases,

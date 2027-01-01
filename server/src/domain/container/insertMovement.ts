@@ -1,0 +1,44 @@
+import { randomUUID } from "node:crypto";
+import type { TMovementType } from "@wrs/contract/container";
+import type { TCtx } from "../../lib/context/makeCtx.ts";
+
+type TMovementPlace = "station" | "external";
+
+type TInsertMovementOptions = {
+  type: TMovementType;
+  containerType: string;
+  qty: number;
+  isFull: boolean;
+  from: TMovementPlace;
+  to: TMovementPlace;
+  refType: string;
+  refId: string;
+  reason?: string;
+};
+
+export const insertMovement = async (
+  { trx, actor, now }: Pick<TCtx, "trx" | "actor" | "now">,
+  { type, containerType, qty, isFull, from, to, refType, refId, reason }: TInsertMovementOptions
+) => {
+  const id = randomUUID();
+
+  await trx
+    .insertInto("container_movements")
+    .values({
+      id,
+      created_at: now,
+      type,
+      container_type: containerType,
+      qty,
+      full: isFull,
+      from_location: from,
+      to_location: to,
+      ref_type: refType,
+      ref_id: refId,
+      reason,
+      created_by: actor.id,
+    })
+    .execute();
+
+  return id;
+};

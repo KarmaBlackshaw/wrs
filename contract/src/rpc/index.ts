@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import { attachmentRpc } from "./attachment.ts";
 import { consumableRpc } from "./consumable.ts";
+import { containerRpc } from "./container.ts";
 import { containerTypeRpc } from "./containerType.ts";
 import { employeeRpc } from "./employee.ts";
 import { fileRpc } from "./file.ts";
@@ -18,6 +19,7 @@ import { stockEntryRpc } from "./stockEntry.ts";
 export const rpcContract = {
   ...attachmentRpc,
   ...consumableRpc,
+  ...containerRpc,
   ...containerTypeRpc,
   ...employeeRpc,
   ...fileRpc,
