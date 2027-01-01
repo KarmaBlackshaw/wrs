@@ -15,4 +15,18 @@ export const exemptions: readonly TExemption[] = [
     reason: "update_receipt calls app.receipt_input(body, true), and the photo check is inside 'if not is_update' at line 230",
     closureHash: "daff743088032fe5d5f835a454388262b8b8473df6f0de9ef75f218d85e8e72e",
   },
+  {
+    fn: "create_customer",
+    code: "customer.interval_required",
+    proof: "supabase/migrations/20261211150300_permission_branches_field.sql:123",
+    reason: "the check at line 123 runs only in record mode, and no direct call has that mode",
+    closureHash: "56d33a168f1a28c41a878c6d3ece73f58f90586a8d02ab6d9396e60777aa76d0",
+  },
+  {
+    fn: "create_customer",
+    code: "not_found",
+    proof: "supabase/migrations/20261210085756_customers_read.sql:224",
+    reason: "create_customer calls get_customer only with the id it just inserted, or with the id it just found by phone",
+    closureHash: "56d33a168f1a28c41a878c6d3ece73f58f90586a8d02ab6d9396e60777aa76d0",
+  },
 ];

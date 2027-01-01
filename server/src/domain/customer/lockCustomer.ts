@@ -1,12 +1,13 @@
 import type { Transaction } from "kysely";
 import type { TDatabase } from "../../db/createDb.ts";
 import { customerNotFound } from "../../lib/errors/customerNotFound.ts";
+import type { DomainError } from "../../lib/errors/domainError.ts";
 
-export const lockCustomer = async (trx: Transaction<TDatabase>, customerId: string | null) => {
-  const customer = await trx.selectFrom("customers").select("id").where("id", "=", customerId).forUpdate().executeTakeFirst();
+export const lockCustomer = async (trx: Transaction<TDatabase>, customerId: string | null, toMissing: () => DomainError = customerNotFound) => {
+  const customer = await trx.selectFrom("customers").select(["id", "rider_id as riderId"]).where("id", "=", customerId).forUpdate().executeTakeFirst();
 
   if (!customer) {
-    throw customerNotFound(customerId);
+    throw toMissing();
   }
 
   return customer;

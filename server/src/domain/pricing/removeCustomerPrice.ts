@@ -1,5 +1,6 @@
 import type { TCustomerPriceRemove } from "@wrs/contract/pricing";
 import type { TCtx } from "../../lib/context/makeCtx.ts";
+import { customerIdNotFound } from "../../lib/errors/customerIdNotFound.ts";
 import { DomainError } from "../../lib/errors/domainError.ts";
 import { lockCustomer } from "../customer/lockCustomer.ts";
 import { toEffectiveFrom } from "./toEffectiveFrom.ts";
@@ -7,7 +8,7 @@ import { toEffectiveFrom } from "./toEffectiveFrom.ts";
 type TRemoveCustomerPriceArgs = { customer_id: string | null; body: TCustomerPriceRemove };
 
 export const removeCustomerPrice = async ({ trx, now }: TCtx, { customer_id: customerId, body }: TRemoveCustomerPriceArgs) => {
-  const customer = await lockCustomer(trx, customerId);
+  const customer = await lockCustomer(trx, customerId, () => customerIdNotFound(customerId));
 
   const version = await trx
     .selectFrom("customer_prices")

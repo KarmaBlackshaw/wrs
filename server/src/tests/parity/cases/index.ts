@@ -3,6 +3,8 @@ import { attachmentCases } from "./attachment.ts";
 import { consumableCases } from "./consumable.ts";
 import { containerCases } from "./container.ts";
 import { containerTypeCases } from "./containerType.ts";
+import { customerCases } from "./customer.ts";
+import { customerChangeCases } from "./customerChange.ts";
 import { employeeCases } from "./employee.ts";
 import { fileCases } from "./file.ts";
 import { identityCases } from "./identity.ts";
@@ -28,6 +30,8 @@ export const casesByFunction: TCasesByFunction = {
   ...consumableCases,
   ...containerCases,
   ...containerTypeCases,
+  ...customerCases,
+  ...customerChangeCases,
   ...employeeCases,
   ...fileCases,
   ...identityCases,

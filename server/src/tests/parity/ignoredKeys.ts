@@ -23,4 +23,18 @@ export const ignoredKeys: readonly TIgnoredKey[] = [
       "a restock never reads it: app.create_stock_entry reads counted only for a stock_take (supabase/migrations/20261210151103_consumables_meter.sql:373-375), and supabase/tests/database/consumables_meter.test.sql:379 sends it and only qty counts",
     closureHash: "19b009d0d22da81ac08bf2160f9a8be2c0841b0d3d5b2eb4423dbe35d4cc5380",
   },
+  {
+    fn: "update_customer",
+    path: "body.id",
+    reason:
+      "the old SQL never reads it on an update: app.customer_input takes it only for a new customer (supabase/migrations/20261210085758_customers_write.sql:24-57), and supabase/tests/database/customers_write.test.sql:702 sends it and only the address changes",
+    closureHash: "4411109c6be45cc39f4b8db78bc8ceae2b5bb3a6838a1b0a78ad800add838f76",
+  },
+  {
+    fn: "update_customer",
+    path: "body.allowDuplicateName",
+    reason:
+      "the old SQL never reads it on an update: app.customer_input takes it only for a new customer (supabase/migrations/20261210085758_customers_write.sql:53-64), and supabase/tests/database/customers_write.test.sql:702 sends it and only the address changes",
+    closureHash: "4411109c6be45cc39f4b8db78bc8ceae2b5bb3a6838a1b0a78ad800add838f76",
+  },
 ];
