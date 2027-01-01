@@ -8,7 +8,6 @@ import { insertMovement } from "../container/insertMovement.ts";
 import { lockContainerType } from "../containerType/lockContainerType.ts";
 import { addStockEntry } from "../stock/addStockEntry.ts";
 import { lockPurchaseOrder } from "./lockPurchaseOrder.ts";
-import { purchaseOrderNumber } from "./purchaseOrderNumber.ts";
 import { readPurchaseOrder } from "./readPurchaseOrder.ts";
 import { readReceivableLines } from "./readReceivableLines.ts";
 import { receivedQty } from "./receivedQty.ts";
@@ -54,8 +53,7 @@ export const receivePurchaseOrder = async (ctx: TCtx, { id, readBody }: { id: st
     )
     .execute();
 
-  const { number } = await trx.selectNoFrom((eb) => purchaseOrderNumber(eb.val(order.number)).as("number")).executeTakeFirstOrThrow();
-  const reason = `Received ${number}`;
+  const reason = `Received ${order.number}`;
 
   for (const { receiptLineId, line, qty } of receivedLines) {
     if (line.consumableId !== null) {

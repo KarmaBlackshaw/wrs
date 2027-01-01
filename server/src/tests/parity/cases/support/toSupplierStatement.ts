@@ -1,4 +1,5 @@
 import { SETUP_TIME } from "./setupTime.ts";
+import { toSqlText } from "./toSqlText.ts";
 import { toSupplierId } from "./toSupplierId.ts";
 
 type TSupplierSetup = {
@@ -11,8 +12,6 @@ type TSupplierSetup = {
   isActive?: boolean;
   createdAt?: string;
 };
-
-const toSqlText = (value?: string) => (value === undefined ? "null" : `'${value.replaceAll("'", "''")}'`);
 
 export const toSupplierStatement = ({ n, name = `Supplier ${n}`, contactName, phone, email, terms, isActive = true, createdAt = SETUP_TIME }: TSupplierSetup) =>
   `insert into public.suppliers (id, created_at, updated_at, name, contact_name, phone, email, terms, active)

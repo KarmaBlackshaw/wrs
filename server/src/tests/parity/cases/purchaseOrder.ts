@@ -103,6 +103,7 @@ const ROUNDING: readonly { name: string; lines: readonly { qty: number; unitCost
     ],
   },
   { name: "a line that costs nothing", lines: [{ qty: 3, unitCost: 0 }] },
+  { name: "a half that float misses", lines: [{ qty: 1.005, unitCost: 100 }] },
 ];
 
 const GET_CASES = [

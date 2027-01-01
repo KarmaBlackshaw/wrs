@@ -2,6 +2,7 @@ import type { TPurchaseOrderStatus } from "@wrs/contract/purchaseOrder";
 import { OWNER_ID } from "../../constants/employees.ts";
 import { SETUP_TIME } from "./setupTime.ts";
 import { toPurchaseOrderId } from "./toPurchaseOrderId.ts";
+import { toSqlText } from "./toSqlText.ts";
 import { toSupplierId } from "./toSupplierId.ts";
 
 type TPurchaseOrderSetup = {
@@ -16,8 +17,6 @@ type TPurchaseOrderSetup = {
   closedAt?: string;
   createdAt?: string;
 };
-
-const toSqlText = (value?: string) => (value === undefined ? "null" : `'${value}'`);
 
 export const toPurchaseOrderStatement = ({
   n,
