@@ -79,7 +79,7 @@ curl -b /tmp/wrs.cookies -H 'content-type: application/json' -d '{}' http://loca
 - Every route except health and login needs the session cookie and answers 401 without it.
 - A function that is not ported yet answers 501.
 - A session ends at logout, after 30 days without use, when the employee's password is changed, or when the employee is made inactive.
-- 10 wrong passwords for one name from one device, or 30 from one device for any name, block more logins from that device for 15 minutes (429). One IPv6 /64 network counts as one device.
+- 10 wrong passwords from one device for one name block that name from that device for 15 minutes (429). 30 wrong passwords from one device, for any names, block that device for 15 minutes. One IPv6 /64 network counts as one device.
 - One device can have 3 logins running at the same time. A fourth answers 429 at once.
 - Passwords are checked one at a time. When too many logins wait, a login answers 503. Try again.
 - A logout clears the cookie when it answers 204 or 401. After another failure the cookie stays, so send the logout again.

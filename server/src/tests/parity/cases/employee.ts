@@ -579,6 +579,14 @@ export const employeeCases: TCasesByFunction = {
           toAbsenceStatement({ id: ABSENCE_OTHER_ID, employeeId: CASHIER_ID, from: "2026-05-01", to: "2026-05-05" }),
         ],
       }),
+      toGetCase("absences that only touch the first and last day of the year count one day each", WASHER_ID, {
+        now: "2026-06-15T04:00:00.000Z",
+        setup: [
+          ...CLEAR_WASHER_DETAIL,
+          toAbsenceStatement({ id: ABSENCE_LOW_ID, from: "2025-12-28", to: "2026-01-01" }),
+          toAbsenceStatement({ id: ABSENCE_HIGH_ID, from: "2026-12-31", to: "2027-01-03" }),
+        ],
+      }),
       toGetCase("30 December reads setting at now", WASHER_ID, {
         now: "2026-12-30T08:00:00.000Z",
         setup: [
