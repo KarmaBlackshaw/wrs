@@ -37,4 +37,11 @@ export const ignoredKeys: readonly TIgnoredKey[] = [
       "the old SQL never reads it on an update: app.customer_input takes it only for a new customer (supabase/migrations/20261210085758_customers_write.sql:53-64), and supabase/tests/database/customers_write.test.sql:702 sends it and only the address changes",
     closureHash: "4411109c6be45cc39f4b8db78bc8ceae2b5bb3a6838a1b0a78ad800add838f76",
   },
+  {
+    fn: "update_expense",
+    path: "body.foo",
+    reason:
+      "the old SQL never reads it: app.expense_input reads only the keys it names (supabase/migrations/20261210151106_expenses.sql:48-114), and supabase/tests/database/expenses.test.sql:428 sends it and succeeds",
+    closureHash: "181aaa6af73f8976375401bc86139110bd38a02a669745b9cbad9eb1f1d215bf",
+  },
 ];

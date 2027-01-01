@@ -7,7 +7,9 @@ import { containerTypeCases } from "./containerType.ts";
 import { customerCases } from "./customer.ts";
 import { customerAssignmentCases } from "./customerAssignment.ts";
 import { customerChangeCases } from "./customerChange.ts";
+import { drawerCases } from "./drawer.ts";
 import { employeeCases } from "./employee.ts";
+import { expenseCases } from "./expense.ts";
 import { fileCases } from "./file.ts";
 import { identityCases } from "./identity.ts";
 import { labTestCases } from "./labTest.ts";
@@ -38,7 +40,9 @@ export const casesByFunction: TCasesByFunction = {
   ...customerCases,
   ...customerAssignmentCases,
   ...customerChangeCases,
+  ...drawerCases,
   ...employeeCases,
+  ...expenseCases,
   ...fileCases,
   ...identityCases,
   ...labTestCases,
