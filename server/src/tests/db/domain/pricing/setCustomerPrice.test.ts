@@ -1,4 +1,5 @@
 import { expect, onTestFinished, test } from "vitest";
+import { holdCustomer } from "../../support/holdCustomer.ts";
 import { holdTransaction } from "../../support/holdTransaction.ts";
 import { insertCustomer } from "../../support/insertCustomer.ts";
 import { insertProduct } from "../../support/insertProduct.ts";
@@ -30,4 +31,25 @@ test("answers the name the product got while the price waited for it", async () 
 
   expect(isWaiting).toBe(true);
   expect(response.json()).toMatchObject({ productName: "Crushed ice" });
+});
+
+test("waits for the customer before it locks the product", async () => {
+  const { app, db, close } = await openSeededApp();
+  onTestFinished(close);
+  await insertProduct({ db, id: PRODUCT_ID, name: "Ice" });
+  await insertCustomer({ db, id: CUSTOMER_ID });
+  const cookies = await logInCookies({ app, username: "owner" });
+  const held = await holdCustomer({ db, id: CUSTOMER_ID });
+
+  const call = startTracked(() =>
+    postRpc({ app, cookies, fn: "set_customer_price", payload: { customer_id: CUSTOMER_ID, body: { productId: PRODUCT_ID, amount: 2000 } } })
+  );
+  const isWaiting = await waitForLockWait({ db, isSettled: call.isSettled });
+  const freeProducts = await db.selectFrom("products").select("id").where("id", "=", PRODUCT_ID).forUpdate().skipLocked().execute();
+  await held.commit().execute();
+  const response = await call.result;
+
+  expect(isWaiting).toBe(true);
+  expect(freeProducts).toEqual([{ id: PRODUCT_ID }]);
+  expect(response.statusCode).toBe(200);
 });

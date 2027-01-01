@@ -151,6 +151,24 @@ describe("priceFor inside a larger select", () => {
   });
 });
 
+describe("priceFor for a pending customer", () => {
+  test("uses the tier of the audience", async () => {
+    const held = await openLines();
+    await insertCustomer({ db: held, id: OTHER_CUSTOMER_ID, customerType: "wholesale", status: "pending" });
+
+    await held
+      .insertInto("price_tiers")
+      .values({ product_id: PRODUCT_ID, customer_type: "wholesale", min_qty: 1, amount: 2500, effective_from: EARLIER })
+      .execute();
+
+    const answered = await held
+      .selectNoFrom(priceFor({ productId: sql.val(PRODUCT_ID), customerId: OTHER_CUSTOMER_ID, qty: sql.val(1), at: new Date(AT) }).as("price"))
+      .executeTakeFirstOrThrow();
+
+    expect(answered.price).toBe(2500);
+  });
+});
+
 describe("priceFor after the audience of a customer changes", () => {
   test("moves the tier price and keeps the own price", async () => {
     const held = await openLines();

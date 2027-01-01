@@ -272,6 +272,12 @@ const PRICING_CASES = [
     toSpecialStatement({ product: 11, from: FUTURE }),
     toSpecialStatement({ product: 11 }),
   ]),
+  toPricingCase("two products with one name come back by time before id", [
+    toProductStatement({ n: 10, name: "Same" }),
+    toProductStatement({ n: 11, name: "Same" }),
+    toSpecialStatement({ product: 10, from: LATER_PAST }),
+    toSpecialStatement({ product: 11 }),
+  ]),
   toPricingCase("a version from exactly now is current", [toSpecialStatement({}), toSpecialStatement({ amount: 2000, from: NOW })]),
   toPricingCase("a version one millisecond later is listed beside the current one", [
     toSpecialStatement({}),
