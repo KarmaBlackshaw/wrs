@@ -2,11 +2,9 @@ import { rpcContract } from "@wrs/contract/rpc/index";
 import { OWNER_ID } from "../constants/employees.ts";
 import type { TCasesByFunction, TJson, TJsonObject, TRaceCall } from "../types.ts";
 import { AS_OWNER } from "./support/asOwner.ts";
+import { toSettingStatement } from "./support/toSettingStatement.ts";
 
 const JUNE_MIDDAY = "2026-06-15T04:00:00.000Z";
-
-const toSettingStatement = ({ key, value, effectiveFrom }: { key: string; value: TJson; effectiveFrom: string }) =>
-  `insert into public.settings (key, value, effective_from) values ('${key}', '${JSON.stringify(value)}'::jsonb, '${effectiveFrom}'::timestamptz)`;
 
 const toWriteCase = (name: string, body: TJson, options?: { now?: string; setup?: readonly string[] }) => ({
   name,
