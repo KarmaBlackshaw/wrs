@@ -159,15 +159,17 @@ The list has two `push_ops` calls (`own_trigger`, not yet covered) and one `crea
 
 ## Time
 
-A full run on 1 January 2027, with 47 of 163 functions ported, took 405.4 seconds with 11,751 cases (8,188 on both sides and 3,563 on the old side only) on a busy 12-core computer.
+A full run on 1 January 2027, with 54 of 163 functions ported, took 149.2 seconds with 12,220 cases (8,774 on both sides and 3,446 on the old side only) on a 12-core computer (load average about 8 to 13).
 
-An earlier full run that day, with 41 of 163 functions ported, took 225.1 seconds with 10,605 cases (6,911 on both sides and 3,694 on the old side only) on a busy 12-core computer (load average about 30 to 40). A run of the catalog branch before the file functions were merged took 83.9 seconds at a load average of about 8 and 588.0 seconds at about 100.
+An earlier full run that day, with 47 of 163 functions ported, took 405.4 seconds with 11,751 cases (8,188 on both sides and 3,563 on the old side only) on a busy 12-core computer.
+
+Another full run that day, with 41 of 163 functions ported, took 225.1 seconds with 10,605 cases (6,911 on both sides and 3,694 on the old side only) on a busy 12-core computer (load average about 30 to 40). A run of the catalog branch before the file functions were merged took 83.9 seconds at a load average of about 8 and 588.0 seconds at about 100.
 
 Another full run that day, with 33 of 163 functions ported, took 269.8 seconds with 10,048 cases (6,224 on both sides and 3,824 on the old side only) on a 12-core computer that was busy with other work. The four file and attachment functions have most of the new cases, because every permission case runs for each of the 13 record types.
 
 Another full run that day, with 29 of 163 functions ported, took 427.1 seconds with 6,580 cases (2,504 on both sides and 4,076 on the old side only) on a busy 12-core computer (load average about 40 to 60, with a build and a lint run beside it). Another full run an hour earlier took 258.9 seconds. A run the same day with 19 ported took 100.5 seconds. Earlier, two full runs on 1 January 2027 with 12 of 163 functions ported took 139 and 125 seconds on the same 12-core computer while busy (load average above 20), with 5,545 cases each (1,189 on both sides and 4,356 on the old side only). Before any function was ported, on a quieter computer, a full run took about 41 seconds for 4,629 cases.
 
-The first ten ported functions have 1,130 cases, 113 each on average. Half of them are permission and access cases, and most of those come from written cases. `list_employee_options` alone has 323, because it checks five permissions. If the other 116 functions get between 40 and 110 cases each, a full run has about 12,800 to 20,900 cases. Functions that run once for each record type need far more. Expect between 5 and 10 minutes. This is a rough estimate from runs on a busy computer.
+The first ten ported functions have 1,130 cases, 113 each on average. Half of them are permission and access cases, and most of those come from written cases. `list_employee_options` alone has 323, because it checks five permissions. If the other 109 functions get between 40 and 110 cases each, a full run has about 13,100 to 20,800 cases. Functions that run once for each record type need far more. Expect between 5 and 10 minutes. This is a rough estimate from runs on a busy computer.
 
 ## What the server already does
 
@@ -197,6 +199,7 @@ The first ten ported functions have 1,130 cases, 113 each on average. Half of th
 - The `Transaction` a handler gets has no `savepoint()` method. `push_ops` needs savepoints, so it must run them as SQL.
 - The database accepts any container code, and a recorded call in `sync.test.sql` has one that is neither `round` nor `slim`. A response with a product or a container type uses `storedProductSchema` or `storedContainerTypeSchema`. The arguments stay limited to the two codes.
 - The price of a product at a moment is `priceAt` in `server/src/domain/product/`. It can be used inside a larger select. A time in a JSON list goes through `isoText` in `server/src/lib/dates/`.
+- The price for a customer and a quantity is `priceFor` in `server/src/domain/pricing/`. It can be used inside a larger select; give `productId` with its table name, and do not use `special`, `buyer`, `tier`, `applied`, `base` or `current` as the alias of that table. It answers null when there is no price. The phone uses `contract/src/rules/priceFor.ts`, and `server/src/tests/db/domain/pricing/priceFor.test.ts` keeps the two equal: add an example there when either changes.
 - Some old functions check their input one field at a time and look rows up in between, so a bad later field must not hide a missing row. Their server entry takes `body` as `z.unknown()` and reads each part with `toBodyReader` in `server/src/lib/validation/`, as `create_receipt` does. A field that is added to the contract later must also be added to one of those parts.
 - `deleteUnusedFile` in `server/src/domain/file/` deletes a `files` row unless another row uses it, and the transaction can go on after a refusal. It uses a savepoint.
 - `get_loan_schedule` needs a written case that reaches its permission check: the owner reads a loan of another employee.
