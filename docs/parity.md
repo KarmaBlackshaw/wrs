@@ -167,7 +167,9 @@ Three entries are on the list now: `create_consumable` for `body.extra`, `update
 
 ## Time
 
-A full run on 1 January 2027, with 66 of 163 functions ported, took 613.8 seconds with 14,402 cases (11,347 on both sides and 3,055 on the old side only) on a busy 12-core computer (load average about 45 to 80).
+A full run on 1 January 2027, with 74 of 163 functions ported, took 560.3 seconds with 15,594 cases (12,786 on both sides and 2,808 on the old side only) on a busy 12-core computer (load average about 30).
+
+Another full run that day, with 66 of 163 functions ported, took 613.8 seconds with 14,402 cases (11,347 on both sides and 3,055 on the old side only) on a busy 12-core computer (load average about 45 to 80).
 
 Another full run that day, with 61 of 163 functions ported, took 395.3 seconds with 13,423 cases (10,192 on both sides and 3,231 on the old side only) on a busy 12-core computer (load average about 30 to 40).
 
@@ -220,6 +222,9 @@ The first ten ported functions have 1,130 cases, 113 each on average. Half of th
 - The price of a product at a moment is `priceAt` in `server/src/domain/product/`. It can be used inside a larger select. A time in a JSON list goes through `isoText` in `server/src/lib/dates/`.
 - The price for a customer and a quantity is `priceFor` in `server/src/domain/pricing/`. It can be used inside a larger select; give `productId` with its table name, and do not use `special`, `buyer`, `tier`, `applied`, `base` or `current` as the alias of that table. It answers null when there is no price. The phone uses `contract/src/rules/priceFor.ts`, and `server/src/tests/db/domain/pricing/priceFor.test.ts` keeps the two equal: add an example there when either changes.
 - Some old functions check their input one field at a time and look rows up in between, so a bad later field must not hide a missing row. Their server entry takes `body` as `z.unknown()` and reads each part with `toBodyReader` in `server/src/lib/validation/`, as `create_receipt` does. A field that is added to the contract later must also be added to one of those parts.
+- The maintenance items at a moment are `selectMaintenance(trx, asOf)` in `server/src/domain/maintenance/`, which is the old `app.maintenance_as_of`. A report passes its own moment.
+- The newest meter reading is `latestMeterLiters(asOf?)` in `server/src/domain/meterReading/`, the old `app.latest_meter_reading`. Use it inside a select. Without a moment it also reads rows dated after `ctx.now`, as the check for a new reading must.
+- `settingAt(key, at)` in `server/src/domain/setting/` is the value of a setting inside a larger select, and gives no row when the setting is missing. `at` can be the column of each row. `readSettingAt` takes one fixed moment and answers 422 `setting.not_set`.
 - `deleteUnusedFile` in `server/src/domain/file/` deletes a `files` row unless another row uses it, and the transaction can go on after a refusal. It uses a savepoint.
 - `get_loan_schedule` needs a written case that reaches its permission check: the owner reads a loan of another employee.
 

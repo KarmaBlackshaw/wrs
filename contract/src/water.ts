@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { dateRangeQuerySchema, idSchema, isoDateSchema, isoDateTimeSchema, pageQuerySchema } from "./common.ts";
+import { dateRangeQuerySchema, idSchema, isoDateSchema, isoDateTimeSchema, pageQuerySchema, trimmedTextSchema } from "./common.ts";
 import { dueStatusSchema } from "./customer.ts";
 
 export const waterReadingSchema = z.object({
@@ -15,7 +15,7 @@ export const waterReadingSchema = z.object({
 });
 
 export const waterReadingBodySchema = z.object({
-  tds: z.number().min(0),
+  tds: z.number().min(0).max(999_999.99),
   ph: z.number().min(0).max(14).optional(),
 });
 
@@ -36,9 +36,9 @@ export const labTestSchema = z.object({
 });
 
 export const labTestBodySchema = z.object({
-  type: z.string().trim().min(1).max(255),
+  type: trimmedTextSchema({ min: 1, max: 255 }),
   date: isoDateSchema,
-  result: z.string().trim().min(1).max(255),
+  result: trimmedTextSchema({ min: 1, max: 255 }),
   fileId: idSchema,
   nextDue: isoDateSchema,
 });
