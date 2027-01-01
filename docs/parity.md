@@ -57,6 +57,7 @@ About `setup` and written calls:
 - `setup` runs with triggers and foreign keys off. A delete does not remove child rows, and an update does not move `updated_at`.
 - A call to a function with a permission rule needs a `workspace`, or it answers 403 `auth.role_not_held`.
 - A written call that succeeds cannot send a key that the `args` schema does not name, even when the old function ignores the key. The function then counts as not ported, with `args does not declare`. Leave such a case out.
+- A setup that needs an upload uses `toUploadStatement` (`server/src/tests/parity/cases/support/toUploadStatement.ts`). It writes `storage.objects` on the old side only, and the tool rebuilds `public.file_objects` on the Node side from it. Give it a fixed id.
 
 From one successful call, the base case, the tool makes more cases. The base case is the recorded call whose response holds the most values. If two are equal, it is the first one recorded. If no recorded call succeeds, it is your first written case. The tool makes these:
 

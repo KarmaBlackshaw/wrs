@@ -25,13 +25,16 @@ npm run dev     # http://localhost:5173
 
 `link` writes `supabase/.temp/` and `setup` writes `ui/.env.local`; both are gitignored. The project ref, keys and URLs are never committed. Without a logged-in CLI, copy the project URL and the publishable key from Dashboard → Project Settings → API Keys into `ui/.env.local` (keys in `ui/.env.example`).
 
-The server needs a Postgres database. It does not start without `DATABASE_URL`.
+The server needs a Postgres database and a folder for files. It does not start without `DATABASE_URL` and `FILES_DIR`.
 
 ```sh
 npm run db:seeded                    # or db:empty; prints the database URL
-cp server/.env.example server/.env   # set DATABASE_URL to the printed URL
+mkdir -p ~/wrs-files                 # or any other empty folder
+cp server/.env.example server/.env   # set DATABASE_URL to the printed URL and FILES_DIR to the folder's full path
 npm run dev:server                   # http://localhost:3000/api/health
 ```
+
+`FILES_DIR` is the full path of a folder that already exists, such as `/Users/you/wrs-files` or `C:\wrs\files`. The server never creates it. If it is missing, not a folder, or not writable, the server prints the problem and stops.
 
 `/api/health` answers 503 when the server cannot reach the database. To change the address or port, set `HOST` or `PORT` in `server/.env`. `HOST` takes an IP address, not a name; a blank value uses the default (`127.0.0.1`, `3000`).
 
@@ -46,7 +49,7 @@ npm run dev          # in another, after the line below
 Add `VITE_BACKEND=node` to `ui/.env.local` before `npm run dev`. The app then sends `/api/` requests through the dev server to `http://127.0.0.1:3000`. If the server uses another address or port, set `API_URL` in the same file. A blank `VITE_BACKEND` means Supabase, and any value other than `supabase` or `node` stops Vite. Restart `npm run dev` after you change either value.
 
 - A screen whose function is not ported yet says "This is not available yet."
-- Files and receipt scanning do not work yet.
+- Receipt scanning does not work yet. Files work: the server stores uploads in `FILES_DIR`.
 - The session cookie ignores ports. Worktrees that you open on the same host name share one login.
 
 To check the app against the running server:
@@ -119,6 +122,7 @@ Log in in Chrome, wait until the screen has loaded, turn the network off in DevT
 | `npm test` | tests of every workspace that has them, including the server's database tests; fails without Docker |
 | `npm run test:unit -w server` | server unit tests only; no Docker needed |
 | `npm run parity [-- <function>...]` | compare the ported Node functions with the old SQL; needs Docker ([docs/parity.md](docs/parity.md)) |
+| `npm run files:check [-- --remove]` | compare `FILES_DIR` with the database and list what does not match; `--remove` deletes old files that have no row |
 | `npm run db:empty` | rebuild the local database with the schema and no business data, then print its URL |
 | `npm run db:seeded [-- --now <ISO time>]` | rebuild the local database with the seed data, then print its URL |
 | `npm run db:codegen -w server` | regenerate `server/src/db/types.gen.ts`; run it after adding a migration |
@@ -128,6 +132,29 @@ Log in in Chrome, wait until the screen has loaded, turn the network off in DevT
 | `npm run db:verify -- [--apply <files>] [--seed <files>] [--test <files>] [--name <label>]` | run migrations, seeds and pgTAP tests in one transaction that always rolls back (`npm run db:verify -- --help`) |
 | `npm run db:smoke` | smoke-test the linked project against the hosted Supabase API |
 | `npm run db:test` | run every pgTAP file in `supabase/tests/database` through `db:verify` |
+
+### Check the files folder
+
+Run `npm run files:check` with the server running or stopped. It reads `FILES_DIR` and `DATABASE_URL` from `server/.env` and never touches the `tmp` folder. The server removes unfinished uploads in `tmp` that are older than 24 hours when it starts. It lists:
+
+- files without a database row. Files that changed in the last 24 hours are listed apart and left alone, because every file removed with DELETE leaves one
+- database rows without a file
+- file records without an upload row. Opening one answers 404, and `--remove` keeps its file
+- rows whose file has another size
+- names in the folder it does not know
+- how many uploads have no file record yet. A phone may still send that call, so these are never removed
+
+`npm run files:check -- --remove` deletes only files without a row that have not changed for 24 hours. It takes the same per-file lock as an upload, so a file that is being stored is never removed. It removes nothing when the database lists no uploads but the folder holds files, which usually means a wrong or empty database.
+
+Exit code `0` means nothing was found, or only recent files, unknown names and unattached uploads. Exit code `1` means a row without a file, a file record without an upload row, a refused removal, a wrong size, an old file without a row that is still there, or a file it could not check or remove.
+
+After you restore a backup, run it without `--remove` first. A restore can bring back an older database next to newer files, and those files would look old and unregistered.
+
+The four seeded PDFs have rows and no file. Opening one answers 404, and `files:check` lists 4 rows without a file. Upload a file to try the screens.
+
+### Files on Windows
+
+Files are only tested on macOS so far. `FILES_DIR` must start with a drive letter, such as `C:\wrs\files`. The server does not check this: it also accepts `\wrs\files`, which then depends on the current drive. Antivirus software that holds a file can make an upload fail with `EPERM` or `EBUSY`. The server then answers 500 and rolls the row back. An online upload shows an error and must be repeated; a queued one is retried at the next sync. The server never renames over a file that has a row.
 
 ## Local database
 
@@ -174,7 +201,7 @@ npm run e2e:node                                               # every file
 - Fixtures are shared. The mock changes the address, the login and the error body. Never add a fixture for Node only.
 - Port already used: another worktree is running. Set another `E2E_PORT`.
 - A skipped test names the pull request that enables it. A file that only tests the Node transport is skipped in Supabase mode.
-- In a spec, take paths from `support/backend.ts` (`rpcPath`, `authPath`, `filePathOrSkip`, `scanPathOrSkip`). Call `filePathOrSkip` and `scanPathOrSkip` before the first `qaGuard.expect`, and never inside a route or request callback.
+- In a spec, take paths from `support/backend.ts` (`rpcPath`, `authPath`, `filePath`, `scanPathOrSkip`). Call `scanPathOrSkip` before the first `qaGuard.expect`, and never inside a route or request callback.
 
 To run groups in parallel, start one Vite server and give it the values the tests use:
 
@@ -211,7 +238,7 @@ test.describe("Cashier drawer", () => {
 - Options: `user` (`owner`, `cashier`, `rider1`, `rider2`, `washer`, `helper`, `multi`; default `owner`), `workspace` (the active workspace, for a user with several), `isSignedIn: false` for the login screen.
 - `supa.rpc(fn, response)` mocks `POST /rest/v1/rpc/<fn>` (`/api/rpc/<fn>` in Node mode). `response` is a fixture name, `{ fixture, transform, when }` (an edited copy, or only for calls whose arguments match `when`), or `{ status, body }` for a body the app ignores. The last matching mock wins. `supa.auth("token" | "logout" | "user", response)` does the same for the auth calls. In Node mode `token` is the login, and `user` does nothing because the Node server has no such call.
 - `transform(body, args)` also gets the arguments the app sent, for a response that must echo them (the rider sync results echo each `opId`).
-- `supa.file(objectId, { contentType, body })` serves a Storage download (`/storage/v1/object/files/<id>`). In Node mode it skips the test until the server has file routes.
+- `supa.file(objectId, { contentType, body })` serves a file download: `/storage/v1/object/files/<id>` in Supabase mode and `/api/files/<id>` in Node mode.
 - `supa.calls(fn)` returns the arguments the app sent, for asserting a write. The generated types give arguments as `Json`; name the contract shape instead with `supa.calls<"create_walk_in_sale", { body: TWalkInSaleBody }>("create_walk_in_sale")`, or annotate the `when` / `transform` parameter (`when: ({ query }: { query: TSaleListQuery }) => ...`). `supa.fixture(fn, name)` returns a fixture body.
 - Empty, error and boundary states are edits of a captured fixture (`transform`), or a captured error from a `writes.ts`, never a hand-written payload.
 - Select elements by `data-qa` (`page.getByTestId(...)`). Add the attribute where the spec needs it, kebab-case `<component>-<part>`; an element rendered by a shared component gets it once, in that component.

@@ -8,7 +8,7 @@ const readLeftOutUploads = async (oracle: Kysely<TDatabase>) => {
     select name from storage.objects where bucket_id = 'files' and ${sql.raw(IS_STORABLE_UPLOAD)} is not true order by name collate "C"
   `.execute(oracle);
 
-  return rows.map(({ name }) => `public.file_objects leaves out upload ${name}: it has no type or no whole number as size.`);
+  return rows.map(({ name }) => `public.file_objects leaves out upload ${name}: it has no whole number as size.`);
 };
 
 export const refreshMappedTables = async ({ oracle, node }: { oracle: Kysely<TDatabase>; node: Kysely<TDatabase> }): Promise<string[]> => {

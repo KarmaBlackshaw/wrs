@@ -28,6 +28,8 @@ const backendExports = {
     "unwrapFunction",
     "postJson",
     "readAnswer",
+    "sendRequest",
+    "readBlob",
     "toSupabaseError",
   ],
 };

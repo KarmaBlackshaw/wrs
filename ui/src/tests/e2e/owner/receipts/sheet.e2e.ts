@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { filePathOrSkip } from "../../support/backend.ts";
+import { fileNotFoundAnswer, filePath } from "../../support/backend.ts";
 import { expect, test, type TSupabaseMock } from "../../support/test.ts";
 import { runRowAction } from "../../support/rowActions.ts";
 import {
@@ -482,17 +482,11 @@ test.describe("Owner receipt sheet: edit", () => {
   });
 
   test("a photo that can't be fetched leaves the sheet editable without a preview", async ({ page, qaGuard }) => {
-    const photoPath = filePathOrSkip(SHELL.fileId);
+    const photoPath = filePath(SHELL.fileId);
 
     qaGuard.expect({ kind: "http", status: 404, url: new RegExp(photoPath) });
 
-    await page.route(new RegExp(photoPath), (route) =>
-      route.fulfill({
-        status: 404,
-        contentType: "application/json",
-        body: JSON.stringify({ statusCode: "404", error: "not_found", message: "Object not found" }),
-      })
-    );
+    await page.route(new RegExp(photoPath), (route) => route.fulfill(fileNotFoundAnswer()));
 
     await page.goto(ROUTE);
     await expect(page.getByTestId(row(SHELL.id))).toBeVisible();

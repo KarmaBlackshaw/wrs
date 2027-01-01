@@ -1,6 +1,6 @@
 import { pushFixture, pushedBatches } from "../rider/support.ts";
 import { mockReceiptScan, mockReceiptStorage, TINY_PNG, withReceipts } from "../owner/receipts/support.ts";
-import { filePathOrSkip, rpcPath } from "../support/backend.ts";
+import { filePath, rpcPath } from "../support/backend.ts";
 import { expect, test } from "../support/test.ts";
 import { QUEUED_TOAST, seedOfflineFunctions } from "./support.ts";
 
@@ -16,7 +16,7 @@ test.describe("Offline files", () => {
     await seedOfflineFunctions(page, supa);
     const storage = await mockReceiptStorage(page);
 
-    const filesPath = filePathOrSkip();
+    const filesPath = filePath();
 
     await page.route(
       (url) => url.pathname.startsWith(filesPath),

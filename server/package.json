@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "parity": "TZ=UTC node src/tests/parity/run.ts",
+    "files:check": "node --env-file-if-exists=.env src/checkFiles.ts",
     "db:codegen": "node src/db/local/codegen.ts"
   },
   "lint-staged": {

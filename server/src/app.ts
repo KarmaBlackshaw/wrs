@@ -7,7 +7,9 @@ import { clientErrorResponse } from "./lib/errors/clientErrorResponse.ts";
 import { handleClientError } from "./lib/errors/handleClientError.ts";
 import { handleError } from "./lib/errors/handleError.ts";
 import { toLoggedError } from "./lib/errors/toLoggedError.ts";
+import { createRequestTimer } from "./lib/http/createRequestTimer.ts";
 import { authRoutes } from "./routes/auth.ts";
+import { fileRoutes } from "./routes/files.ts";
 import { healthRoutes } from "./routes/health.ts";
 import { rpcRoutes } from "./routes/rpc.ts";
 import { rpcRegistry } from "./rpc/index.ts";
@@ -16,17 +18,20 @@ export const DRAIN_MS = 8_000;
 
 const REQUEST_TIMEOUT_MS = 120_000;
 
-export const buildApp = ({ pool, logger }: { pool: Pool } & Pick<FastifyServerOptions, "logger">) => {
+export const buildApp = ({ pool, filesDir, logger }: { pool: Pool; filesDir: string } & Pick<FastifyServerOptions, "logger">) => {
   const loggerOptions = logger === true ? {} : logger;
 
   const app = Fastify({
     logger: loggerOptions ? { ...loggerOptions, serializers: { ...loggerOptions.serializers, err: toLoggedError } } : false,
     trustProxy: "loopback",
-    requestTimeout: REQUEST_TIMEOUT_MS,
+    requestTimeout: 0,
+    http: { headersTimeout: 60_000 },
     return503OnClosing: false,
     clientErrorHandler: handleClientError,
     frameworkErrors: handleError,
   });
+
+  const requestTimer = createRequestTimer({ server: app.server, timeoutMs: REQUEST_TIMEOUT_MS });
 
   app.removeContentTypeParser("text/plain");
 
@@ -58,6 +63,7 @@ export const buildApp = ({ pool, logger }: { pool: Pool } & Pick<FastifyServerOp
   app.register(healthRoutes, { prefix: "/api", db });
   app.register(authRoutes, { prefix: "/api/auth", db, limiter: createLoginLimiter() });
   app.register(rpcRoutes, { prefix: "/api/rpc", db, registry: rpcRegistry });
+  app.register(fileRoutes, { prefix: "/api/files", db, filesDir, requestTimer });
 
   return app;
 };
