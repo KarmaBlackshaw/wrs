@@ -5,6 +5,7 @@ import type { TDatabase } from "../db/createDb.ts";
 import { runInTransaction } from "../db/runInTransaction.ts";
 import { DomainError } from "../lib/errors/domainError.ts";
 import { notFound } from "../lib/errors/notFound.ts";
+import { readWorkspace } from "../lib/http/readWorkspace.ts";
 import type { TRpcRegistry } from "../rpc/index.ts";
 import { requireSession } from "./requireSession.ts";
 
@@ -23,8 +24,7 @@ export const rpcRoutes: FastifyPluginAsync<{ db: Kysely<TDatabase>; registry: TR
       throw new DomainError({ statusCode: 501, code: "rpc.not_ported", message: "This is not available yet." });
     }
 
-    const header = request.headers["x-workspace"];
-    const workspace = typeof header === "string" ? header : undefined;
+    const workspace = readWorkspace(request);
 
     const result = await runInTransaction({
       db,

@@ -43,13 +43,18 @@ export async function sendRequest({ path, method, headers, body, signal }: TSend
   return response;
 }
 
-export async function postJson({ path, body, workspace, signal }: TPostJson) {
+export function toJsonHeaders(workspace?: TWorkspace) {
   const headers = new Headers({ "content-type": "application/json" });
 
   if (workspace != null) {
     headers.set("x-workspace", workspace);
   }
 
+  return headers;
+}
+
+export async function postJson({ path, body, workspace, signal }: TPostJson) {
+  const headers = toJsonHeaders(workspace);
   const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
   const response = await sendRequest({ path, method: "POST", headers, body, signal: signal != null ? AbortSignal.any([signal, timeout]) : timeout });
 

@@ -3,6 +3,7 @@ import Fastify, { type FastifyServerOptions } from "fastify";
 import type { Pool } from "pg";
 import { createDb } from "./db/createDb.ts";
 import { createLoginLimiter } from "./domain/auth/createLoginLimiter.ts";
+import type { TReceiptReader } from "./domain/receipt/createReceiptReader.ts";
 import { clientErrorResponse } from "./lib/errors/clientErrorResponse.ts";
 import { handleClientError } from "./lib/errors/handleClientError.ts";
 import { handleError } from "./lib/errors/handleError.ts";
@@ -11,6 +12,7 @@ import { createRequestTimer } from "./lib/http/createRequestTimer.ts";
 import { authRoutes } from "./routes/auth.ts";
 import { fileRoutes } from "./routes/files.ts";
 import { healthRoutes } from "./routes/health.ts";
+import { receiptRoutes } from "./routes/receipts.ts";
 import { rpcRoutes } from "./routes/rpc.ts";
 import { rpcRegistry } from "./rpc/index.ts";
 
@@ -18,7 +20,9 @@ export const DRAIN_MS = 8_000;
 
 const REQUEST_TIMEOUT_MS = 120_000;
 
-export const buildApp = ({ pool, filesDir, logger }: { pool: Pool; filesDir: string } & Pick<FastifyServerOptions, "logger">) => {
+type TBuildAppOptions = { pool: Pool; filesDir: string; readReceipt?: TReceiptReader } & Pick<FastifyServerOptions, "logger">;
+
+export const buildApp = ({ pool, filesDir, logger, readReceipt }: TBuildAppOptions) => {
   const loggerOptions = logger === true ? {} : logger;
 
   const app = Fastify({
@@ -64,6 +68,7 @@ export const buildApp = ({ pool, filesDir, logger }: { pool: Pool; filesDir: str
   app.register(authRoutes, { prefix: "/api/auth", db, limiter: createLoginLimiter() });
   app.register(rpcRoutes, { prefix: "/api/rpc", db, registry: rpcRegistry });
   app.register(fileRoutes, { prefix: "/api/files", db, filesDir, requestTimer });
+  app.register(receiptRoutes, { prefix: "/api/receipts", db, filesDir, readReceipt });
 
   return app;
 };

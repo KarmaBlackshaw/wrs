@@ -1,9 +1,10 @@
+import type { TReceiptScan } from "@wrs/contract/receipt";
 import { FILE_MIMES } from "@wrs/contract/rules/fileMimes";
 import { MAX_FILE_BYTES } from "@wrs/contract/rules/fileLimits";
 
-import { ApiError } from "@/lib/api/apiError";
+import { ApiError, isRecord, networkError } from "@/lib/api/apiError";
 import type { TBackend } from "@/lib/api/backend";
-import { postJson, readAnswer, readBlob, sendRequest } from "@/lib/api/node/http";
+import { postJson, readAnswer, readBlob, sendRequest, toJsonHeaders } from "@/lib/api/node/http";
 import { sendRpc } from "@/lib/offlineRpc";
 
 const SESSION_CHANNEL = "wrs-session";
@@ -17,8 +18,16 @@ function isUnauthorized(error: unknown) {
   return error instanceof ApiError && error.status === 401 && error.code === "unauthorized";
 }
 
-async function rejectNotPorted(): Promise<never> {
-  throw new ApiError({ status: 501, code: "rpc.not_ported", message: "This is not available yet." });
+function isReceiptScan(value: unknown): value is TReceiptScan {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const { merchant, date, total, tax } = value;
+  const areTexts = [merchant, date].every((field) => field === null || typeof field === "string");
+  const areAmounts = [total, tax].every((field) => field === null || typeof field === "number");
+
+  return areTexts && areAmounts;
 }
 
 async function signOutOnExpiry<T>(request: () => Promise<T>): Promise<T> {
@@ -100,5 +109,18 @@ export const nodeBackend: TBackend = {
 
     return data;
   },
-  scanReceipt: rejectNotPorted,
+
+  scanReceipt: async (fileId) => {
+    const auth = useAuthStore();
+    const headers = toJsonHeaders(auth.activeWorkspace);
+    const body = JSON.stringify({ fileId });
+    const send = () => sendRequest({ path: "/api/receipts/scan", method: "POST", headers, body });
+    const data = await signOutOnExpiry(() => readAnswer(send));
+
+    if (!isReceiptScan(data)) {
+      throw networkError();
+    }
+
+    return data;
+  },
 };

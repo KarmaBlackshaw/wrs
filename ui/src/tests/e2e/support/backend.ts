@@ -1,4 +1,3 @@
-import { test } from "@playwright/test";
 import { AuthApiError } from "@supabase/supabase-js";
 
 import { isRecord } from "../../../lib/api/apiError.ts";
@@ -48,10 +47,8 @@ export function fileNotFoundAnswer(): TRouteAnswer {
   return { status: 404, contentType: "application/json", body: JSON.stringify({ statusCode: "404", error: "not_found", message: "Object not found" }) };
 }
 
-export function scanPathOrSkip() {
-  test.skip(IS_NODE, "The Node server has no receipt scan until PR 12");
-
-  return "/functions/v1/scan-receipt";
+export function scanPath() {
+  return IS_NODE ? "/api/receipts/scan" : "/functions/v1/scan-receipt";
 }
 
 function toAuthError({ status, body }: { status: number; body: Record<string, unknown> }) {

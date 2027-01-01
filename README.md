@@ -49,7 +49,8 @@ npm run dev          # in another, after the line below
 Add `VITE_BACKEND=node` to `ui/.env.local` before `npm run dev`. The app then sends `/api/` requests through the dev server to `http://127.0.0.1:3000`. If the server uses another address or port, set `API_URL` in the same file. A blank `VITE_BACKEND` means Supabase, and any value other than `supabase` or `node` stops Vite. Restart `npm run dev` after you change either value.
 
 - A screen whose function is not ported yet says "This is not available yet."
-- Receipt scanning does not work yet. Files work: the server stores uploads in `FILES_DIR`.
+- Files work: the server stores uploads in `FILES_DIR`.
+- Receipt scanning is off until `GEMINI_API_KEY` is set in `server/.env`. Without it a scan says "Receipt scanning isn't set up." With it the server sends each scanned photo to Google (Gemini). `RECEIPT_OCR_MODEL` picks another model. Restart the server after you change either value.
 - The session cookie ignores ports. Worktrees that you open on the same host name share one login.
 
 To check the app against the running server:
@@ -202,7 +203,7 @@ npm run e2e:node                                               # every file
 - Fixtures are shared. The mock changes the address, the login and the error body. Never add a fixture for Node only.
 - Port already used: another worktree is running. Set another `E2E_PORT`.
 - A skipped test names the pull request that enables it. A file that only tests the Node transport is skipped in Supabase mode.
-- In a spec, take paths from `support/backend.ts` (`rpcPath`, `authPath`, `filePath`, `scanPathOrSkip`). Call `scanPathOrSkip` before the first `qaGuard.expect`, and never inside a route or request callback.
+- In a spec, take paths from `support/backend.ts` (`rpcPath`, `authPath`, `filePath`, `scanPath`).
 
 To run groups in parallel, start one Vite server and give it the values the tests use:
 
