@@ -7,7 +7,7 @@ import { insertBuyer } from "../../support/insertBuyer.ts";
 import { insertCreditAdjustment } from "../../support/insertCreditAdjustment.ts";
 import { insertDelivery } from "../../support/insertDelivery.ts";
 import { insertDepositEntry } from "../../support/insertDepositEntry.ts";
-import { insertLoan } from "../../support/insertLoan.ts";
+import { insertContainerLoan } from "../../support/insertContainerLoan.ts";
 import { insertPayment } from "../../support/insertPayment.ts";
 import { insertPricedProduct } from "../../support/insertPricedProduct.ts";
 import { insertWalkInSale } from "../../support/insertWalkInSale.ts";
@@ -203,7 +203,7 @@ test.each([
 test("containers the customer already holds need their deposit when he borrows again, and not when he only buys", async () => {
   const { db, roundId } = counter;
   const customerId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 2, isFull: false });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 2, isFull: false });
   await insertDepositEntry({ db, customerId, amount: 20_000 });
 
   const lending = await quote({ customerId, paymentType: "cash", lines: [toSaleLine(roundId, { borrowed: 1 })] });

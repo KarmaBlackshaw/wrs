@@ -1,11 +1,34 @@
+import type { TLoanMethod, TLoanStatus, TLoanType } from "@wrs/contract/loan";
 import type { Kysely } from "kysely";
 import type { TDatabase } from "../../../db/createDb.ts";
-import { insertMovementRow } from "./insertMovementRow.ts";
-import { readEmployeeId } from "./readEmployeeId.ts";
 
-type TInsertLoanOptions = { db: Kysely<TDatabase>; customerId: string; containerType: string; qty: number; isFull?: boolean };
+type TInsertLoanOptions = {
+  db: Kysely<TDatabase>;
+  id: string;
+  employeeId: string;
+  type?: TLoanType;
+  principal?: number;
+  ratePct?: number;
+  method?: TLoanMethod | null;
+  termMonths?: number | null;
+  status?: TLoanStatus;
+  createdAt?: string;
+};
 
-export const insertLoan = async ({ db, customerId, containerType, qty, isFull = true }: TInsertLoanOptions) => {
-  const createdBy = await readEmployeeId({ db, username: "owner" });
-  await insertMovementRow({ db, createdBy, type: "to_customer", containerType, qty, isFull, from: "external", to: "customer", customerId });
+export const insertLoan = async ({
+  db,
+  id,
+  employeeId,
+  type = "loan",
+  principal = 900,
+  ratePct = 2,
+  method = "flat",
+  termMonths = 3,
+  status = "requested",
+  createdAt = "2026-06-01T00:00:00Z",
+}: TInsertLoanOptions) => {
+  await db
+    .insertInto("loans")
+    .values({ id, employee_id: employeeId, type, principal, rate_pct: ratePct, method, term_months: termMonths, status, created_at: createdAt })
+    .execute();
 };

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { countCounterRows } from "../../support/countCounterRows.ts";
 import { insertBuyer } from "../../support/insertBuyer.ts";
 import { insertDepositEntry } from "../../support/insertDepositEntry.ts";
-import { insertLoan } from "../../support/insertLoan.ts";
+import { insertContainerLoan } from "../../support/insertContainerLoan.ts";
 import { openCounter } from "../../support/openCounter.ts";
 import { postRpc } from "../../support/postRpc.ts";
 import { resetCounter } from "../../support/resetCounter.ts";
@@ -30,8 +30,8 @@ afterAll(async () => {
 test("a quote and its save give the same answer, and the quote writes nothing", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 2 });
-  await insertLoan({ db, customerId, containerType: "slim", qty: 1, isFull: false });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 2 });
+  await insertContainerLoan({ db, customerId, containerType: "slim", qty: 1, isFull: false });
   await insertDepositEntry({ db, customerId, amount: 30_000 });
   await insertDepositEntry({ db, customerId, amount: 20_000, containerType: "slim" });
 
@@ -66,7 +66,7 @@ test("a quote and its save give the same answer, and the quote writes nothing", 
 test("a quote needs no drawer", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 1 });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 1 });
 
   await db
     .updateTable("drawer_sessions")
@@ -87,7 +87,7 @@ test.each([
 ] as const)("the file of a type: $name", async ({ kind, refund }) => {
   const { db } = counter;
   const customerId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 2 });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 2 });
   await insertDepositEntry({ db, customerId, amount: 20_000 });
   await insertDepositEntry({ db, customerId, amount: 7000, kind });
 
@@ -99,8 +99,8 @@ test.each([
 test("the file of a type that is not returned, or that is below 0, counts for nothing", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 1 });
-  await insertLoan({ db, customerId, containerType: "slim", qty: 1 });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 1 });
+  await insertContainerLoan({ db, customerId, containerType: "slim", qty: 1 });
   await insertDepositEntry({ db, customerId, amount: 800, kind: "refunded" });
   await insertDepositEntry({ db, customerId, amount: 5000, containerType: "slim" });
   const round = { containerType: "round", qty: 1 } as const;
@@ -117,10 +117,10 @@ test("the holding adds full and empty ones, and takes off what came back", async
   const { db } = counter;
   const customerId = await insertBuyer({ db });
   const otherId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 3 });
-  await insertLoan({ db, customerId, containerType: "round", qty: 1, isFull: false });
-  await insertLoan({ db, customerId, containerType: "slim", qty: 5 });
-  await insertLoan({ db, customerId: otherId, containerType: "round", qty: 9 });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 3 });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 1, isFull: false });
+  await insertContainerLoan({ db, customerId, containerType: "slim", qty: 5 });
+  await insertContainerLoan({ db, customerId: otherId, containerType: "round", qty: 9 });
   await send("commit_container_return", { customerId, lines: [{ containerType: "round", qty: 2 }] });
 
   const exact = await send("quote_container_return", { customerId, lines: [{ containerType: "round", qty: 2 }] });
@@ -140,8 +140,8 @@ test("what another customer holds or has on file does not count", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db });
   const otherId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 1 });
-  await insertLoan({ db, customerId: otherId, containerType: "slim", qty: 1 });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 1 });
+  await insertContainerLoan({ db, customerId: otherId, containerType: "slim", qty: 1 });
   await insertDepositEntry({ db, customerId: otherId, amount: 20_000 });
 
   const round = await send("quote_container_return", { customerId, lines: [{ containerType: "round", qty: 1 }] });

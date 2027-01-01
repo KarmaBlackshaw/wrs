@@ -1,5 +1,6 @@
 import type { TPortedRpcName } from "@wrs/contract/rpc/index";
 import type { TRpcName } from "@wrs/contract/rpc/kinds";
+import { absenceRpc } from "./absence.ts";
 import { attachmentRpc } from "./attachment.ts";
 import { consumableRpc } from "./consumable.ts";
 import { containerRpc } from "./container.ts";
@@ -14,6 +15,7 @@ import { expenseRpc } from "./expense.ts";
 import { fileRpc } from "./file.ts";
 import { identityRpc } from "./identity.ts";
 import { labTestRpc } from "./labTest.ts";
+import { loanRpc } from "./loan.ts";
 import { maintenanceRpc } from "./maintenance.ts";
 import { meterReadingRpc } from "./meterReading.ts";
 import { payPlanRpc } from "./payPlan.ts";
@@ -35,6 +37,7 @@ import { waterReadingRpc } from "./waterReading.ts";
 export type TRpcRegistry = Partial<Record<TRpcName, TRpcEntry>>;
 
 export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
+  ...absenceRpc,
   ...attachmentRpc,
   ...consumableRpc,
   ...containerRpc,
@@ -48,6 +51,7 @@ export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
   ...fileRpc,
   ...identityRpc,
   ...labTestRpc,
+  ...loanRpc,
   ...maintenanceRpc,
   ...meterReadingRpc,
   ...payPlanRpc,

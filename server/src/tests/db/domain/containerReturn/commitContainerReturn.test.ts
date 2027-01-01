@@ -5,7 +5,7 @@ import { addDepositInsertFailure } from "../../support/addDepositInsertFailure.t
 import { countCounterRows } from "../../support/countCounterRows.ts";
 import { insertBuyer } from "../../support/insertBuyer.ts";
 import { insertDepositEntry } from "../../support/insertDepositEntry.ts";
-import { insertLoan } from "../../support/insertLoan.ts";
+import { insertContainerLoan } from "../../support/insertContainerLoan.ts";
 import { openCounter } from "../../support/openCounter.ts";
 import { postRpc } from "../../support/postRpc.ts";
 import { resetCounter } from "../../support/resetCounter.ts";
@@ -44,8 +44,8 @@ afterAll(async () => {
 test("a return stores one empty movement and one cash refund per type, with one reference and the call time", async () => {
   const { db, owner } = counter;
   const customerId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 2 });
-  await insertLoan({ db, customerId, containerType: "slim", qty: 1, isFull: false });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 2 });
+  await insertContainerLoan({ db, customerId, containerType: "slim", qty: 1, isFull: false });
   await insertDepositEntry({ db, customerId, amount: 40_000 });
   await insertDepositEntry({ db, customerId, amount: 9000, containerType: "slim" });
 
@@ -102,8 +102,8 @@ test("a return stores one empty movement and one cash refund per type, with one 
 test("a type without a refund gets no deposit row", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 1 });
-  await insertLoan({ db, customerId, containerType: "slim", qty: 1 });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 1 });
+  await insertContainerLoan({ db, customerId, containerType: "slim", qty: 1 });
   await insertDepositEntry({ db, customerId, amount: 500, containerType: "slim" });
 
   const response = await takeBack({
@@ -122,7 +122,7 @@ test("a type without a refund gets no deposit row", async () => {
 test("a waived customer gets nothing back", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db, isWaived: true });
-  await insertLoan({ db, customerId, containerType: "round", qty: 1 });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 1 });
   await insertDepositEntry({ db, customerId, amount: 20_000 });
 
   const response = await takeBack({ customerId, lines: [{ containerType: "round", qty: 1 }] });
@@ -135,7 +135,7 @@ test("a waived customer gets nothing back", async () => {
 test("a return whose refund cannot be written leaves nothing behind", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 1 });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 1 });
   await insertDepositEntry({ db, customerId, amount: 20_000 });
   const before = await countCounterRows(db);
   await addDepositInsertFailure(db);
@@ -150,7 +150,7 @@ test("a return whose refund cannot be written leaves nothing behind", async () =
 test("a second line above what is held refuses the whole return", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 1 });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 1 });
   const before = await countCounterRows(db);
 
   const response = await takeBack({

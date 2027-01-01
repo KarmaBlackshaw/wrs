@@ -1,4 +1,5 @@
 import type { TCasesByFunction } from "../types.ts";
+import { absenceCases } from "./absence.ts";
 import { attachmentCases } from "./attachment.ts";
 import { consumableCases } from "./consumable.ts";
 import { containerCases } from "./container.ts";
@@ -14,6 +15,7 @@ import { expenseCases } from "./expense.ts";
 import { fileCases } from "./file.ts";
 import { identityCases } from "./identity.ts";
 import { labTestCases } from "./labTest.ts";
+import { loanCases } from "./loan.ts";
 import { maintenanceCases } from "./maintenance.ts";
 import { meterReadingCases } from "./meterReading.ts";
 import { payPlanCases } from "./payPlan.ts";
@@ -34,6 +36,7 @@ import { walkInSaleCases } from "./walkInSale.ts";
 import { waterReadingCases } from "./waterReading.ts";
 
 export const casesByFunction: TCasesByFunction = {
+  ...absenceCases,
   ...attachmentCases,
   ...consumableCases,
   ...containerCases,
@@ -49,6 +52,7 @@ export const casesByFunction: TCasesByFunction = {
   ...fileCases,
   ...identityCases,
   ...labTestCases,
+  ...loanCases,
   ...maintenanceCases,
   ...meterReadingCases,
   ...payPlanCases,

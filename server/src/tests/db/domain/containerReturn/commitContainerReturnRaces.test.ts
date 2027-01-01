@@ -5,7 +5,7 @@ import { holdCustomer } from "../../support/holdCustomer.ts";
 import { holdDrawer } from "../../support/holdDrawer.ts";
 import { insertBuyer } from "../../support/insertBuyer.ts";
 import { insertDepositEntry } from "../../support/insertDepositEntry.ts";
-import { insertLoan } from "../../support/insertLoan.ts";
+import { insertContainerLoan } from "../../support/insertContainerLoan.ts";
 import { openCounter } from "../../support/openCounter.ts";
 import { passWhileWaiting } from "../../support/passWhileWaiting.ts";
 import { postAtCounter } from "../../support/postAtCounter.ts";
@@ -42,7 +42,7 @@ afterAll(async () => {
 test("a drawer that closes during a return counts the refund", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 1 });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 1 });
   await insertDepositEntry({ db, customerId, amount: 300 });
   const held = await holdCustomer({ db, id: customerId });
 
@@ -61,7 +61,7 @@ test("a drawer that closes during a return counts the refund", async () => {
 test("the second of two returns sees what the customer holds after the first", async () => {
   const { app, db, cashier } = counter;
   const customerId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 3 });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 3 });
   await insertDepositEntry({ db, customerId, amount: 60_000 });
   const body: TContainerReturnBody = { customerId, lines: [{ containerType: "round", qty: 2 }] };
   const held = await holdCustomer({ db, id: customerId });
@@ -83,8 +83,8 @@ test("the second of two returns sees what the customer holds after the first", a
 test("a return locks all its types before the first movement", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 1 });
-  await insertLoan({ db, customerId, containerType: "slim", qty: 1 });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 1 });
+  await insertContainerLoan({ db, customerId, containerType: "slim", qty: 1 });
   const held = await holdContainerType({ db, code: "slim", mode: "update" });
 
   const { areWaiting, responses } = await sendTwoWhileHeld({
@@ -108,7 +108,7 @@ test("a return locks all its types before the first movement", async () => {
 test("a return does not wait for another use of its type", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 1 });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 1 });
   const held = await holdContainerType({ db, code: "round", mode: "key share" });
 
   const { isWaiting, response } = await sendWhileHeld({ db, held, send: () => takeBack({ customerId, lines: [{ containerType: "round", qty: 1 }] }) });
@@ -120,7 +120,7 @@ test("a return does not wait for another use of its type", async () => {
 test("a quote waits for a change of its customer", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 1 });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 1 });
   const held = await holdCustomer({ db, id: customerId });
 
   const { isWaiting, response } = await sendWhileHeld({
@@ -136,7 +136,7 @@ test("a quote waits for a change of its customer", async () => {
 test("a return that waits for its drawer does not hold the customer", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db });
-  await insertLoan({ db, customerId, containerType: "round", qty: 1 });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 1 });
   const held = await holdDrawer({ db, id: drawers.ownerDrawerId });
 
   const { isWaiting, isPassingBlocked, responses } = await passWhileWaiting({
