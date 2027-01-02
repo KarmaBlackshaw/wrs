@@ -3,6 +3,7 @@ import { z } from "zod";
 import { approveCustomer } from "../domain/customer/approveCustomer.ts";
 import { commitDistribution } from "../domain/customer/commitDistribution.ts";
 import { createCustomer } from "../domain/customer/createCustomer.ts";
+import { getCreditAging } from "../domain/customer/getCreditAging.ts";
 import { listCustomerOwnerships } from "../domain/customer/listCustomerOwnerships.ts";
 import { listCustomers } from "../domain/customer/listCustomers.ts";
 import { previewDistribution } from "../domain/customer/previewDistribution.ts";
@@ -63,5 +64,9 @@ export const customerRpc = {
   commit_distribution: defineRpc(rpcContract.commit_distribution, {
     access: { kind: "anyOf", permissions: ["sales.customers_manage"] },
     handle: commitDistribution,
+  }),
+  get_credit_aging: defineRpc(rpcContract.get_credit_aging, {
+    access: { kind: "anyOf", permissions: ["receivables.view"] },
+    handle: getCreditAging,
   }),
 } satisfies Partial<Record<TPortedRpcName, TRpcEntry>>;

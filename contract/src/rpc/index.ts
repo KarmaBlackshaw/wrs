@@ -20,6 +20,7 @@ import { loanRpc } from "./loan.ts";
 import { maintenanceRpc } from "./maintenance.ts";
 import { meRpc } from "./me.ts";
 import { meterReadingRpc } from "./meterReading.ts";
+import { paymentRpc } from "./payment.ts";
 import { payPlanRpc } from "./payPlan.ts";
 import { payRunRpc } from "./payRun.ts";
 import { pricingRpc } from "./pricing.ts";
@@ -27,6 +28,7 @@ import { productRpc } from "./product.ts";
 import { purchaseOrderRpc } from "./purchaseOrder.ts";
 import { receiptRpc } from "./receipt.ts";
 import { receiptOptionRpc } from "./receiptOption.ts";
+import { receivableRpc } from "./receivable.ts";
 import { reportRpc } from "./report.ts";
 import { roleRpc } from "./role.ts";
 import { saleRpc } from "./sale.ts";
@@ -60,6 +62,7 @@ export const rpcContract = {
   ...maintenanceRpc,
   ...meRpc,
   ...meterReadingRpc,
+  ...paymentRpc,
   ...payPlanRpc,
   ...payRunRpc,
   ...pricingRpc,
@@ -67,6 +70,7 @@ export const rpcContract = {
   ...purchaseOrderRpc,
   ...receiptRpc,
   ...receiptOptionRpc,
+  ...receivableRpc,
   ...reportRpc,
   ...roleRpc,
   ...saleRpc,

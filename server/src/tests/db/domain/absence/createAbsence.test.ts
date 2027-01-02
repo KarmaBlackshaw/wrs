@@ -4,10 +4,12 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import { createAbsence } from "../../../../domain/absence/createAbsence.ts";
 import { commitDistribution } from "../../../../domain/customer/commitDistribution.ts";
 import { updateCustomer } from "../../../../domain/customer/updateCustomer.ts";
+import { recordReceivablePayment } from "../../../../domain/receivable/recordReceivablePayment.ts";
 import { DomainError } from "../../../../lib/errors/domainError.ts";
 import { BUILTIN_ROLE_IDS } from "../../support/builtinRoleIds.ts";
 import { holdTransaction } from "../../support/holdTransaction.ts";
 import { insertAbsence } from "../../support/insertAbsence.ts";
+import { insertCreditAdjustment } from "../../support/insertCreditAdjustment.ts";
 import { insertCustomer } from "../../support/insertCustomer.ts";
 import { insertEmployee } from "../../support/insertEmployee.ts";
 import { insertPayPlan } from "../../support/insertPayPlan.ts";
@@ -374,6 +376,40 @@ test("an absence and an update that the absent person sends can block each other
   expect(areWaiting).toEqual([true, true]);
   expect(responses.toSorted()).toEqual(["40P01", "done"]);
   expect({ count: absences.length, coverage, riderId, ownerships }).toEqual(saved);
+});
+
+test("an absence and a payment that the absent person takes for a covered customer can block each other, and one saves nothing", async () => {
+  const { absentId, coveringId, movedId, absence } = await prepareMove(BUILTIN_ROLE_IDS.owner);
+  await insertCreditAdjustment({ db: seeded.db, customerId: movedId, amount: 1000, createdAt: "2026-06-01T00:00:00Z" });
+
+  const payment = () =>
+    runHandler({
+      db: seeded.db,
+      actorId: absentId,
+      now: NOW,
+      run: (ctx) => recordReceivablePayment(ctx, { body: { customerId: movedId, amount: 400, method: "cash" } }),
+    });
+  const held = await holdEmployee(ownerId);
+
+  const { areWaiting, responses } = await sendTwoWhileHeld({
+    db: seeded.db,
+    held,
+    first: () => toOutcome(absence),
+    second: () => toOutcome(payment),
+  });
+
+  const [absenceOutcome] = responses;
+  const absences = await readAbsencesOf(absentId);
+  const coverage = await readCoverageOf(absentId);
+  const payments = await seeded.db.selectFrom("payments").select(["amount", "collected_by as collectedBy"]).where("customer_id", "=", movedId).execute();
+
+  const saved =
+    absenceOutcome === "done"
+      ? { count: 1, coverage: [{ customerId: movedId, coveringRiderId: coveringId }], payments: [] }
+      : { count: 0, coverage: [], payments: [{ amount: 400, collectedBy: absentId }] };
+  expect(areWaiting).toEqual([true, true]);
+  expect(responses.toSorted()).toEqual(["40P01", "done"]);
+  expect({ count: absences.length, coverage, payments }).toEqual(saved);
 });
 
 test("two absences where each person covers the other can block each other, and one is saved", async () => {

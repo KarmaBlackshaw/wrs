@@ -1,6 +1,6 @@
 import type { TWrittenCase } from "../../types.ts";
 import { CASHIER_ID, RIDER_ID } from "../support/employeeIds.ts";
-import { toCreditAdjustmentStatement } from "../support/toCreditAdjustmentStatement.ts";
+import { toAdjustmentStatement } from "../support/toAdjustmentStatement.ts";
 import { toCustomerStatement, type TCustomerSetup } from "../support/toCustomerStatement.ts";
 import { toDeliveryStatement } from "../support/toDeliveryStatement.ts";
 import { toDrawerSessionStatement } from "../support/toDrawerSessionStatement.ts";
@@ -53,7 +53,7 @@ const SETUP = [
   ...DEBTORS.map(toCustomerStatement),
   toCustomerStatement({ n: FIFO, firstName: "Fi", lastName: "Fo" }),
   toCustomerStatement({ n: PAID, firstName: "Paid", lastName: "Off" }),
-  ...ADJUSTMENTS.map((adjustment, index) => toCreditAdjustmentStatement({ n: index + 1, ...adjustment })),
+  ...ADJUSTMENTS.map((adjustment, index) => toAdjustmentStatement({ n: index + 1, ...adjustment })),
   toTripStatement({ n: 1, loadedAt: "2026-05-01T01:00:00.000Z" }),
   toDrawerSessionStatement({ n: 1, closedAt: "2026-04-01T00:00:00Z" }),
   toDeliveryStatement({ n: 1, customer: FIFO, amount: 1000, at: "2026-05-01T02:00:00.000Z" }),
@@ -75,6 +75,6 @@ export const creditAgingCases: readonly TWrittenCase[] = [
     name: "a debt later today than now",
     slug: SLUG,
     now: "2026-06-11T01:00:00.000Z",
-    setup: [toCustomerStatement({ n: 1 }), toCreditAdjustmentStatement({ n: 1, customer: 1, amount: 200, at: "2026-06-11T10:00:00.000Z" })],
+    setup: [toCustomerStatement({ n: 1 }), toAdjustmentStatement({ n: 1, customer: 1, amount: 200, at: "2026-06-11T10:00:00.000Z" })],
   }),
 ];

@@ -13,6 +13,7 @@ export default defineConfig({
           include: ["src/tests/db/**/*.test.ts", "src/tests/parity/**/*.test.ts"],
           env: { TZ: "UTC" },
           globalSetup: ["src/tests/db/setup.ts", "src/tests/parity/rig/globalSetup.ts"],
+          setupFiles: ["src/tests/db/dropOwnDatabases.ts"],
           testTimeout: DB_TEST_TIMEOUT_MS,
           hookTimeout: DB_HOOK_TIMEOUT_MS,
         },

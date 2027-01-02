@@ -1,7 +1,8 @@
-import type { TAgingBucket } from "@wrs/contract/customer";
+import { AGING_BUCKETS } from "@wrs/contract/customer";
 import { AGING_LABEL } from "@wrs/contract/labels/customer";
 import { sql } from "kysely";
 import { manilaDate } from "../../../lib/dates/manilaDate.ts";
+import { agingBucket } from "../../customer/agingBucket.ts";
 import { creditFifo } from "../../customer/creditFifo.ts";
 import { defineReport } from "../defineReport.ts";
 
@@ -18,12 +19,12 @@ export const creditAging = defineReport({
       .select(({ fn, ref }) => [
         "f.customerId",
         fn.sum<number>("f.unpaid").as("balance"),
-        sql<number>`${to}::date - min(${manilaDate(ref("f.createdAt"))})`.as("age"),
+        sql<string>`min(${manilaDate(ref("f.createdAt"))})`.as("oldestUnpaidOn"),
       ])
       .where("f.unpaid", ">", 0)
       .groupBy("f.customerId");
 
-    const bucketRank = sql<number>`width_bucket(${sql.ref("a.age")}, array[7, 15, 30])`;
+    const oldestBucket = agingBucket({ day: sql<string>`${to}::date`, since: sql.ref("a.oldestUnpaidOn") });
 
     const debtors = await trx
       .selectFrom(debts.as("a"))
@@ -32,11 +33,11 @@ export const creditAging = defineReport({
       .select(({ ref }) => [
         sql<string>`${ref("c.first_name")} || ' ' || ${ref("c.last_name")}`.as("customer"),
         sql<string | null>`${ref("r.first_name")} || ' ' || ${ref("r.last_name")}`.as("rider"),
-        sql<TAgingBucket>`(array['current', '7', '15', '30+'])[${bucketRank} + 1]`.as("bucket"),
+        oldestBucket.as("bucket"),
         "a.balance",
       ])
-      .orderBy(bucketRank)
-      .orderBy("a.age", "desc")
+      .orderBy(sql`array_position(array[${sql.join(AGING_BUCKETS)}], ${oldestBucket})`)
+      .orderBy("a.oldestUnpaidOn")
       .orderBy("c.last_name", (order) => order.collate("und-x-icu"))
       .orderBy("c.first_name", (order) => order.collate("und-x-icu"))
       .orderBy("c.id")
