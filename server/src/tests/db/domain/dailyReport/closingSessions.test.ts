@@ -182,6 +182,18 @@ test("a session counts what its cashier moved from its opening to its closing, b
   });
 });
 
+test("a session belongs to the day it opened, whatever the day its row was created", async () => {
+  const { db, ids } = desk;
+  const today = "2026-03-10T01:00:00.000Z";
+  const tomorrow = "2026-03-11T01:00:00.000Z";
+  await insertDrawerSession({ db, id: FIRST_ID, cashierId: ids.cora, openedAt: today, createdAt: tomorrow, closedAt: tomorrow });
+  await insertDrawerSession({ db, id: SECOND_ID, cashierId: ids.cora, openedAt: tomorrow, createdAt: today, closedAt: tomorrow });
+
+  const report = await desk.readClosing({ date: DATE });
+
+  expect(report).toMatchObject({ sessions: [{ id: FIRST_ID, openedAt: today }], station: { sessions: 1 } });
+});
+
 test("sessions come by their opening, and sessions opened at one moment by id", async () => {
   const { db, ids } = desk;
   const early = "2026-03-10T01:00:00.000Z";

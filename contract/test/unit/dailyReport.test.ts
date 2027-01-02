@@ -105,6 +105,10 @@ describe("daily closing report", () => {
     expect(toFields(closing, toClosing({ amount: OVER_INT }))).toBeUndefined();
   });
 
+  it("accepts every sum below zero", () => {
+    expect(toFields(closing, toClosing({ amount: -1 }))).toBeUndefined();
+  });
+
   it("refuses a stored amount above the integer limit", () => {
     expect(toFields(closing, toClosing({ stored: OVER_INT }))?.toSorted()).toEqual(["sessions.0.countedCash", "sessions.0.openingCash", "sessions.0.variance"]);
   });
