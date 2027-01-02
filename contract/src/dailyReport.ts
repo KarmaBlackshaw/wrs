@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema } from "./common.ts";
+import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema, sumSchema } from "./common.ts";
 import { paymentTypeSchema, saleSourceSchema } from "./sale.ts";
 
 export const dailyReportQuerySchema = z.object({ date: isoDateSchema.optional() });
@@ -10,13 +10,13 @@ export const dailySalesByChannelSchema = z.object({
   channel: saleSourceSchema,
   transactions: countSchema,
   units: countSchema,
-  amount: moneySchema,
+  amount: sumSchema,
 });
 
 export const dailySalesByPaymentSchema = z.object({
   paymentType: paymentTypeSchema,
   transactions: countSchema,
-  amount: moneySchema,
+  amount: sumSchema,
 });
 
 export const dailySalesByProductSchema = z.object({
@@ -27,9 +27,9 @@ export const dailySalesByProductSchema = z.object({
   walkInQty: countSchema,
   deliveryQty: countSchema,
   qty: countSchema,
-  walkInAmount: moneySchema,
-  deliveryAmount: moneySchema,
-  amount: moneySchema,
+  walkInAmount: sumSchema,
+  deliveryAmount: sumSchema,
+  amount: sumSchema,
 });
 
 export const dailySalesByEmployeeSchema = z.object({
@@ -37,12 +37,12 @@ export const dailySalesByEmployeeSchema = z.object({
   name: z.string(),
   transactions: countSchema,
   units: countSchema,
-  amount: moneySchema,
+  amount: sumSchema,
 });
 
 export const dailySalesReportSchema = z.object({
   date: isoDateSchema,
-  totals: z.object({ transactions: countSchema, units: countSchema, amount: moneySchema }),
+  totals: z.object({ transactions: countSchema, units: countSchema, amount: sumSchema }),
   byChannel: z.array(dailySalesByChannelSchema),
   byPayment: z.array(dailySalesByPaymentSchema),
   byProduct: z.array(dailySalesByProductSchema),
@@ -52,29 +52,29 @@ export const dailySalesReportSchema = z.object({
 
 const salesByMethodSchema = z.object({
   count: countSchema,
-  cash: moneySchema,
-  eWallet: moneySchema,
-  credit: moneySchema,
-  total: moneySchema,
+  cash: sumSchema,
+  eWallet: sumSchema,
+  credit: sumSchema,
+  total: sumSchema,
 });
 
 const collectionsSchema = z.object({
   count: countSchema,
-  cash: moneySchema,
-  eWallet: moneySchema,
-  total: moneySchema,
+  cash: sumSchema,
+  eWallet: sumSchema,
+  total: sumSchema,
 });
 
 const drawerTermsSchema = z.object({
-  openingCash: moneySchema,
-  cashWalkIns: moneySchema,
-  cashDeposits: moneySchema,
-  cashPayments: moneySchema,
-  riderRemittances: moneySchema,
-  drawerExpenses: moneySchema,
-  depositRefunds: moneySchema,
-  voidRefunds: moneySchema,
-  expectedCash: moneySchema,
+  openingCash: sumSchema,
+  cashWalkIns: sumSchema,
+  cashDeposits: sumSchema,
+  cashPayments: sumSchema,
+  riderRemittances: sumSchema,
+  drawerExpenses: sumSchema,
+  depositRefunds: sumSchema,
+  voidRefunds: sumSchema,
+  expectedCash: sumSchema,
   containersOut: countSchema,
   containersIn: countSchema,
 });
@@ -85,6 +85,7 @@ export const dailyClosingSessionSchema = drawerTermsSchema.extend({
   cashierName: z.string(),
   openedAt: isoDateTimeSchema,
   closedAt: isoDateTimeSchema.nullable(),
+  openingCash: moneySchema,
   countedCash: moneySchema.nullable(),
   variance: moneySchema.nullable(),
   walkInSales: salesByMethodSchema,
@@ -98,19 +99,19 @@ export const dailyClosingStationSchema = drawerTermsSchema.extend({
   deliverySales: salesByMethodSchema,
   collections: collectionsSchema,
   ownerCollections: collectionsSchema,
-  ownerExpenses: moneySchema,
-  countedCash: moneySchema,
-  variance: moneySchema,
+  ownerExpenses: sumSchema,
+  countedCash: sumSchema,
+  variance: sumSchema,
 });
 
 export const dailyClosingContainerSchema = z.object({
   containerType: z.string(),
-  openingFull: countSchema,
-  openingEmpty: countSchema,
+  openingFull: sumSchema,
+  openingEmpty: sumSchema,
   out: countSchema,
   in: countSchema,
-  closingFull: countSchema,
-  closingEmpty: countSchema,
+  closingFull: sumSchema,
+  closingEmpty: sumSchema,
 });
 
 export const dailyClosingReportSchema = z.object({

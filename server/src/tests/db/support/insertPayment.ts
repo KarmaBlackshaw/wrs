@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { TPaymentMethod } from "@wrs/contract/payment";
+import type { TPaymentMethod, TPaymentSource } from "@wrs/contract/payment";
 import type { Kysely } from "kysely";
 import type { TDatabase } from "../../../db/createDb.ts";
 import { readEmployeeId } from "./readEmployeeId.ts";
@@ -13,9 +13,11 @@ type TInsertPaymentOptions = {
   tripId?: string;
   method?: TPaymentMethod;
   drawerSessionId?: string;
+  source?: TPaymentSource;
 };
 
-export const insertPayment = async ({ db, customerId, amount, createdAt, voidedAt, tripId, method, drawerSessionId }: TInsertPaymentOptions) => {
+export const insertPayment = async (options: TInsertPaymentOptions) => {
+  const { db, customerId, amount, createdAt, voidedAt, tripId, method, drawerSessionId, source = "owner" } = options;
   const ownerId = await readEmployeeId({ db, username: "owner" });
 
   await db
@@ -25,7 +27,7 @@ export const insertPayment = async ({ db, customerId, amount, createdAt, voidedA
       customer_id: customerId,
       amount,
       collected_by: ownerId,
-      source: "owner",
+      source,
       created_at: createdAt,
       voided_at: voidedAt,
       trip_id: tripId,
