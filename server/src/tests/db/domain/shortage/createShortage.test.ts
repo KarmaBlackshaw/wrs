@@ -3,6 +3,7 @@ import type { TShortageBody } from "@wrs/contract/shortage";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { clearTrips } from "../../support/clearTrips.ts";
 import { countTripRows } from "../../support/countTripRows.ts";
+import { insertPayRun } from "../../support/insertPayRun.ts";
 import { insertShortage } from "../../support/insertShortage.ts";
 import { insertTrip } from "../../support/insertTrip.ts";
 import { openTripDesk } from "../../support/openTripDesk.ts";
@@ -187,6 +188,26 @@ test("a dismissed one, one of a drawer and one of another trip do not block", as
   const response = await send(toBody(tripId));
 
   expect(response.statusCode).toBe(200);
+});
+
+test.each([
+  { name: "left out of a pay run", toMark: (runId: string) => ({ excludedRunId: runId }) },
+  { name: "already deducted in a pay run", toMark: (runId: string) => ({ deductedRunId: runId }) },
+])("a shortage that is $name still blocks, and a dismissed one beside it does not count", async ({ toMark }) => {
+  const { db, ids } = desk;
+  const tripId = await newTrip();
+  const runId = await insertPayRun({ db, periodStart: "2026-03-02", periodEnd: "2026-03-08" });
+  const shortageId = randomUUID();
+  const shared = { db, refId: tripId, employeeId: ids.rider1 };
+  await insertShortage({ ...shared, cash: 7, createdAt: "2026-03-10T08:00:00.000Z", dismissedAt: "2026-03-10T10:00:00.000Z" });
+  await insertShortage({ ...shared, ...toMark(runId), id: shortageId, cash: 11, createdAt: "2026-03-10T09:00:00.000Z" });
+
+  const response = await send(toBody(tripId));
+
+  const stored = await readShortages(tripId);
+  expect(response.statusCode).toBe(409);
+  expect(response.json()).toEqual({ code: "conflict", message: "A shortage is already recorded for this trip.", details: { shortageId } });
+  expect(stored.map(({ cash }) => cash)).toEqual([7, 11]);
 });
 
 test.each(["cash", "containers"] as const)("a %s above the integer limit saves nothing", async (field) => {
