@@ -1,10 +1,19 @@
 import { randomUUID } from "node:crypto";
+import type { TPayFrequency, TRateBasis } from "@wrs/contract/employee";
 import type { Kysely } from "kysely";
 import type { TDatabase } from "../../../db/createDb.ts";
 
-type TInsertPayPlanOptions = {
+export type TInsertPayPlanOptions = {
   db: Kysely<TDatabase>;
   employeeId: string;
+  id?: string;
+  frequency?: TPayFrequency;
+  rateBasis?: TRateBasis;
+  baseRate?: number;
+  quota?: number;
+  incentivePerContainer?: number;
+  deductionCapPct?: number;
+  ptoDaysOverride?: number;
   effectiveFrom?: string;
   effectiveTo?: string;
   restWeekday?: number;
@@ -14,6 +23,14 @@ type TInsertPayPlanOptions = {
 export const insertPayPlan = async ({
   db,
   employeeId,
+  id = randomUUID(),
+  frequency = "weekly",
+  rateBasis = "per_day",
+  baseRate = 50_000,
+  quota,
+  incentivePerContainer,
+  deductionCapPct,
+  ptoDaysOverride,
   effectiveFrom = "2026-01-01",
   effectiveTo,
   restWeekday,
@@ -22,11 +39,15 @@ export const insertPayPlan = async ({
   await db
     .insertInto("pay_plans")
     .values({
-      id: randomUUID(),
+      id,
       employee_id: employeeId,
-      frequency: "weekly",
-      rate_basis: "per_day",
-      base_rate: 50_000,
+      frequency,
+      rate_basis: rateBasis,
+      base_rate: baseRate,
+      quota,
+      incentive_per_container: incentivePerContainer,
+      deduction_cap_pct: deductionCapPct,
+      pto_days_override: ptoDaysOverride,
       effective_from: effectiveFrom,
       effective_to: effectiveTo,
       rest_weekday: restWeekday,

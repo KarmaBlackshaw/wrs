@@ -1,3 +1,4 @@
+import { sql } from "kysely";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { creditFifo } from "../../../../domain/customer/creditFifo.ts";
 import { insertCreditAdjustment } from "../../support/insertCreditAdjustment.ts";
@@ -153,4 +154,32 @@ test("counts each customer apart", async () => {
   const unpaid = await readUnpaid(anaId, benId);
 
   expect(unpaid).toEqual({ [anaCharge]: 400, [benCharge]: 100 });
+});
+
+test("counts a row of each source made at the moment asked for, and none made after it", async () => {
+  const { db } = seeded;
+  const customerId = await addCustomer(1210);
+  const moment = "2026-06-02T02:00:00.000Z";
+  const after = "2026-06-02T02:00:00.001Z";
+  const [oldId, deliveryId, saleId, raiseId] = [toTestId(1181), toTestId(1182), toTestId(1183), toTestId(1184)];
+  await insertDelivery({ db, customerId, id: oldId, amount: 10_000, createdAt: AT });
+  await insertDelivery({ db, customerId, id: deliveryId, amount: 100, createdAt: moment });
+  await insertDelivery({ db, customerId, amount: 200, createdAt: after });
+  await insertWalkInSale({ db, customerId, id: saleId, amount: 300, createdAt: moment });
+  await insertWalkInSale({ db, customerId, amount: 400, createdAt: after });
+  await insertCreditAdjustment({ db, customerId, id: raiseId, amount: 500, createdAt: moment });
+  await insertCreditAdjustment({ db, customerId, amount: 600, createdAt: after });
+  await insertPayment({ db, customerId, amount: 1, createdAt: moment });
+  await insertPayment({ db, customerId, amount: 2, createdAt: after });
+  await insertCreditAdjustment({ db, customerId, amount: -4, createdAt: moment });
+  await insertCreditAdjustment({ db, customerId, amount: -8, createdAt: after });
+
+  const rows = await db
+    .selectFrom(creditFifo(sql.val(new Date(moment))).as("f"))
+    .select(["f.refId", "f.unpaid"])
+    .where("f.customerId", "=", customerId)
+    .execute();
+
+  const unpaid = Object.fromEntries(rows.map(({ refId, unpaid: amount }) => [refId, amount]));
+  expect(unpaid).toEqual({ [oldId]: 9995, [deliveryId]: 100, [saleId]: 300, [raiseId]: 500 });
 });
