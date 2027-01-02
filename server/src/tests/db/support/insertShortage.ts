@@ -5,8 +5,9 @@ import type { TDatabase } from "../../../db/createDb.ts";
 type TInsertShortageOptions = {
   db: Kysely<TDatabase>;
   id?: string;
+  refId?: string;
   employeeId: string;
-  cash: number;
+  cash?: number;
   containers?: number;
   source?: "trip" | "drawer";
   createdAt?: string;
@@ -18,8 +19,9 @@ type TInsertShortageOptions = {
 export const insertShortage = async ({
   db,
   id = randomUUID(),
+  refId = randomUUID(),
   employeeId,
-  cash,
+  cash = 1,
   containers = 0,
   source = "trip",
   createdAt = "2026-06-02T04:00:00Z",
@@ -33,7 +35,7 @@ export const insertShortage = async ({
       id,
       employee_id: employeeId,
       source,
-      ref_id: randomUUID(),
+      ref_id: refId,
       cash,
       containers,
       excluded_run_id: excludedRunId,

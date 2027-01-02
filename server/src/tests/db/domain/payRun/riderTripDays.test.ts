@@ -51,7 +51,7 @@ const addTrip = async ({
   status?: "open" | "returning" | "returned" | "reconciled";
   driverId?: string;
 }) => {
-  const tripId = await insertTrip({ db: seeded.db, riderId: driverId, loadedAt, status });
+  const tripId = await insertTrip({ db: seeded.db, riderId: driverId, loadedAt, status: status ?? "reconciled" });
 
   if (qty !== undefined) {
     await addDelivery({ tripId, lines: [{ qty }] });

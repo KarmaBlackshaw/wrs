@@ -8,6 +8,7 @@ import { containerReturnRpc } from "./containerReturn.ts";
 import { containerTypeRpc } from "./containerType.ts";
 import { customerRpc } from "./customer.ts";
 import type { TRpcEntry } from "./defineRpc.ts";
+import { deliveryRpc } from "./delivery.ts";
 import { depositRpc } from "./deposit.ts";
 import { drawerRpc } from "./drawer.ts";
 import { employeeRpc } from "./employee.ts";
@@ -29,8 +30,10 @@ import { receiptOptionRpc } from "./receiptOption.ts";
 import { roleRpc } from "./role.ts";
 import { saleRpc } from "./sale.ts";
 import { settingRpc } from "./setting.ts";
+import { shortageRpc } from "./shortage.ts";
 import { stockEntryRpc } from "./stockEntry.ts";
 import { supplierRpc } from "./supplier.ts";
+import { tripRpc } from "./trip.ts";
 import { waiverRequestRpc } from "./waiverRequest.ts";
 import { walkInSaleRpc } from "./walkInSale.ts";
 import { waterReadingRpc } from "./waterReading.ts";
@@ -45,6 +48,7 @@ export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
   ...containerReturnRpc,
   ...containerTypeRpc,
   ...customerRpc,
+  ...deliveryRpc,
   ...depositRpc,
   ...drawerRpc,
   ...employeeRpc,
@@ -66,8 +70,10 @@ export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
   ...roleRpc,
   ...saleRpc,
   ...settingRpc,
+  ...shortageRpc,
   ...stockEntryRpc,
   ...supplierRpc,
+  ...tripRpc,
   ...waiverRequestRpc,
   ...walkInSaleRpc,
   ...waterReadingRpc,

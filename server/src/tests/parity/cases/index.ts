@@ -8,6 +8,7 @@ import { containerTypeCases } from "./containerType.ts";
 import { customerCases } from "./customer.ts";
 import { customerAssignmentCases } from "./customerAssignment.ts";
 import { customerChangeCases } from "./customerChange.ts";
+import { deliveryCases } from "./delivery.ts";
 import { depositCases } from "./deposit.ts";
 import { drawerCases } from "./drawer.ts";
 import { employeeCases } from "./employee.ts";
@@ -30,8 +31,11 @@ import { receiptOptionCases } from "./receiptOption.ts";
 import { roleCases } from "./role.ts";
 import { saleCases } from "./sale.ts";
 import { settingCases } from "./setting.ts";
+import { shortageCases } from "./shortage.ts";
 import { stockEntryCases } from "./stockEntry.ts";
 import { supplierCases } from "./supplier.ts";
+import { tripCases } from "./trip.ts";
+import { tripLifecycleCases } from "./tripLifecycle.ts";
 import { waiverRequestCases } from "./waiverRequest.ts";
 import { walkInSaleCases } from "./walkInSale.ts";
 import { waterReadingCases } from "./waterReading.ts";
@@ -46,6 +50,7 @@ export const casesByFunction: TCasesByFunction = {
   ...customerCases,
   ...customerAssignmentCases,
   ...customerChangeCases,
+  ...deliveryCases,
   ...depositCases,
   ...drawerCases,
   ...employeeCases,
@@ -68,8 +73,11 @@ export const casesByFunction: TCasesByFunction = {
   ...roleCases,
   ...saleCases,
   ...settingCases,
+  ...shortageCases,
   ...stockEntryCases,
   ...supplierCases,
+  ...tripCases,
+  ...tripLifecycleCases,
   ...waiverRequestCases,
   ...walkInSaleCases,
   ...waterReadingCases,

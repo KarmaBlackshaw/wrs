@@ -18,4 +18,7 @@ const readQuery = <T extends z.ZodType>(raw: z.input<T> | null | undefined): unk
 export const objectBody = <T extends z.ZodType>(schema: T) =>
   z.preprocess((body: z.input<T>): unknown => (typeof body === "object" && body !== null && !Array.isArray(body) ? body : {}), schema);
 
+export const wholeList = <T extends z.ZodArray>(schema: T) =>
+  z.preprocess((list: z.input<T>): unknown => (schema.safeParse(list).success ? list : undefined), schema);
+
 export const queryArgs = <T extends z.ZodType>(schema: T) => z.strictObject({ query: z.preprocess(readQuery<T>, schema).prefault(null) });
