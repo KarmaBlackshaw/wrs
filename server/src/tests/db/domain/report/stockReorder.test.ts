@@ -70,3 +70,11 @@ test("every consumable made by the end of the last day with what it had on hand 
     ],
   });
 });
+
+test("a range that ends after now counts up to its end", async () => {
+  const query = { from: REPORT_EDGES.from, to: REPORT_EDGES.to };
+  const report = await reports.read({ slug: "stock-reorder", query });
+  const earlyReport = await reports.read({ slug: "stock-reorder", query, now: REPORT_EDGES.noon });
+
+  expect(earlyReport).toEqual(report);
+});

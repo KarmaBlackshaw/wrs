@@ -7,7 +7,7 @@ import { REPORT_EDGES } from "../../support/reportEdges.ts";
 import { toExpectedColumns } from "../../support/toExpectedColumns.ts";
 import { toReportId } from "../../support/toReportId.ts";
 
-const { to, last, after } = REPORT_EDGES;
+const { to, noon, last, after } = REPORT_EDGES;
 
 const EARLIEST = "2026-06-01T04:00:00.000Z";
 const EARLIER = "2026-06-02T04:00:00.000Z";
@@ -79,4 +79,8 @@ test("every loan released by the end of the range shows what was still owed then
       { employee: "Cora Reyes", type: "Advance", principal: 500, status: "Approved", balance: 500 },
     ],
   });
+
+  const earlyReport = await desk.read({ slug: "loan-balances", query: { from: to, to }, now: noon });
+
+  expect(earlyReport).toEqual(report);
 });
