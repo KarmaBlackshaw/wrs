@@ -3,6 +3,8 @@ import { dateRangeQuerySchema, idSchema, isoDateTimeSchema, moneySchema, pageQue
 import { depositSubBodySchema } from "./deposit.ts";
 import { paymentTypeSchema } from "./sale.ts";
 
+const sumSchema = z.number().int();
+
 export const tripStatusSchema = z.enum(["open", "returning", "returned", "reconciled"]);
 
 export const tripSchema = z.object({
@@ -21,9 +23,9 @@ export const tripSchema = z.object({
   reconciledBy: idSchema.nullable(),
   reconciledByName: z.string().nullable(),
   reconciledAt: isoDateTimeSchema.nullable(),
-  expectedCash: moneySchema,
+  expectedCash: sumSchema,
   cashRemitted: moneySchema.nullable(),
-  cashVariance: moneySchema.nullable(),
+  cashVariance: sumSchema.nullable(),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
 });
@@ -60,7 +62,7 @@ export const deliverySchema = z.object({
   lines: z.array(deliveryLineSchema),
   amount: moneySchema,
   paymentType: paymentTypeSchema,
-  depositCollected: moneySchema,
+  depositCollected: sumSchema,
   voidedAt: isoDateTimeSchema.nullable(),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
