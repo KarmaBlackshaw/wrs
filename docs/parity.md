@@ -167,7 +167,9 @@ Six entries are on the list now: `create_consumable` for `body.extra`, `update_c
 
 ## Time
 
-A full run on 2 January 2027, with 116 of 163 functions ported, took 420.8 seconds with 25,528 cases (24,046 on both sides and 1,482 on the old side only) on a busy 12-core computer (load average about 11 to 25).
+A full run on 2 January 2027, with 121 of 163 functions ported, took 798.8 seconds with 26,230 cases (24,841 on both sides and 1,389 on the old side only) on a busy 12-core computer (load average about 22 to 28, with other database tests running beside it).
+
+Another full run that day, with 116 of 163 functions ported, took 420.8 seconds with 25,528 cases (24,046 on both sides and 1,482 on the old side only) on a busy 12-core computer (load average about 11 to 25).
 
 Another full run that day, with 109 of 163 functions ported, took 393.7 seconds with 23,921 cases (22,189 on both sides and 1,732 on the old side only) on a 12-core computer (load average about 6 to 20).
 
