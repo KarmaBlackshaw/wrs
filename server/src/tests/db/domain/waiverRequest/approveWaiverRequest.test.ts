@@ -4,12 +4,18 @@ import { approveWaiverRequest } from "../../../../domain/waiverRequest/approveWa
 import { createWaiverRequest } from "../../../../domain/waiverRequest/createWaiverRequest.ts";
 import { rejectWaiverRequest } from "../../../../domain/waiverRequest/rejectWaiverRequest.ts";
 import { addDepositInsertFailure } from "../../support/addDepositInsertFailure.ts";
+import { clearTrips } from "../../support/clearTrips.ts";
+import { fillStation } from "../../support/fillStation.ts";
 import { holdCustomer } from "../../support/holdCustomer.ts";
+import { holdEmployee } from "../../support/holdEmployee.ts";
 import { holdTransaction } from "../../support/holdTransaction.ts";
 import { insertCustomer } from "../../support/insertCustomer.ts";
 import { insertMovementRow } from "../../support/insertMovementRow.ts";
+import { insertPricedProduct } from "../../support/insertPricedProduct.ts";
 import { insertWaiverRequest } from "../../support/insertWaiverRequest.ts";
-import { openSeededDb } from "../../support/openSeededDb.ts";
+import { logInCookies } from "../../support/logInCookies.ts";
+import { openSeededApp } from "../../support/openSeededApp.ts";
+import { postRpc } from "../../support/postRpc.ts";
 import { readEmployeeId } from "../../support/readEmployeeId.ts";
 import { runHandler } from "../../support/runHandler.ts";
 import { sendTwoWhileHeld } from "../../support/sendTwoWhileHeld.ts";
@@ -17,8 +23,9 @@ import { startTracked } from "../../support/startTracked.ts";
 import { waitForLockWait } from "../../support/waitForLockWait.ts";
 
 const NOW = new Date("2026-06-15T04:00:00Z");
+const OWNER_ROLE_ID = "00000000-0000-4000-a000-000000000001";
 
-let seeded: Awaited<ReturnType<typeof openSeededDb>>;
+let seeded: Awaited<ReturnType<typeof openSeededApp>>;
 let ownerId: string;
 
 const approve = (id: string) => runHandler({ db: seeded.db, actorId: ownerId, now: NOW, run: (ctx) => approveWaiverRequest(ctx, { id }) });
@@ -73,7 +80,7 @@ const readState = async ({ customerId, requestId }: { customerId: string; reques
 };
 
 beforeAll(async () => {
-  seeded = await openSeededDb();
+  seeded = await openSeededApp();
   ownerId = await readEmployeeId({ db: seeded.db, username: "owner" });
 
   await seeded.db
@@ -83,10 +90,12 @@ beforeAll(async () => {
       { code: "cup", deliverable: false, deposit_amount: 0 },
     ])
     .execute();
+
+  await seeded.db.insertInto("role_permissions").values({ role_id: OWNER_ROLE_ID, permission: "trips.drive" }).execute();
 });
 
 afterAll(async () => {
-  await seeded.db.destroy();
+  await seeded.close();
 });
 
 test("one deposit per held type, with quantity and amount", async () => {
@@ -235,4 +244,46 @@ test("the request is locked before the customer, and the held containers are rea
   expect(isWaiting).toBe(true);
   expect(unlocked).toEqual([]);
   expect(deposits.map(({ qty }) => qty)).toEqual([2]);
+});
+
+test.each<{ name: string; customerId: string; requestId: string; held: Record<string, number>; expected: object[] }>([
+  {
+    name: "the one type the customer holds",
+    customerId: "7a1e0c52-0b0d-4c1e-9d3a-5f0000002319",
+    requestId: "7a1e0c52-0b0d-4c1e-9d3a-5f0000002320",
+    held: { round: 3 },
+    expected: [{ containerType: "round", qty: 3, amount: 60_000 }],
+  },
+  {
+    name: "only the second of two held types",
+    customerId: "7a1e0c52-0b0d-4c1e-9d3a-5f0000002321",
+    requestId: "7a1e0c52-0b0d-4c1e-9d3a-5f0000002322",
+    held: { jug: 2, round: 4 },
+    expected: [
+      { containerType: "jug", qty: 2, amount: 10_000 },
+      { containerType: "round", qty: 4, amount: 80_000 },
+    ],
+  },
+])("an approver who is loaded out with $name at the same time does not deadlock", async ({ customerId, requestId, held, expected }) => {
+  const { app, db } = seeded;
+  await clearTrips(db);
+  await addRequest({ customerId, requestId, held });
+  await fillStation({ db, containerType: "round", full: 100 });
+  const productId = await insertPricedProduct({ db, name: `Waiver round ${requestId}`, amount: 3500, containerType: "round" });
+  const cookies = await logInCookies({ app, username: "owner" });
+  const blocker = await holdEmployee({ db, id: ownerId });
+
+  const { areWaiting, responses } = await sendTwoWhileHeld({
+    db,
+    held: blocker,
+    first: () => postRpc({ app, cookies, fn: "load_out_trip", payload: { body: { riderId: ownerId, lines: [{ productId, loaded: 1 }] } } }),
+    second: () => postRpc({ app, cookies, fn: "approve_waiver_request", payload: { id: requestId } }),
+  });
+
+  const deposits = await readDeposits(customerId);
+  const state = await readState({ customerId, requestId });
+  expect(areWaiting).toEqual([true, true]);
+  expect(responses.map(({ statusCode }) => statusCode)).toEqual([200, 200]);
+  expect(state).toEqual({ status: "approved", isWaived: true });
+  expect(deposits.map(({ containerType, qty, amount }) => ({ containerType, qty, amount }))).toEqual(expected);
 });
