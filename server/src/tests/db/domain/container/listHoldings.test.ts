@@ -54,3 +54,14 @@ test("a missing kind sorts by its text", async () => {
 
   expect(items.map(({ locationKind }) => locationKind)).toEqual(["customer", "rider", "station"]);
 });
+
+test("one type at the end of a Manila day", async () => {
+  const slim = { db: seeded.db, createdBy: ownerId, containerType: "slim", isFull: true, type: "purchased", from: "external", to: "station" } as const;
+  await insertMovementRow({ ...slim, qty: 100, createdAt: "2026-01-01T04:00:00.000Z" });
+  await insertMovementRow({ ...slim, qty: 10, createdAt: "2026-01-02T15:59:59.999Z" });
+  await insertMovementRow({ ...slim, qty: 1, createdAt: "2026-01-02T16:00:00.000Z" });
+
+  const { items } = await list({ actorId: ownerId, workspace: "owner", query: { locationKind: "station", containerType: "slim", at: "2026-01-02" } });
+
+  expect(items).toMatchObject([{ locationKind: "station", containerType: "slim", full: 110, empty: 0 }]);
+});

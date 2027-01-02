@@ -26,7 +26,7 @@ beforeAll(async () => {
 
   await insertConsumable({ db, id: toReportId(1102), name: "Labels", unit: "roll", reorderLevel: 20, createdAt: "2026-01-02T00:00:00Z" });
   await insertConsumable({ db, id: toReportId(1101), name: "Caps", unit: "pc", reorderLevel: 10, createdAt: "2026-01-02T00:00:00Z" });
-  await insertConsumable({ db, id: toReportId(1103), name: "Soap", unit: "L", reorderLevel: 30, createdAt: "2026-01-03T00:00:00Z" });
+  await insertConsumable({ db, id: toReportId(1103), name: "Soap", unit: "L", reorderLevel: 30, createdAt: "2026-01-04T00:00:00Z" });
 
   await insertConsumable({
     db,
@@ -35,7 +35,7 @@ beforeAll(async () => {
     kind: "maintenance",
     intervalDays: 30,
     reorderLevel: 40,
-    createdAt: "2026-01-04T00:00:00Z",
+    createdAt: "2026-01-03T00:00:00Z",
   });
 
   await insertConsumable({ db, id: toReportId(1105), name: "Seal", reorderLevel: 0, createdAt: REPORT_EDGES.last });
@@ -64,8 +64,8 @@ test("every consumable made by the end of the last day with what it had on hand 
       { item: "Neg (pc)", onHand: -3, reorderLevel: 2.5, status: "Reorder now" },
       { item: "Caps (pc)", onHand: 10, reorderLevel: 10, status: "Reorder now" },
       { item: "Labels (roll)", onHand: 20.001, reorderLevel: 20, status: "Reorder soon" },
-      { item: "Soap (L)", onHand: 45, reorderLevel: 30, status: "Reorder soon" },
       { item: "Filter (pc)", onHand: 60.001, reorderLevel: 40, status: "OK" },
+      { item: "Soap (L)", onHand: 45, reorderLevel: 30, status: "Reorder soon" },
       { item: "Seal (pc)", onHand: 0, reorderLevel: 0, status: "Reorder now" },
     ],
   });

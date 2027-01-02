@@ -28,6 +28,7 @@ test("every session opened in the range shows its cash, newest first and then by
     id: toReportId(801),
     cashierId: ids.cora,
     openedAt: first,
+    createdAt: before,
     openingCash: 1000,
     expectedCash: 2000,
     countedCash: 2500,
@@ -42,6 +43,7 @@ test("every session opened in the range shows its cash, newest first and then by
     createdAt: last,
     parts: {
       sales: [
+        { amount: 2_000_000_000, paymentType: "cash" },
         { amount: 2_000_000_000, paymentType: "cash" },
         { amount: 7, paymentType: "e_wallet" },
       ],
@@ -72,8 +74,8 @@ test("every session opened in the range shows its cash, newest first and then by
     variance: -100,
   });
 
-  await insertDrawerSession({ ...closed, id: toReportId(805), cashierId: ids.cora, openedAt: before });
-  await insertDrawerSession({ ...closed, id: toReportId(806), cashierId: ids.cora, openedAt: after });
+  await insertDrawerSession({ ...closed, id: toReportId(805), cashierId: ids.cora, openedAt: before, createdAt: noon });
+  await insertDrawerSession({ ...closed, id: toReportId(806), cashierId: ids.cora, openedAt: after, createdAt: noon });
 
   const report = await desk.read({ slug: "cashier-variance", query: { from, to } });
 
@@ -87,7 +89,7 @@ test("every session opened in the range shows its cash, newest first and then by
       ["variance", "Variance", "money"],
     ]),
     rows: [
-      { opened: last, cashier: "Ben Uy", opening: 2_000_000_000, expected: 4_000_000_008, counted: null, variance: null },
+      { opened: last, cashier: "Ben Uy", opening: 2_000_000_000, expected: 6_000_000_008, counted: null, variance: null },
       { opened: noon, cashier: "Ben Uy", opening: 4000, expected: 4200, counted: 4100, variance: -100 },
       { opened: noon, cashier: "Cora Reyes", opening: 3000, expected: 3100, counted: 3050, variance: -50 },
       { opened: first, cashier: "Cora Reyes", opening: 1000, expected: 2000, counted: 2500, variance: 500 },

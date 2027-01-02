@@ -58,7 +58,8 @@ test("every loan released by the end of the range shows what was still owed then
   await insertLoan({ db, id: settledId, employeeId: ids.rico, status: "paid", releasedAt: EARLIER, principal: 900 });
   await insertInstallment({ db, loanId: settledId, seq: 1, principalPart: 900, paid: true });
   await insertLoan({ db, id: overpaidId, employeeId: ids.rico, status: "released", releasedAt: EARLIER, principal: 100 });
-  await insertInstallment({ db, loanId: overpaidId, seq: 1, principalPart: 150, paid: true });
+  await insertInstallment({ db, loanId: overpaidId, seq: 1, principalPart: 2_000_000_000, paid: true });
+  await insertInstallment({ db, loanId: overpaidId, seq: 2, principalPart: 2_000_000_000, paid: true });
   await insertLoan({ db, id: toReportId(1309), employeeId: ids.rico, status: "approved" });
 
   const report = await desk.read({ slug: "loan-balances", query: { from: to, to } });

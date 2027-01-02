@@ -39,8 +39,10 @@ test("every trip loaded in the range shows its cargo, deliveries and cash, newes
     db,
     id: tripId,
     riderId: ids.rico,
+    createdBy: ids.cora,
     status: "reconciled",
     loadedAt: first,
+    createdAt: "2026-06-01T04:00:00.000Z",
     cashRemitted: 12000,
     lines: [
       { productId: firstProduct, loaded: 101, returnedFull: 3, returnedEmpty: 7 },
@@ -97,7 +99,7 @@ test("every trip loaded in the range shows its cargo, deliveries and cash, newes
   await insertTrip({ db, id: toReportId(604), riderId: ids.rico, status: "returning", loadedAt: noon });
 
   for (const loadedAt of [before, after]) {
-    await insertTrip({ db, riderId: ids.rico, status: "reconciled", loadedAt, lines: [{ productId: firstProduct, loaded: 9 }] });
+    await insertTrip({ db, riderId: ids.rico, status: "reconciled", loadedAt, createdAt: noon, lines: [{ productId: firstProduct, loaded: 9 }] });
   }
 
   const report = await desk.read({ slug: "rider-reconciliation", query: { from, to } });

@@ -47,7 +47,7 @@ beforeAll(async () => {
 
   await insertContainerType({ db, code: "jug" });
   await insertCustomer({ db, id: C1, firstName: "ana", lastName: "Lim" });
-  await insertCustomer({ db, id: C2, firstName: "Bo", lastName: "Tan" });
+  await insertCustomer({ db, id: C2, firstName: "Zed", lastName: "Tan" });
   await insertCustomer({ db, id: C3, firstName: "ana", lastName: "Lim" });
 });
 
@@ -85,7 +85,7 @@ test("what the station, each rider and each customer hold at the end of the last
       { location: "ana Lim", type: "jug", full: null, empty: null, total: 6 },
       { location: "ana Lim", type: "Round", full: null, empty: null, total: 7 },
       { location: "ana Lim", type: "Round", full: null, empty: null, total: 8 },
-      { location: "Bo Tan", type: "Round", full: null, empty: null, total: 2 },
+      { location: "Zed Tan", type: "Round", full: null, empty: null, total: 2 },
       { location: "Rico Santos", type: "Round", full: 9, empty: 4, total: 13 },
       { location: "Station", type: "jug", full: -9, empty: 0, total: -9 },
       { location: "Station", type: "Round", full: 10, empty: 60, total: 70 },

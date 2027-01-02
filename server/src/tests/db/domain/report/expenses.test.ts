@@ -29,7 +29,7 @@ beforeAll(async () => {
   const spend = ({ slot, ...expense }: Omit<Parameters<typeof insertExpense>[0], "db" | "id" | "categoryId"> & { slot: number; categoryId?: string }) =>
     insertExpense({ db, id: toReportId(slot), categoryId: ids.category, ...expense });
 
-  await spend({ slot: 1411, amount: 2_147_483_647, date: from, paidBy: ids.cora, createdAt: "2026-06-01T00:00:00Z" });
+  await spend({ slot: 1418, amount: 2_147_483_647, date: from, paidBy: ids.cora, createdAt: "2026-06-01T00:00:00Z" });
 
   await spend({
     slot: 1412,
@@ -42,8 +42,8 @@ beforeAll(async () => {
     createdAt: "2026-05-01T00:00:00Z",
   });
 
-  await spend({ slot: 1413, amount: 303, date: from, paidBy: ids.ben, createdAt: "2026-06-02T00:00:00Z" });
   await spend({ slot: 1414, amount: 404, date: from, paidBy: ids.ben, createdAt: "2026-06-02T00:00:00Z" });
+  await spend({ slot: 1413, amount: 303, date: from, paidBy: ids.ben, createdAt: "2026-06-02T00:00:00Z" });
   await spend({ slot: 1415, amount: 505, date: from, paidBy: ids.cora, deletedAt: "2026-06-11T00:00:00Z" });
   await spend({ slot: 1416, amount: 606, date: "2026-06-09", paidBy: ids.cora });
   await spend({ slot: 1417, amount: 707, date: "2026-06-12", paidBy: ids.cora });

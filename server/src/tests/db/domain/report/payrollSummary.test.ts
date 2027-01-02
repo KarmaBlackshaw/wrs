@@ -15,11 +15,11 @@ const MONTHLY_RUN_ID = toReportId(1206);
 
 const EMPLOYEES = {
   beaZamora: { id: toReportId(1210), firstName: "Bea", lastName: "Zamora" },
-  deLeon: { id: toReportId(1211), firstName: "Ana", lastName: "de Leon" },
-  dea: { id: toReportId(1212), firstName: "Ana", lastName: "Dea" },
+  deLeon: { id: toReportId(1216), firstName: "Ana", lastName: "de Leon" },
+  dea: { id: toReportId(1212), firstName: "Cal", lastName: "Dea" },
   nunez: { id: toReportId(1213), firstName: "Ana", lastName: "Ñunez" },
-  zamoraFirst: { id: toReportId(1214), firstName: "Ana", lastName: "Zamora" },
-  zamoraSecond: { id: toReportId(1215), firstName: "Ana", lastName: "Zamora" },
+  zamoraFirst: { id: toReportId(1214), firstName: "ana", lastName: "Zamora" },
+  zamoraSecond: { id: toReportId(1215), firstName: "ana", lastName: "Zamora" },
 };
 
 const COLUMNS = toExpectedColumns([
@@ -105,10 +105,10 @@ test("lists the lines of the finalized runs that touch the range, by period, run
     rows: [
       { period: "2026-06-11 - 2026-06-17", employee: "Rico Santos", base: 1000, incentive: 200, deductions: 34, net: 1166 },
       { period: firstPeriod, employee: "Ana de Leon", base: 1, incentive: 2, deductions: 0, net: 3 },
-      { period: firstPeriod, employee: "Ana Dea", base: 11, incentive: 12, deductions: 4_000_000_000, net: 13 },
+      { period: firstPeriod, employee: "Cal Dea", base: 11, incentive: 12, deductions: 4_000_000_000, net: 13 },
       { period: firstPeriod, employee: "Ana Ñunez", base: 21, incentive: 22, deductions: 0, net: 23 },
-      { period: firstPeriod, employee: "Ana Zamora", base: 31, incentive: 32, deductions: 0, net: 33 },
-      { period: firstPeriod, employee: "Ana Zamora", base: 41, incentive: 42, deductions: 0, net: 43 },
+      { period: firstPeriod, employee: "ana Zamora", base: 31, incentive: 32, deductions: 0, net: 33 },
+      { period: firstPeriod, employee: "ana Zamora", base: 41, incentive: 42, deductions: 0, net: 43 },
       { period: firstPeriod, employee: "Bea Zamora", base: 51, incentive: 52, deductions: 0, net: 53 },
       { period: "2026-06-01 - 2026-06-30", employee: "Cora Reyes", base: 61, incentive: 62, deductions: 0, net: 63 },
     ],

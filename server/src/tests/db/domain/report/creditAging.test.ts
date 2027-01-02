@@ -39,9 +39,18 @@ const DEBTORS: readonly TDebtor[] = [
       ["2026-05-12T15:59:59.999Z", 2000000000],
     ],
   },
+  {
+    slot: 1008,
+    firstName: "Two",
+    lastName: "Debts",
+    debts: [
+      ["2026-05-30T04:00:00.000Z", 10],
+      ["2026-06-10T04:00:00.000Z", 300],
+    ],
+  },
   { slot: 1011, firstName: "Carl", lastName: "Zamora", debts: [[TIE_AT, 806]] },
-  { slot: 1013, firstName: "Ana", lastName: "Zamora", debts: [[TIE_AT, 805]] },
-  { slot: 1012, firstName: "Ana", lastName: "Zamora", debts: [[TIE_AT, 804]] },
+  { slot: 1013, firstName: "ana", lastName: "Zamora", debts: [[TIE_AT, 805]] },
+  { slot: 1012, firstName: "ana", lastName: "Zamora", debts: [[TIE_AT, 804]] },
   { slot: 1014, firstName: "Ana", lastName: "Ñunez", debts: [[TIE_AT, 803]] },
   { slot: 1015, firstName: "Ana", lastName: "Dea", debts: [[TIE_AT, 802]] },
   { slot: 1016, firstName: "Bea", lastName: "de Leon", rider: "rico", debts: [[TIE_AT, 801]] },
@@ -93,6 +102,9 @@ test("what each customer still owes at the end of the last day, by the age of th
   await insertPayment({ db, customerId: FIFO_ID, amount: 900, createdAt: "2026-06-09T05:00:00.000Z", voidedAt });
   await insertPayment({ db, customerId: FIFO_ID, amount: 500, createdAt: REPORT_EDGES.after });
   await adjust(FIFO_ID, 9000, REPORT_EDGES.after);
+  await adjust(FIFO_ID, -100, REPORT_EDGES.after);
+  await insertDelivery({ db, customerId: FIFO_ID, amount: 11000, createdAt: REPORT_EDGES.after });
+  await insertWalkInSale({ db, customerId: FIFO_ID, amount: 12000, createdAt: REPORT_EDGES.after });
 
   await adjust(PAID_ID, 50, "2026-06-01T02:00:00.000Z");
   await insertPayment({ db, customerId: PAID_ID, amount: 50, createdAt: "2026-06-02T02:00:00.000Z" });
@@ -106,14 +118,15 @@ test("what each customer still owes at the end of the last day, by the age of th
       { customer: "Fi Fo", rider: null, bucket: "Current", balance: 1700 },
       { customer: "Edge Zero", rider: "Cora Reyes", bucket: "Current", balance: 100 },
       { customer: "Edge Fourteen", rider: null, bucket: "7 days", balance: 400 },
+      { customer: "Two Debts", rider: null, bucket: "7 days", balance: 310 },
       { customer: "Edge Seven", rider: null, bucket: "7 days", balance: 300 },
       { customer: "Edge Twentynine", rider: null, bucket: "15 days", balance: 600 },
       { customer: "Edge Fifteen", rider: null, bucket: "15 days", balance: 500 },
       { customer: "Bea de Leon", rider: "Rico Santos", bucket: "30+ days", balance: 801 },
       { customer: "Ana Dea", rider: null, bucket: "30+ days", balance: 802 },
       { customer: "Ana Ñunez", rider: null, bucket: "30+ days", balance: 803 },
-      { customer: "Ana Zamora", rider: null, bucket: "30+ days", balance: 804 },
-      { customer: "Ana Zamora", rider: null, bucket: "30+ days", balance: 805 },
+      { customer: "ana Zamora", rider: null, bucket: "30+ days", balance: 804 },
+      { customer: "ana Zamora", rider: null, bucket: "30+ days", balance: 805 },
       { customer: "Carl Zamora", rider: null, bucket: "30+ days", balance: 806 },
       { customer: "Edge Thirty", rider: null, bucket: "30+ days", balance: 4000000000 },
     ],

@@ -34,3 +34,9 @@ test("sums sales and expenses of each month, cut to the range, also for a month 
     ],
   });
 });
+
+test("a start after the end gives no month, also inside one month", async () => {
+  const report = await desk.read({ slug: "monthly-profit", query: { from: "2026-03-20", to: "2026-03-10" } });
+
+  expect(report).toEqual({ columns: COLUMNS, rows: [] });
+});
