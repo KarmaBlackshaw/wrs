@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { TPayFrequency } from "@wrs/contract/employee";
 import type { TLoanStatus } from "@wrs/contract/loan";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { addPayEmployee } from "../../support/addPayEmployee.ts";
@@ -42,15 +43,17 @@ const addCarried = async ({
   carriedOver,
   id,
   status = "finalized",
+  frequency,
   borrowerId = employeeId,
 }: {
   periodEnd: string;
   carriedOver: number;
   id?: string;
   status?: "draft" | "finalized";
+  frequency?: TPayFrequency;
   borrowerId?: string;
 }) => {
-  const runId = await insertPayRun({ db: seeded.db, id, periodStart: "2026-05-01", periodEnd, status });
+  const runId = await insertPayRun({ db: seeded.db, id, frequency, periodStart: "2026-05-01", periodEnd, status });
   await insertPayLine({ db: seeded.db, runId, employeeId: borrowerId, carriedOver });
 };
 
@@ -75,6 +78,14 @@ describe("the amount carried over", () => {
     await addCarried({ periodEnd: "2026-05-17", carriedOver: 111 });
     await addCarried({ periodEnd: "2026-05-31", carriedOver: 222 });
     await addCarried({ periodEnd: "2026-05-24", carriedOver: 333 });
+
+    const debts = await readDebts();
+
+    expect(debts).toEqual([carryOver(222)]);
+  });
+
+  test("comes also from a run of another frequency", async () => {
+    await addCarried({ periodEnd: "2026-05-31", carriedOver: 222, frequency: "monthly" });
 
     const debts = await readDebts();
 
@@ -185,6 +196,14 @@ describe("the shortages", () => {
       { kind: "shortage", amount: 100, refId: openId, note: "Trip · 1 Jun" },
       { kind: "shortage", amount: 0, refId: elsewhereId, note: "Trip · 3 Jun" },
     ]);
+  });
+
+  test("include one made after the period", async () => {
+    const shortageId = await insertShortage({ db: seeded.db, employeeId, cash: 5, createdAt: "2026-06-20T04:00:00Z" });
+
+    const debts = await readDebts();
+
+    expect(debts).toEqual([{ kind: "shortage", amount: 5, refId: shortageId, note: "Trip · 20 Jun" }]);
   });
 
   test("are listed by the time they were made, then their id", async () => {

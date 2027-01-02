@@ -24,14 +24,16 @@ const addDelivery = async ({
   lines,
   voidedAt,
   paymentType = "cash",
+  createdAt = "2026-06-02T01:00:00Z",
 }: {
+  createdAt?: string;
   tripId: string;
   lines: TLine[];
   voidedAt?: string;
   paymentType?: "cash" | "credit";
 }) => {
   const id = randomUUID();
-  await insertDelivery({ db: seeded.db, id, tripId, customerId, amount: 100, createdAt: "2026-06-02T01:00:00Z", paymentType, voidedAt });
+  await insertDelivery({ db: seeded.db, id, tripId, customerId, amount: 100, createdAt, paymentType, voidedAt });
 
   for (const { qty, productId = roundId } of lines) {
     await insertDeliveryLine({ db: seeded.db, deliveryId: id, productId, qty });
@@ -132,4 +134,13 @@ test("the containers are those of deliveries that are not voided, paid in any wa
   const days = await readDays();
 
   expect(days).toEqual([12]);
+});
+
+test("containers delivered after the period count for the day the trip was loaded", async () => {
+  const tripId = await addTrip({ loadedAt: "2026-06-07T15:00:00.000Z" });
+  await addDelivery({ tripId, lines: [{ qty: 4 }], createdAt: "2026-06-07T17:00:00.000Z" });
+
+  const days = await readDays();
+
+  expect(days).toEqual([4]);
 });

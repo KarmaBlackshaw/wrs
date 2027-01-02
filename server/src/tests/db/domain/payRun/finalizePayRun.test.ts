@@ -128,6 +128,20 @@ test("the shortages in the lines are marked once, also one of amount 0", async (
   expect(runs).toEqual({ [openId]: id, [emptyId]: id, [elsewhereId]: id, [takenId]: oldRunId, [dismissedId]: null, [excludedId]: null });
 });
 
+test("the debts of every line are marked, not those of one line only", async () => {
+  const { db } = seeded;
+  const firstId = await addPayEmployee({ db });
+  const secondId = await addPayEmployee({ db });
+  const firstShortageId = await insertShortage({ db, employeeId: firstId, cash: 30 });
+  const secondShortageId = await insertShortage({ db, employeeId: secondId, cash: 40 });
+  const { id } = await calls.create(WEEK);
+
+  await finalizer.finalize(id);
+
+  const runs = await readShortageRuns();
+  expect(runs).toEqual({ [firstShortageId]: id, [secondShortageId]: id });
+});
+
 test("the due installments of the listed loans are paid, and only loans with nothing left become paid", async () => {
   const { db } = seeded;
   const employeeId = await addPayEmployee({ db });

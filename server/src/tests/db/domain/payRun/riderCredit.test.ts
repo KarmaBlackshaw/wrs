@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { TPayFrequency } from "@wrs/contract/employee";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { addPayEmployee } from "../../support/addPayEmployee.ts";
 import { insertCreditAdjustment } from "../../support/insertCreditAdjustment.ts";
@@ -34,15 +35,17 @@ const addDelivery = async ({
   driverId = riderId,
   paymentType,
   voidedAt,
+  loadedAt = createdAt,
 }: {
   amount: number;
   createdAt: string;
+  loadedAt?: string;
   customerId?: string;
   driverId?: string;
   paymentType?: "cash" | "credit";
   voidedAt?: string;
 }) => {
-  const tripId = await insertTrip({ db: seeded.db, riderId: driverId, loadedAt: createdAt, status: "open" });
+  const tripId = await insertTrip({ db: seeded.db, riderId: driverId, loadedAt, status: "open" });
   const debtorId = customerId ?? (await addCustomer());
   await insertDelivery({ db: seeded.db, tripId, customerId: debtorId, amount, createdAt, paymentType, voidedAt });
 };
@@ -142,4 +145,25 @@ test("what was applied is what other finalized runs held and did not recover", a
   const credit = await readCredit(ownRunId);
 
   expect(credit).toEqual({ outstanding: 0, given: 0, applied: 820 });
+});
+
+test.each<{ name: string; frequency: TPayFrequency; periodStart: string; periodEnd: string }>([
+  { name: "a run of a later period", frequency: "weekly", periodStart: "2026-06-08", periodEnd: "2026-06-14" },
+  { name: "a monthly run", frequency: "monthly", periodStart: "2026-05-01", periodEnd: "2026-05-31" },
+])("what was applied includes what $name held", async ({ frequency, periodStart, periodEnd }) => {
+  const { db } = seeded;
+  const runId = await insertPayRun({ db, frequency, periodStart, periodEnd, status: "finalized" });
+  await insertPayLine({ db, runId, employeeId: riderId, creditHeld: 900, creditRecovered: 200 });
+
+  const credit = await readCredit();
+
+  expect(credit?.applied).toBe(700);
+});
+
+test("credit is given on the day of the delivery, not the day the trip was loaded", async () => {
+  await addDelivery({ amount: 20, loadedAt: "2026-05-31T15:00:00.000Z", createdAt: "2026-05-31T17:00:00.000Z" });
+
+  const credit = await readCredit();
+
+  expect(credit?.given).toBe(20);
 });

@@ -109,6 +109,27 @@ describe("the allowance", () => {
     expect(balance.allowance).toBe(allowance);
   });
 
+  test.each([
+    { now: "2026-06-30T15:59:59.999Z", allowance: 4 },
+    { now: "2026-06-30T16:00:00.000Z", allowance: 8 },
+  ])("takes the plan of the day at the station, so at $now it is $allowance", async ({ now, allowance }) => {
+    const employeeId = await addEmployee({ ptoDaysOverride: 4, effectiveTo: "2026-06-30" });
+    await insertPayPlan({ db: seeded.db, employeeId, effectiveFrom: "2026-07-01", ptoDaysOverride: 8 });
+
+    const balance = await read(employeeId, now);
+
+    expect(balance.allowance).toBe(allowance);
+  });
+
+  test("does not take a setting that starts later in the year", async () => {
+    await insertSetting({ db: seeded.db, key: "pto.daysPerYear", value: 9, effectiveFrom: "2026-09-01T00:00:00.000Z" });
+    const employeeId = await addEmployee();
+
+    const balance = await read(employeeId);
+
+    expect(balance.allowance).toBe(5);
+  });
+
   test("needs the setting only when the plan has no days", async () => {
     const withDays = await addEmployee({ ptoDaysOverride: 2 });
     const without = await addEmployee();

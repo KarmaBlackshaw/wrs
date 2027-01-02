@@ -262,6 +262,17 @@ test("the days changed by hand and the adjustments are those of this run and thi
   expect(figures).toMatchObject({ daysOverride: 4, adjustmentsTotal: 500 });
 });
 
+test("days changed by hand in an older run are not read for a run without them", async () => {
+  const { db } = seeded;
+  const employeeId = await addWithPlans([{}]);
+  const olderRunId = await insertPayRun({ db, periodStart: "2026-05-25", periodEnd: "2026-05-31" });
+  await insertPayLine({ db, runId: olderRunId, employeeId, daysWorkedOverride: 3 });
+
+  const figures = await read(employeeId);
+
+  expect(figures.daysOverride).toBeNull();
+});
+
 test("a line with days changed to 0 keeps the 0", async () => {
   const { db } = seeded;
   const employeeId = await addWithPlans([{}]);

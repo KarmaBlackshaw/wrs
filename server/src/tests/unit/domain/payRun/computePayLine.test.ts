@@ -233,3 +233,9 @@ test("a period with no working days has no day rate", () => {
 
   expect(line).toMatchObject({ daysWorked: 0, deductions: [], carriedOver: 0, net: 500 });
 });
+
+test("the room under the cap is a share of the pay with the incentive", () => {
+  const line = computePayLine(figuresOf({ quota: 1, debts: [shortage(5000)], rider: riderOf({ deliveredByDay: [3] }) }));
+
+  expect(line).toMatchObject({ incentive: 1000, deductions: [shortage(3300)], carriedOver: 1700, net: 7700 });
+});

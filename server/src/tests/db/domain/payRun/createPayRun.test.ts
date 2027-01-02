@@ -183,6 +183,26 @@ test("only active employees with a plan of the frequency on the last day get a l
   expect(toEmployeeIds(run.lines)).toEqual([open, startsLastDay, endsLastDay, hiredInside, twoPlans].sort());
 });
 
+test("a line of a run of another frequency does not bring its employee into a new run", async () => {
+  const { db } = seeded;
+  const weekly = await addPayEmployee({ db });
+  const monthly = await addPayEmployee({ db, plan: { frequency: "monthly" } });
+  const monthlyRunId = await insertPayRun({ db, frequency: "monthly", periodStart: "2026-05-01", periodEnd: "2026-05-31", status: "finalized" });
+  await insertPayLine({ db, runId: monthlyRunId, employeeId: monthly });
+
+  const run = await calls.create(WEEK);
+
+  expect(toEmployeeIds(run.lines)).toEqual([weekly]);
+});
+
+test("somebody hired after the period whose plan covers it gets a line", async () => {
+  const hiredLater = await addPayEmployee({ db: seeded.db, hireDate: "2026-06-20" });
+
+  const run = await calls.create(WEEK);
+
+  expect(toEmployeeIds(run.lines)).toEqual([hiredLater]);
+});
+
 test.each<TPayFrequency>(["daily", "weekly", "semi_monthly", "monthly"])("a %s run takes the employees of that frequency only", async (frequency) => {
   const { db } = seeded;
   const frequencies: TPayFrequency[] = ["daily", "weekly", "semi_monthly", "monthly"];
@@ -282,6 +302,15 @@ describe("another run of the same frequency", () => {
 
   test("stops a new run while it is a draft, also far from the new period", async () => {
     const runId = await insertPayRun({ db: seeded.db, periodStart: "2026-03-02", periodEnd: "2026-03-08" });
+
+    await expect(calls.create(WEEK)).rejects.toMatchObject({
+      statusCode: 409,
+      body: { code: "payroll.overlap", message: DRAFT_MESSAGE, details: { runId } },
+    });
+  });
+
+  test("stops a new run while it is a draft, also when it is later than the new period", async () => {
+    const runId = await insertPayRun({ db: seeded.db, periodStart: "2026-06-15", periodEnd: "2026-06-21" });
 
     await expect(calls.create(WEEK)).rejects.toMatchObject({
       statusCode: 409,

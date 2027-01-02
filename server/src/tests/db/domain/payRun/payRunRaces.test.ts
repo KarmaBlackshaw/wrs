@@ -90,11 +90,29 @@ afterAll(async () => {
   await seeded.db.destroy();
 });
 
-test("a create waits for the creation key, before it looks for other runs", async () => {
+const holdCreationKey = async () => {
   const { db } = seeded;
   const { rows } = await sql<{ key: number }>`select hashtext('app.create_pay_run') as key`.execute(db);
   const [{ key } = { key: 0 }] = rows;
-  const held = await holdAdvisoryKey({ db, key });
+
+  return holdAdvisoryKey({ db, key });
+};
+
+test("a period that starts after its end is refused without waiting for the creation key", async () => {
+  const held = await holdCreationKey();
+  const create = startTracked(() => attempt(() => calls.create({ ...WEEK, periodStart: "2026-06-08" })));
+
+  const isWaiting = await waitForLockWait({ db: seeded.db, isSettled: create.isSettled });
+
+  await held.commit().execute();
+  const response = await create.result;
+  expect(isWaiting).toBe(false);
+  expect(response).toMatchObject({ code: "validation", details: { field: "periodEnd" } });
+});
+
+test("a create waits for the creation key, before it looks for other runs", async () => {
+  const { db } = seeded;
+  const held = await holdCreationKey();
 
   const { areWaiting, responses } = await sendTwoWhileHeld({
     db,
@@ -129,6 +147,22 @@ test.each([
   expect(areWaiting).toEqual([true, true]);
   expect(responses).toMatchObject(["done", response]);
   expect(saved).toHaveLength(runs);
+});
+
+test("a finalize that waits for a shortage has not locked the installments yet", async () => {
+  const { db } = seeded;
+  const debtor = await addDebtor();
+  const { id } = await calls.create(WEEK);
+  const held = await holdShortage(debtor.shortageId);
+  const finalize = startTracked(() => calls.finalize(id));
+  const isWaiting = await waitForLockWait({ db, isSettled: finalize.isSettled });
+
+  const free = await db.selectFrom("installments").select("seq").where("loan_id", "=", debtor.loanId).forUpdate().skipLocked().execute();
+
+  await held.commit().execute();
+  await finalize.result;
+  expect(isWaiting).toBe(true);
+  expect(free).toEqual([{ seq: 1 }]);
 });
 
 test("of two finalizes of one run the second waits and is refused", async () => {
