@@ -58,7 +58,7 @@ test("lists the own lines of finalized runs, by the latest end, then the higher 
   const theirsId = await insertPayRun({ ...finalized, periodStart: "2026-06-15", periodEnd: "2026-06-21" });
   await insertPayLine({ db, runId: LOW_ID, employeeId: me, base: 5000, net: 102 });
   await insertPayLine({ db, runId: HIGH_ID, employeeId: me, base: 5000, net: 101 });
-  await insertPayLine({ db, runId: TOP_ID, employeeId: me, base: 5000, net: 103 });
+  await insertPayLine({ db, runId: TOP_ID, employeeId: me, base: 5000, net: -103 });
   await insertPayLine({ db, runId: draftId, employeeId: me, net: 104 });
   await insertPayLine({ db, runId: theirsId, employeeId: other, net: 900 });
   await insertPayLine({ db, runId: HIGH_ID, employeeId: other, net: 901 });
@@ -69,7 +69,7 @@ test("lists the own lines of finalized runs, by the latest end, then the higher 
   expect(mine.payslips).toEqual([
     { runId: HIGH_ID, periodStart: "2026-05-08", periodEnd: "2026-06-07", net: 101 },
     { runId: LOW_ID, periodStart: "2026-06-01", periodEnd: "2026-06-07", net: 102 },
-    { runId: TOP_ID, periodStart: "2026-05-25", periodEnd: "2026-05-31", net: 103 },
+    { runId: TOP_ID, periodStart: "2026-05-25", periodEnd: "2026-05-31", net: -103 },
   ]);
 
   expect(theirs.payslips.map(({ net }) => net)).toEqual([900, 901]);

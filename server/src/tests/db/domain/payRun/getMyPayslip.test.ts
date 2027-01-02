@@ -138,6 +138,20 @@ test("gives every person the own line of the asked run, with the own adjustments
   expect(theirs).toMatchObject({ employeeId: rey, base: 5000, net: 5060, adjustments: [{ amount: 60 }] });
 });
 
+test("somebody who may view payroll reads only the own line too", async () => {
+  const { db } = seeded;
+  const pia = await addEmployee("Pia");
+  const runId = await addRun();
+  await insertPayLine({ db, runId, employeeId: pia, base: 3001, net: 3002 });
+
+  await expect(readPayslip(ownerId, runId)).rejects.toMatchObject(NO_PAYSLIP);
+
+  await insertPayLine({ db, runId, employeeId: ownerId, base: 4001, net: 4002 });
+  const own = await readPayslip(ownerId, runId);
+
+  expect(own).toMatchObject({ employeeId: ownerId, base: 4001, net: 4002 });
+});
+
 test("a null id and an unknown run are refused", async () => {
   const pia = await addEmployee("Pia");
 

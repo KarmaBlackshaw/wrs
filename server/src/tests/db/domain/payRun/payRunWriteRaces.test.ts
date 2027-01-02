@@ -9,7 +9,13 @@ import { holdTransaction } from "../../support/holdTransaction.ts";
 import { insertPayRun } from "../../support/insertPayRun.ts";
 import { insertShortage } from "../../support/insertShortage.ts";
 import { openSeededDb } from "../../support/openSeededDb.ts";
-import { PAY_RUN_WRITES } from "../../support/payRunWrites.ts";
+import {
+  ADD_PAY_ADJUSTMENT_WRITE,
+  DISMISS_PAY_RUN_SHORTAGE_WRITE,
+  EXCLUDE_PAY_RUN_SHORTAGE_WRITE,
+  PAY_RUN_WRITES,
+  UPDATE_PAY_LINE_DAYS_WRITE,
+} from "../../support/payRunWrites.ts";
 import { readEmployeeId } from "../../support/readEmployeeId.ts";
 import { readPayTables } from "../../support/readPayTables.ts";
 import { readShortageMarks } from "../../support/readShortageMarks.ts";
@@ -45,7 +51,9 @@ const toRawArgs = ({ fn, id, second, body }: TRawArgsOptions) => {
   return { id, shortage_id: second, body };
 };
 
-const sendRpc = (options: TRawArgsOptions) => runRpc({ db: seeded.db, fn: options.fn, rawArgs: toRawArgs(options), actorId: ownerId, now: new Date(NOW) });
+const sendRaw = (fn: TPortedRpcName, rawArgs: unknown) => runRpc({ db: seeded.db, fn, rawArgs, actorId: ownerId, now: new Date(NOW) });
+
+const sendRpc = (options: TRawArgsOptions) => sendRaw(options.fn, toRawArgs(options));
 
 const addDraft = async () => {
   const payCase = await addWorkedPayCase(seeded.db);
@@ -71,6 +79,40 @@ const holdLine = async (runId: string, employeeId: string) => {
   return held;
 };
 
+const SAVES = [
+  {
+    fn: "add_pay_adjustment",
+    net: 55_642,
+    bodyField: "body",
+    toCall: (payCase: Awaited<ReturnType<typeof addDraft>>) => ({
+      second: null,
+      body: { employeeId: payCase.employeeId.toUpperCase(), amount: 1300, reason: "  Bonus  " },
+    }),
+    shortage: {},
+  },
+  {
+    fn: "update_pay_line_days",
+    net: 34_328,
+    bodyField: "daysWorked",
+    toCall: (payCase: Awaited<ReturnType<typeof addDraft>>) => ({ second: payCase.employeeId, body: { daysWorked: 4 } }),
+    shortage: {},
+  },
+  {
+    fn: "exclude_pay_run_shortage",
+    net: 57_442,
+    bodyField: "reason",
+    toCall: (payCase: Awaited<ReturnType<typeof addDraft>>) => ({ second: payCase.firstShortageId, body: { reason: "  Wait  " } }),
+    shortage: { exclusionReason: "Wait", dismissReason: null },
+  },
+  {
+    fn: "dismiss_pay_run_shortage",
+    net: 55_042,
+    bodyField: "reason",
+    toCall: (payCase: Awaited<ReturnType<typeof addDraft>>) => ({ second: payCase.secondShortageId, body: { reason: "  Gone  " } }),
+    shortage: { exclusionReason: null, dismissReason: "Gone" },
+  },
+] as const;
+
 beforeAll(async () => {
   seeded = await openSeededDb();
   ownerId = await readEmployeeId({ db: seeded.db, username: "owner" });
@@ -85,46 +127,42 @@ afterAll(async () => {
   await seeded.db.destroy();
 });
 
-test.each([
-  {
-    fn: "add_pay_adjustment",
-    net: 55_642,
-    toCall: (payCase: Awaited<ReturnType<typeof addDraft>>) => ({
-      second: null,
-      body: { employeeId: payCase.employeeId, amount: 1300, reason: "  Bonus  " },
-    }),
-    shortage: {},
-  },
-  {
-    fn: "update_pay_line_days",
-    net: 34_328,
-    toCall: (payCase: Awaited<ReturnType<typeof addDraft>>) => ({ second: payCase.employeeId, body: { daysWorked: 4 } }),
-    shortage: {},
-  },
-  {
-    fn: "exclude_pay_run_shortage",
-    net: 57_442,
-    toCall: (payCase: Awaited<ReturnType<typeof addDraft>>) => ({ second: payCase.firstShortageId, body: { reason: "  Wait  " } }),
-    shortage: { exclusionReason: "Wait", dismissReason: null },
-  },
-  {
-    fn: "dismiss_pay_run_shortage",
-    net: 55_042,
-    toCall: (payCase: Awaited<ReturnType<typeof addDraft>>) => ({ second: payCase.secondShortageId, body: { reason: "  Gone  " } }),
-    shortage: { exclusionReason: null, dismissReason: "Gone" },
-  },
-] as const)("$fn saves through the rpc, with the text trimmed, and answers with the run", async ({ fn, net, toCall, shortage }) => {
+test.each(SAVES)(
+  "$fn saves through the rpc, with the ids in capitals and the text trimmed, and answers with the run",
+  async ({ fn, net, toCall, shortage }) => {
+    const payCase = await addDraft();
+    const { second, body } = toCall(payCase);
+
+    const result = await sendRpc({ fn, id: payCase.id.toUpperCase(), second: second?.toUpperCase() ?? null, body });
+
+    const run = payRunDetailSchema.parse(result);
+    const reasons = run.lines[0]?.adjustments.map(({ reason }) => reason);
+    const marks = await readShortageMarks(seeded.db, fn === "dismiss_pay_run_shortage" ? payCase.secondShortageId : payCase.firstShortageId);
+    expect(run).toMatchObject({ id: payCase.id, lines: [{ employeeId: payCase.employeeId, net }] });
+    expect(reasons).toEqual(fn === "add_pay_adjustment" ? ["Bonus"] : []);
+    expect(marks).toMatchObject(shortage);
+  }
+);
+
+test.each(SAVES)("$fn refuses each argument left out of the rpc call", async ({ fn, toCall, bodyField }) => {
   const payCase = await addDraft();
   const { second, body } = toCall(payCase);
+  const rawArgs = toRawArgs({ fn, id: payCase.id, second, body });
+  const names = Object.keys(rawArgs);
+  const refusals = [];
 
-  const result = await sendRpc({ fn, id: payCase.id, second, body });
+  for (const name of names) {
+    const rest = Object.fromEntries(Object.entries(rawArgs).filter(([key]) => key !== name));
+    refusals.push(await attempt(() => sendRaw(fn, rest)));
+  }
 
-  const run = payRunDetailSchema.parse(result);
-  const reasons = run.lines[0]?.adjustments.map(({ reason }) => reason);
-  const marks = await readShortageMarks(seeded.db, fn === "dismiss_pay_run_shortage" ? payCase.secondShortageId : payCase.firstShortageId);
-  expect(run).toMatchObject({ id: payCase.id, lines: [{ employeeId: payCase.employeeId, net }] });
-  expect(reasons).toEqual(fn === "add_pay_adjustment" ? ["Bonus"] : []);
-  expect(marks).toMatchObject(shortage);
+  expect(refusals).toEqual(
+    names.map((name) =>
+      name === "body"
+        ? { code: "validation", message: "Some fields are invalid.", details: { field: bodyField } }
+        : { code: "validation", message: "The request is invalid." }
+    )
+  );
 });
 
 test.each([
@@ -238,10 +276,25 @@ test.each<{
   second: (typeof PAY_RUN_WRITES)[number] | "deduct";
   line: { adjustments: number; days_worked: number; net: number };
 }>([
-  { name: "two adjustments", first: PAY_RUN_WRITES[0], second: "deduct", line: { adjustments: 700, days_worked: 6, net: 55_042 } },
-  { name: "new days and an adjustment", first: PAY_RUN_WRITES[1], second: PAY_RUN_WRITES[0], line: { adjustments: 1300, days_worked: 4, net: 35_628 } },
-  { name: "an adjustment and new days", first: PAY_RUN_WRITES[0], second: PAY_RUN_WRITES[1], line: { adjustments: 1300, days_worked: 4, net: 35_628 } },
-  { name: "an exclusion and a dismissal", first: PAY_RUN_WRITES[2], second: PAY_RUN_WRITES[3], line: { adjustments: 0, days_worked: 6, net: 58_142 } },
+  { name: "two adjustments", first: ADD_PAY_ADJUSTMENT_WRITE, second: "deduct", line: { adjustments: 700, days_worked: 6, net: 55_042 } },
+  {
+    name: "new days and an adjustment",
+    first: UPDATE_PAY_LINE_DAYS_WRITE,
+    second: ADD_PAY_ADJUSTMENT_WRITE,
+    line: { adjustments: 1300, days_worked: 4, net: 35_628 },
+  },
+  {
+    name: "an adjustment and new days",
+    first: ADD_PAY_ADJUSTMENT_WRITE,
+    second: UPDATE_PAY_LINE_DAYS_WRITE,
+    line: { adjustments: 1300, days_worked: 4, net: 35_628 },
+  },
+  {
+    name: "an exclusion and a dismissal",
+    first: EXCLUDE_PAY_RUN_SHORTAGE_WRITE,
+    second: DISMISS_PAY_RUN_SHORTAGE_WRITE,
+    line: { adjustments: 0, days_worked: 6, net: 58_142 },
+  },
 ])("$name at once both wait for the run and both count", async ({ first, second, line }) => {
   const { db } = seeded;
   const draft = await addDraft();

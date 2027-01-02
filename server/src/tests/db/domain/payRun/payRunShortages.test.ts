@@ -78,12 +78,16 @@ test("an excluded shortage leaves this run only, and the next run deducts it", a
 test("a dismissed shortage leaves this run and every later one", async () => {
   const { db } = seeded;
   const { employeeId, advanceId, firstShortageId, secondShortageId } = await addWorkedPayCase(db);
+  const bystanderId = await addPayEmployee({ db, plan: { baseRate: 1000 } });
   const { id } = await calls.create(WEEK);
+  await db.updateTable("pay_plans").set({ base_rate: 9999 }).where("employee_id", "=", bystanderId).execute();
+  const before = await readStoredLine(id, bystanderId);
 
   const run = await calls.dismiss({ id, shortageId: secondShortageId, body: { reason: "Counted twice" } });
 
   const dismissed = await readMarks(secondShortageId);
   const other = await readMarks(firstShortageId);
+  const after = await readStoredLine(id, bystanderId);
   await calls.finalize(id);
   const next = await calls.create(NEXT_WEEK);
 
@@ -91,6 +95,7 @@ test("a dismissed shortage leaves this run and every later one", async () => {
   expect(toRefIds(run, employeeId)).toEqual([advanceId, firstShortageId]);
   expect(dismissed).toEqual({ ...OPEN, dismissedAt: new Date(NOW), dismissReason: "Counted twice", dismissedById: ownerId });
   expect(other).toEqual(OPEN);
+  expect(after).toEqual(before);
   expect(toLine(next, employeeId)).toMatchObject({ deductions: [], net: 60_042 });
 });
 

@@ -5,7 +5,7 @@ import { addPayEmployee } from "../../support/addPayEmployee.ts";
 import { addWorkedPayCase } from "../../support/addWorkedPayCase.ts";
 import { insertShortage } from "../../support/insertShortage.ts";
 import { openSeededDb } from "../../support/openSeededDb.ts";
-import { PAY_RUN_WRITES } from "../../support/payRunWrites.ts";
+import { ADD_PAY_ADJUSTMENT_WRITE, PAY_RUN_WRITES, UPDATE_PAY_LINE_DAYS_WRITE } from "../../support/payRunWrites.ts";
 import { readEmployeeId } from "../../support/readEmployeeId.ts";
 import { readPayTables } from "../../support/readPayTables.ts";
 import { resetPayroll } from "../../support/resetPayroll.ts";
@@ -160,22 +160,25 @@ test("a gross above the highest stored number is added up, as long as the net fi
   expect(toLine(run, employeeId)).toMatchObject({ gross: 2_500_000_000, deductionsTotal: 900_000_000, net: 1_600_000_000 });
 });
 
-test.each(PAY_RUN_WRITES.slice(0, 2))("$fn refuses somebody who has a line only in another run, and an unknown employee", async ({ send }) => {
-  const { db } = seeded;
-  const payCase = await addWorkedPayCase(db);
-  const monthlyId = await addPayEmployee({ db, plan: { frequency: "monthly", rateBasis: "per_period", baseRate: 9000 } });
-  const { id } = await calls.create(WEEK);
-  await calls.create({ frequency: "monthly", periodStart: "2026-06-01", periodEnd: "2026-06-30" });
-  const before = await readPayTables(db);
+test.each([ADD_PAY_ADJUSTMENT_WRITE, UPDATE_PAY_LINE_DAYS_WRITE])(
+  "$fn refuses somebody who has a line only in another run, and an unknown employee",
+  async ({ send }) => {
+    const { db } = seeded;
+    const payCase = await addWorkedPayCase(db);
+    const monthlyId = await addPayEmployee({ db, plan: { frequency: "monthly", rateBasis: "per_period", baseRate: 9000 } });
+    const { id } = await calls.create(WEEK);
+    await calls.create({ frequency: "monthly", periodStart: "2026-06-01", periodEnd: "2026-06-30" });
+    const before = await readPayTables(db);
 
-  await expect(send({ ...payCase, calls, id, employeeId: monthlyId })).rejects.toMatchObject(NO_LINE);
-  await expect(send({ ...payCase, calls, id, employeeId: randomUUID() })).rejects.toMatchObject(NO_LINE);
+    await expect(send({ ...payCase, calls, id, employeeId: monthlyId })).rejects.toMatchObject(NO_LINE);
+    await expect(send({ ...payCase, calls, id, employeeId: randomUUID() })).rejects.toMatchObject(NO_LINE);
 
-  const after = await readPayTables(db);
-  expect(after).toEqual(before);
-});
+    const after = await readPayTables(db);
+    expect(after).toEqual(before);
+  }
+);
 
-test.each(PAY_RUN_WRITES.slice(0, 2))("$fn takes an employee id in capitals", async ({ send, net }) => {
+test.each([ADD_PAY_ADJUSTMENT_WRITE, UPDATE_PAY_LINE_DAYS_WRITE])("$fn takes an employee id in capitals", async ({ send, net }) => {
   const payCase = await addWorkedPayCase(seeded.db);
   const { id } = await calls.create(WEEK);
 

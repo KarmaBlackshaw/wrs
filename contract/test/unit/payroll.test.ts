@@ -4,7 +4,7 @@ import { payLineSchema, payRunSchema } from "../../src/payroll.ts";
 import { meRpc } from "../../src/rpc/me.ts";
 import { payRunRpc } from "../../src/rpc/payRun.ts";
 
-const ID = "00000000-0000-4000-8000-000000000001";
+const ID = "7a1e0c52-0b0d-4c1e-9d3a-5f0000000001";
 const OVER_INT = 2_147_483_648;
 const AT = "2026-06-01T00:00:00.000Z";
 const BODY = { frequency: "weekly", periodStart: "2026-06-01", periodEnd: "2026-06-07" };
@@ -125,6 +125,8 @@ describe("the body of add_pay_adjustment", () => {
     { name: "an amount below the column", body: { ...ADJUSTMENT, amount: -2_147_483_649 }, fields: ["body.amount"] },
     { name: "an amount above the column", body: { ...ADJUSTMENT, amount: OVER_INT }, fields: ["body.amount"] },
     { name: "a part of a centavo", body: { ...ADJUSTMENT, amount: 1.5 }, fields: ["body.amount"] },
+    { name: "an amount as text", body: { ...ADJUSTMENT, amount: "1300" }, fields: ["body.amount"] },
+    { name: "a null amount", body: { ...ADJUSTMENT, amount: null }, fields: ["body.amount"] },
     { name: "a null employee", body: { ...ADJUSTMENT, employeeId: null }, fields: ["body.employeeId"] },
     { name: "a null body", body: null, fields: ["body"] },
     { name: "a list", body: [], fields: ["body"] },
@@ -148,6 +150,7 @@ describe("the body of update_pay_line_days", () => {
     { name: "less than 0", body: { daysWorked: -1 }, fields: ["body.daysWorked"] },
     { name: "a half day", body: { daysWorked: 1.5 }, fields: ["body.daysWorked"] },
     { name: "null days", body: { daysWorked: null }, fields: ["body.daysWorked"] },
+    { name: "days as text", body: { daysWorked: "4" }, fields: ["body.daysWorked"] },
     { name: "days above the column", body: { daysWorked: OVER_INT }, fields: ["body.daysWorked"] },
     { name: "a null body", body: null, fields: ["body.daysWorked"] },
   ])("$name", ({ body, fields }) => {
@@ -169,11 +172,15 @@ describe.each([
 });
 
 describe.each([
-  { fn: "add_pay_adjustment", args: payRunRpc.add_pay_adjustment.args, raw: { id: ID }, body: ADJUSTMENT },
+  { fn: "add_pay_adjustment", args: payRunRpc.add_pay_adjustment.args, raw: { id: ID }, body: { employeeId: ID, amount: 1 } },
   { fn: "exclude_pay_run_shortage", args: payRunRpc.exclude_pay_run_shortage.args, raw: { id: ID, shortage_id: ID }, body: {} },
   { fn: "dismiss_pay_run_shortage", args: payRunRpc.dismiss_pay_run_shortage.args, raw: { id: ID, shortage_id: ID }, body: {} },
 ])("the reason of $fn", ({ args, raw, body }) => {
   const parse = (reason: unknown) => args.safeParse({ ...raw, body: { ...body, reason } });
+
+  it("is required", () => {
+    expect(toFields(args, { ...raw, body })).toEqual(["body.reason"]);
+  });
 
   it("is trimmed", () => {
     expect(parse(" a ").data?.body.reason).toBe("a");
@@ -192,12 +199,12 @@ describe.each([
 });
 
 describe.each([
-  { fn: "add_pay_adjustment", args: payRunRpc.add_pay_adjustment.args, ids: ["id"], body: ADJUSTMENT },
-  { fn: "update_pay_line_days", args: payRunRpc.update_pay_line_days.args, ids: ["id", "employee_id"], body: { daysWorked: 1 } },
-  { fn: "exclude_pay_run_shortage", args: payRunRpc.exclude_pay_run_shortage.args, ids: ["id", "shortage_id"], body: { reason: "x" } },
-  { fn: "dismiss_pay_run_shortage", args: payRunRpc.dismiss_pay_run_shortage.args, ids: ["id", "shortage_id"], body: { reason: "x" } },
+  { fn: "add_pay_adjustment", args: payRunRpc.add_pay_adjustment.args, ids: ["id"], body: ADJUSTMENT, noBody: ["body"] },
+  { fn: "update_pay_line_days", args: payRunRpc.update_pay_line_days.args, ids: ["id", "employee_id"], body: { daysWorked: 1 }, noBody: ["body.daysWorked"] },
+  { fn: "exclude_pay_run_shortage", args: payRunRpc.exclude_pay_run_shortage.args, ids: ["id", "shortage_id"], body: { reason: "x" }, noBody: ["body.reason"] },
+  { fn: "dismiss_pay_run_shortage", args: payRunRpc.dismiss_pay_run_shortage.args, ids: ["id", "shortage_id"], body: { reason: "x" }, noBody: ["body.reason"] },
   { fn: "get_my_payslip", args: payRunRpc.get_my_payslip.args, ids: ["run_id"], body: undefined },
-])("the ids of $fn", ({ args, ids, body }) => {
+])("the ids of $fn", ({ args, ids, body, noBody }) => {
   const toRaw = (value: string | null) => ({ ...Object.fromEntries(ids.map((name) => [name, value])), ...(body && { body }) });
 
   it("may be null, which the handler answers with 400", () => {
@@ -206,6 +213,16 @@ describe.each([
 
   it("must each be a uuid", () => {
     expect(toFields(args, toRaw("run"))).toEqual(ids);
+  });
+
+  it("may be in capitals", () => {
+    expect(toFields(args, toRaw(ID.toUpperCase()))).toBeUndefined();
+  });
+
+  it.each(Object.keys(toRaw(ID)))("need %s", (name) => {
+    const rest = Object.fromEntries(Object.entries(toRaw(ID)).filter(([key]) => key !== name));
+
+    expect(toFields(args, rest)).toEqual(name === "body" ? noBody : [name]);
   });
 
   it("come with no other argument", () => {
