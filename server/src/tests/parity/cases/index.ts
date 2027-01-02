@@ -42,6 +42,7 @@ import { stockEntryCases } from "./stockEntry.ts";
 import { supplierCases } from "./supplier.ts";
 import { tripCases } from "./trip.ts";
 import { tripLifecycleCases } from "./tripLifecycle.ts";
+import { voidCases } from "./void.ts";
 import { waiverRequestCases } from "./waiverRequest.ts";
 import { walkInSaleCases } from "./walkInSale.ts";
 import { waterReadingCases } from "./waterReading.ts";
@@ -90,6 +91,7 @@ export const casesByFunction: TCasesByFunction = {
   ...supplierCases,
   ...tripCases,
   ...tripLifecycleCases,
+  ...voidCases,
   ...waiverRequestCases,
   ...walkInSaleCases,
   ...waterReadingCases,

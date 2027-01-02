@@ -219,4 +219,11 @@ export const exemptions: readonly TExemption[] = [
     reason: "app.get_customer reads the customer that the select at line 523 just locked",
     closureHash: "d1b9880ffe4362cdf1bba71477fc89f02168025fb64f48a07638320e2f19e1b3",
   },
+  {
+    fn: "create_void",
+    code: "not_found",
+    proof: "supabase/migrations/20261210151108_void.sql:400",
+    reason: "app.request_void reads back only the void it just inserted at line 383, so app.get_void always finds it",
+    closureHash: "847d9884c442fcbcf4724963140afb2dbd23aaea514828ac69db6619f20df63e",
+  },
 ];

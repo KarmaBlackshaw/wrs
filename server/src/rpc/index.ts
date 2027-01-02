@@ -38,6 +38,7 @@ import { shortageRpc } from "./shortage.ts";
 import { stockEntryRpc } from "./stockEntry.ts";
 import { supplierRpc } from "./supplier.ts";
 import { tripRpc } from "./trip.ts";
+import { voidRpc } from "./void.ts";
 import { waiverRequestRpc } from "./waiverRequest.ts";
 import { walkInSaleRpc } from "./walkInSale.ts";
 import { waterReadingRpc } from "./waterReading.ts";
@@ -82,6 +83,7 @@ export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
   ...stockEntryRpc,
   ...supplierRpc,
   ...tripRpc,
+  ...voidRpc,
   ...waiverRequestRpc,
   ...walkInSaleRpc,
   ...waterReadingRpc,

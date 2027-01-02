@@ -4,7 +4,12 @@ import type { DomainError } from "../../lib/errors/domainError.ts";
 import { tripNotFound } from "../../lib/errors/tripNotFound.ts";
 
 export const lockTrip = async (trx: Transaction<TDatabase>, tripId: string | null, toMissing: () => DomainError = tripNotFound) => {
-  const trip = await trx.selectFrom("trips").select(["id", "rider_id as riderId", "status"]).where("id", "=", tripId).forUpdate().executeTakeFirst();
+  const trip = await trx
+    .selectFrom("trips")
+    .select(["id", "rider_id as riderId", "status", "received_drawer_session_id as receivedDrawerSessionId"])
+    .where("id", "=", tripId)
+    .forUpdate()
+    .executeTakeFirst();
 
   if (!trip) {
     throw toMissing();
