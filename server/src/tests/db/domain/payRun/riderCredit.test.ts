@@ -150,6 +150,7 @@ test("what was applied is what other finalized runs held and did not recover", a
 test.each<{ name: string; frequency: TPayFrequency; periodStart: string; periodEnd: string }>([
   { name: "a run of a later period", frequency: "weekly", periodStart: "2026-06-08", periodEnd: "2026-06-14" },
   { name: "a monthly run", frequency: "monthly", periodStart: "2026-05-01", periodEnd: "2026-05-31" },
+  { name: "a monthly run over the period", frequency: "monthly", periodStart: "2026-06-01", periodEnd: "2026-06-30" },
 ])("what was applied includes what $name held", async ({ frequency, periodStart, periodEnd }) => {
   const { db } = seeded;
   const runId = await insertPayRun({ db, frequency, periodStart, periodEnd, status: "finalized" });
@@ -160,10 +161,13 @@ test.each<{ name: string; frequency: TPayFrequency; periodStart: string; periodE
   expect(credit?.applied).toBe(700);
 });
 
-test("credit is given on the day of the delivery, not the day the trip was loaded", async () => {
-  await addDelivery({ amount: 20, loadedAt: "2026-05-31T15:00:00.000Z", createdAt: "2026-05-31T17:00:00.000Z" });
+test.each([
+  { loadedAt: "2026-05-31T15:00:00.000Z", createdAt: "2026-05-31T17:00:00.000Z", given: 20 },
+  { loadedAt: "2026-06-07T15:00:00.000Z", createdAt: "2026-06-07T17:00:00.000Z", given: 0 },
+])("credit counts on the day of its delivery: loaded $loadedAt, delivered $createdAt gives $given", async ({ loadedAt, createdAt, given }) => {
+  await addDelivery({ amount: 20, loadedAt, createdAt });
 
   const credit = await readCredit();
 
-  expect(credit?.given).toBe(20);
+  expect(credit?.given).toBe(given);
 });

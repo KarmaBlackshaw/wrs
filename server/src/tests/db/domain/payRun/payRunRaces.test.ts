@@ -149,7 +149,7 @@ test.each([
   expect(saved).toHaveLength(runs);
 });
 
-test("a finalize that waits for a shortage has not locked the installments yet", async () => {
+test("a finalize that waits for a shortage has not locked the loan or its installments yet", async () => {
   const { db } = seeded;
   const debtor = await addDebtor();
   const { id } = await calls.create(WEEK);
@@ -157,12 +157,14 @@ test("a finalize that waits for a shortage has not locked the installments yet",
   const finalize = startTracked(() => calls.finalize(id));
   const isWaiting = await waitForLockWait({ db, isSettled: finalize.isSettled });
 
-  const free = await db.selectFrom("installments").select("seq").where("loan_id", "=", debtor.loanId).forUpdate().skipLocked().execute();
+  const freeLoans = await db.selectFrom("loans").select("id").where("id", "=", debtor.loanId).forUpdate().skipLocked().execute();
+  const freeInstallments = await db.selectFrom("installments").select("seq").where("loan_id", "=", debtor.loanId).forUpdate().skipLocked().execute();
 
   await held.commit().execute();
   await finalize.result;
   expect(isWaiting).toBe(true);
-  expect(free).toEqual([{ seq: 1 }]);
+  expect(freeLoans).toEqual([{ id: debtor.loanId }]);
+  expect(freeInstallments).toEqual([{ seq: 1 }]);
 });
 
 test("of two finalizes of one run the second waits and is refused", async () => {

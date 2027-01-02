@@ -84,7 +84,8 @@ describe("the amount carried over", () => {
     expect(debts).toEqual([carryOver(222)]);
   });
 
-  test("comes also from a run of another frequency", async () => {
+  test("is that of the run that ended last, also when it has another frequency", async () => {
+    await addCarried({ periodEnd: "2026-05-24", carriedOver: 111 });
     await addCarried({ periodEnd: "2026-05-31", carriedOver: 222, frequency: "monthly" });
 
     const debts = await readDebts();

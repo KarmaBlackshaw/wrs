@@ -100,6 +100,7 @@ describe("the allowance", () => {
     { now: "2026-12-30T04:00:00.000Z", effectiveFrom: "2026-12-30T03:00:00.000Z", allowance: 9 },
     { now: "2026-12-31T04:00:00.000Z", effectiveFrom: "2026-12-30T16:00:00.000Z", allowance: 9 },
     { now: "2026-12-31T04:00:00.000Z", effectiveFrom: "2026-12-30T16:00:00.001Z", allowance: 5 },
+    { now: "2026-12-30T18:00:00.000Z", effectiveFrom: "2026-12-30T17:00:00.000Z", allowance: 5 },
   ])("at $now reads the setting of the moment, and on 31 December that of its start ($effectiveFrom)", async ({ now, effectiveFrom, allowance }) => {
     await insertSetting({ db: seeded.db, key: "pto.daysPerYear", value: 9, effectiveFrom });
     const employeeId = await addEmployee();

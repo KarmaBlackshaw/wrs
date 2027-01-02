@@ -195,6 +195,19 @@ test("a line of a run of another frequency does not bring its employee into a ne
   expect(toEmployeeIds(run.lines)).toEqual([weekly]);
 });
 
+test("a line of an older run of the same frequency does not bring back somebody no longer active", async () => {
+  const { db } = seeded;
+  const active = await addPayEmployee({ db });
+  const inactive = await addPayEmployee({ db });
+  await setActive({ db, employeeId: inactive, isActive: false });
+  const olderRunId = await insertPayRun({ db, periodStart: "2026-05-25", periodEnd: "2026-05-31", status: "finalized" });
+  await insertPayLine({ db, runId: olderRunId, employeeId: inactive });
+
+  const run = await calls.create(WEEK);
+
+  expect(toEmployeeIds(run.lines)).toEqual([active]);
+});
+
 test("somebody hired after the period whose plan covers it gets a line", async () => {
   const hiredLater = await addPayEmployee({ db: seeded.db, hireDate: "2026-06-20" });
 
