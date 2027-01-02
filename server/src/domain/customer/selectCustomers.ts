@@ -4,6 +4,7 @@ import { jsonObjectFrom } from "kysely/helpers/postgres";
 import type { TCtx } from "../../lib/context/makeCtx.ts";
 import { manilaDate } from "../../lib/dates/manilaDate.ts";
 import { settingAt } from "../setting/settingAt.ts";
+import { agingBucket } from "./agingBucket.ts";
 import { customerBalances } from "./customerBalances.ts";
 
 export const selectCustomers = ({ trx, now }: Pick<TCtx, "trx" | "now">) => {
@@ -33,10 +34,7 @@ export const selectCustomers = ({ trx, now }: Pick<TCtx, "trx" | "now">) => {
       "b.creditBalance",
       sql<TAgingBucket | null>`case
         when ${eb.ref("b.creditBalance")} <= 0 or ${eb.ref("b.oldestUnpaidOn")} is null then null
-        when ${today} - ${eb.ref("b.oldestUnpaidOn")} >= 30 then '30+'
-        when ${today} - ${eb.ref("b.oldestUnpaidOn")} >= 15 then '15'
-        when ${today} - ${eb.ref("b.oldestUnpaidOn")} >= 7 then '7'
-        else 'current'
+        else ${agingBucket({ day: today, since: eb.ref("b.oldestUnpaidOn") })}
       end`.as("agingBucket"),
       "b.lastDeliveredAt",
       "b.nextDueOn",

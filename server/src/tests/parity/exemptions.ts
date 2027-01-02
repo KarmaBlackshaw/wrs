@@ -197,4 +197,26 @@ export const exemptions: readonly TExemption[] = [
     reason: "line 253 calls app.drawer_breakdown only for sessions that the same query reads from public.drawer_sessions",
     closureHash: "5a3c2aaaf2b0c95ea2c387f653b8f29dd9822bfb3f46706eb4db5c360769a3a1",
   },
+  {
+    fn: "create_payment",
+    code: "not_found",
+    proof: "supabase/migrations/20261210085819_payments.sql:93",
+    reason:
+      "app.get_customer reads the customer that line 93 just locked, and app.require_open loads the session it just locked (20261210085753_drawer.sql:182)",
+    closureHash: "1a4fb1c298f21f1cbd7b869fd56148ea754cbab3b7154d2920ec5b89e847ffd5",
+  },
+  {
+    fn: "record_receivable_payment",
+    code: "not_found",
+    proof: "supabase/migrations/20261211072322_receivables_api.sql:451",
+    reason: "app.get_customer reads the customer that the select at line 451 just locked",
+    closureHash: "d4f3f0b751e136717ef43b16984f82a4fc4c3031eba6631644004cd3dde34fd3",
+  },
+  {
+    fn: "create_credit_adjustment",
+    code: "not_found",
+    proof: "supabase/migrations/20261211072322_receivables_api.sql:523",
+    reason: "app.get_customer reads the customer that the select at line 523 just locked",
+    closureHash: "d1b9880ffe4362cdf1bba71477fc89f02168025fb64f48a07638320e2f19e1b3",
+  },
 ];

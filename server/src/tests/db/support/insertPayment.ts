@@ -13,20 +13,22 @@ type TInsertPaymentOptions = {
   tripId?: string;
   method?: TPaymentMethod;
   drawerSessionId?: string;
+  id?: string;
   source?: TPaymentSource;
+  collectedBy?: string;
 };
 
 export const insertPayment = async (options: TInsertPaymentOptions) => {
-  const { db, customerId, amount, createdAt, voidedAt, tripId, method, drawerSessionId, source = "owner" } = options;
-  const ownerId = await readEmployeeId({ db, username: "owner" });
+  const { db, customerId, amount, createdAt, voidedAt, tripId, method, drawerSessionId, id = randomUUID(), source = "owner" } = options;
+  const collectedBy = options.collectedBy ?? (await readEmployeeId({ db, username: "owner" }));
 
   await db
     .insertInto("payments")
     .values({
-      id: randomUUID(),
+      id,
       customer_id: customerId,
       amount,
-      collected_by: ownerId,
+      collected_by: collectedBy,
       source,
       created_at: createdAt,
       voided_at: voidedAt,

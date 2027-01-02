@@ -5,6 +5,7 @@ import { consumableCases } from "./consumable.ts";
 import { containerCases } from "./container.ts";
 import { containerReturnCases } from "./containerReturn.ts";
 import { containerTypeCases } from "./containerType.ts";
+import { creditAgingCases } from "./creditAging.ts";
 import { customerCases } from "./customer.ts";
 import { customerAssignmentCases } from "./customerAssignment.ts";
 import { customerChangeCases } from "./customerChange.ts";
@@ -22,6 +23,7 @@ import { maintenanceCases } from "./maintenance.ts";
 import { meCases } from "./me.ts";
 import { meterReadingCases } from "./meterReading.ts";
 import { payAdjustmentCases } from "./payAdjustment.ts";
+import { paymentCases } from "./payment.ts";
 import { payPlanCases } from "./payPlan.ts";
 import { payRunCases } from "./payRun.ts";
 import { pricingCases } from "./pricing.ts";
@@ -30,6 +32,7 @@ import { purchaseOrderCases } from "./purchaseOrder.ts";
 import { purchaseOrderStatusCases } from "./purchaseOrderStatus.ts";
 import { purchaseReceivingCases } from "./purchaseReceiving.ts";
 import { receiptCases } from "./receipt.ts";
+import { receivableCases } from "./receivable.ts";
 import { receiptOptionCases } from "./receiptOption.ts";
 import { roleCases } from "./role.ts";
 import { saleCases } from "./sale.ts";
@@ -50,6 +53,7 @@ export const casesByFunction: TCasesByFunction = {
   ...containerCases,
   ...containerReturnCases,
   ...containerTypeCases,
+  ...creditAgingCases,
   ...customerCases,
   ...customerAssignmentCases,
   ...customerChangeCases,
@@ -67,6 +71,7 @@ export const casesByFunction: TCasesByFunction = {
   ...meCases,
   ...meterReadingCases,
   ...payAdjustmentCases,
+  ...paymentCases,
   ...payPlanCases,
   ...payRunCases,
   ...pricingCases,
@@ -75,6 +80,7 @@ export const casesByFunction: TCasesByFunction = {
   ...purchaseOrderStatusCases,
   ...purchaseReceivingCases,
   ...receiptCases,
+  ...receivableCases,
   ...receiptOptionCases,
   ...roleCases,
   ...saleCases,
