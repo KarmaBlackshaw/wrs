@@ -148,6 +148,20 @@ test("a credit sale that the limit allows still needs the deposit", async () => 
   expect(response.json()).toMatchObject({ code: "deposit.required", details: { depositDue: 20_000, collected: 0 } });
 });
 
+test("a deposit paid with a credit sale does not use the credit limit", async () => {
+  const { db, roundId } = counter;
+  const customerId = await insertBuyer({ db, isCreditEnabled: true, creditLimit: 3500 });
+
+  const response = await sell({
+    customerId,
+    paymentType: "credit",
+    lines: [toSaleLine(roundId, { borrowed: 1 })],
+    deposit: { method: "cash", lines: [{ containerType: "round", qty: 1, amount: 20_000 }] },
+  });
+
+  expect(response.statusCode).toBe(200);
+});
+
 test("a credit amount above the integer limit answers the credit violation", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db, isCreditEnabled: true });

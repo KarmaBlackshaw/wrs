@@ -102,6 +102,25 @@ test("the second of two returns finds only the file that the first one left", as
   expect(refunds).toEqual([{ amount: 20_000 }]);
 });
 
+test("a return sees a deposit waiver that was granted while it waited", async () => {
+  const { db } = counter;
+  const customerId = await insertBuyer({ db });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 1 });
+  await insertDepositEntry({ db, customerId, amount: 20_000 });
+  const held = await holdCustomer({ db, id: customerId });
+
+  const { areWaiting, responses } = await sendTwoWhileHeld({
+    db,
+    held,
+    first: () => asOwner({ fn: "set_customer_deposit_waiver", payload: { id: customerId, body: { waived: true } } }),
+    second: () => takeBack({ customerId, lines: [{ containerType: "round", qty: 1 }] }),
+  });
+
+  expect(areWaiting).toEqual([true, true]);
+  expect(responses.map(({ statusCode }) => statusCode)).toEqual([200, 200]);
+  expect(responses[1]?.json()).toMatchObject({ refund: 0, isWaived: true });
+});
+
 test("a return locks all its types before the first movement", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db });
