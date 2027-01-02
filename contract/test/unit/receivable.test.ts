@@ -140,6 +140,7 @@ describe("list_receivables", () => {
     { name: "a page of 0", raw: { query: { page: 0 } }, fields: ["query.page"] },
     { name: "a page size of 101", raw: { query: { pageSize: 101 } }, fields: ["query.pageSize"] },
     { name: "a search of 101 characters", raw: { query: { q: "a".repeat(101) } }, fields: ["query.q"] },
+    { name: "an extra argument", raw: { query: {}, extra: 1 }, fields: [""] },
   ])("$name", ({ raw, fields }) => {
     expect(toFields(args, raw)).toEqual(fields);
   });
@@ -156,6 +157,8 @@ describe("get_customer_ledger", () => {
 
   it.each([
     { name: "a null id", raw: { id: null }, fields: undefined },
+    { name: "an extra argument", raw: { id: CUSTOMER_ID, extra: 1 }, fields: [""] },
+    { name: "a search text, which the ledger ignores", raw: { id: CUSTOMER_ID, query: { q: "a".repeat(101) } }, fields: undefined },
     { name: "a page", raw: { id: CUSTOMER_ID, query: { page: "2", pageSize: "10" } }, fields: undefined },
     { name: "an id that is not a uuid", raw: { id: "customer" }, fields: ["id"] },
     { name: "a page of 0", raw: { id: CUSTOMER_ID, query: { page: 0 } }, fields: ["query.page"] },
@@ -184,6 +187,10 @@ describe("get_customer_statement", () => {
     const first = toFields(args, { id: CUSTOMER_ID, query })?.[0];
 
     expect(first).toBe(field);
+  });
+
+  it("refuses an extra argument", () => {
+    expect(toFields(args, { id: CUSTOMER_ID, query: { from: "2026-01-01", to: "2026-01-01" }, extra: 1 })).toEqual([""]);
   });
 
   it("takes a null id, which the handler does not find", () => {
@@ -244,6 +251,13 @@ describe("sums above the limit of a column", () => {
     createdAt: AT,
     updatedAt: AT,
   };
+
+  it("takes a customer with a container type of his own in the credit aging", () => {
+    const withOwnType = { ...customer, heldByType: { round: 0, slim: 0, jumbo: 1 } };
+    const value = { buckets: [{ bucket: "current", total: 1, customers: [withOwnType] }], grandTotal: 1 };
+
+    expect(customerRpc.get_credit_aging.result.safeParse(value).success).toBe(true);
+  });
 
   it.each([
     {

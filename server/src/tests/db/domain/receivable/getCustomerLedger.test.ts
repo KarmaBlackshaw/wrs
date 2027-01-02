@@ -364,3 +364,15 @@ test.each([{ id: null }, { id: toTestId(6999) }])("answers 404 for the customer 
   await expect(call).rejects.toHaveProperty("statusCode", 404);
   await expect(call).rejects.toHaveProperty("body", { code: "not_found", message: "Customer not found." });
 });
+
+test("lists two walk-in products of one name by product id", async () => {
+  const { db } = seeded;
+  const customerId = await addCustomer(6950);
+  await insertWalkInSale({ db, customerId, id: toTestId(6951), amount: 113, createdAt: "2026-06-05T02:00:00.000Z" });
+  await addSaleLine({ saleId: toTestId(6951), productId: HIGH_TWIN_ID, qty: 5 });
+  await addSaleLine({ saleId: toTestId(6951), productId: LOW_TWIN_ID, qty: 6 });
+
+  const page = await ledger(customerId);
+
+  expect(page.items.map(({ description }) => description)).toEqual(["Walk-in sale: 6 x Twin, 5 x Twin"]);
+});

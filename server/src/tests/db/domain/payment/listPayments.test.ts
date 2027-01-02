@@ -201,3 +201,14 @@ test("an unknown customer gives an empty page", async () => {
 
   expect(page).toEqual({ items: [], total: 0, page: 1, pageSize: 25 });
 });
+
+test("equal times go by id from the highest, whatever the order they were saved in", async () => {
+  await addPayment(toId(2));
+  await addPayment(toId(5));
+  await addPayment(toId(3));
+  await addPayment(toId(4));
+
+  const ids = await listIds();
+
+  expect(ids).toEqual([toId(5), toId(4), toId(3), toId(2)]);
+});

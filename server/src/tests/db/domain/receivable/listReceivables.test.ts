@@ -396,3 +396,9 @@ test("adds up balances, buckets and totals above 2147483647", async () => {
     totals: { balance: 34359738352, customers: 2, buckets: { current: 8589934588, "7": 8589934588, "15": 8589934588, "30+": 8589934588 } },
   });
 });
+
+test("answers zero totals when nobody owes", async () => {
+  const page = await list();
+
+  expect(page).toEqual({ items: [], total: 0, page: 1, pageSize: 25, totals: { balance: 0, customers: 0, buckets: NO_BUCKETS } });
+});

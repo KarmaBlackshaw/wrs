@@ -169,6 +169,7 @@ test("orders a bucket by oldest unpaid Manila day, last name, first name and id"
     { suffix: 8203, firstName: "ana", lastName: "Cruz", createdAt: "2026-06-11T17:10:00.000Z" },
     { suffix: 8202, firstName: "Yan", lastName: "Beta", createdAt: "2026-06-11T17:20:00.000Z" },
     { suffix: 8201, firstName: "Zoe", lastName: "alpha", createdAt: "2026-06-11T17:30:00.000Z" },
+    { suffix: 8211, firstName: "Abe", lastName: "Cruz", createdAt: "2026-06-11T17:40:00.000Z" },
     { suffix: 8210, firstName: "Zed", lastName: "Zulu", createdAt: "2026-06-11T15:00:00.000Z" },
   ];
 
@@ -180,7 +181,7 @@ test("orders a bucket by oldest unpaid Manila day, last name, first name and id"
   const aging = await read();
 
   expect(aging.buckets.map((bucket) => bucket.customers.map(({ id }) => id))).toEqual([
-    [8210, 8201, 8202, 8203, 8204, 8205, 8206, 8207, 8208, 8209].map(toTestId),
+    [8210, 8201, 8202, 8211, 8203, 8204, 8205, 8206, 8207, 8208, 8209].map(toTestId),
     [],
     [],
     [],
