@@ -2,6 +2,9 @@ import { z } from "zod";
 import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema } from "./common.ts";
 import { waiverRequestRejectBodySchema } from "./customer.ts";
 import { payFrequencySchema } from "./employee.ts";
+import { MONEY_MAX, MONEY_MIN } from "./rules/moneyLimits.ts";
+
+const DAYS_WORKED_MAX = 2_147_483_647;
 
 const sumSchema = z.number().int();
 
@@ -75,11 +78,21 @@ export const payRunCreateSchema = z.object({
   periodEnd: isoDateSchema,
 });
 
-export const payLineDaysBodySchema = z.object({ daysWorked: z.number().int().min(0) });
+export const payLineDaysBodySchema = z.object({
+  daysWorked: z
+    .number()
+    .int()
+    .min(0)
+    .refine((days) => days <= DAYS_WORKED_MAX),
+});
 
 export const payAdjustmentBodySchema = z.object({
   employeeId: idSchema,
-  amount: moneySchema,
+  amount: z
+    .number()
+    .int()
+    .min(MONEY_MIN)
+    .refine((amount) => amount <= MONEY_MAX),
   reason: z.string().trim().min(1).max(255),
 });
 

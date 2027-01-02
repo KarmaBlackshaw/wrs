@@ -25,20 +25,20 @@ import { toShortageId } from "./support/toShortageId.ts";
 import { toShortageStatement } from "./support/toShortageStatement.ts";
 import { toTripStatement } from "./support/toTripStatement.ts";
 
-type TCaseOptions = { setup?: readonly string[]; actor?: { actorId: string; workspace: string }; now?: string };
+export type TCaseOptions = { setup?: readonly string[]; actor?: { actorId: string; workspace: string }; now?: string };
 type TPeriod = { frequency?: TPayFrequency; start?: string; end?: string };
 
-const NOW = "2026-04-15T04:00:00.000Z";
-const START = "2026-03-02";
-const END = "2026-03-16";
+export const NOW = "2026-04-15T04:00:00.000Z";
+export const START = "2026-03-02";
+export const END = "2026-03-16";
 
 const ROUND_ID = "00000000-0000-4000-8000-000400000001";
 const SLIM_ID = "00000000-0000-4000-8000-000400000002";
 const BOTTLED_ID = "00000000-0000-4000-8000-000400000005";
 
-const UNKNOWN_RUN_ID = toPayRunId(999);
+export const UNKNOWN_RUN_ID = toPayRunId(999);
 
-const CLEAR = [
+export const CLEAR = [
   "delete from public.pay_line_adjustments",
   "delete from public.pay_lines",
   "delete from public.pay_runs",
@@ -50,7 +50,7 @@ const CLEAR = [
   "update public.employees set hire_date = '2020-01-01'",
 ];
 
-const toCase = (name: string, args: TJsonObject, { setup = [], actor = AS_OWNER, now = NOW }: TCaseOptions = {}): TWrittenCase => ({
+export const toCase = (name: string, args: TJsonObject, { setup = [], actor = AS_OWNER, now = NOW }: TCaseOptions = {}): TWrittenCase => ({
   name,
   args,
   setup: [...CLEAR, ...setup],
@@ -66,9 +66,9 @@ const toCreateCase = (name: string, setup: readonly string[], { frequency, start
 const toRunCase = (name: string, setup: readonly string[], { id = toPayRunId(2), ...options }: TCaseOptions & { id?: string | null } = {}) =>
   toCase(name, { id }, { ...options, setup });
 
-const toPlan = (plan: TPayPlanSetup) => toPayPlanStatement({ frequency: "semi_monthly", effectiveFrom: "2025-01-01", restWeekday: 0, ...plan });
+export const toPlan = (plan: TPayPlanSetup) => toPayPlanStatement({ frequency: "semi_monthly", effectiveFrom: "2025-01-01", restWeekday: 0, ...plan });
 
-const toHired = (employeeId: string, hireDate: string) => `update public.employees set hire_date = '${hireDate}' where id = '${employeeId}'`;
+export const toHired = (employeeId: string, hireDate: string) => `update public.employees set hire_date = '${hireDate}' where id = '${employeeId}'`;
 
 const toName = (employeeId: string, firstName: string, lastName: string) =>
   `update public.employees set first_name = '${firstName}', last_name = '${lastName}' where id = '${employeeId}'`;
@@ -79,9 +79,9 @@ const toGrantDrive = (employeeId: string) => toOverrideStatements({ employeeId, 
 
 const toRemoveDrive = (employeeId: string) => toOverrideStatements({ employeeId, effect: "remove", codes: ["trips.drive"] });
 
-const toSetting = (key: string, value: TJson, effectiveFrom = "2025-06-01T00:00:00.000Z") => toSettingStatement({ key, value, effectiveFrom });
+export const toSetting = (key: string, value: TJson, effectiveFrom = "2025-06-01T00:00:00.000Z") => toSettingStatement({ key, value, effectiveFrom });
 
-const toMissingSetting = (key: string) => `delete from public.settings where key = '${key}'`;
+export const toMissingSetting = (key: string) => `delete from public.settings where key = '${key}'`;
 
 const toCreditDelivery = (delivery: Omit<TDeliverySetup, "trip">, trip: number) => toDeliveryStatement({ ...delivery, trip });
 
@@ -100,9 +100,10 @@ const toCreditAdjustmentStatement = ({ n, at, amount }: { n: number; at: string;
     values ('00000000-0000-4000-a725-${String(n).padStart(12, "0")}', '${at}', '${SETUP_TIME}', '${toCustomerId(1)}', ${amount}, 'Fix', '${OWNER_ID}',
       ${1000 + n})`;
 
-const toPastRun = (n: number, start: string, end: string, frequency?: TPayFrequency) => toPayRunStatement({ n, start, end, frequency, status: "finalized" });
+export const toPastRun = (n: number, start: string, end: string, frequency?: TPayFrequency) =>
+  toPayRunStatement({ n, start, end, frequency, status: "finalized" });
 
-const DRAFT_RUN = toPayRunStatement({ n: 2, start: START, end: END });
+export const DRAFT_RUN = toPayRunStatement({ n: 2, start: START, end: END });
 
 const FULL_PLANS = [
   toPlan({
@@ -163,19 +164,19 @@ const FULL_DEBTS = [
   toShortageStatement({ n: 2, employeeId: CASHIER_ID, cash: 50_000, source: "drawer", createdAt: "2026-03-08T16:00:00.000Z" }),
 ];
 
-const FULL = [...FULL_PLANS, ...FULL_LEAVE, ...FULL_TRIPS, ...FULL_HISTORY, ...FULL_DEBTS];
+export const FULL = [...FULL_PLANS, ...FULL_LEAVE, ...FULL_TRIPS, ...FULL_HISTORY, ...FULL_DEBTS];
 
 const OLD_LINES = [RIDER_ID, CASHIER_ID, SECOND_RIDER_ID].map((employeeId) => toPayLineStatement({ run: 2, employeeId }));
 
-const ADJUSTMENTS = [
+export const ADJUSTMENTS = [
   toPayAdjustmentStatement({ n: 1, run: 2, employeeId: RIDER_ID, amount: -3000, createdAt: "2026-03-07T00:00:00.000Z" }),
   toPayAdjustmentStatement({ n: 2, run: 2, employeeId: RIDER_ID, amount: 300, createdAt: "2026-03-06T00:00:00.000Z" }),
   toPayAdjustmentStatement({ n: 3, run: 2, employeeId: CASHIER_ID, amount: 700 }),
 ];
 
-const DRAFT = [...FULL, DRAFT_RUN, ...OLD_LINES, ...ADJUSTMENTS];
+export const DRAFT = [...FULL, DRAFT_RUN, ...OLD_LINES, ...ADJUSTMENTS];
 
-const toChangedDays = (employeeId: string, days: number) =>
+export const toChangedDays = (employeeId: string, days: number) =>
   `update public.pay_lines set days_worked_override = ${days} where run_id = '${toPayRunId(2)}' and employee_id = '${employeeId}'`;
 
 const FOUR_PLANS = [
@@ -693,11 +694,11 @@ const CREDIT_OF_THIS_RUN = [...CREDIT_BASE, DRAFT_RUN, toPayLineStatement({ run:
 
 const NO_LONGER_ELIGIBLE = [...DRAFT, toInactive(SECOND_RIDER_ID), `update public.pay_plans set frequency = 'weekly' where employee_id = '${CASHIER_ID}'`];
 
-const LOST_PLAN = [...TWO_PLANS, DRAFT_RUN, toPayLineStatement({ run: 2, employeeId: HELPER_ID })];
+export const LOST_PLAN = [...TWO_PLANS, DRAFT_RUN, toPayLineStatement({ run: 2, employeeId: HELPER_ID })];
 
 const EMPTY_RUN = [DRAFT_RUN];
 
-const WITHOUT_THE_CAP = [...DRAFT, toMissingSetting("pay.deductionCapPct")];
+export const WITHOUT_THE_CAP = [...DRAFT, toMissingSetting("pay.deductionCapPct")];
 
 const FINALIZED_RUN = [toPastRun(2, START, END), toPayLineStatement({ run: 2, employeeId: WASHER_ID })];
 
@@ -786,7 +787,7 @@ const toLargeLine = (run: number, employeeId: string) =>
     net: 2_000_000_000,
   });
 
-const STORED_LINES = [
+export const STORED_LINES = [
   toPayLineStatement({
     run: 2,
     employeeId: RIDER_ID,
@@ -810,13 +811,13 @@ const STORED_LINES = [
   toPayLineStatement({ run: 2, employeeId: CASHIER_ID, base: 5000, net: 6000 }),
 ];
 
-const STORED = [
-  DRAFT_RUN,
-  ...STORED_LINES,
+export const STORED_ADJUSTMENTS = [
   toPayAdjustmentStatement({ n: 2, run: 2, employeeId: RIDER_ID, amount: 100, createdAt: "2026-03-05T00:00:00.000Z" }),
   toPayAdjustmentStatement({ n: 1, run: 2, employeeId: RIDER_ID, amount: 300, createdAt: "2026-03-05T00:00:00.000Z" }),
   toPayAdjustmentStatement({ n: 3, run: 2, employeeId: RIDER_ID, amount: 0, createdAt: "2026-03-04T00:00:00.000Z" }),
 ];
+
+const STORED = [DRAFT_RUN, ...STORED_LINES, ...STORED_ADJUSTMENTS];
 
 const LARGE = [toPastRun(2, START, END), toLargeLine(2, RIDER_ID), toLargeLine(2, CASHIER_ID)];
 
@@ -896,15 +897,15 @@ const SEED_CASES: readonly TWrittenCase[] = SEED_FREQUENCIES.map((frequency) => 
 
 const SEED_LIST_CASE: TWrittenCase = { name: "the runs of the seed", args: {}, setup: [], now: NOW, ...AS_OWNER };
 
-const toCall = (fn: string, args: TJsonObject): TRaceCall => ({ fn, args, now: NOW, ...AS_OWNER });
+export const toCall = (fn: string, args: TJsonObject): TRaceCall => ({ fn, args, now: NOW, ...AS_OWNER });
 
 const toCreate = (period: TPeriod = {}) => toCall("create_pay_run", { body: toBody(period) });
 
-const toFinalize = (n = 2) => toCall("finalize_pay_run", { id: toPayRunId(n) });
+export const toFinalize = (n = 2) => toCall("finalize_pay_run", { id: toPayRunId(n) });
 
-const toRecompute = (n = 2) => toCall("recompute_pay_run", { id: toPayRunId(n) });
+export const toRecompute = (n = 2) => toCall("recompute_pay_run", { id: toPayRunId(n) });
 
-const RACE_DRAFT = [...CLEAR, ...DRAFT];
+export const RACE_DRAFT = [...CLEAR, ...DRAFT];
 
 const NEXT_PERIOD = { start: "2026-03-17", end: "2026-03-31" };
 

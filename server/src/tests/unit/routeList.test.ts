@@ -66,7 +66,7 @@ describe("route list", () => {
     expect(refused).toEqual(expect.arrayContaining(["POST /api/auth/logout", "POST /api/rpc/:fn"]));
   });
 
-  test("lets only the identity and file functions, the catalog lists and two loan functions choose access without a permission", () => {
+  test("lets only the identity and file functions, the catalog lists, two loan functions and the own pay reads choose access without a permission", () => {
     const names = Object.entries(rpcRegistry)
       .filter(([, entry]) => OWN_ACCESS_KINDS.includes(entry.access.kind))
       .map(([name]) => name);
@@ -77,6 +77,8 @@ describe("route list", () => {
       "delete_attachment",
       "get_loan_schedule",
       "get_me",
+      "get_me_summary",
+      "get_my_payslip",
       "get_offline_functions",
       "list_attachments",
       "list_container_types",
