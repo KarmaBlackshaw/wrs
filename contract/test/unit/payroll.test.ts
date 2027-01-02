@@ -153,6 +153,7 @@ describe("the body of update_pay_line_days", () => {
     { name: "days as text", body: { daysWorked: "4" }, fields: ["body.daysWorked"] },
     { name: "days above the column", body: { daysWorked: OVER_INT }, fields: ["body.daysWorked"] },
     { name: "a null body", body: null, fields: ["body.daysWorked"] },
+    { name: "a list", body: [], fields: ["body.daysWorked"] },
   ])("$name", ({ body, fields }) => {
     expect(toFields(args, { id: ID, employee_id: ID, body })).toEqual(fields);
   });

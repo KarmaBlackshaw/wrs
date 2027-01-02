@@ -163,22 +163,31 @@ test("a null id and an unknown run are refused", async () => {
   await expect(readPayslip(pia, randomUUID())).rejects.toMatchObject({ statusCode: 404, body: { code: "not_found", message: "Pay run not found." } });
 });
 
-test.each<{ name: string; status: "draft" | "finalized"; finalizedAt?: string; hasLine: boolean; refusal: object }>([
+test.each<{ name: string; status: "draft" | "finalized"; finalizedAt?: string; hasLine: boolean; isOwner?: boolean; refusal: object }>([
   { name: "a draft with an own line", status: "draft", hasLine: true, refusal: NOT_FINALIZED },
   { name: "a draft without an own line", status: "draft", hasLine: false, refusal: NOT_FINALIZED },
   { name: "a draft that has a finalize time", status: "draft", finalizedAt: "2026-07-01T00:00:00Z", hasLine: true, refusal: NOT_FINALIZED },
   { name: "a finalized run without a finalize time", status: "finalized", hasLine: true, refusal: NOT_FINALIZED },
   { name: "a finalized run without an own line", status: "finalized", finalizedAt: "2026-07-01T00:00:00Z", hasLine: false, refusal: NO_PAYSLIP },
-])("$name shows no payslip", async ({ status, finalizedAt, hasLine, refusal }) => {
+  { name: "the owner's draft with an own line", status: "draft", hasLine: true, isOwner: true, refusal: NOT_FINALIZED },
+  {
+    name: "the owner's draft with a finalize time",
+    status: "draft",
+    finalizedAt: "2026-07-01T00:00:00Z",
+    hasLine: true,
+    isOwner: true,
+    refusal: NOT_FINALIZED,
+  },
+])("$name shows no payslip", async ({ status, finalizedAt, hasLine, isOwner, refusal }) => {
   const { db } = seeded;
-  const pia = await addEmployee("Pia");
+  const actorId = isOwner ? ownerId : await addEmployee("Pia");
   const rey = await addEmployee("Rey");
   const runId = await insertPayRun({ db, periodStart: "2026-06-01", periodEnd: "2026-06-30", status, finalizedAt });
   await insertPayLine({ db, runId, employeeId: rey });
 
   if (hasLine) {
-    await insertPayLine({ db, runId, employeeId: pia });
+    await insertPayLine({ db, runId, employeeId: actorId });
   }
 
-  await expect(readPayslip(pia, runId)).rejects.toMatchObject(refusal);
+  await expect(readPayslip(actorId, runId)).rejects.toMatchObject(refusal);
 });

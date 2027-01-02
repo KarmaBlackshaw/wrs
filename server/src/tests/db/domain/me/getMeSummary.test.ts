@@ -10,6 +10,7 @@ import { insertPayLine } from "../../support/insertPayLine.ts";
 import { insertPayPlan } from "../../support/insertPayPlan.ts";
 import { insertPayRun } from "../../support/insertPayRun.ts";
 import { openSeededDb } from "../../support/openSeededDb.ts";
+import { readEmployeeId } from "../../support/readEmployeeId.ts";
 import { resetPayroll } from "../../support/resetPayroll.ts";
 import { runRpc } from "../../support/runRpc.ts";
 
@@ -100,6 +101,25 @@ test("lists the own loans, newest first, then the higher id, each with its next 
     preview: { totalInterest: 54, installment: 318 },
     createdAt,
   });
+});
+
+test("somebody who may view payroll reads only the own finalized payslips and own loans", async () => {
+  const { db } = seeded;
+  const ownerId = await readEmployeeId({ db, username: "owner" });
+  const other = await addEmployee();
+  const period = { periodStart: "2026-06-01", periodEnd: "2026-06-07" };
+  const runId = await insertPayRun({ db, ...period, status: "finalized", finalizedAt: "2026-07-01T00:00:00Z" });
+  const draftId = await insertPayRun({ db, periodStart: "2026-06-08", periodEnd: "2026-06-14" });
+  await insertPayLine({ db, runId, employeeId: other, net: 900 });
+  await insertPayLine({ db, runId, employeeId: ownerId, net: 201 });
+  await insertPayLine({ db, runId: draftId, employeeId: ownerId, net: 202 });
+  await insertLoan({ db, id: LOW_ID, employeeId: ownerId });
+  await insertLoan({ db, id: HIGH_ID, employeeId: other });
+
+  const mine = await readSummary(ownerId);
+
+  expect(mine.payslips).toEqual([{ runId, ...period, net: 201 }]);
+  expect(mine.loans.map(({ id }) => id)).toEqual([LOW_ID]);
 });
 
 test("with no plan and no loans the lists are empty and the leave follows the setting and the hire date", async () => {
