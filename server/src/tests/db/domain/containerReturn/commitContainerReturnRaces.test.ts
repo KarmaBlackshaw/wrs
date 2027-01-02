@@ -80,6 +80,28 @@ test("the second of two returns sees what the customer holds after the first", a
   expect(refunds).toEqual([{ amount: 40_000 }]);
 });
 
+test("the second of two returns finds only the file that the first one left", async () => {
+  const { app, db, cashier } = counter;
+  const customerId = await insertBuyer({ db });
+  await insertContainerLoan({ db, customerId, containerType: "round", qty: 2 });
+  await insertDepositEntry({ db, customerId, amount: 20_000 });
+  const body: TContainerReturnBody = { customerId, lines: [{ containerType: "round", qty: 1 }] };
+  const held = await holdCustomer({ db, id: customerId });
+
+  const { areWaiting, responses } = await sendTwoWhileHeld({
+    db,
+    held,
+    first: () => takeBack(body),
+    second: () => postAtCounter({ app, cookies: cashier.cookies, fn: "commit_container_return", payload: { body } }),
+  });
+
+  const refunds = await db.selectFrom("deposit_entries").select("amount").where("customer_id", "=", customerId).where("kind", "=", "refunded").execute();
+  expect(areWaiting).toEqual([true, true]);
+  expect(responses.map(({ statusCode }) => statusCode)).toEqual([200, 200]);
+  expect(responses.map((response) => response.json().refund)).toEqual([20_000, 0]);
+  expect(refunds).toEqual([{ amount: 20_000 }]);
+});
+
 test("a return locks all its types before the first movement", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db });

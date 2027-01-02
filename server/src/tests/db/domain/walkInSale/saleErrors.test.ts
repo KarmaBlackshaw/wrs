@@ -102,6 +102,15 @@ test.each<{ name: string; toBody: () => TWalkInSaleBody; toError: () => object }
     toBody: () => ({ ...CASH, lines: [toSaleLine(counter.boxId)], deposit: { method: "cash", lines: [{ containerType: "round", qty: 1, amount: 1 }] } }),
     toError: () => NEEDS_CUSTOMER,
   },
+  {
+    name: "a deposit beside a payment by e-wallet needs a customer",
+    toBody: () => ({
+      paymentType: "e_wallet",
+      lines: [toSaleLine(counter.boxId)],
+      deposit: { method: "cash", lines: [{ containerType: "round", qty: 1, amount: 1 }] },
+    }),
+    toError: () => NEEDS_CUSTOMER,
+  },
   { name: "a loan needs a customer", toBody: () => ({ ...CASH, lines: [toSaleLine(counter.roundId, { borrowed: 1 })] }), toError: () => NEEDS_CUSTOMER },
   { name: "a return needs a customer", toBody: () => ({ ...CASH, lines: [toSaleLine(counter.roundId, { returned: 1 })] }), toError: () => NEEDS_CUSTOMER },
 ])("$name, in the quote and in the save", async ({ toBody, toError }) => {

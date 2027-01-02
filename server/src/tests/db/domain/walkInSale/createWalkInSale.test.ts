@@ -1,4 +1,5 @@
 import type { TWalkInSaleBody } from "@wrs/contract/sale";
+import { sql } from "kysely";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { createWalkInSale } from "../../../../domain/walkInSale/createWalkInSale.ts";
 import { addDepositInsertFailure } from "../../support/addDepositInsertFailure.ts";
@@ -6,6 +7,8 @@ import { addStockInsertFailure } from "../../support/addStockInsertFailure.ts";
 import { countCounterRows } from "../../support/countCounterRows.ts";
 import { fillStation } from "../../support/fillStation.ts";
 import { insertBuyer } from "../../support/insertBuyer.ts";
+import { insertPricedProduct } from "../../support/insertPricedProduct.ts";
+import { insertProduct } from "../../support/insertProduct.ts";
 import { openCounter } from "../../support/openCounter.ts";
 import { postRpc } from "../../support/postRpc.ts";
 import { resetCounter } from "../../support/resetCounter.ts";
@@ -209,6 +212,34 @@ test.each(["cash", "e_wallet", "credit"] as const)("the answer to a %s sale is t
     createdAt: stored.created_at.toISOString(),
     updatedAt: stored.updated_at.toISOString(),
   });
+});
+
+test("the lines of the answer follow the name in any letter case, then the product id", async () => {
+  const { db, owner } = counter;
+  const lowerId = "7a1e0c52-0b0d-4c1e-9d3a-5f0000002601";
+  const higherId = "7a1e0c52-0b0d-4c1e-9d3a-5f0000002602";
+  const zetaId = await insertPricedProduct({ db, name: "Zeta", amount: 100 });
+  const alphaId = await insertPricedProduct({ db, name: "alpha", amount: 100 });
+
+  for (const id of [higherId, lowerId]) {
+    await insertProduct({ db, id, name: "Same" });
+    await db.insertInto("prices").values({ product_id: id, amount: 100, effective_from: "2026-01-01T00:00:00Z" }).execute();
+  }
+
+  const body: TWalkInSaleBody = { paymentType: "cash", lines: [zetaId, higherId, lowerId, alphaId].map((id) => toSaleLine(id)) };
+
+  const sale = await runHandler({
+    db,
+    actorId: owner.id,
+    run: async (ctx) => {
+      await sql`set local enable_indexscan = off`.execute(ctx.trx);
+      await sql`set local enable_bitmapscan = off`.execute(ctx.trx);
+
+      return createWalkInSale(ctx, { body });
+    },
+  });
+
+  expect(sale.lines.map(({ productId }) => productId)).toEqual([alphaId, lowerId, higherId, zetaId]);
 });
 
 test("a sale without a customer has no customer and writes no movement", async () => {

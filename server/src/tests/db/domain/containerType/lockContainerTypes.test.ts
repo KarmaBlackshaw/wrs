@@ -7,7 +7,7 @@ import { openSeededDb } from "../../support/openSeededDb.ts";
 
 let seeded: Awaited<ReturnType<typeof openSeededDb>>;
 
-const readFree = async (mode: "update" | "key share") => {
+const readFree = async (mode: "update" | "no key update" | "key share") => {
   const { rows } = await sql<{ code: string }>`select code from container_types for ${sql.raw(mode)} skip locked`.execute(seeded.db);
 
   return rows.map(({ code }) => code).toSorted();
@@ -40,6 +40,15 @@ test("a drawn type is taken for itself, a touched one is shared", async () => {
   expect(touched).toEqual({ update: ["slim"], keyShare: ["round", "slim"] });
   expect(both).toEqual({ update: [], keyShare: ["round"] });
   expect(none).toEqual({ update: ["round", "slim"], keyShare: ["round", "slim"] });
+});
+
+test("a touched type can still be changed by a call that keeps its code", async () => {
+  const held = await holdTransaction(seeded.db);
+  await lockContainerTypes(held, { drawn: [], touched: ["round"] });
+
+  const free = await readFree("no key update");
+
+  expect(free).toEqual(["round", "slim"]);
 });
 
 test("only a drawn type has to exist", async () => {

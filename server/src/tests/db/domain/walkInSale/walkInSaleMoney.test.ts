@@ -1,4 +1,4 @@
-import type { TWalkInSaleBody } from "@wrs/contract/sale";
+import type { TWalkInSaleBody, TWalkInSaleQuoteBody } from "@wrs/contract/sale";
 import { afterAll, beforeAll, beforeEach, expect, onTestFinished, test } from "vitest";
 import { createWalkInSale } from "../../../../domain/walkInSale/createWalkInSale.ts";
 import { quoteWalkInSale } from "../../../../domain/walkInSale/quoteWalkInSale.ts";
@@ -123,6 +123,31 @@ test("credit that is off comes before a missing deposit", async () => {
   expect(response.json()).toMatchObject({ code: "credit.not_enabled", details: { customerId, amount: 3500 } });
 });
 
+test("a payment by e-wallet does not look at credit", async () => {
+  const { db, roundId } = counter;
+  const customerId = await insertBuyer({ db });
+  const body: TWalkInSaleBody = { customerId, paymentType: "e_wallet", lines: [toSaleLine(roundId)] };
+
+  const quoted = await quote(body);
+  const response = await sell(body);
+
+  expect(quoted).toMatchObject({ blockReason: null });
+  expect(response.statusCode).toBe(200);
+});
+
+test("a credit sale that the limit allows still needs the deposit", async () => {
+  const { db, roundId } = counter;
+  const customerId = await insertBuyer({ db, isCreditEnabled: true });
+  const body: TWalkInSaleBody = { customerId, paymentType: "credit", lines: [toSaleLine(roundId, { borrowed: 1 })] };
+
+  const quoted = await quote(body);
+  const response = await sell(body);
+
+  expect(quoted).toMatchObject({ blockReason: { code: "deposit.required" } });
+  expect(response.statusCode).toBe(422);
+  expect(response.json()).toMatchObject({ code: "deposit.required", details: { depositDue: 20_000, collected: 0 } });
+});
+
 test("a credit amount above the integer limit answers the credit violation", async () => {
   const { db } = counter;
   const customerId = await insertBuyer({ db, isCreditEnabled: true });
@@ -163,6 +188,41 @@ test.each([
   if (!isAllowed) {
     expect(response.json()).toEqual({ code: "deposit.required", message, details: { depositDue: 20_000, collected: collected ?? 0 } });
   }
+});
+
+test("the deposit of every lent type is due together", async () => {
+  const { db, roundId, slimId } = counter;
+  const customerId = await insertBuyer({ db });
+
+  const response = await sell({
+    customerId,
+    paymentType: "cash",
+    lines: [toSaleLine(roundId, { borrowed: 1 }), toSaleLine(slimId, { borrowed: 1 })],
+    deposit: { method: "cash", lines: [{ containerType: "round", qty: 1, amount: 34_999 }] },
+  });
+
+  expect(response.statusCode).toBe(422);
+  expect(response.json()).toMatchObject({ code: "deposit.required", details: { depositDue: 35_000, collected: 34_999 } });
+});
+
+test("a deposit method does not pay the deposit of a save", async () => {
+  const { db, roundId } = counter;
+  const customerId = await insertBuyer({ db });
+  const body: TWalkInSaleQuoteBody = { customerId, paymentType: "cash", lines: [toSaleLine(roundId, { borrowed: 1 })], depositMethod: "cash" };
+
+  const response = await sell(body);
+
+  expect(response.statusCode).toBe(422);
+  expect(response.json()).toMatchObject({ code: "deposit.required", details: { depositDue: 20_000, collected: 0 } });
+});
+
+test("a container returned above what is held does not pay for another type", async () => {
+  const { db, roundId, slimId } = counter;
+  const customerId = await insertBuyer({ db });
+
+  const quoted = await quote({ customerId, paymentType: "cash", lines: [toSaleLine(roundId, { returned: 1 }), toSaleLine(slimId, { borrowed: 1 })] });
+
+  expect(quoted).toMatchObject({ depositDue: 15_000, depositLines: [{ containerType: "slim", qty: 1, amount: 15_000 }] });
 });
 
 test("all deposit lines together pay the deposit, of any type", async () => {

@@ -223,6 +223,38 @@ test.each([
   expect(response.statusCode).toBe(200);
 });
 
+test("a deposit does not wait for another use of its type", async () => {
+  const { db, boxId } = counter;
+  const customerId = await insertBuyer({ db });
+  const held = await holdContainerType({ db, code: "slim", mode: "key share" });
+
+  const { isWaiting, response } = await sendWhileHeld({
+    db,
+    held,
+    send: () =>
+      sell({
+        customerId,
+        paymentType: "cash",
+        lines: [toSaleLine(boxId)],
+        deposit: { method: "cash", lines: [{ containerType: "slim", qty: 1, amount: 500 }] },
+      }),
+  });
+
+  expect(isWaiting).toBe(false);
+  expect(response.statusCode).toBe(200);
+});
+
+test("a sale waits for another use of its drawer", async () => {
+  const { db, boxId } = counter;
+  const held = await holdTransaction(db);
+  await held.selectFrom("drawer_sessions").select("id").where("id", "=", drawers.ownerDrawerId).forKeyShare().execute();
+
+  const { isWaiting, response } = await sendWhileHeld({ db, held, send: () => sell({ paymentType: "cash", lines: [toSaleLine(boxId)] }) });
+
+  expect(isWaiting).toBe(true);
+  expect(response.statusCode).toBe(200);
+});
+
 test("a sale that waits for its drawer does not hold the customer", async () => {
   const { db, boxId } = counter;
   const customerId = await insertBuyer({ db });
