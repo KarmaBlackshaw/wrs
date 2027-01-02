@@ -12,7 +12,7 @@ export const addContainerTrip = async ({ db, riderId, loadedAt, productId, qty }
   const customerId = randomUUID();
   const deliveryId = randomUUID();
   await insertCustomer({ db, id: customerId });
-  const tripId = await insertTrip({ db, riderId, loadedAt });
+  const tripId = await insertTrip({ db, riderId, loadedAt, status: "reconciled" });
   await insertDelivery({ db, id: deliveryId, tripId, customerId, amount: 100, createdAt: loadedAt, paymentType: "cash" });
   await insertDeliveryLine({ db, deliveryId, productId, qty });
 
