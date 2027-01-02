@@ -13,6 +13,7 @@ type TInsertLoanOptions = {
   termMonths?: number | null;
   status?: TLoanStatus;
   createdAt?: string;
+  releasedAt?: string;
 };
 
 export const insertLoan = async ({
@@ -26,9 +27,21 @@ export const insertLoan = async ({
   termMonths = 3,
   status = "requested",
   createdAt = "2026-06-01T00:00:00Z",
+  releasedAt,
 }: TInsertLoanOptions) => {
   await db
     .insertInto("loans")
-    .values({ id, employee_id: employeeId, type, principal, rate_pct: ratePct, method, term_months: termMonths, status, created_at: createdAt })
+    .values({
+      id,
+      employee_id: employeeId,
+      type,
+      principal,
+      rate_pct: ratePct,
+      method,
+      term_months: termMonths,
+      status,
+      created_at: createdAt,
+      released_at: releasedAt,
+    })
     .execute();
 };

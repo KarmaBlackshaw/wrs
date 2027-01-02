@@ -29,6 +29,7 @@ import { purchaseOrderRpc } from "./purchaseOrder.ts";
 import { receiptRpc } from "./receipt.ts";
 import { receiptOptionRpc } from "./receiptOption.ts";
 import { receivableRpc } from "./receivable.ts";
+import { reportRpc } from "./report.ts";
 import { roleRpc } from "./role.ts";
 import { saleRpc } from "./sale.ts";
 import { settingRpc } from "./setting.ts";
@@ -70,6 +71,7 @@ export const rpcContract = {
   ...receiptRpc,
   ...receiptOptionRpc,
   ...receivableRpc,
+  ...reportRpc,
   ...roleRpc,
   ...saleRpc,
   ...settingRpc,
