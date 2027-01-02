@@ -3,8 +3,8 @@ import type { TPayRunCreate } from "@wrs/contract/payroll";
 import { sql } from "kysely";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { releaseLoan } from "../../../../domain/loan/releaseLoan.ts";
-import { DomainError } from "../../../../lib/errors/domainError.ts";
 import { addPayEmployee } from "../../support/addPayEmployee.ts";
+import { attempt } from "../../support/attempt.ts";
 import { holdAdvisoryKey } from "../../support/holdAdvisoryKey.ts";
 import { holdTransaction } from "../../support/holdTransaction.ts";
 import { insertFile } from "../../support/insertFile.ts";
@@ -28,20 +28,6 @@ const NEXT_WEEK: TPayRunCreate = { frequency: "weekly", periodStart: "2026-06-08
 let seeded: Awaited<ReturnType<typeof openSeededDb>>;
 let ownerId: string;
 let calls: ReturnType<typeof toPayRunCalls>;
-
-const attempt = async (call: () => Promise<unknown>) => {
-  try {
-    await call();
-
-    return "done";
-  } catch (error) {
-    if (error instanceof DomainError) {
-      return error.body;
-    }
-
-    throw error;
-  }
-};
 
 const addDebtor = async () => {
   const { db } = seeded;
