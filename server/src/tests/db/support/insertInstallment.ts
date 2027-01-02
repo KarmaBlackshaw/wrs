@@ -9,8 +9,14 @@ type TInsertInstallmentOptions = {
   interestPart?: number;
   due?: string;
   paid?: boolean;
+  payRunId?: string;
 };
 
-export const insertInstallment = async ({ db, loanId, seq, principalPart, interestPart = 0, due = "2026-07-01", paid = false }: TInsertInstallmentOptions) => {
-  await db.insertInto("installments").values({ loan_id: loanId, seq, due, principal_part: principalPart, interest_part: interestPart, paid }).execute();
+export const insertInstallment = async (options: TInsertInstallmentOptions) => {
+  const { db, loanId, seq, principalPart, interestPart = 0, due = "2026-07-01", paid = false, payRunId } = options;
+
+  await db
+    .insertInto("installments")
+    .values({ loan_id: loanId, seq, due, principal_part: principalPart, interest_part: interestPart, paid, pay_run_id: payRunId })
+    .execute();
 };

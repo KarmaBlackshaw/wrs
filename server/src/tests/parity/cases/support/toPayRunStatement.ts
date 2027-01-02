@@ -11,12 +11,14 @@ type TPayRunSetup = {
   frequency?: TPayFrequency;
   status?: TPayRunStatus;
   finalizedById?: string;
+  finalizedAt?: string;
 };
 
-export const toPayRunStatement = ({ n, start, end, frequency = "semi_monthly", status = "draft", finalizedById = OWNER_ID }: TPayRunSetup) => {
+export const toPayRunStatement = (setup: TPayRunSetup) => {
+  const { n, start, end, frequency = "semi_monthly", status = "draft", finalizedById = OWNER_ID, finalizedAt = SETUP_TIME } = setup;
   const isFinalized = status === "finalized";
 
   return `insert into public.pay_runs (id, created_at, updated_at, frequency, period_start, period_end, status, finalized_by, finalized_at)
     values ('${toPayRunId(n)}', '${SETUP_TIME}', '${SETUP_TIME}', '${frequency}', '${start}', '${end}', '${status}',
-      ${isFinalized ? `'${finalizedById}'` : "null"}, ${isFinalized ? `'${SETUP_TIME}'` : "null"})`;
+      ${isFinalized ? `'${finalizedById}'` : "null"}, ${isFinalized ? `'${finalizedAt}'` : "null"})`;
 };

@@ -31,6 +31,7 @@ import { purchaseOrderStatusCases } from "./purchaseOrderStatus.ts";
 import { purchaseReceivingCases } from "./purchaseReceiving.ts";
 import { receiptCases } from "./receipt.ts";
 import { receiptOptionCases } from "./receiptOption.ts";
+import { reportCases } from "./report.ts";
 import { roleCases } from "./role.ts";
 import { saleCases } from "./sale.ts";
 import { settingCases } from "./setting.ts";
@@ -76,6 +77,7 @@ export const casesByFunction: TCasesByFunction = {
   ...purchaseReceivingCases,
   ...receiptCases,
   ...receiptOptionCases,
+  ...reportCases,
   ...roleCases,
   ...saleCases,
   ...settingCases,

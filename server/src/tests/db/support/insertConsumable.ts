@@ -12,21 +12,25 @@ type TInsertConsumableOptions = {
   kind?: TConsumableKind;
   intervalLiters?: number;
   intervalDays?: number;
+  unit?: string;
+  createdAt?: string;
 };
 
-export const insertConsumable = async ({ db, id, name, reorderLevel, kind = "general", intervalLiters, intervalDays }: TInsertConsumableOptions) => {
+export const insertConsumable = async (options: TInsertConsumableOptions) => {
+  const { db, id, name, reorderLevel, kind = "general", intervalLiters, intervalDays, unit = "pc", createdAt = CREATED_AT } = options;
+
   await db
     .insertInto("consumables")
     .values({
       id,
       name,
-      unit: "pc",
+      unit,
       kind,
       reorder_level: reorderLevel,
       interval_liters: intervalLiters,
       interval_days: intervalDays,
-      created_at: CREATED_AT,
-      updated_at: CREATED_AT,
+      created_at: createdAt,
+      updated_at: createdAt,
     })
     .execute();
 };

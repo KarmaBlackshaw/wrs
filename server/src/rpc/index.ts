@@ -29,6 +29,7 @@ import { purchaseOrderRpc } from "./purchaseOrder.ts";
 import { purchaseOrderStatusRpc } from "./purchaseOrderStatus.ts";
 import { receiptRpc } from "./receipt.ts";
 import { receiptOptionRpc } from "./receiptOption.ts";
+import { reportRpc } from "./report.ts";
 import { roleRpc } from "./role.ts";
 import { saleRpc } from "./sale.ts";
 import { settingRpc } from "./setting.ts";
@@ -71,6 +72,7 @@ export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
   ...purchaseOrderStatusRpc,
   ...receiptRpc,
   ...receiptOptionRpc,
+  ...reportRpc,
   ...roleRpc,
   ...saleRpc,
   ...settingRpc,
