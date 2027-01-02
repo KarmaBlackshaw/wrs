@@ -17,6 +17,7 @@ import type { TRpcName } from "./kinds.ts";
 import { labTestRpc } from "./labTest.ts";
 import { loanRpc } from "./loan.ts";
 import { maintenanceRpc } from "./maintenance.ts";
+import { meRpc } from "./me.ts";
 import { meterReadingRpc } from "./meterReading.ts";
 import { payPlanRpc } from "./payPlan.ts";
 import { payRunRpc } from "./payRun.ts";
@@ -54,6 +55,7 @@ export const rpcContract = {
   ...labTestRpc,
   ...loanRpc,
   ...maintenanceRpc,
+  ...meRpc,
   ...meterReadingRpc,
   ...payPlanRpc,
   ...payRunRpc,

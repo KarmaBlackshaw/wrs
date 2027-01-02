@@ -183,4 +183,11 @@ export const exemptions: readonly TExemption[] = [
       "line 298 reads only the run the call just inserted, and app.pto_balance gets only employee ids that app.eligible_pay_employee_ids joined to public.employees",
     closureHash: "cb8d1121f623a1a64c284f882bdce04aadb96234be33a61f070161e9a214f0f2",
   },
+  {
+    fn: "get_me_summary",
+    code: "not_found",
+    proof: "supabase/migrations/20261210194335_payroll_lines_me.sql:348",
+    reason: "line 348 takes the id from app.actor(), which answers 401 for an id without an employee, so app.pto_balance cannot get an unknown employee",
+    closureHash: "fc471c267d37073f4f02a4ae0926d3788a1287d6085b09b1a7cefda2ee7c6782",
+  },
 ];
