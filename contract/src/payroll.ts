@@ -1,12 +1,10 @@
 import { z } from "zod";
-import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema } from "./common.ts";
+import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema, sumSchema } from "./common.ts";
 import { waiverRequestRejectBodySchema } from "./customer.ts";
 import { payFrequencySchema } from "./employee.ts";
 import { MONEY_MAX, MONEY_MIN } from "./rules/moneyLimits.ts";
 
 const DAYS_WORKED_MAX = 2_147_483_647;
-
-const sumSchema = z.number().int();
 
 export const payRunStatusSchema = z.enum(["draft", "finalized"]);
 export const payLineDeductionKindSchema = z.enum(["advance", "loan", "shortage", "credit", "unpaid_leave", "carry_over"]);

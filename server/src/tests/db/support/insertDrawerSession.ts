@@ -6,6 +6,7 @@ type TInsertDrawerSessionOptions = {
   id: string;
   cashierId: string;
   openedAt?: string;
+  createdAt?: string;
   openingCash?: number;
   closedAt?: string;
   countedCash?: number;
@@ -18,6 +19,7 @@ export const insertDrawerSession = async ({
   id,
   cashierId,
   openedAt = "2026-01-01T00:00:00Z",
+  createdAt = openedAt,
   openingCash = 0,
   closedAt,
   countedCash,
@@ -35,8 +37,8 @@ export const insertDrawerSession = async ({
       counted_cash: countedCash,
       expected_cash: expectedCash,
       variance,
-      created_at: openedAt,
-      updated_at: openedAt,
+      created_at: createdAt,
+      updated_at: createdAt,
     })
     .execute();
 };

@@ -1,9 +1,7 @@
 import { z } from "zod";
-import { dateRangeQuerySchema, idSchema, isoDateTimeSchema, moneySchema, pageQuerySchema } from "./common.ts";
+import { dateRangeQuerySchema, idSchema, isoDateTimeSchema, moneySchema, pageQuerySchema, sumSchema } from "./common.ts";
 import { depositSubBodySchema } from "./deposit.ts";
 import { paymentTypeSchema } from "./sale.ts";
-
-const sumSchema = z.number().int();
 
 export const tripStatusSchema = z.enum(["open", "returning", "returned", "reconciled"]);
 

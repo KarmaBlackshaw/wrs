@@ -6,6 +6,7 @@ import { containerRpc } from "./container.ts";
 import { containerReturnRpc } from "./containerReturn.ts";
 import { containerTypeRpc } from "./containerType.ts";
 import { customerRpc } from "./customer.ts";
+import { dailyReportRpc } from "./dailyReport.ts";
 import { deliveryRpc } from "./delivery.ts";
 import { depositRpc } from "./deposit.ts";
 import { drawerRpc } from "./drawer.ts";
@@ -47,6 +48,7 @@ export const rpcContract = {
   ...containerReturnRpc,
   ...containerTypeRpc,
   ...customerRpc,
+  ...dailyReportRpc,
   ...deliveryRpc,
   ...depositRpc,
   ...drawerRpc,
