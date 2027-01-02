@@ -1,9 +1,7 @@
 import { z } from "zod";
-import { dateRangeQuerySchema, idSchema, isoDateTimeSchema, moneySchema, pageQuerySchema } from "./common.ts";
+import { dateRangeQuerySchema, idSchema, isoDateTimeSchema, moneySchema, pageQuerySchema, sumSchema } from "./common.ts";
 import { expenseSchema } from "./expense.ts";
 import { paymentMethodSchema } from "./payment.ts";
-
-const sumSchema = z.number().int();
 
 export const drawerSessionSchema = z.object({
   id: idSchema,

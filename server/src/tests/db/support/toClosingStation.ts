@@ -1,0 +1,25 @@
+import type { TDailyClosingStation } from "@wrs/contract/dailyReport";
+
+export const toClosingStation = (facts: Partial<TDailyClosingStation> = {}): TDailyClosingStation => ({
+  sessions: 0,
+  openSessions: 0,
+  openingCash: 0,
+  walkInSales: { count: 0, cash: 0, eWallet: 0, credit: 0, total: 0 },
+  deliverySales: { count: 0, cash: 0, eWallet: 0, credit: 0, total: 0 },
+  collections: { count: 0, cash: 0, eWallet: 0, total: 0 },
+  ownerCollections: { count: 0, cash: 0, eWallet: 0, total: 0 },
+  cashWalkIns: 0,
+  cashDeposits: 0,
+  cashPayments: 0,
+  riderRemittances: 0,
+  drawerExpenses: 0,
+  ownerExpenses: 0,
+  depositRefunds: 0,
+  voidRefunds: 0,
+  expectedCash: 0,
+  countedCash: 0,
+  variance: 0,
+  containersOut: 0,
+  containersIn: 0,
+  ...facts,
+});

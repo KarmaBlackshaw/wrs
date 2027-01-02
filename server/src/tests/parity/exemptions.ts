@@ -190,4 +190,11 @@ export const exemptions: readonly TExemption[] = [
     reason: "line 348 takes the id from app.actor(), which answers 401 for an id without an employee, so app.pto_balance cannot get an unknown employee",
     closureHash: "fc471c267d37073f4f02a4ae0926d3788a1287d6085b09b1a7cefda2ee7c6782",
   },
+  {
+    fn: "get_daily_closing_report",
+    code: "not_found",
+    proof: "supabase/migrations/20261211090000_daily_reports.sql:253",
+    reason: "line 253 calls app.drawer_breakdown only for sessions that the same query reads from public.drawer_sessions",
+    closureHash: "5a3c2aaaf2b0c95ea2c387f653b8f29dd9822bfb3f46706eb4db5c360769a3a1",
+  },
 ];

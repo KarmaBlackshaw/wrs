@@ -7,6 +7,7 @@ import { containerRpc } from "./container.ts";
 import { containerReturnRpc } from "./containerReturn.ts";
 import { containerTypeRpc } from "./containerType.ts";
 import { customerRpc } from "./customer.ts";
+import { dailyReportRpc } from "./dailyReport.ts";
 import type { TRpcEntry } from "./defineRpc.ts";
 import { deliveryRpc } from "./delivery.ts";
 import { depositRpc } from "./deposit.ts";
@@ -49,6 +50,7 @@ export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
   ...containerReturnRpc,
   ...containerTypeRpc,
   ...customerRpc,
+  ...dailyReportRpc,
   ...deliveryRpc,
   ...depositRpc,
   ...drawerRpc,
