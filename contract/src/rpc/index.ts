@@ -18,6 +18,7 @@ import { loanRpc } from "./loan.ts";
 import { maintenanceRpc } from "./maintenance.ts";
 import { meterReadingRpc } from "./meterReading.ts";
 import { payPlanRpc } from "./payPlan.ts";
+import { payRunRpc } from "./payRun.ts";
 import { pricingRpc } from "./pricing.ts";
 import { productRpc } from "./product.ts";
 import { purchaseOrderRpc } from "./purchaseOrder.ts";
@@ -51,6 +52,7 @@ export const rpcContract = {
   ...maintenanceRpc,
   ...meterReadingRpc,
   ...payPlanRpc,
+  ...payRunRpc,
   ...pricingRpc,
   ...productRpc,
   ...purchaseOrderRpc,

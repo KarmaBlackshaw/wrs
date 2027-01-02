@@ -136,4 +136,20 @@ export const exemptions: readonly TExemption[] = [
       "release_loan passes is_drawer false to app.record_expense at line 126, and app.require_open runs there only inside 'if is_drawer' (line 17 of the same file)",
     closureHash: "1903c19e2829871428cb74046ebb132b4fc4b34cf1d6f1df143227ed6e830bf5",
   },
+  {
+    fn: "create_pay_run",
+    code: "reference.not_found",
+    proof: "supabase/migrations/20261211150310_permission_branches_money.sql:294",
+    reason:
+      "line 294 computes only employees from app.eligible_pay_employee_ids, which takes those with a pay plan that covers the last day, the filter app.plan_in_effect uses again; only a plan change that commits during the call could differ",
+    closureHash: "cb8d1121f623a1a64c284f882bdce04aadb96234be33a61f070161e9a214f0f2",
+  },
+  {
+    fn: "create_pay_run",
+    code: "not_found",
+    proof: "supabase/migrations/20261211150310_permission_branches_money.sql:298",
+    reason:
+      "line 298 reads only the run the call just inserted, and app.pto_balance gets only employee ids that app.eligible_pay_employee_ids joined to public.employees",
+    closureHash: "cb8d1121f623a1a64c284f882bdce04aadb96234be33a61f070161e9a214f0f2",
+  },
 ];

@@ -19,6 +19,7 @@ import { loanCases } from "./loan.ts";
 import { maintenanceCases } from "./maintenance.ts";
 import { meterReadingCases } from "./meterReading.ts";
 import { payPlanCases } from "./payPlan.ts";
+import { payRunCases } from "./payRun.ts";
 import { pricingCases } from "./pricing.ts";
 import { productCases } from "./product.ts";
 import { purchaseOrderCases } from "./purchaseOrder.ts";
@@ -56,6 +57,7 @@ export const casesByFunction: TCasesByFunction = {
   ...maintenanceCases,
   ...meterReadingCases,
   ...payPlanCases,
+  ...payRunCases,
   ...pricingCases,
   ...productCases,
   ...purchaseOrderCases,
