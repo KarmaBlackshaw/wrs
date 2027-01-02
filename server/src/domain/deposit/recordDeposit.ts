@@ -1,19 +1,16 @@
 import { randomUUID } from "node:crypto";
+import type { TPaymentMethod } from "@wrs/contract/payment";
 import type { TCtx } from "../../lib/context/makeCtx.ts";
 
 type TDepositLine = { containerType: string; qty: number; amount: number };
 
-type TRecordDepositOptions = {
-  customerId: string;
-  kind: "waived";
-  refType: string;
-  refId: string;
-  lines: readonly TDepositLine[];
-};
+type TRecordDepositOptions = { customerId: string; refType: string; refId: string; lines: readonly TDepositLine[] } & (
+  { kind: "waived"; method?: undefined; drawerSessionId?: undefined } | { kind: "collected" | "refunded"; method: TPaymentMethod; drawerSessionId: string }
+);
 
 export const recordDeposit = async (
   { trx, actor, now }: Pick<TCtx, "trx" | "actor" | "now">,
-  { customerId, kind, refType, refId, lines }: TRecordDepositOptions
+  { customerId, kind, method, drawerSessionId, refType, refId, lines }: TRecordDepositOptions
 ) => {
   if (lines.length === 0) {
     return;
@@ -29,6 +26,8 @@ export const recordDeposit = async (
         qty,
         amount,
         kind,
+        method,
+        drawer_session_id: drawerSessionId,
         ref_type: refType,
         ref_id: refId,
         created_by: actor.id,

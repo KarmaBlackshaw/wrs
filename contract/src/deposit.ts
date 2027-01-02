@@ -24,6 +24,8 @@ export const depositEntrySchema = z.object({
   updatedAt: isoDateTimeSchema,
 });
 
+export const storedDepositEntrySchema = depositEntrySchema.extend({ containerType: z.string() });
+
 export const depositSubBodySchema = z.object({
   method: paymentMethodSchema,
   lines: z.array(z.object({ containerType: containerTypeCodeSchema, qty: z.number().int().min(1), amount: moneySchema.min(0) })).min(1),
