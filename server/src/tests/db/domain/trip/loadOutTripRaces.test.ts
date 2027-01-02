@@ -4,14 +4,18 @@ import { clearTrips } from "../../support/clearTrips.ts";
 import { fillStation } from "../../support/fillStation.ts";
 import { holdContainerType } from "../../support/holdContainerType.ts";
 import { holdEmployee } from "../../support/holdEmployee.ts";
+import { holdProduct } from "../../support/holdProduct.ts";
 import { insertBuyer } from "../../support/insertBuyer.ts";
 import { insertDrawerSession } from "../../support/insertDrawerSession.ts";
 import { insertPricedProduct } from "../../support/insertPricedProduct.ts";
+import { insertProduct } from "../../support/insertProduct.ts";
 import { openTripDesk, type TTripUser } from "../../support/openTripDesk.ts";
 import { sendTwoWhileHeld } from "../../support/sendTwoWhileHeld.ts";
 import { sendWhileHeld } from "../../support/sendWhileHeld.ts";
 import { setActive } from "../../support/setActive.ts";
+import { startTracked } from "../../support/startTracked.ts";
 import { toSaleLine } from "../../support/toSaleLine.ts";
+import { waitForLockWait } from "../../support/waitForLockWait.ts";
 
 let desk: Awaited<ReturnType<typeof openTripDesk>>;
 let firstSlimId: string;
@@ -141,6 +145,30 @@ test("a load out takes its products before its types, so a product update waits 
 
   expect(areWaiting).toEqual([true, true]);
   expect(responses.map(({ statusCode }) => statusCode)).toEqual([200, 200]);
+});
+
+test("a load out locks its products by id, not in the order they were stored", async () => {
+  const { db, ids } = desk;
+  const laterId = "f0000000-0000-4000-8000-0000000000a1";
+  const earlierId = "01000000-0000-4000-8000-0000000000a2";
+  await insertProduct({ db, id: laterId, name: "Race stored first", containerType: "round" });
+  await insertProduct({ db, id: earlierId, name: "Race stored second", containerType: "round" });
+  const held = await holdProduct({ db, id: earlierId, mode: "update" });
+  const call = startTracked(() => loadOut("rider1", laterId, earlierId));
+  const isWaiting = await waitForLockWait({ db, isSettled: call.isSettled });
+
+  try {
+    await held.selectFrom("products").select("id").where("id", "=", laterId).forUpdate().noWait().execute();
+  } finally {
+    await held.rollback().execute();
+  }
+
+  const response = await call.result;
+
+  expect(isWaiting).toBe(true);
+  expect(response.statusCode).toBe(200);
+  const trips = await readTrips();
+  expect(trips).toEqual([{ rider_id: ids.rider1 }]);
 });
 
 const deactivate = () => desk.send({ fn: "update_employee", payload: { id: desk.ids.rider1, body: { active: false } } });

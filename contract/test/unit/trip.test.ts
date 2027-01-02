@@ -75,6 +75,8 @@ describe("receive_trip", () => {
     { name: "a line without the full ones", body: { ...RECEIVE, lines: [{ productId: ID, returnedEmpty: 0 }] }, fields: ["body.lines"] },
     { name: "a line without the empty ones", body: { ...RECEIVE, lines: [{ productId: ID, returnedFull: 0 }] }, fields: ["body.lines"] },
     { name: "a negative full quantity", body: { ...RECEIVE, lines: [{ ...RECEIVE_LINE, returnedFull: -1 }] }, fields: ["body.lines"] },
+    { name: "a negative empty quantity", body: { ...RECEIVE, lines: [{ ...RECEIVE_LINE, returnedEmpty: -1 }] }, fields: ["body.lines"] },
+    { name: "a full quantity of 1.5", body: { ...RECEIVE, lines: [{ ...RECEIVE_LINE, returnedFull: 1.5 }] }, fields: ["body.lines"] },
     { name: "an empty quantity of 1.5", body: { ...RECEIVE, lines: [{ ...RECEIVE_LINE, returnedEmpty: 1.5 }] }, fields: ["body.lines"] },
     { name: "a quantity above the safe range", body: { ...RECEIVE, lines: [{ ...RECEIVE_LINE, returnedEmpty: OVER_SAFE }] }, fields: ["body.lines"] },
     { name: "no cash", body: { lines: [RECEIVE_LINE] }, fields: ["body.cashRemitted"] },

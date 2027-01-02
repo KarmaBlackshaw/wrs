@@ -11,7 +11,6 @@ import { readTrip } from "./readTrip.ts";
 
 export const loadOutTrip = async (ctx: TCtx, { body }: { body: TLoadOutBody }) => {
   const { trx, actor, now } = ctx;
-  const sentRiderId = body.riderId.toLowerCase();
   const sentLines = body.lines.map(({ productId, loaded }) => ({ productId: productId.toLowerCase(), loaded }));
   const productIds = sentLines.map(({ productId }) => productId);
 
@@ -22,7 +21,7 @@ export const loadOutTrip = async (ctx: TCtx, { body }: { body: TLoadOutBody }) =
   await lockProducts(trx, productIds);
   const products = await readLoadProducts(trx, productIds);
   await lockContainerTypes(trx, { drawn: products.flatMap(({ containerType }) => containerType ?? []), touched: [] });
-  const riderId = await lockTripRider(trx, sentRiderId);
+  const riderId = await lockTripRider(trx, body.riderId);
 
   const openTrip = await trx
     .selectFrom("trips")

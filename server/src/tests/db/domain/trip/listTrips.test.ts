@@ -29,12 +29,22 @@ beforeAll(async () => {
   await desk.logIn("owner", "rider1");
   await clearTrips(db);
   const { rider1, rider2 } = ids;
-  await insertTrip({ db, id: BEFORE_ID, riderId: rider1, status: "reconciled", loadedAt: "2026-03-09T15:59:59.999Z" });
-  await insertTrip({ db, id: FIRST_ID, riderId: rider2, status: "returned", loadedAt: "2026-03-09T16:00:00.000Z", cashRemitted: 70 });
-  await insertTrip({ db, id: TWIN_LOW, riderId: rider1, status: "returning", loadedAt: "2026-03-10T04:00:00.000Z" });
-  await insertTrip({ db, id: TWIN_HIGH, riderId: rider2, status: "open", loadedAt: "2026-03-10T04:00:00.000Z" });
-  await insertTrip({ db, id: LAST_ID, riderId: rider1, status: "returned", loadedAt: "2026-03-10T15:59:59.999Z" });
-  await insertTrip({ db, id: AFTER_ID, riderId: rider2, status: "reconciled", loadedAt: "2026-03-10T16:00:00.000Z" });
+  await insertTrip({ db, id: BEFORE_ID, riderId: rider1, status: "reconciled", loadedAt: "2026-03-09T15:59:59.999Z", createdAt: "2026-03-16T04:00:00.000Z" });
+
+  await insertTrip({
+    db,
+    id: FIRST_ID,
+    riderId: rider2,
+    status: "returned",
+    loadedAt: "2026-03-09T16:00:00.000Z",
+    createdAt: "2026-03-15T04:00:00.000Z",
+    cashRemitted: 70,
+  });
+
+  await insertTrip({ db, id: TWIN_LOW, riderId: rider1, status: "returning", loadedAt: "2026-03-10T04:00:00.000Z", createdAt: "2026-03-14T04:00:00.000Z" });
+  await insertTrip({ db, id: TWIN_HIGH, riderId: rider2, status: "open", loadedAt: "2026-03-10T04:00:00.000Z", createdAt: "2026-03-13T04:00:00.000Z" });
+  await insertTrip({ db, id: LAST_ID, riderId: rider1, status: "returned", loadedAt: "2026-03-10T15:59:59.999Z", createdAt: "2026-03-08T04:00:00.000Z" });
+  await insertTrip({ db, id: AFTER_ID, riderId: rider2, status: "reconciled", loadedAt: "2026-03-10T16:00:00.000Z", createdAt: "2026-03-07T04:00:00.000Z" });
   const customerId = await insertBuyer({ db });
   await insertTripDelivery({ db, tripId: FIRST_ID, customerId, amount: 100, paymentType: "cash" });
 });
@@ -71,8 +81,8 @@ test("trips are listed newest first with equal times by id, as the full trip", a
     expectedCash: 100,
     cashRemitted: 70,
     cashVariance: -30,
-    createdAt: "2026-03-09T16:00:00.000Z",
-    updatedAt: "2026-03-09T16:00:00.000Z",
+    createdAt: "2026-03-15T04:00:00.000Z",
+    updatedAt: "2026-03-15T04:00:00.000Z",
   });
 });
 

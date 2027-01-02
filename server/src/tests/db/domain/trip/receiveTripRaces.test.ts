@@ -5,22 +5,24 @@ import { fillStation } from "../../support/fillStation.ts";
 import { holdContainerType } from "../../support/holdContainerType.ts";
 import { holdDrawer } from "../../support/holdDrawer.ts";
 import { holdTrip } from "../../support/holdTrip.ts";
+import { insertBuyer } from "../../support/insertBuyer.ts";
 import { insertDrawerSession } from "../../support/insertDrawerSession.ts";
 import { insertPricedProduct } from "../../support/insertPricedProduct.ts";
 import { insertTrip } from "../../support/insertTrip.ts";
 import { openTripDesk, type TTripUser } from "../../support/openTripDesk.ts";
 import { sendTwoWhileHeld } from "../../support/sendTwoWhileHeld.ts";
+import { toSaleLine } from "../../support/toSaleLine.ts";
 
 let desk: Awaited<ReturnType<typeof openTripDesk>>;
 let roundId: string;
 let tripId: string;
 let drawerId: string;
 
-const receive = (cashRemitted = 0, as: TTripUser = "cashier") =>
+const receive = (cashRemitted = 0, as: TTripUser = "cashier", returned = { returnedFull: 2, returnedEmpty: 3 }) =>
   desk.send({
     as,
     fn: "receive_trip",
-    payload: { id: tripId, body: { lines: [{ productId: roundId, returnedFull: 2, returnedEmpty: 3 }], cashRemitted } },
+    payload: { id: tripId, body: { lines: [{ productId: roundId, ...returned }], cashRemitted } },
   });
 
 const close = () => desk.send({ as: "cashier", fn: "close_drawer", payload: { body: { countedCash: 5000 } } });
@@ -98,7 +100,11 @@ test("a drawer that closes after the receive counts its cash", async () => {
   expect(responses[1]?.json()).toMatchObject({ expectedCash: 1700, variance: 3300 });
 });
 
-test("a receiver who is loaded out at the same time does not deadlock", async () => {
+test.each([
+  { name: "full and empty ones", returned: { returnedFull: 2, returnedEmpty: 3 } },
+  { name: "only full ones", returned: { returnedFull: 2, returnedEmpty: 0 } },
+  { name: "only empty ones", returned: { returnedFull: 0, returnedEmpty: 3 } },
+])("a receiver with $name back who is loaded out at the same time does not deadlock", async ({ returned }) => {
   const { db, ids } = desk;
   await fillStation({ db, containerType: "round", full: 1 });
   const held = await holdContainerType({ db, code: "round", mode: "update" });
@@ -107,8 +113,27 @@ test("a receiver who is loaded out at the same time does not deadlock", async ()
     db,
     held,
     first: () => desk.send({ fn: "load_out_trip", payload: { body: { riderId: ids.multi, lines: [{ productId: roundId, loaded: 1 }] } } }),
-    second: () => receive(0, "multi"),
+    second: () => receive(0, "multi", returned),
   });
+
+  expect(areWaiting).toEqual([true, true]);
+  expect(responses.map(({ statusCode }) => statusCode)).toEqual([200, 200]);
+});
+
+test("a receive takes the drawer before the types, so a counter sale of the same drawer does not deadlock", async () => {
+  const { db } = desk;
+  const customerId = await insertBuyer({ db, isWaived: true });
+  await fillStation({ db, containerType: "round", full: 1 });
+  const held = await holdDrawer({ db, id: drawerId });
+
+  const sell = () =>
+    desk.send({
+      as: "cashier",
+      fn: "create_walk_in_sale",
+      payload: { body: { customerId, paymentType: "cash", lines: [toSaleLine(roundId, { borrowed: 1 })] } },
+    });
+
+  const { areWaiting, responses } = await sendTwoWhileHeld({ db, held, first: sell, second: () => receive(700) });
 
   expect(areWaiting).toEqual([true, true]);
   expect(responses.map(({ statusCode }) => statusCode)).toEqual([200, 200]);

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { afterAll, beforeAll, expect, onTestFinished, test } from "vitest";
 import { clearTrips } from "../../support/clearTrips.ts";
 import { insertBuyer } from "../../support/insertBuyer.ts";
 import { insertDepositEntry } from "../../support/insertDepositEntry.ts";
@@ -49,7 +49,7 @@ beforeAll(async () => {
     id: OLD_ID,
     amount: 100,
     createdAt: "2026-03-10T01:00:00.001Z",
-    updatedAt: "2026-03-10T01:30:00.002Z",
+    updatedAt: "2026-03-10T09:00:00.002Z",
     voidedAt: "2026-03-10T01:20:00.003Z",
     paymentType: "e_wallet",
     lines: [
@@ -58,9 +58,25 @@ beforeAll(async () => {
     ],
   });
 
-  await insertTripDelivery({ ...second, id: TWIN_LOW, amount: 200, createdAt: "2026-03-10T02:00:00.000Z" });
-  await insertTripDelivery({ ...first, id: TWIN_HIGH, amount: 300, createdAt: "2026-03-10T02:00:00.000Z", customerId: secondCustomerId });
-  await insertTripDelivery({ ...second, id: NEW_ID, amount: 400, createdAt: "2026-03-10T03:00:00.000Z", customerId: firstCustomerId });
+  await insertTripDelivery({ ...second, id: TWIN_LOW, amount: 200, createdAt: "2026-03-10T02:00:00.000Z", updatedAt: "2026-03-10T07:00:00.000Z" });
+
+  await insertTripDelivery({
+    ...first,
+    id: TWIN_HIGH,
+    amount: 300,
+    createdAt: "2026-03-10T02:00:00.000Z",
+    updatedAt: "2026-03-10T08:00:00.000Z",
+    customerId: secondCustomerId,
+  });
+
+  await insertTripDelivery({
+    ...second,
+    id: NEW_ID,
+    amount: 400,
+    createdAt: "2026-03-10T03:00:00.000Z",
+    updatedAt: "2026-03-10T06:00:00.000Z",
+    customerId: firstCustomerId,
+  });
 
   const deposit = { db, customerId: firstCustomerId, refType: "delivery", refId: OLD_ID };
   await insertDepositEntry({ ...deposit, amount: 500, method: "cash" });
@@ -95,7 +111,7 @@ test("deliveries are listed newest first, equal times by id, voided ones include
     depositCollected: 578,
     voidedAt: "2026-03-10T01:20:00.003Z",
     createdAt: "2026-03-10T01:00:00.001Z",
-    updatedAt: "2026-03-10T01:30:00.002Z",
+    updatedAt: "2026-03-10T09:00:00.002Z",
     lines: [
       { productId: appleId, productName: "apple", qty: 5, unitPrice: 8, emptiesCollected: 4 },
       { productId: bananaId, productName: "Banana", qty: 2, unitPrice: 30, emptiesCollected: 1 },
@@ -117,6 +133,28 @@ test.each<{ name: string; toQuery: () => object; ids: string[] }>([
   const page = await list(toQuery());
 
   expect(page).toMatchObject({ ids, total: ids.length });
+});
+
+test("many deliveries of one time are listed by id, each with only its own lines", async () => {
+  const { db } = desk;
+  const customerId = await insertBuyer({ db });
+  const sorted = Array.from({ length: 8 }, () => randomUUID()).toSorted();
+  const inserted = [5, 2, 7, 0, 6, 1, 4, 3].flatMap((index) => sorted.slice(index, index + 1));
+
+  onTestFinished(async () => {
+    await db.deleteFrom("delivery_lines").where("delivery_id", "in", sorted).execute();
+    await db.deleteFrom("deliveries").where("id", "in", sorted).execute();
+  });
+
+  for (const id of inserted) {
+    const lines = [{ productId: appleId, qty: sorted.indexOf(id) + 1, unitPrice: 1 }];
+    await insertTripDelivery({ db, id, tripId: firstTripId, customerId, amount: 1, createdAt: "2026-03-10T04:00:00.000Z", lines });
+  }
+
+  const response = await desk.send({ fn: "list_deliveries", payload: { query: { customerId } } });
+  const items: { id: string; lines: { qty: number }[] }[] = response.json().items;
+
+  expect(items.map(({ id, lines }) => [id, lines.map(({ qty }) => qty)])).toEqual(sorted.map((id, index) => [id, [index + 1]]).toReversed());
 });
 
 test("pages keep the order and the total, also past the end", async () => {

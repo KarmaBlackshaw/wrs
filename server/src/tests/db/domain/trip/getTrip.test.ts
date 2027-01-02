@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { sql } from "kysely";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { clearTrips } from "../../support/clearTrips.ts";
 import { insertBuyer } from "../../support/insertBuyer.ts";
@@ -17,9 +18,9 @@ const FUTURE = "2026-07-01T00:00:00Z";
 const SESSION_ID = randomUUID();
 
 const NAME_ORDERED = [
-  { id: "f0000000-0000-4000-8000-000000000001", name: "apricot" },
-  { id: "e0000000-0000-4000-8000-000000000002", name: "Blueberry" },
-  { id: "d0000000-0000-4000-8000-000000000003", name: "citrus" },
+  { id: "f0000000-0000-4000-8000-000000000001", name: "alpha" },
+  { id: "e0000000-0000-4000-8000-000000000002", name: "Beta" },
+  { id: "d0000000-0000-4000-8000-000000000003", name: "Élan" },
   { id: "10000000-0000-4000-8000-000000000004", name: "Twin" },
   { id: "20000000-0000-4000-8000-000000000005", name: "Twin" },
 ];
@@ -50,6 +51,8 @@ beforeAll(async () => {
   for (const product of NAME_ORDERED.toReversed()) {
     await insertProduct({ db, ...product });
   }
+
+  await sql`alter table products alter column name type varchar(255) collate "C"`.execute(db);
 
   await db
     .insertInto("prices")
@@ -273,7 +276,7 @@ test("the price is today's without a customer or a tier above one piece, or 0", 
   });
 });
 
-test("lines are ordered by name in language order, then by id", async () => {
+test("lines are ordered by name in language order, then by id, also where the column sorts by bytes", async () => {
   const { db, ids } = desk;
   const lines = ORDERED_IDS.toReversed().map((productId) => ({ productId, loaded: 1 }));
   const tripId = await insertTrip({ db, riderId: ids.rider1, lines });
@@ -286,18 +289,22 @@ test("lines are ordered by name in language order, then by id", async () => {
 test("deliveries and their lines are ordered, equal times by id", async () => {
   const { db, ids } = desk;
   const tripId = await insertTrip({ db, riderId: ids.rider1 });
-  const [lowId, midId, highId] = [randomUUID(), randomUUID(), randomUUID()].toSorted();
+  const sorted = Array.from({ length: 8 }, () => randomUUID()).toSorted();
+  const inserted = [5, 2, 7, 0, 6, 1, 4, 3].flatMap((index) => sorted.slice(index, index + 1));
+  const lateId = randomUUID();
   const common = { db, tripId, customerId, amount: 1 };
   const lines = ORDERED_IDS.toReversed().map((productId) => ({ productId, qty: 1, unitPrice: 1 }));
-  await insertTripDelivery({ ...common, id: highId, createdAt: "2026-03-10T02:00:00.000Z" });
-  await insertTripDelivery({ ...common, id: midId, createdAt: "2026-03-10T02:00:00.000Z", lines });
-  await insertTripDelivery({ ...common, id: lowId, createdAt: "2026-03-10T03:00:00.000Z" });
+  await insertTripDelivery({ ...common, id: lateId, createdAt: "2026-03-10T03:00:00.000Z", lines: [{ productId: mainId, qty: 9, unitPrice: 1 }] });
+
+  for (const id of inserted) {
+    await insertTripDelivery({ ...common, id, createdAt: "2026-03-10T02:00:00.000Z", lines: id === sorted[0] ? lines : [] });
+  }
 
   const response = await get(tripId);
-  const { deliveries } = response.json();
+  const deliveries: { id: string; lines: { productId: string }[] }[] = response.json().deliveries;
 
-  expect(deliveries.map(({ id }: { id: string }) => id)).toEqual([midId, highId, lowId]);
-  expect(deliveries[0].lines.map(({ productId }: { productId: string }) => productId)).toEqual(ORDERED_IDS);
+  expect(deliveries.map(({ id }) => id)).toEqual([...sorted, lateId]);
+  expect(deliveries.map((delivery) => delivery.lines.map(({ productId }) => productId))).toEqual([ORDERED_IDS, [], [], [], [], [], [], [], [mainId]]);
 });
 
 test.each([

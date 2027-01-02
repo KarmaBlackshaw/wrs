@@ -69,6 +69,7 @@ test.each<{ name: string; add: (tripId: string) => Promise<unknown>; total: numb
     total: -305,
   },
   { name: "a cash payment", add: (tripId) => payment(tripId, 40), total: 40 },
+  { name: "a cash payment of a drawer session", add: (tripId) => payment(tripId, 41, { drawerSessionId: SESSION_ID }), total: 41 },
   { name: "two cash payments", add: async (tripId) => [await payment(tripId, 40), await payment(tripId, 40)], total: 80 },
   { name: "an e-wallet delivery", add: (tripId) => delivery(tripId, 11, { paymentType: "e_wallet" }), total: 0 },
   { name: "a credit delivery", add: (tripId) => delivery(tripId, 12, { paymentType: "credit" }), total: 0 },

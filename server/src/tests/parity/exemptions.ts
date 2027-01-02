@@ -154,14 +154,16 @@ export const exemptions: readonly TExemption[] = [
     fn: "receive_trip",
     code: "trip.not_owner",
     proof: "supabase/migrations/20261211150300_permission_branches_field.sql:452",
-    reason: "receive_trip requires trips.dispatch, and the check at line 452 passes for a holder of it",
+    reason:
+      "receive_trip requires trips.dispatch, and the check at line 452 passes for a holder of it; only a caller who loses it while the call waits for the trip gets this error, and Node saves that call",
     closureHash: "72acf2b8653f7146fa21f03737db11c35ba806675adc2add4c8160f3f7391d20",
   },
   {
     fn: "reconcile_trip",
     code: "trip.not_owner",
     proof: "supabase/migrations/20261211150300_permission_branches_field.sql:452",
-    reason: "reconcile_trip requires trips.dispatch or trips.manage, which includes trips.view, so the check at line 452 passes",
+    reason:
+      "reconcile_trip requires trips.dispatch or trips.manage, which includes trips.view (20261211150100_permissions_identity.sql:29-41), so the check at line 452 passes; only a caller who loses the permission while the call waits for the trip gets this error, and Node saves that call",
     closureHash: "989c5a503916adcd0a01f108ec1470b613856c5137edb3c0f32e5754f25d2257",
   },
   {

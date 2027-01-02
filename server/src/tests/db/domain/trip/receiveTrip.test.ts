@@ -156,6 +156,21 @@ test("a receive writes the trip, the lines and one movement for every returned c
   expect(shortages).toEqual([]);
 });
 
+test("a receive leaves another trip with the same product as it was", async () => {
+  const { db, ids } = desk;
+  const lines = [{ productId: roundId, loaded: 5 }];
+  const otherId = await insertTrip({ db, riderId: ids.rider2, status: "returning", lines });
+  const tripId = await newTrip();
+
+  const response = await send(tripId, { lines: [returned(roundId, 3, 2)], cashRemitted: 0 });
+
+  const row = await readTripRow(otherId);
+  const otherLines = await readLines(otherId);
+  expect(response.statusCode).toBe(200);
+  expect(row).toEqual(UNTOUCHED);
+  expect(otherLines).toEqual([{ product_id: roundId, loaded: 5, returned_full: null, returned_empty: null }]);
+});
+
 test.each([
   { name: "only full ones", full: 2, empty: 0, movements: [[true, 2]] },
   { name: "only empty ones", full: 0, empty: 2, movements: [[false, 2]] },

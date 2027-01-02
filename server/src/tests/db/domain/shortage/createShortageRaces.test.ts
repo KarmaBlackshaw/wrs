@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { clearTrips } from "../../support/clearTrips.ts";
 import { holdTrip } from "../../support/holdTrip.ts";
+import { insertPricedProduct } from "../../support/insertPricedProduct.ts";
 import { insertTrip } from "../../support/insertTrip.ts";
 import { openTripDesk } from "../../support/openTripDesk.ts";
 import { sendTwoWhileHeld } from "../../support/sendTwoWhileHeld.ts";
@@ -18,6 +19,27 @@ beforeEach(async () => {
 
 afterAll(async () => {
   await desk.close();
+});
+
+test("a shortage that waits for the receive of its trip sees the trip as received", async () => {
+  const { db, ids } = desk;
+  const productId = await insertPricedProduct({ db, name: "Race short", amount: 3500, containerType: "round" });
+  const tripId = await insertTrip({ db, riderId: ids.rider1, status: "returning", lines: [{ productId, loaded: 1 }] });
+  const held = await holdTrip({ db, id: tripId });
+
+  const receive = () =>
+    desk.send({
+      as: "cashier",
+      fn: "receive_trip",
+      payload: { id: tripId, body: { lines: [{ productId, returnedFull: 0, returnedEmpty: 0 }], cashRemitted: 0 } },
+    });
+
+  const record = () => desk.send({ fn: "create_shortage", payload: { body: { source: "trip", refId: tripId, cash: 5, containers: 0 } } });
+
+  const { areWaiting, responses } = await sendTwoWhileHeld({ db, held, first: receive, second: record });
+
+  expect(areWaiting).toEqual([true, true]);
+  expect(responses.map(({ statusCode }) => statusCode)).toEqual([200, 200]);
 });
 
 test("a shortage that is recorded twice is stored once", async () => {
