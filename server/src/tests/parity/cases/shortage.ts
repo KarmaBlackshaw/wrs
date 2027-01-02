@@ -4,7 +4,6 @@ import { AS_CASHIER } from "./support/asCashier.ts";
 import { AS_OWNER } from "./support/asOwner.ts";
 import { BAD_BODIES } from "./support/badBodies.ts";
 import { WASHER_ID } from "./support/employeeIds.ts";
-import { SETUP_TIME } from "./support/setupTime.ts";
 import { toHolderStatements } from "./support/toHolderStatements.ts";
 import { toPermissionAccessCases } from "./support/toPermissionAccessCases.ts";
 import { toShortageStatement } from "./support/toShortageStatement.ts";
@@ -49,20 +48,24 @@ const CASES = [
   toCase("a trip id in capitals", toBody({ refId: toTripId(1).toUpperCase() })),
   toCase("neither cash nor containers", toBody({ cash: 0, containers: 0 })),
   toCase("neither cash nor containers on an unknown trip", toBody({ cash: 0, containers: 0, refId: UNKNOWN_TRIP_ID })),
-  toCase("already recorded", toBody(), { setup: [...RECEIVED, toShortageStatement({ n: 1 })] }),
+  toCase("already recorded", toBody(), { setup: [...RECEIVED, toShortageStatement({ n: 1, trip: 1 })] }),
   toCase("the oldest open one is named", toBody(), {
     setup: [
       ...RECEIVED,
-      toShortageStatement({ n: 1, createdAt: "2026-06-03T00:00:00.000Z" }),
-      toShortageStatement({ n: 2, createdAt: "2026-06-02T00:00:00.000Z" }),
-      toShortageStatement({ n: 3, createdAt: "2026-06-01T00:00:00.000Z", dismissedAt: SETUP_TIME }),
+      toShortageStatement({ n: 1, trip: 1, createdAt: "2026-06-03T00:00:00.000Z" }),
+      toShortageStatement({ n: 2, trip: 1, createdAt: "2026-06-02T00:00:00.000Z" }),
+      toShortageStatement({ n: 3, trip: 1, createdAt: "2026-06-01T00:00:00.000Z", isDismissed: true }),
     ],
   }),
-  toCase("two of one instant name the lowest id", toBody(), { setup: [...RECEIVED, toShortageStatement({ n: 2 }), toShortageStatement({ n: 1 })] }),
-  toCase("a dismissed one does not block", toBody(), { setup: [...RECEIVED, toShortageStatement({ n: 1, dismissedAt: SETUP_TIME })] }),
-  toCase("a drawer shortage with the same reference does not block", toBody(), { setup: [...RECEIVED, toShortageStatement({ n: 1, source: "drawer" })] }),
+  toCase("two of one instant name the lowest id", toBody(), {
+    setup: [...RECEIVED, toShortageStatement({ n: 2, trip: 1 }), toShortageStatement({ n: 1, trip: 1 })],
+  }),
+  toCase("a dismissed one does not block", toBody(), { setup: [...RECEIVED, toShortageStatement({ n: 1, trip: 1, isDismissed: true })] }),
+  toCase("a drawer shortage with the same reference does not block", toBody(), {
+    setup: [...RECEIVED, toShortageStatement({ n: 1, trip: 1, source: "drawer" })],
+  }),
   toCase("a shortage of another trip does not block", toBody(), { setup: [...RECEIVED, toShortageStatement({ n: 1, trip: 2 })] }),
-  toCase("the status answers before an existing shortage", toBody(), { setup: [...toStatusSetup("open"), toShortageStatement({ n: 1 })] }),
+  toCase("the status answers before an existing shortage", toBody(), { setup: [...toStatusSetup("open"), toShortageStatement({ n: 1, trip: 1 })] }),
   toCase("the owner records one", toBody(), { actor: AS_OWNER }),
   ...BAD_BODIES.map(([name, body]) => toCase(name, body)),
   toFieldCase("the source drawer", { source: "drawer" }),

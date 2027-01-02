@@ -164,4 +164,20 @@ export const exemptions: readonly TExemption[] = [
     reason: "reconcile_trip requires trips.dispatch or trips.manage, which includes trips.view, so the check at line 452 passes",
     closureHash: "989c5a503916adcd0a01f108ec1470b613856c5137edb3c0f32e5754f25d2257",
   },
+  {
+    fn: "create_pay_run",
+    code: "reference.not_found",
+    proof: "supabase/migrations/20261211150310_permission_branches_money.sql:294",
+    reason:
+      "line 294 computes only employees from app.eligible_pay_employee_ids, which takes those with a pay plan that covers the last day, the filter app.plan_in_effect uses again; only a plan change that commits during the call could differ",
+    closureHash: "cb8d1121f623a1a64c284f882bdce04aadb96234be33a61f070161e9a214f0f2",
+  },
+  {
+    fn: "create_pay_run",
+    code: "not_found",
+    proof: "supabase/migrations/20261211150310_permission_branches_money.sql:298",
+    reason:
+      "line 298 reads only the run the call just inserted, and app.pto_balance gets only employee ids that app.eligible_pay_employee_ids joined to public.employees",
+    closureHash: "cb8d1121f623a1a64c284f882bdce04aadb96234be33a61f070161e9a214f0f2",
+  },
 ];

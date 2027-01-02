@@ -13,6 +13,7 @@ import { toHolderStatements } from "./support/toHolderStatements.ts";
 import { toOverrideStatements } from "./support/toOverrideStatements.ts";
 import { toPageQueryCases } from "./support/toPageQueryCases.ts";
 import { toPermissionAccessCases } from "./support/toPermissionAccessCases.ts";
+import { toStockProductId } from "./support/toStockProductId.ts";
 import { toTripId } from "./support/toTripId.ts";
 import { toTripStatements } from "./support/toTripStatements.ts";
 import { TRIP_SHELF } from "./support/tripShelf.ts";
@@ -34,9 +35,11 @@ const LISTED = [
   toDeliveryStatement({ n: 2, customer: 2, at: "2026-06-02T00:00:00.000Z", amount: 2, type: "e_wallet" }),
   toDeliveryStatement({ n: 3, customer: 1, trip: 2, at: "2026-06-03T00:00:00.000Z", amount: 4 }),
   toDeliveryStatement({ n: 4, customer: 2, trip: 2, at: "2026-06-04T00:00:00.000Z", amount: 8, isVoided: true }),
-  toDeliveryLineStatement({ delivery: 1, product: 1, qty: 2, empties: 1, unitPrice: 3000 }),
-  ...[7, 2, 4, 6, 3, 1, 5].map((product) => toDeliveryLineStatement({ delivery: 2, product, qty: product, unitPrice: product * 10 })),
-  toDeliveryLineStatement({ delivery: 3, product: 3, qty: 1 }),
+  toDeliveryLineStatement({ delivery: 1, productId: toStockProductId(1), qty: 2, empties: 1, unitPrice: 3000 }),
+  ...[7, 2, 4, 6, 3, 1, 5].map((product) =>
+    toDeliveryLineStatement({ delivery: 2, productId: toStockProductId(product), qty: product, unitPrice: product * 10 })
+  ),
+  toDeliveryLineStatement({ delivery: 3, productId: toStockProductId(3), qty: 1 }),
 ];
 
 const DEPOSITS = [

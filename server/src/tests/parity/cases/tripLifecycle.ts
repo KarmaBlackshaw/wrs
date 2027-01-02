@@ -256,7 +256,7 @@ const RECEIVE_CASES = [
       ...RETURNING,
       toTripPaymentStatement({ n: 1, amount: 900 }),
       toDeliveryStatement({ n: 1, customer: 1, at: SETUP_TIME, amount: 100, type: "cash" }),
-      toDeliveryLineStatement({ delivery: 1, product: ROUND, qty: 2, empties: 1 }),
+      toDeliveryLineStatement({ delivery: 1, productId: toStockProductId(ROUND), qty: 2, empties: 1 }),
     ],
   }),
   toReceiveCase("cash above zero by the owner with an own drawer", toReturnBody(ONE_RETURN, 500), { actor: AS_OWNER }),

@@ -55,10 +55,10 @@ const FULL_TRIP = [
   toDeliveryStatement({ n: 1, customer: 1, at: "2026-06-10T01:00:00.000Z", amount: 12000, type: "cash" }),
   toDeliveryStatement({ n: 2, customer: 2, at: "2026-06-10T02:00:00.000Z", amount: 3000, type: "credit" }),
   toDeliveryStatement({ n: 3, customer: 2, at: "2026-06-10T03:00:00.000Z", amount: 7000, type: "cash", isVoided: true }),
-  toDeliveryLineStatement({ delivery: 1, product: 1, qty: 4, empties: 2 }),
-  toDeliveryLineStatement({ delivery: 1, product: 4, qty: 3, empties: 1 }),
-  toDeliveryLineStatement({ delivery: 2, product: 1, qty: 2, empties: 1 }),
-  toDeliveryLineStatement({ delivery: 3, product: 1, qty: 99, empties: 99 }),
+  toDeliveryLineStatement({ delivery: 1, productId: toStockProductId(1), qty: 4, empties: 2 }),
+  toDeliveryLineStatement({ delivery: 1, productId: toStockProductId(4), qty: 3, empties: 1 }),
+  toDeliveryLineStatement({ delivery: 2, productId: toStockProductId(1), qty: 2, empties: 1 }),
+  toDeliveryLineStatement({ delivery: 3, productId: toStockProductId(1), qty: 99, empties: 99 }),
 ];
 
 const CASH_PARTS = [
@@ -143,13 +143,21 @@ const GET_CASES = [
     ],
   }),
   toGetCase("delivered more than loaded", toTripId(1), {
-    setup: [...ONE_LINE, toDeliveryStatement({ n: 1, customer: 1, at: SETUP_TIME }), toDeliveryLineStatement({ delivery: 1, product: 1, qty: 7, empties: 9 })],
+    setup: [
+      ...ONE_LINE,
+      toDeliveryStatement({ n: 1, customer: 1, at: SETUP_TIME }),
+      toDeliveryLineStatement({ delivery: 1, productId: toStockProductId(1), qty: 7, empties: 9 }),
+    ],
   }),
   toGetCase("more returned than loaded", toTripId(1), {
     setup: toTripStatements({ n: 1, status: "returned", cashRemitted: 0, lines: [{ product: 1, loaded: 2, returnedFull: 5, returnedEmpty: 3 }] }),
   }),
   toGetCase("a delivered product that is not on the trip", toTripId(1), {
-    setup: [...ONE_LINE, toDeliveryStatement({ n: 1, customer: 1, at: SETUP_TIME }), toDeliveryLineStatement({ delivery: 1, product: 4, qty: 7 })],
+    setup: [
+      ...ONE_LINE,
+      toDeliveryStatement({ n: 1, customer: 1, at: SETUP_TIME }),
+      toDeliveryLineStatement({ delivery: 1, productId: toStockProductId(4), qty: 7 }),
+    ],
   }),
   toGetCase("lines by name and then id", toTripId(1), {
     setup: toTripStatements({
@@ -160,12 +168,12 @@ const GET_CASES = [
   toGetCase("deliveries of one instant by id", toTripId(1), {
     setup: [...ONE_LINE, ...[3, 1, 4, 2].map((n) => toDeliveryStatement({ n, customer: 1, at: SETUP_TIME, amount: n }))],
   }),
-  toGetCase("a pending shortage", toTripId(1), { setup: [...ONE_LINE, toShortageStatement({ n: 1 })] }),
-  toGetCase("only a dismissed shortage", toTripId(1), { setup: [...ONE_LINE, toShortageStatement({ n: 1, dismissedAt: SETUP_TIME })] }),
+  toGetCase("a pending shortage", toTripId(1), { setup: [...ONE_LINE, toShortageStatement({ n: 1, trip: 1 })] }),
+  toGetCase("only a dismissed shortage", toTripId(1), { setup: [...ONE_LINE, toShortageStatement({ n: 1, trip: 1, isDismissed: true })] }),
   toGetCase("a dismissed and an open shortage", toTripId(1), {
-    setup: [...ONE_LINE, toShortageStatement({ n: 1, dismissedAt: SETUP_TIME }), toShortageStatement({ n: 2 })],
+    setup: [...ONE_LINE, toShortageStatement({ n: 1, trip: 1, isDismissed: true }), toShortageStatement({ n: 2, trip: 1 })],
   }),
-  toGetCase("a drawer shortage with the same reference", toTripId(1), { setup: [...ONE_LINE, toShortageStatement({ n: 1, source: "drawer" })] }),
+  toGetCase("a drawer shortage with the same reference", toTripId(1), { setup: [...ONE_LINE, toShortageStatement({ n: 1, trip: 1, source: "drawer" })] }),
   toGetCase("a shortage of another trip", toTripId(1), { setup: [...ONE_LINE, toShortageStatement({ n: 1, trip: 2 })] }),
   toGetCase("expected cash and variance that fall short", toTripId(1), {
     setup: [...toTripStatements({ n: 1, status: "returned", cashRemitted: 1 }), toTripPaymentStatement({ n: 1, amount: 900 })],
