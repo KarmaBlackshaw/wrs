@@ -23,7 +23,6 @@ import { toPayRunStatement } from "./support/toPayRunStatement.ts";
 import { toSettingStatement } from "./support/toSettingStatement.ts";
 import { toShortageId } from "./support/toShortageId.ts";
 import { toShortageStatement } from "./support/toShortageStatement.ts";
-import { toTripId } from "./support/toTripId.ts";
 import { toTripStatement } from "./support/toTripStatement.ts";
 
 type TCaseOptions = { setup?: readonly string[]; actor?: { actorId: string; workspace: string }; now?: string };
@@ -84,7 +83,7 @@ const toSetting = (key: string, value: TJson, effectiveFrom = "2025-06-01T00:00:
 
 const toMissingSetting = (key: string) => `delete from public.settings where key = '${key}'`;
 
-const toCreditDelivery = (delivery: Omit<TDeliverySetup, "tripId">, trip: number) => toDeliveryStatement({ ...delivery, tripId: toTripId(trip) });
+const toCreditDelivery = (delivery: Omit<TDeliverySetup, "trip">, trip: number) => toDeliveryStatement({ ...delivery, trip });
 
 const toWalkInStatement = ({ n, customer, at, amount }: { n: number; customer: number; at: string; amount: number }) =>
   `insert into public.walk_in_sales (id, created_at, updated_at, drawer_session_id, customer_id, amount, payment_type)

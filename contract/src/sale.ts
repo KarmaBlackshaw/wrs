@@ -40,11 +40,15 @@ export const walkInSaleBodySchema = z.object({
 export const walkInSaleQuoteBodySchema = walkInSaleBodySchema.extend({ depositMethod: paymentMethodSchema.optional() });
 
 export const walkInSaleQuoteSchema = z.object({
-  lines: z.array(walkInSaleLineSchema.extend({ lineTotal: moneySchema })),
-  amount: moneySchema,
-  depositDue: moneySchema,
-  depositLines: z.array(depositSubBodySchema.shape.lines.element),
+  lines: z.array(walkInSaleLineSchema.extend({ lineTotal: z.number().int() })),
+  amount: z.number().int(),
+  depositDue: z.number().int(),
+  depositLines: z.array(depositSubBodySchema.shape.lines.element.extend({ amount: z.number().int() })),
   blockReason: z.object({ code: errorCodeSchema, message: z.string() }).nullable(),
+});
+
+export const storedWalkInSaleQuoteSchema = walkInSaleQuoteSchema.extend({
+  depositLines: z.array(walkInSaleQuoteSchema.shape.depositLines.element.extend({ containerType: z.string() })),
 });
 
 export const saleRowSchema = z.object({
@@ -65,7 +69,7 @@ export const salesListQuerySchema = pageQuerySchema.extend({
   source: saleSourceSchema.optional(),
 });
 
-export const salesPageSchema = pageOf(saleRowSchema).extend({ totals: z.object({ amount: moneySchema, count: z.number().int() }) });
+export const salesPageSchema = pageOf(saleRowSchema).extend({ totals: z.object({ amount: z.number().int(), count: z.number().int() }) });
 
 export type TPaymentType = z.infer<typeof paymentTypeSchema>;
 export type TSaleSource = z.infer<typeof saleSourceSchema>;

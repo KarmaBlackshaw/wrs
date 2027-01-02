@@ -4,9 +4,11 @@ import { absenceRpc } from "./absence.ts";
 import { attachmentRpc } from "./attachment.ts";
 import { consumableRpc } from "./consumable.ts";
 import { containerRpc } from "./container.ts";
+import { containerReturnRpc } from "./containerReturn.ts";
 import { containerTypeRpc } from "./containerType.ts";
 import { customerRpc } from "./customer.ts";
 import type { TRpcEntry } from "./defineRpc.ts";
+import { depositRpc } from "./deposit.ts";
 import { drawerRpc } from "./drawer.ts";
 import { employeeRpc } from "./employee.ts";
 import { expenseRpc } from "./expense.ts";
@@ -25,10 +27,12 @@ import { purchaseOrderStatusRpc } from "./purchaseOrderStatus.ts";
 import { receiptRpc } from "./receipt.ts";
 import { receiptOptionRpc } from "./receiptOption.ts";
 import { roleRpc } from "./role.ts";
+import { saleRpc } from "./sale.ts";
 import { settingRpc } from "./setting.ts";
 import { stockEntryRpc } from "./stockEntry.ts";
 import { supplierRpc } from "./supplier.ts";
 import { waiverRequestRpc } from "./waiverRequest.ts";
+import { walkInSaleRpc } from "./walkInSale.ts";
 import { waterReadingRpc } from "./waterReading.ts";
 
 export type TRpcRegistry = Partial<Record<TRpcName, TRpcEntry>>;
@@ -38,8 +42,10 @@ export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
   ...attachmentRpc,
   ...consumableRpc,
   ...containerRpc,
+  ...containerReturnRpc,
   ...containerTypeRpc,
   ...customerRpc,
+  ...depositRpc,
   ...drawerRpc,
   ...employeeRpc,
   ...expenseRpc,
@@ -58,9 +64,11 @@ export const rpcRegistry: Record<TPortedRpcName, TRpcEntry> = {
   ...receiptRpc,
   ...receiptOptionRpc,
   ...roleRpc,
+  ...saleRpc,
   ...settingRpc,
   ...stockEntryRpc,
   ...supplierRpc,
   ...waiverRequestRpc,
+  ...walkInSaleRpc,
   ...waterReadingRpc,
 };
