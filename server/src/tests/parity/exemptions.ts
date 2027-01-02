@@ -183,4 +183,26 @@ export const exemptions: readonly TExemption[] = [
       "line 298 reads only the run the call just inserted, and app.pto_balance gets only employee ids that app.eligible_pay_employee_ids joined to public.employees",
     closureHash: "cb8d1121f623a1a64c284f882bdce04aadb96234be33a61f070161e9a214f0f2",
   },
+  {
+    fn: "create_payment",
+    code: "not_found",
+    proof: "supabase/migrations/20261210085819_payments.sql:93",
+    reason:
+      "app.get_customer reads the customer that line 93 just locked, and app.require_open loads the session it just locked (20261210085753_drawer.sql:182)",
+    closureHash: "1a4fb1c298f21f1cbd7b869fd56148ea754cbab3b7154d2920ec5b89e847ffd5",
+  },
+  {
+    fn: "record_receivable_payment",
+    code: "not_found",
+    proof: "supabase/migrations/20261211072322_receivables_api.sql:451",
+    reason: "app.get_customer reads the customer that the select at line 451 just locked",
+    closureHash: "d4f3f0b751e136717ef43b16984f82a4fc4c3031eba6631644004cd3dde34fd3",
+  },
+  {
+    fn: "create_credit_adjustment",
+    code: "not_found",
+    proof: "supabase/migrations/20261211072322_receivables_api.sql:523",
+    reason: "app.get_customer reads the customer that the select at line 523 just locked",
+    closureHash: "d1b9880ffe4362cdf1bba71477fc89f02168025fb64f48a07638320e2f19e1b3",
+  },
 ];
