@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  creditAgingSchema,
   customerCreateSchema,
   customerCreditBodySchema,
   customerListQuerySchema,
@@ -14,7 +15,7 @@ import {
   storedCustomerSchema,
 } from "../customer.ts";
 import { pageOf } from "../common.ts";
-import { lookupIdSchema, queryArgs } from "./args.ts";
+import { lookupIdSchema, noArgsSchema, queryArgs } from "./args.ts";
 
 export const customerRpc = {
   list_customers: { args: queryArgs(customerListQuerySchema), result: pageOf(storedCustomerSchema) },
@@ -31,4 +32,5 @@ export const customerRpc = {
   release_customer: { args: z.strictObject({ id: lookupIdSchema, body: customerReleaseBodySchema }), result: storedCustomerSchema },
   preview_distribution: { args: z.strictObject({ body: distributePreviewBodySchema }), result: distributeProposalSchema },
   commit_distribution: { args: z.strictObject({ body: distributeCommitSchema }), result: z.null() },
+  get_credit_aging: { args: noArgsSchema, result: creditAgingSchema },
 };

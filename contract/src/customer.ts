@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { containerTypeCodeSchema } from "./container.ts";
-import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema, pageQuerySchema, trimmedTextSchema } from "./common.ts";
+import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema, pageQuerySchema, sumSchema, trimmedTextSchema } from "./common.ts";
 import { DELIVERY_INTERVAL_DAYS } from "./rules/customerLimits.ts";
 
 export const customerStatusSchema = z.enum(["pending", "active"]);
-export const agingBucketSchema = z.enum(["current", "7", "15", "30+"]);
+export const AGING_BUCKETS = ["current", "7", "15", "30+"] as const;
+export const agingBucketSchema = z.enum(AGING_BUCKETS);
 export const dueStatusSchema = z.enum(["due", "overdue", "not_due"]);
 export const ownershipEventSchema = z.enum(["created", "claimed_by_delivery", "released", "released_early", "reassigned", "assigned"]);
 export const waiverRequestStatusSchema = z.enum(["pending", "approved", "rejected"]);
@@ -25,8 +26,8 @@ export const customerSchema = z.object({
   depositWaived: z.boolean(),
   heldByType: z.record(containerTypeCodeSchema, z.number().int()),
   containersHeld: z.number().int(),
-  depositOnFile: moneySchema,
-  creditBalance: moneySchema,
+  depositOnFile: sumSchema,
+  creditBalance: sumSchema,
   agingBucket: agingBucketSchema.nullable(),
   lastDeliveredAt: isoDateTimeSchema.nullable(),
   nextDueOn: isoDateSchema.nullable(),
@@ -41,8 +42,8 @@ export const storedCustomerSchema = customerSchema.extend({
 });
 
 export const creditAgingSchema = z.object({
-  buckets: z.array(z.object({ bucket: agingBucketSchema, total: moneySchema, customers: z.array(customerSchema) })),
-  grandTotal: moneySchema,
+  buckets: z.array(z.object({ bucket: agingBucketSchema, total: sumSchema, customers: z.array(storedCustomerSchema) })),
+  grandTotal: sumSchema,
 });
 
 export const customerListQuerySchema = pageQuerySchema.extend({

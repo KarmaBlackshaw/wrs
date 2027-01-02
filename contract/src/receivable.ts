@@ -1,24 +1,27 @@
 import { z } from "zod";
-import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema, pageOf, pageQuerySchema } from "./common.ts";
+import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema, pageOf, pageQuerySchema, sumSchema } from "./common.ts";
 import { agingBucketSchema } from "./customer.ts";
 import { paymentMethodSchema } from "./payment.ts";
 import { MONEY_MAX } from "./rules/moneyLimits.ts";
+
+const MAX_STATEMENT_DAYS = 366;
+const DAY_MS = 86_400_000;
 
 export const ledgerKindSchema = z.enum(["charge", "payment", "adjustment"]);
 export const ledgerRefTypeSchema = z.enum(["delivery", "walk_in_sale", "payment", "adjustment"]);
 
 export const receivableBucketsSchema = z.object({
-  current: moneySchema,
-  "7": moneySchema,
-  "15": moneySchema,
-  "30+": moneySchema,
+  current: sumSchema,
+  "7": sumSchema,
+  "15": sumSchema,
+  "30+": sumSchema,
 });
 
 export const receivableSchema = z.object({
   customerId: idSchema,
   name: z.string(),
   phone: z.string(),
-  creditBalance: moneySchema,
+  creditBalance: sumSchema,
   creditLimit: moneySchema.nullable(),
   agingBucket: agingBucketSchema.nullable(),
   oldestUnpaidOn: isoDateSchema.nullable(),
@@ -27,7 +30,7 @@ export const receivableSchema = z.object({
 });
 
 export const receivableTotalsSchema = z.object({
-  balance: moneySchema,
+  balance: sumSchema,
   customers: z.number().int(),
   buckets: receivableBucketsSchema,
 });
@@ -45,27 +48,34 @@ export const ledgerEntrySchema = z.object({
   charge: moneySchema,
   credit: moneySchema,
   openAmount: moneySchema.nullable(),
-  balance: z.number().int(),
+  balance: sumSchema,
 });
 
 export const ledgerPageSchema = pageOf(ledgerEntrySchema).extend({ summary: receivableSchema });
 
 export const ledgerQuerySchema = pageQuerySchema.omit({ q: true });
 
-export const statementQuerySchema = z.object({ from: isoDateSchema, to: isoDateSchema });
+export const statementQuerySchema = z.object({ from: isoDateSchema, to: isoDateSchema }).refine(
+  ({ from, to }) => {
+    const days = (Date.parse(to) - Date.parse(from)) / DAY_MS;
+
+    return days >= 0 && days <= MAX_STATEMENT_DAYS;
+  },
+  { path: ["to"] }
+);
 
 export const statementEntrySchema = ledgerEntrySchema.omit({ openAmount: true });
 
-export const statementAgingSchema = z.object({ bucket: agingBucketSchema, total: moneySchema });
+export const statementAgingSchema = z.object({ bucket: agingBucketSchema, total: sumSchema });
 
 export const statementSchema = z.object({
   customer: z.object({ customerId: idSchema, name: z.string(), phone: z.string(), creditLimit: moneySchema.nullable() }),
   from: isoDateSchema,
   to: isoDateSchema,
-  openingBalance: z.number().int(),
-  totalCharges: moneySchema,
-  totalCredits: moneySchema,
-  closingBalance: z.number().int(),
+  openingBalance: sumSchema,
+  totalCharges: sumSchema,
+  totalCredits: sumSchema,
+  closingBalance: sumSchema,
   entries: z.array(statementEntrySchema),
   aging: z.array(statementAgingSchema),
   generatedAt: isoDateTimeSchema,
