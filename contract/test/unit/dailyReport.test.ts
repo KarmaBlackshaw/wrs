@@ -82,6 +82,10 @@ describe("daily sales report", () => {
     expect(toFields(sales, toSales(OVER_INT, 1))).toBeUndefined();
   });
 
+  it("accepts every sum below zero", () => {
+    expect(toFields(sales, toSales(-1, 1))).toBeUndefined();
+  });
+
   it("refuses every count below zero", () => {
     expect(toFields(sales, toSales(0, -1))).toEqual([
       "totals.transactions",
