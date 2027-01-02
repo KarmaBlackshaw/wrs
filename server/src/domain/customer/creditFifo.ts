@@ -1,10 +1,11 @@
-import { expressionBuilder, sql } from "kysely";
+import { expressionBuilder, sql, type Expression } from "kysely";
 import type { TDatabase } from "../../db/createDb.ts";
 
 type TChargeType = "delivery" | "walk_in_sale" | "adjustment";
 
-export const creditFifo = () => {
+export const creditFifo = (asOf?: Expression<Date>) => {
   const eb = expressionBuilder<TDatabase, never>();
+  const isInTime = (createdAt: Expression<Date>) => (asOf ? sql<boolean>`${createdAt} <= ${asOf}` : sql<boolean>`true`);
 
   const deliveries = eb
     .selectFrom("deliveries as delivery")
@@ -18,7 +19,8 @@ export const creditFifo = () => {
       sql<number | null>`null::bigint`.as("seq"),
     ])
     .where("delivery.payment_type", "=", "credit")
-    .where("delivery.voided_at", "is", null);
+    .where("delivery.voided_at", "is", null)
+    .where(({ ref }) => isInTime(ref("delivery.created_at")));
 
   const sales = eb
     .selectFrom("walk_in_sales as sale")
@@ -33,7 +35,8 @@ export const creditFifo = () => {
     ])
     .where("sale.payment_type", "=", "credit")
     .where("sale.voided_at", "is", null)
-    .where("sale.customer_id", "is not", null);
+    .where("sale.customer_id", "is not", null)
+    .where(({ ref }) => isInTime(ref("sale.created_at")));
 
   const raises = eb
     .selectFrom("credit_adjustments as raise")
@@ -46,14 +49,20 @@ export const creditFifo = () => {
       sql<number>`1`.as("kindRank"),
       "raise.seq",
     ])
-    .where("raise.amount", ">", 0);
+    .where("raise.amount", ">", 0)
+    .where(({ ref }) => isInTime(ref("raise.created_at")));
 
-  const payments = eb.selectFrom("payments as payment").select(["payment.customer_id as customerId", "payment.amount"]).where("payment.voided_at", "is", null);
+  const payments = eb
+    .selectFrom("payments as payment")
+    .select(["payment.customer_id as customerId", "payment.amount"])
+    .where("payment.voided_at", "is", null)
+    .where(({ ref }) => isInTime(ref("payment.created_at")));
 
   const reductions = eb
     .selectFrom("credit_adjustments as reduction")
     .select((inner) => ["reduction.customer_id as customerId", inner("reduction.amount", "*", -1).as("amount")])
-    .where("reduction.amount", "<", 0);
+    .where("reduction.amount", "<", 0)
+    .where(({ ref }) => isInTime(ref("reduction.created_at")));
 
   const settled = eb
     .selectFrom(payments.unionAll(reductions).as("settlement"))

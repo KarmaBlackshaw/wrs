@@ -3,6 +3,8 @@ import { idSchema, isoDateSchema, isoDateTimeSchema, moneySchema } from "./commo
 import { waiverRequestRejectBodySchema } from "./customer.ts";
 import { payFrequencySchema } from "./employee.ts";
 
+const sumSchema = z.number().int();
+
 export const payRunStatusSchema = z.enum(["draft", "finalized"]);
 export const payLineDeductionKindSchema = z.enum(["advance", "loan", "shortage", "credit", "unpaid_leave", "carry_over"]);
 
@@ -15,9 +17,9 @@ export const payRunSchema = z.object({
   finalizedById: idSchema.nullable(),
   finalizedByName: z.string().nullable(),
   finalizedAt: isoDateTimeSchema.nullable(),
-  grossTotal: moneySchema,
-  deductionsTotal: moneySchema,
-  netTotal: moneySchema,
+  grossTotal: sumSchema,
+  deductionsTotal: sumSchema,
+  netTotal: sumSchema,
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
 });
@@ -54,14 +56,14 @@ export const payLineSchema = z.object({
   adjustments: z.array(payLineAdjustmentSchema),
   adjustmentsTotal: moneySchema,
   deductions: z.array(payLineDeductionSchema),
-  deductionsTotal: moneySchema,
+  deductionsTotal: sumSchema,
   creditHeld: moneySchema,
   creditRecovered: moneySchema,
-  creditPayback: moneySchema.min(0),
+  creditPayback: sumSchema.min(0),
   paidLeaveDays: z.number().int(),
   unpaidLeaveDays: z.number().int(),
   carriedOver: moneySchema,
-  gross: moneySchema,
+  gross: sumSchema,
   net: moneySchema,
 });
 
